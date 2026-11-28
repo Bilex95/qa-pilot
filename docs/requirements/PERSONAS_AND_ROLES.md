@@ -164,6 +164,9 @@ Same legend as section 3. Keys are new unless marked existing. A custom role may
 | `settings.plan.read` (Plan and usage) | Y | N | N | N | N |
 | `role.manage` (custom roles, grid) | Y | N | N | N | N |
 | `member.deactivate` | Y | N | N | N | N |
+| `member.reset_mfa` (reset a member's two factor, REQ-105) | Y | N | N | N | N |
+| `member.revoke_sessions` (end a member's sessions, REQ-107) | Y | N | N | N | N |
+| `system.health.read` (provider health, scheduler, REQ-212) | Y | N | N | N | N |
 | `org.transfer_ownership` (owner only) | Y (owner) | N | N | N | N |
 | `audit.read` (existing) | Y | N | N | N | N |
 | `audit.export` | Y | N | N | N | N |
@@ -258,7 +261,7 @@ Members (the v1 list) stays visible to Org Admin and QA Lead (read only for QA L
 
 Grouped by area. Existing keys from section 3 are unchanged and not repeated.
 
-* **Settings and org:** `settings.general.update`, `settings.security.manage`, `settings.plan.read`, `settings.workflow.manage`, `settings.fields.manage`, `settings.sla.manage`, `role.manage`, `member.deactivate`, `org.transfer_ownership`, `audit.export`, `smtp.manage`.
+* **Settings and org:** `settings.general.update`, `settings.security.manage`, `settings.plan.read`, `settings.workflow.manage`, `settings.fields.manage`, `settings.sla.manage`, `role.manage`, `member.deactivate`, `member.reset_mfa`, `member.revoke_sessions`, `system.health.read`, `org.transfer_ownership`, `audit.export`, `smtp.manage`.
 * **Data:** `data.import`, `data.export`, `data.delete_workspace`.
 * **Connections:** `integration.read`, `integration.manage`, `apikey.manage`, `mcp.use`, `ci.import`, `capture.create`.
 * **AI:** `ai.ask`, `ai.ask_read`, `ai.proposal.create`, `ai.proposal.confirm`, `ai.home.read`, `ai.instructions.workspace`, `ai.instructions.personal`, `ai.provider.manage`, `ai.setup.read`, `ai.report_draft`.
