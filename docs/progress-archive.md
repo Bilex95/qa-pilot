@@ -2,6 +2,14 @@
 
 Older PROGRESS.md entries, moved verbatim on 2026-11-25 (token rules).
 
+## "Resume here" items of 26 to 27 Nov 2026 (Prompt 0 in progress), moved on 28 Nov 2026
+* **BL-041 (CI on `main`, 27 Nov):** run 46010951819 (merge of PR 21, docs only) failed in Newman on API-077 "newest first". Cause: pydantic drops the fraction on a whole second timestamp and `Z` sorts after `.` as text. Fixed in PR 22 (D-082): one fixed width timestamp format in `ApiModel`, a backend test, and the Newman and pytest assertions compare parsed moments. Main CI green afterwards (run 46036168124).
+* **Prompt 0 part A (D-083):** Gemini and OpenAI compatible providers behind `AI_PROVIDER`, tested on a fake HTTP server; BL-039 fixed.
+* **Prompt 0 part B (D-085, D-086):** retry once, fall back to `AI_FALLBACK_PROVIDER`, record who answered (migration 0015, API-147 fields); local tests always run on the mock without touching `.env`.
+* **Prompt 0 part D (D-088):** output token limits per feature and Retry-After honoured exactly within the 60 s budget.
+* **BL-037:** done 27 Nov 2026 (D-087), evidence `docs/reviews/LIVE_AI_SMOKE.md`.
+* **CodeQL:** run on `main` after the Stage 4 to 6 merge, passed (run 46010768494).
+
 ## Decision taken (2026-11-25, product owner): CI is the judge
 
 After the second low memory stop the product owner chose: fix what CI reports, split the browser checks into parallel jobs (done, D-068), review all ten Projects parity comparisons (done, two fixed), then Stage 5. **From now on the full browser suites are not run locally**; only the screens that changed, at 390 and 1440. Stop only if CI stays red after two honest fixes of the same failure. Current: Stage 5, I-14 done (backend); next I-15.
