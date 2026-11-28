@@ -61,4 +61,11 @@ Ideas outside v1 scope. Each item notes where it came from.
 | BL-056 | Screen recording and session replay in the capture extension (Jam style). v2 captures a screenshot, console logs and network requests only; recording needs storage and privacy design | Stage 7, AUDIT bug capture |
 | BL-057 | Capture extension for Firefox and Safari, and a Chrome Web Store listing (a one off developer fee, so not free; v2 documents the unpacked install, REQ-194) | Stage 7, REQ-215 |
 | BL-058 | SSO (SAML, OIDC) is BL-002; its v2 decision is D-096 (out of scope, reasons recorded). Add SCIM user provisioning with it when it is built | Stage 7, D-096 |
+| BL-059 | Streaming answers (server sent events) for Ask QA Pilot. v2 returns one JSON answer per turn, which is simpler to test, truncate to 20 turns and audit (D-103); streaming helps perceived speed on slow free models | Stage 7 step 2, D-103 |
+| BL-060 | Per project workflows, per project SLA and readiness rules, and per project roles. v2 settings are per organization, with only auto reopen, custom fields, templates and the GitHub rule allowed per project | Stage 7 step 2, REQ-114, REQ-119 |
+| BL-061 | More custom field types (multi select, checkbox, URL, rich text) and field level permissions. v2 has text, number, select, date and user (REQ-116) | Stage 7 step 2, REQ-116 |
+| BL-062 | Passkeys (WebAuthn) and SMS as additional second factors, and trusted devices. v2 has TOTP and recovery codes only (D-096) | Stage 7 step 2, D-096 |
+| BL-063 | Scheduled recurring exports and an export that includes the audit log and original attachments for restricted roles. v2 export is on demand, one per hour (REQ-125) | Stage 7 step 2, REQ-125 |
+| BL-064 | Per key IP allow lists and key expiry reminders for API keys; webhook delivery rate caps per endpoint beyond the retry rules | Stage 7 step 2, REQ-179, REQ-178 |
+| BL-065 | Enforce the plan: member limits and plan gated features, once a billing decision exists (extends BL-048). Until then `Organization.plan` is display only | Stage 7 step 2, D-092 |
 | BL-017 | Rename a saved view. I-03 offers create, apply and delete only. Needs a `PATCH /saved-views/{view_id}` endpoint (own views, same name rules and 409 `name_taken`, tests, Postman, OpenAPI) and a rename action on the view tab | I-03 |
