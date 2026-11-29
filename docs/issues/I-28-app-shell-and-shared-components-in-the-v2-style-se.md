@@ -53,7 +53,6 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 * Every query is scoped by `org_id` on the server; an id from another org returns 404 (D-003). Every new endpoint has role checks and a cross tenant test.
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: A shell change touches every screen: run the full layout matrix in CI before merging, and keep behaviour unchanged (existing flows and Newman pass untouched).
 
 ## Tests
 
@@ -89,7 +88,7 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 Build I-28 (App shell and shared components in the v2 style, severity scale, AI gradient rule). Issue file: docs/issues/I-28-app-shell-and-shared-components-in-the-v2-style-se.md. Branch stage/8-design-and-ai.
 Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
 Decisions: D-030, D-044, D-081 (Grep docs/DECISIONS.md, read only that range).
-Closes: 67,68,71,72.
+Closes: REQ-067, REQ-068, REQ-071, REQ-072.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

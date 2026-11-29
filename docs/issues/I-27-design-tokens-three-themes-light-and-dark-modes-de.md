@@ -66,7 +66,6 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 * Every new write is audited (REQ-216) with the events of `DOMAIN_MODEL.md` version 2 section 12; secrets never appear in responses, logs, audit events, errors or exports (canary tests where the endpoint obligations say `+canary`).
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: The token file is the base of every later screen; keep names stable. A contrast failure in the owner's chosen theme blocks the issue: fix the token, never relax the script.
 
 ## Tests
 
@@ -108,7 +107,7 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 Build I-27 (Design tokens: three themes, light and dark modes, density, motion, type). Issue file: docs/issues/I-27-design-tokens-three-themes-light-and-dark-modes-de.md. Branch stage/8-design-and-ai.
 Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
 Decisions: D-044, D-081, D-089 (Grep docs/DECISIONS.md, read only that range).
-Closes: 64,65,66,69,70,74; API 234,235.
+Closes: REQ-064, REQ-065, REQ-066, REQ-069, REQ-070, REQ-074; API-234, API-235.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

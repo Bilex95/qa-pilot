@@ -130,7 +130,7 @@ ISSUES = [
       risks=["The two factor gate must not block sign out or the setup routes themselves."]),
 
     I(45, "9", "Audit log area: filters, AI and MCP marks, CSV export", "M", [39],
-      reqs="111,112", apis="191", scrs="34", decs="D-018, D-103",
+      reqs="111,112", apis="191", scrs="34", decs="D-018",
       mig="`v2_audit_indexes` (indexes for the new filter columns; the columns exist from I-32)",
       backend="`backend/app/modules/audit` (filters, export stream, formula prefix helper)",
       frontend="`frontend/src/modules/settings/audit` (filter bar, table, sheet filters at 390 px)",
@@ -256,7 +256,7 @@ ISSUES = [
       risks=["The bell polls; use a modest interval and stop when the tab is hidden (no real time updates, BL-049)."]),
 
     I(53, "9", "CSV import of bugs and test cases with preview and column mapping", "L", [39, 48],
-      reqs="124", apis="223-229", scrs="30", decs="D-009, D-052",
+      reqs="124", apis="223-229", scrs="30", decs="D-009",
       mig="`v2_import_jobs` (ImportJob with state machine of `DOMAIN_MODEL.md` section 11.4; uploaded file stored in the upload volume)",
       backend="`backend/app/modules/data` (new: parsers, presets for TestRail, Qase and Jira export headers, validation, one transaction commit)",
       frontend="`frontend/src/modules/settings/data/import` (three step wizard)",

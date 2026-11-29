@@ -59,16 +59,12 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 * Every new write is audited (REQ-216) with the events of `DOMAIN_MODEL.md` version 2 section 12; secrets never appear in responses, logs, audit events, errors or exports (canary tests where the endpoint obligations say `+canary`).
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: Confirm must re check the role at confirm time, not at proposal time; add a test that changes the role between the two.
 
 ## Tests
 
 * pytest: the `T` set for every endpoint above, plus the extras named in the obligations column; unit tests for the rules in the scope.
 * Newman: edit `postman/build_collection.py`, run `python postman/build_collection.py`, run Newman on the seeded stack (reseed first); a request for each endpoint with happy, invalid, unauthorized, forbidden and cross tenant cases.
 * OpenAPI regenerated with `scripts/api-types`; the CI contract job is green.
-* Playwright: a flow script for the screens (`e2e/scripts/check-<area>-flow.mjs`) that signs in as the roles that may and may not use them, and is added to the CI flow jobs.
-* Layout: every screen, popup and state above is added to `e2e/scripts/check-app-layout.mjs` (nine widths, light and dark, default theme; popups opened by an explicit step with focus trap and Esc asserted).
-* axe: zero serious or critical findings on every new screen in `check-app-axe.mjs`; the accessibility tree check (`check-a11y-tree.mjs`) lists the new screens.
 * A test proves nothing is written before confirm, after decline and after expiry.
 * Viewer gets 403 on create; a role without the underlying key gets 403 on confirm; another user's proposal is 404.
 * Local checks before every push: `scripts/gate.ps1` for the changed areas; CI is the judge (no full browser suites locally).
@@ -99,9 +95,9 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 
 ```text
 Build I-32 (AI proposals: confirm cards, AI assisted audit and activity marks). Issue file: docs/issues/I-32-ai-proposals-confirm-cards-ai-assisted-audit-and-a.md. Branch stage/8-design-and-ai.
-Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
+Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates.
 Decisions: D-097, D-105 (Grep docs/DECISIONS.md, read only that range).
-Closes: 79,80; API 237-242.
+Closes: REQ-079, REQ-080; API-237, API-238, API-239, API-240, API-241, API-242.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

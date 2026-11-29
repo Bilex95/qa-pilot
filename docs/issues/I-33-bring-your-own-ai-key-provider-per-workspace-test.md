@@ -65,17 +65,12 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 * Every new write is audited (REQ-216) with the events of `DOMAIN_MODEL.md` version 2 section 12; secrets never appear in responses, logs, audit events, errors or exports (canary tests where the endpoint obligations say `+canary`).
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: DNS rebinding: resolve the host once and connect to that address, or re check after resolution.
-* Risk: Provider SDK error messages can echo the key; wrap and redact every provider exception.
 
 ## Tests
 
 * pytest: the `T` set for every endpoint above, plus the extras named in the obligations column; unit tests for the rules in the scope.
 * Newman: edit `postman/build_collection.py`, run `python postman/build_collection.py`, run Newman on the seeded stack (reseed first); a request for each endpoint with happy, invalid, unauthorized, forbidden and cross tenant cases.
 * OpenAPI regenerated with `scripts/api-types`; the CI contract job is green.
-* Playwright: a flow script for the screens (`e2e/scripts/check-<area>-flow.mjs`) that signs in as the roles that may and may not use them, and is added to the CI flow jobs.
-* Layout: every screen, popup and state above is added to `e2e/scripts/check-app-layout.mjs` (nine widths, light and dark, default theme; popups opened by an explicit step with focus trap and Esc asserted).
-* axe: zero serious or critical findings on every new screen in `check-app-axe.mjs`; the accessibility tree check (`check-a11y-tree.mjs`) lists the new screens.
 * Two org test: org B cannot use org A's key; a recording fake provider proves no request leaves to an unconfigured provider when the workspace key fails (REQ-092).
 * SSRF cases: private IPv4 and IPv6, localhost, metadata address, DNS name that resolves to a private address, redirect to a private address.
 * Fixtures for the four provider types, timeouts, invalid JSON and 429 using the fake HTTP server from Prompt 0.
@@ -104,9 +99,9 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 
 ```text
 Build I-33 (Bring your own AI key: provider per workspace, test connection, no cross fallback). Issue file: docs/issues/I-33-bring-your-own-ai-key-provider-per-workspace-test.md. Branch stage/8-design-and-ai.
-Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
+Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates.
 Decisions: D-083, D-085, D-086, D-087, D-095 (Grep docs/DECISIONS.md, read only that range).
-Closes: 88,89,90,91,92; API 250-253.
+Closes: REQ-088, REQ-089, REQ-090, REQ-091, REQ-092; API-250, API-251, API-252, API-253.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

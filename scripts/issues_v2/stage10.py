@@ -3,7 +3,7 @@ from build_issues_v2 import Issue as I
 
 ISSUES = [
     I(57, "10", "Requirement records and links on test cases", "M", [],
-      reqs="156", apis="303-307", scrs="59", decs="D-003, D-052",
+      reqs="156", apis="303-307", scrs="59", decs="D-003",
       mig="`v2_requirements` (Requirement, RequirementCaseLink)",
       backend="`backend/app/modules/testing` (requirement service, link service, case responses carry `requirements`)",
       frontend="`frontend/src/modules/testing/requirements` (SCR-59), requirement picker on the case editor (SCR-13)",
@@ -33,7 +33,7 @@ ISSUES = [
       risks=["Define progress once (completed runs over planned runs) so the plan page, dashboard and report show the same number."]),
 
     I(59, "10", "Screenshot annotation editor: arrow, box, text and blur on bugs and comments", "L", [],
-      reqs="157,158", apis="308,310-313", scrs="65", decs="D-009, D-059",
+      reqs="157,158", apis="308,310-313", scrs="65", decs="D-009",
       mig="`v2_attachment_annotation` (Attachment kind, parent, visibility; Annotation shapes)",
       backend="`backend/app/modules/bugs` (attachment service: annotated copy, restricted original, comment attachments), image re encoding with a pinned library",
       frontend="`frontend/src/modules/bugs/annotation` (canvas editor with a labelled toolbar), upload and paste hooks on bug detail, comments",
@@ -113,7 +113,7 @@ ISSUES = [
       seed="baseline plus `reopen_events`; requirements and plans created by the seed CLI for the coverage and milestone widgets"),
 
     I(64, "10", "Written QA report: data snapshot, template narrative, verdict, list and create", "L", [57, 58, 60],
-      reqs="131,132,133,134", apis="256,257,258,261", scrs="51,52", decs="D-098, D-105, D-016, D-049",
+      reqs="131,132,133,134", apis="256,257,258,261", scrs="51,52", decs="D-098, D-105, D-016",
       mig="`v2_reports` (Report with working snapshot and narrative fields, ReportVersion)",
       backend="`backend/app/modules/qareports` (new: snapshot builder, section assembly, verdict rule from the quality rules of I-50, number validator interface)",
       frontend="`frontend/src/modules/qareports` (list SCR-51, New report dialog SCR-52), Create report buttons on release detail (SCR-17) and run execution (SCR-15)",
@@ -181,7 +181,7 @@ ISSUES = [
       risks=["The public page is the one place content leaves the tenant; review it against the injection and leak tests twice, and keep the page free of third party scripts."]),
 
     I(68, "10", "Scheduled weekly reports in app", "M", [65, 51],
-      reqs="141", apis="273-276", scrs="56", decs="D-103",
+      reqs="141", apis="273-276", scrs="56", decs="D-089",
       mig="`v2_report_schedules` (ReportSchedule; uses ScheduledJobRun from I-51)",
       backend="`backend/app/modules/qareports` (schedule CRUD, the weekly job, missed run catch up)",
       frontend="`frontend/src/modules/qareports/schedules` (SCR-56)",
@@ -195,7 +195,7 @@ ISSUES = [
       risks=["Time zones and daylight saving: test the two transition weeks."]),
 
     I(69, "10", "Guide centre and the required articles", "L", [],
-      reqs="159,160", scrs="66,67", decs="D-074, D-089",
+      reqs="159,160", scrs="66,67", decs="D-089",
       mig="None",
       backend="none (content files are rendered by the frontend; an owner and last reviewed date live in each file header)",
       frontend="`frontend/src/modules/guide` (list, search, reader with contents list and next article), content files under `frontend/content/guide/*.md` rendered safely (no raw HTML)",

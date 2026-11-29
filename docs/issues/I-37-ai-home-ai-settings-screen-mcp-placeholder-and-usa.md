@@ -65,7 +65,6 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 * Every new write is audited (REQ-216) with the events of `DOMAIN_MODEL.md` version 2 section 12; secrets never appear in responses, logs, audit events, errors or exports (canary tests where the endpoint obligations say `+canary`).
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: Estimated time saved must never read as a measured fact; the label "estimate" is part of the acceptance.
 
 ## Tests
 
@@ -104,7 +103,7 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 Build I-37 (AI home, AI settings screen, MCP placeholder and usage log columns). Issue file: docs/issues/I-37-ai-home-ai-settings-screen-mcp-placeholder-and-usa.md. Branch stage/8-design-and-ai.
 Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
 Decisions: D-018, D-076, D-087 (Grep docs/DECISIONS.md, read only that range).
-Closes: 84,96; API 243; screens 25,39.
+Closes: REQ-084, REQ-096; API-243; SCR-25, SCR-39.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Extra stop: Stage 8 review file `docs/reviews/STAGE_8_REVIEW.md` is written by the main session after this issue; the live smoke test on the free provider (Prompt 0 script) is run once on the final code.

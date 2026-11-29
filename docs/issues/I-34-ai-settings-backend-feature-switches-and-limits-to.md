@@ -64,16 +64,12 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 * Every new write is audited (REQ-216) with the events of `DOMAIN_MODEL.md` version 2 section 12; secrets never appear in responses, logs, audit events, errors or exports (canary tests where the endpoint obligations say `+canary`).
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: The limit counter must be atomic per org and day (AiDailyCounter) to avoid overshoot under parallel calls.
 
 ## Tests
 
 * pytest: the `T` set for every endpoint above, plus the extras named in the obligations column; unit tests for the rules in the scope.
 * Newman: edit `postman/build_collection.py`, run `python postman/build_collection.py`, run Newman on the seeded stack (reseed first); a request for each endpoint with happy, invalid, unauthorized, forbidden and cross tenant cases.
 * OpenAPI regenerated with `scripts/api-types`; the CI contract job is green.
-* Playwright: a flow script for the screens (`e2e/scripts/check-<area>-flow.mjs`) that signs in as the roles that may and may not use them, and is added to the CI flow jobs.
-* Layout: every screen, popup and state above is added to `e2e/scripts/check-app-layout.mjs` (nine widths, light and dark, default theme; popups opened by an explicit step with focus trap and Esc asserted).
-* axe: zero serious or critical findings on every new screen in `check-app-axe.mjs`; the accessibility tree check (`check-a11y-tree.mjs`) lists the new screens.
 * Each feature switch off returns 403 and the same call works when on; daily limit enforced and reset time shown; instructions cannot change tool permissions (injection cases).
 * Health: a retired model response sets the banner state; a later success clears it.
 * Local checks before every push: `scripts/gate.ps1` for the changed areas; CI is the judge (no full browser suites locally).
@@ -100,9 +96,9 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 
 ```text
 Build I-34 (AI settings backend: feature switches and limits, tone and language, instructions, data sent, health). Issue file: docs/issues/I-34-ai-settings-backend-feature-switches-and-limits-to.md. Branch stage/8-design-and-ai.
-Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
+Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates.
 Decisions: D-018, D-027, D-097, D-085, BL-047 (Grep docs/DECISIONS.md, read only that range).
-Closes: 82,93,94,95; API 245-249,254,255.
+Closes: REQ-082, REQ-093, REQ-094, REQ-095; API-245, API-246, API-247, API-248, API-249, API-254, API-255.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

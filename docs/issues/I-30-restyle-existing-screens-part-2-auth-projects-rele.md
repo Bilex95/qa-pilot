@@ -41,7 +41,6 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 * Every query is scoped by `org_id` on the server; an id from another org returns 404 (D-003). Every new endpoint has role checks and a cross tenant test.
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: The dashboard charts need v2 colours that keep 3:1 against the surface; check them in all three themes.
 
 ## Tests
 
@@ -77,7 +76,7 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 Build I-30 (Restyle existing screens, part 2: auth, projects, releases, dashboard, reports, members, settings, AI usage). Issue file: docs/issues/I-30-restyle-existing-screens-part-2-auth-projects-rele.md. Branch stage/8-design-and-ai.
 Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
 Decisions: D-044, D-067 (Grep docs/DECISIONS.md, read only that range).
-Closes: 73.
+Closes: REQ-073.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

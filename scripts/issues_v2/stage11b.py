@@ -49,7 +49,7 @@ ISSUES = [
       seed="`demo` (five personas with `DEMO_MODE` true)"),
 
     I(94, "11B", "Free hosting research note and recommendation (owner decision required)", "S", [],
-      reqs="203", decs="D-100, D-101",
+      reqs="203", decs="D-100",
       mig="None",
       backend="none", frontend="none",
       e2e="`docs/reviews/HOSTING_OPTIONS.md` (the research note), README hosting section draft",
@@ -64,7 +64,7 @@ ISSUES = [
       gate="STOP after the note: the main session asks the product owner to approve the hosting choice (D-100). No account is created in this issue."),
 
     I(95, "11B", "Deployment workflow, HTTPS, health checks and rollback", "L", [92, 93, 94],
-      reqs="204", also="217", decs="D-100, D-101, D-084",
+      reqs="204", also="217", decs="D-100",
       mig="None (API-001 health change only)",
       backend="API-001 adds `app` and `scheduler` fields, still public and cheap (503 `db_unavailable` stays); non root images (REQ-063)",
       frontend="none",

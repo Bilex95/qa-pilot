@@ -16,7 +16,7 @@ Acceptance criteria (copied from `docs/requirements/REQUIREMENTS_V2.md`, the sou
 
 * **REQ-085:** The suggestion schema gains `why` (at most 240 characters), `inputs_used` (record references or field names, never raw private text) and `confidence` (`low`, `medium`, `high`) validated by Pydantic; all five v1 features, chat answers, proposal cards and report drafts show them in one component; where the model gives none, the server derives `inputs_used` and sets `confidence` to `low`; confidence is shown with text, not colour alone.
 
-Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that line range): D-018, D-097, D-103
+Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that line range): D-018, D-097
 
 ## Scope and exclusions
 
@@ -43,7 +43,6 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 * Every query is scoped by `org_id` on the server; an id from another org returns 404 (D-003). Every new endpoint has role checks and a cross tenant test.
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: Models may put private text in `why`; cap length and strip record bodies in the derivation, add a corpus case.
 
 ## Tests
 
@@ -81,8 +80,8 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 ```text
 Build I-35 (Explainable AI: why, inputs used and confidence on every suggestion). Issue file: docs/issues/I-35-explainable-ai-why-inputs-used-and-confidence-on-e.md. Branch stage/8-design-and-ai.
 Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
-Decisions: D-018, D-097, D-103 (Grep docs/DECISIONS.md, read only that range).
-Closes: 85.
+Decisions: D-018, D-097 (Grep docs/DECISIONS.md, read only that range).
+Closes: REQ-085.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

@@ -49,15 +49,10 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 * Every query is scoped by `org_id` on the server; an id from another org returns 404 (D-003). Every new endpoint has role checks and a cross tenant test.
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: Losing the encryption secret makes stored keys unreadable; the docs and the restore test say so explicitly.
-* Risk: Changing the compose project name renames the volumes of an existing dev stack; the README gives the one line to keep the old name (`COMPOSE_PROJECT_NAME=qa-pilot`).
 
 ## Tests
 
 * pytest or unit tests for every rule in the scope (this issue has no new endpoint ids).
-* Playwright: a flow script for the screens (`e2e/scripts/check-<area>-flow.mjs`) that signs in as the roles that may and may not use them, and is added to the CI flow jobs.
-* Layout: every screen, popup and state above is added to `e2e/scripts/check-app-layout.mjs` (nine widths, light and dark, default theme; popups opened by an explicit step with focus trap and Esc asserted).
-* axe: zero serious or critical findings on every new screen in `check-app-axe.mjs`; the accessibility tree check (`check-a11y-tree.mjs`) lists the new screens.
 * Unit: round trip, wrong key fails, key id rotation, tampered ciphertext rejected, production start refused without the key.
 * Restore test: seed baseline, dump, restore into an empty database, row counts equal.
 * Local checks before every push: `scripts/gate.ps1` for the changed areas; CI is the judge (no full browser suites locally).
@@ -89,9 +84,9 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 
 ```text
 Build I-25 (Foundations: secret encryption, free services register, backup and restore). Issue file: docs/issues/I-25-foundations-secret-encryption-free-services-regist.md. Branch stage/8-design-and-ai.
-Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
+Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates.
 Decisions: D-095, D-100, D-086 (Grep docs/DECISIONS.md, read only that range).
-Closes: 208,215,217.
+Closes: REQ-208, REQ-215, REQ-217.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).

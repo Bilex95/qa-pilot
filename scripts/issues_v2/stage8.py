@@ -195,7 +195,7 @@ ISSUES = [
       risks=["The limit counter must be atomic per org and day (AiDailyCounter) to avoid overshoot under parallel calls."]),
 
     I(35, "8", "Explainable AI: why, inputs used and confidence on every suggestion", "M", [28, 31, 32],
-      reqs="85", decs="D-018, D-097, D-103",
+      reqs="85", decs="D-018, D-097",
       mig="`v2_ai_usage_confidence` (AiUsage.confidence only; why and inputs used are returned, not stored)",
       backend="`backend/app/modules/ai/schemas` (suggestion base schema), each v1 feature in `application`, `domain/rules.py` (derivation of `inputs_used` and default `low` confidence)",
       frontend="`frontend/src/modules/ai` (one `AiExplanation` component), the five v1 AI panels",

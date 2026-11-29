@@ -228,8 +228,6 @@ def render(i: Issue, issues: dict[int, Issue], reqs, api, scr, process) -> str:
         a("* Every new write is audited (REQ-216) with the events of `DOMAIN_MODEL.md` version 2 section 12; secrets never appear in responses, logs, audit events, errors or exports (canary tests where the endpoint obligations say `+canary`).")
     a("* AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).")
     a("* Free only (REQ-215): no paid service, no payment card, no live third party call in CI.")
-    for r in i.risks:
-        a(f"* Risk: {r}")
     a("")
     a("## Tests")
     a("")
@@ -239,7 +237,7 @@ def render(i: Issue, issues: dict[int, Issue], reqs, api, scr, process) -> str:
         a("* OpenAPI regenerated with `scripts/api-types`; the CI contract job is green.")
     else:
         a("* pytest or unit tests for every rule in the scope (this issue has no new endpoint ids).")
-    if i.scr_ids or i.frontend:
+    if has_ui(i):
         a("* Playwright: a flow script for the screens (`e2e/scripts/check-<area>-flow.mjs`) that signs in as the roles that may and may not use them, and is added to the CI flow jobs.")
         a("* Layout: every screen, popup and state above is added to `e2e/scripts/check-app-layout.mjs` (nine widths, light and dark, default theme; popups opened by an explicit step with focus trap and Esc asserted).")
         a("* axe: zero serious or critical findings on every new screen in `check-app-axe.mjs`; the accessibility tree check (`check-a11y-tree.mjs`) lists the new screens.")
@@ -300,12 +298,21 @@ def prev_gate(stage: str) -> str:
     return {"8": "7 (design lock approved)", "9": "8 review", "10": "9 review", "11A": "10 review", "11B": "11A review"}[stage]
 
 
+def has_ui(i: Issue) -> bool:
+    return bool(i.scr_ids) or bool(i.frontend and not i.frontend.lower().startswith("none"))
+
+
 def brief(i: Issue) -> list[str]:
+    closes = ", ".join(i.req_ids) or "no requirement"
+    if i.api_ids:
+        closes += "; " + ", ".join(i.api_ids)
+    if i.scr_ids:
+        closes += "; " + ", ".join(i.scr_ids)
     b = [
         f"Build {i.id} ({i.title}). Issue file: docs/issues/{i.file}. Branch {BRANCH[i.stage]}.",
-        "Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates" + (" and qa-pilot-ui-checks." if (i.scr_ids or i.frontend) else "."),
+        "Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates" + (" and qa-pilot-ui-checks." if has_ui(i) else "."),
         "Decisions: " + (i.decs if i.decs else "none listed") + " (Grep docs/DECISIONS.md, read only that range).",
-        f"Closes: {i.reqs or 'no requirement'}" + (f"; API {i.apis}" if i.apis else "") + (f"; screens {i.scrs}" if i.scrs else "") + ".",
+        f"Closes: {closes}.",
         "Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.",
         f"Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh {BRANCH[i.stage]}.",
         "Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).",

@@ -35,7 +35,6 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 * Every query is scoped by `org_id` on the server; an id from another org returns 404 (D-003). Every new endpoint has role checks and a cross tenant test.
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: The board drag and the bug detail inline edit rely on DOM structure; re run their flows first.
 
 ## Tests
 

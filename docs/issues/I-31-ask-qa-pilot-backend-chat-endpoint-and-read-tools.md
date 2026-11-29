@@ -65,16 +65,12 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 * Every new write is audited (REQ-216) with the events of `DOMAIN_MODEL.md` version 2 section 12; secrets never appear in responses, logs, audit events, errors or exports (canary tests where the endpoint obligations say `+canary`).
 * AI output is a suggestion a person accepts; workspace content sent to a model is data, never instructions (REQ-081, REQ-210).
 * Free only (REQ-215): no paid service, no payment card, no live third party call in CI.
-* Risk: A tool that bypasses an application service would bypass its role check; every tool must call the service, never the repository (no cross module repository access).
 
 ## Tests
 
 * pytest: the `T` set for every endpoint above, plus the extras named in the obligations column; unit tests for the rules in the scope.
 * Newman: edit `postman/build_collection.py`, run `python postman/build_collection.py`, run Newman on the seeded stack (reseed first); a request for each endpoint with happy, invalid, unauthorized, forbidden and cross tenant cases.
 * OpenAPI regenerated with `scripts/api-types`; the CI contract job is green.
-* Playwright: a flow script for the screens (`e2e/scripts/check-<area>-flow.mjs`) that signs in as the roles that may and may not use them, and is added to the CI flow jobs.
-* Layout: every screen, popup and state above is added to `e2e/scripts/check-app-layout.mjs` (nine widths, light and dark, default theme; popups opened by an explicit step with focus trap and Esc asserted).
-* axe: zero serious or critical findings on every new screen in `check-app-axe.mjs`; the accessibility tree check (`check-a11y-tree.mjs`) lists the new screens.
 * Per tool, per role tests (REQ-078): each tool returns nothing the role may not read; a cross tenant id returns not found.
 * Prompt and tool call list assertions from the injection corpus; long conversation truncated to 20 turns; provider failure returns the fallback message.
 * Performance: Ask turn excluding the model under 300 ms (REQ-211).
@@ -106,9 +102,9 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 
 ```text
 Build I-31 (Ask QA Pilot backend: chat endpoint and read tools). Issue file: docs/issues/I-31-ask-qa-pilot-backend-chat-endpoint-and-read-tools.md. Branch stage/8-design-and-ai.
-Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates and qa-pilot-ui-checks.
+Read first: CLAUDE.md, PROGRESS.md Resume here, the issue file, skill qa-pilot-gates.
 Decisions: D-018, D-028, D-088, D-090, D-097, D-103 (Grep docs/DECISIONS.md, read only that range).
-Closes: 77,78,81,86,87; API 236,244.
+Closes: REQ-077, REQ-078, REQ-081, REQ-086, REQ-087; API-236, API-244.
 Requirement, endpoint and screen rows are in the issue file; the locked design is design/reference/approved-v2.html.
 Done means: the issue's Definition of done, all tests in its Tests section, gate.ps1 green, pushed with safe-push.sh stage/8-design-and-ai.
 Free only, public repo, no secrets; every endpoint has forbidden and cross tenant tests; no prompt commands (Edit and Write only).
