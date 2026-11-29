@@ -1,0 +1,195 @@
+/* ==========================================================================
+   QA Pilot design tokens, version 2 (documented in design/V2_DESIGN_NOTES.md)
+   Every custom property of the prototype lives in this file.
+   Resolution order for the contrast check and for later extraction to
+   frontend globals.css:
+     :root  ->  :root[data-mode=M]  ->  :root[data-theme=T]  ->  :root[data-theme=T][data-mode=M]
+   Themes:  data-theme = indigo | teal | coral      (default indigo)
+   Mode:    data-mode  = light | dark               (the "system" choice resolves to one of these in JS)
+   Density: data-density = comfortable | compact    (default comfortable)
+   Motion:  data-motion = reduced                   (preview switch; prefers-reduced-motion does the same)
+   ========================================================================== */
+
+/* ---- Shared, mode independent: type, space, radii, layers, motion ---------- */
+:root {
+  --font-ui: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "Cascadia Mono", "SF Mono", Consolas, "Liberation Mono", monospace;
+  --fs-xs: 12px; --fs-sm: 13px; --fs-md: 14px; --fs-lg: 16px; --fs-xl: 20px; --fs-2xl: 26px; --fs-3xl: 34px; --fs-hero: 38px;
+  --lh-tight: 1.2; --lh-body: 1.5;
+  --fw-regular: 400; --fw-medium: 500; --fw-bold: 600; --fw-heavy: 700;
+  --tracking-display: -0.02em;
+
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 20px; --sp-6: 24px; --sp-8: 32px; --sp-10: 40px; --sp-12: 48px;
+
+  --r-sm: 6px; --r-md: 10px; --r-lg: 14px; --r-xl: 20px; --r-pill: 999px;
+
+  --z-base: 0; --z-sticky: 20; --z-drawer: 60; --z-scrim: 55; --z-menu: 70; --z-panel: 80; --z-modal: 90; --z-toast: 150; --z-tip: 200;
+
+  --dur-fast: 150ms; --dur: 200ms; --dur-slow: 250ms;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+
+  --sidebar-w: 248px; --header-h: 64px; --content-max: 1600px; --panel-w: 400px;
+
+  /* Density, comfortable (default) */
+  --target: 44px;          /* minimum interactive target height */
+  --control-h: 44px;       /* inputs, selects, buttons */
+  --row-py: 12px;          /* table cell vertical padding */
+  --card-pad: 20px;
+  --gap: 16px;
+  --stack-gap: 16px;
+  --nav-h: 44px;
+}
+:root[data-density="compact"] {
+  --target: 32px; --control-h: 32px; --row-py: 6px; --card-pad: 14px; --gap: 12px; --stack-gap: 12px; --nav-h: 32px;
+}
+/* Touch widths: 44 px in both densities (prototype rule, D-044 and D-035 carried forward) */
+@media (max-width: 1024px) {
+  :root[data-density="compact"] { --target: 44px; --control-h: 44px; --nav-h: 44px; --row-py: 10px; }
+}
+
+/* ---- Neutrals, light (shared by every theme) ------------------------------- */
+:root, :root[data-mode="light"] {
+  color-scheme: light;
+  /* Surface layering: page < card < raised < overlay; sunken sits below page */
+  --page: #F4F5F8; --card: #FFFFFF; --raised: #FFFFFF; --overlay: #FFFFFF; --sunken: #ECEEF3;
+  --border: #DCE0E8;            /* decorative 1 px rules */
+  --border-strong: #6F7A8C;     /* control borders, 3:1 against every surface and the disabled fill */
+  --text: #11141B; --text-2: #3B4453; --text-3: #566073;
+  --placeholder: #566073;
+  --disabled-fill: #E3E6EC; --disabled-text: #566073;
+  --scrim: rgba(17, 20, 27, 0.5);
+  --hover: #F0F2F6;             /* row and ghost hover tint */
+
+  /* Elevation: 1 card, 2 raised, 3 menus and panels, 4 modal, drag */
+  --shadow-1: 0 1px 2px rgba(17, 20, 27, 0.05), 0 1px 1px rgba(17, 20, 27, 0.03);
+  --shadow-2: 0 2px 6px rgba(17, 20, 27, 0.07), 0 1px 2px rgba(17, 20, 27, 0.05);
+  --shadow-3: 0 10px 28px rgba(17, 20, 27, 0.14), 0 2px 6px rgba(17, 20, 27, 0.08);
+  --shadow-4: 0 24px 56px rgba(17, 20, 27, 0.22), 0 4px 12px rgba(17, 20, 27, 0.10);
+  --shadow-drag: 0 14px 30px rgba(17, 20, 27, 0.24);
+
+  /* Navigation rail (dark in both modes) */
+  --nav-bg: #151A2B; --nav-text: #C6CDDB; --nav-text-muted: #9AA4B8; --nav-hover-bg: #1E2540; --nav-active-bg: #262F4E; --nav-border: #2A3250; --nav-on-active: #FFFFFF;
+
+  /* Feedback: text colour, wash background, solid for fills and dots */
+  --success: #166534; --success-wash: #DCFCE7; --success-solid: #16A34A;
+  --warning: #854D0E; --warning-wash: #FEF3C7; --warning-solid: #F59E0B;
+  --danger: #B91C1C;  --danger-wash: #FEE2E2;  --danger-solid: #DC2626; --on-danger: #FFFFFF;
+  --info: #1D4ED8;    --info-wash: #DBEAFE;    --info-solid: #3B82F6;
+
+  /* Severity: vivid scale. Text and wash for badges, solid for dots and bars. A text label always accompanies colour. */
+  --sev-critical: #B91C1C; --sev-critical-wash: #FEE2E2; --sev-critical-solid: #EF4444;
+  --sev-high: #B23A07;     --sev-high-wash: #FFEDD5;     --sev-high-solid: #F97316;
+  --sev-medium: #854D0E;   --sev-medium-wash: #FEF3C7;   --sev-medium-solid: #F59E0B;
+  --sev-low: #166534;      --sev-low-wash: #DCFCE7;      --sev-low-solid: #22C55E;
+
+  /* Bug status */
+  --st-new: #3B4453;               --st-new-wash: #E4E7EE;
+  --st-triaged: #5B21B6;           --st-triaged-wash: #EDE9FE;
+  --st-in_progress: #1D4ED8;       --st-in_progress-wash: #DBEAFE;
+  --st-fixed: #155E75;             --st-fixed-wash: #CFFAFE;
+  --st-ready_for_retest: #86198F;  --st-ready_for_retest-wash: #FAE8FF;
+  --st-verified: #166534;          --st-verified-wash: #DCFCE7;
+  --st-closed: #4B5563;            --st-closed-wash: #E5E7EB;
+  --st-reopened: #B23A07;          --st-reopened-wash: #FFEDD5;
+  --st-wont_fix: #566073;
+
+  /* Test results: solid fills carry white text, text variants sit on surfaces */
+  --res-pass: #15803D; --res-fail: #B91C1C; --res-blocked: #6D28D9; --res-skipped: #5B6577; --res-untested: #CBD1DB;
+  --res-pass-text: #166534; --res-fail-text: #B91C1C; --res-blocked-text: #6D28D9; --res-skipped-text: #5B6577;
+
+  /* Charts (3:1 against surfaces) */
+  --series-1: #C2410C; --series-2: #1D4ED8; --chart-grid: #E3E6EC;
+
+  /* AI surfaces only. These tokens may be used only in rules whose selector contains .ai (checked by the build). */
+  --ai-from: #7C3AED; --ai-to: #06B6D4;                       /* the brand AI gradient, decorative use */
+  --ai-from-strong: #6D28D9; --ai-to-strong: #0E7490;          /* gradient fills that carry white text or icons */
+  --ai-text-from: #6D28D9; --ai-text-to: #0E7490;              /* gradient text on light surfaces */
+  --ai-gradient: linear-gradient(135deg, var(--ai-from), var(--ai-to));
+  --ai-gradient-strong: linear-gradient(135deg, var(--ai-from-strong), var(--ai-to-strong));
+  --ai-wash: #F6F1FF; --ai-line: #7C3AED; --ai-ink: #4C1D95; --ai-ink-2: #5B3FA0;
+  --ai-glow: 0 0 0 3px rgba(124, 58, 237, 0.18), 0 6px 22px rgba(6, 182, 212, 0.22);
+}
+
+/* ---- Neutrals, dark ------------------------------------------------------- */
+:root[data-mode="dark"] {
+  color-scheme: dark;
+  --page: #0D1016; --card: #151922; --raised: #1B2029; --overlay: #222835; --sunken: #090B10;
+  --border: #2A3140; --border-strong: #7A869B;
+  --text: #ECEFF5; --text-2: #BEC6D4; --text-3: #98A3B6;
+  --placeholder: #98A3B6;
+  --disabled-fill: #1E232D; --disabled-text: #8D97AA;
+  --scrim: rgba(0, 0, 0, 0.62);
+  --hover: #1B212C;
+
+  --shadow-1: 0 1px 2px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.02);
+  --shadow-2: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --shadow-3: 0 12px 32px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  --shadow-4: 0 28px 64px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-drag: 0 16px 34px rgba(0, 0, 0, 0.7);
+
+  --nav-bg: #090B10; --nav-text: #B4BDCC; --nav-text-muted: #8D97AA; --nav-hover-bg: #141923; --nav-active-bg: #1C2332; --nav-border: #1E2430; --nav-on-active: #FFFFFF;
+
+  --success: #4ADE80; --success-wash: #0F2A1C; --success-solid: #22C55E;
+  --warning: #FBBF24; --warning-wash: #33260A; --warning-solid: #F59E0B;
+  --danger: #F87171;  --danger-wash: #3A1517;  --danger-solid: #DC2626; --on-danger: #FFFFFF;
+  --info: #60A5FA;    --info-wash: #11233F;    --info-solid: #3B82F6;
+
+  --sev-critical: #FCA5A5; --sev-critical-wash: #3F1518; --sev-critical-solid: #EF4444;
+  --sev-high: #FDBA74;     --sev-high-wash: #3B1B0A;     --sev-high-solid: #F97316;
+  --sev-medium: #FCD34D;   --sev-medium-wash: #38290A;   --sev-medium-solid: #F59E0B;
+  --sev-low: #86EFAC;      --sev-low-wash: #0F2A1B;      --sev-low-solid: #22C55E;
+
+  --st-new: #CBD2DF;               --st-new-wash: #262C3A;
+  --st-triaged: #C4B5FD;           --st-triaged-wash: #2A2150;
+  --st-in_progress: #93C5FD;       --st-in_progress-wash: #13264A;
+  --st-fixed: #67E8F9;             --st-fixed-wash: #0C2F38;
+  --st-ready_for_retest: #F0ABFC;  --st-ready_for_retest-wash: #3A1742;
+  --st-verified: #86EFAC;          --st-verified-wash: #0F2A1B;
+  --st-closed: #B4BCC9;            --st-closed-wash: #262B36;
+  --st-reopened: #FDBA74;          --st-reopened-wash: #3B1B0A;
+  --st-wont_fix: #98A3B6;
+
+  --res-pass: #15803D; --res-fail: #B91C1C; --res-blocked: #6D28D9; --res-skipped: #5B6577; --res-untested: #3A4252;
+  --res-pass-text: #4ADE80; --res-fail-text: #F87171; --res-blocked-text: #C4B5FD; --res-skipped-text: #A3ACBB;
+
+  --series-1: #FB923C; --series-2: #60A5FA; --chart-grid: #232A38;
+
+  --ai-text-from: #C4B5FD; --ai-text-to: #67E8F9;
+  --ai-wash: #1E1840; --ai-line: #A78BFA; --ai-ink: #DDD6FE; --ai-ink-2: #C4B5FD;
+  --ai-glow: 0 0 0 3px rgba(167, 139, 250, 0.25), 0 6px 26px rgba(6, 182, 212, 0.28);
+}
+
+/* ---- Brand themes ---------------------------------------------------------
+   Per theme and mode: brand, hover, pressed, text on brand, tinted wash and its text,
+   link, focus ring and the brighter variant used on the dark navigation rail. */
+
+/* indigo (default) */
+:root, :root[data-theme="indigo"], :root[data-theme="indigo"][data-mode="light"] {
+  --brand: #4F46E5; --brand-hover: #4338CA; --brand-pressed: #3730A3; --on-brand: #FFFFFF;
+  --brand-wash: #EEF0FF; --brand-wash-text: #3730A3; --link: #4338CA; --focus: #4F46E5; --brand-nav: #A5B4FC;
+}
+:root[data-theme="indigo"][data-mode="dark"] {
+  --brand: #818CF8; --brand-hover: #A5B4FC; --brand-pressed: #6D75EA; --on-brand: #0D1016;
+  --brand-wash: #1E2147; --brand-wash-text: #C7D2FE; --link: #A5B4FC; --focus: #A5B4FC; --brand-nav: #A5B4FC;
+}
+
+/* deep teal */
+:root[data-theme="teal"], :root[data-theme="teal"][data-mode="light"] {
+  --brand: #0F766E; --brand-hover: #0D5F59; --brand-pressed: #0A4D48; --on-brand: #FFFFFF;
+  --brand-wash: #E0F4F1; --brand-wash-text: #0B5C56; --link: #0B6B64; --focus: #0F766E; --brand-nav: #5EEAD4;
+}
+:root[data-theme="teal"][data-mode="dark"] {
+  --brand: #2DD4BF; --brand-hover: #5EEAD4; --brand-pressed: #14B8A6; --on-brand: #06201D;
+  --brand-wash: #0F2E2C; --brand-wash-text: #99F6E4; --link: #5EEAD4; --focus: #5EEAD4; --brand-nav: #5EEAD4;
+}
+
+/* warm coral */
+:root[data-theme="coral"], :root[data-theme="coral"][data-mode="light"] {
+  --brand: #C2391B; --brand-hover: #A82F15; --brand-pressed: #8F2611; --on-brand: #FFFFFF;
+  --brand-wash: #FDEDE8; --brand-wash-text: #8F2611; --link: #A82F15; --focus: #C2391B; --brand-nav: #FDA58F;
+}
+:root[data-theme="coral"][data-mode="dark"] {
+  --brand: #FF8A6B; --brand-hover: #FFA58C; --brand-pressed: #F57352; --on-brand: #2A0F08;
+  --brand-wash: #3A1A12; --brand-wash-text: #FFC3B2; --link: #FFA58C; --focus: #FFA58C; --brand-nav: #FFA58C;
+}
