@@ -53,6 +53,9 @@
     { "id": "control-border", "label": "Input, select and button borders against each surface and the disabled fill (non text)", "fg": ["--border-strong"], "bg": ["--page", "--card", "--raised", "--overlay", "--sunken", "--disabled-fill"], "min": 3 },
     { "id": "icon-only", "label": "Icon only controls (secondary text colour) on each surface (non text)", "fg": ["--text-2"], "bg": ["--page", "--card", "--raised", "--overlay", "--sunken"], "min": 3 },
     { "id": "brand-ui", "label": "Brand coloured UI (checked box, switch on, progress, chart bars) on surfaces (non text)", "fg": ["--brand"], "bg": ["--page", "--card", "--raised", "--sunken"], "min": 3 },
-    { "id": "chart-series", "label": "Chart series lines against cards (non text)", "fg": ["--series-1", "--series-2"], "bg": ["--card", "--sunken"], "min": 3 }
+    { "id": "chart-series", "label": "Chart series lines against cards (non text)", "fg": ["--series-1", "--series-2"], "bg": ["--card", "--sunken"], "min": 3 },
+    { "id": "set-tile-selected", "label": "Settings choice tile: secondary text and the red over limit meter fill on the selected tile wash and the meter track", "fg": ["--text-2"], "bg": ["--brand-wash"], "min": 4.5 },
+    { "id": "set-meter-over", "label": "Settings meter over the suggested limit: danger fill on the track (non text)", "fg": ["--danger"], "bg": ["--sunken", "--card"], "min": 3 },
+    { "id": "set-success-on-card", "label": "Settings saved, import ready and yes marks: success text on the save bar wash and cards", "fg": ["--success"], "bg": ["--success-wash", "--card", "--sunken"], "min": 4.5 }
   ]
 }
