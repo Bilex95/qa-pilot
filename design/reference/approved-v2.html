@@ -1183,13 +1183,13 @@ p a, .hint a, .err a, .banner a { min-height: 0; }
 .q-live { background: var(--sunken); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); position: sticky; top: var(--sp-4); }
 .q-live input[type="range"] { width: 100%; min-height: var(--target); accent-color: var(--brand); }
 .q-card { background: var(--card); border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); }
-.q-card.ready { border-left-color: var(--success-solid); }
-.q-card.at_risk { border-left-color: var(--warning-solid); }
-.q-card.blocked { border-left-color: var(--danger-solid); }
+.q-card.ready { border-left-color: var(--success); }
+.q-card.at_risk { border-left-color: var(--warning); }
+.q-card.blocked { border-left-color: var(--danger); }
 .q-sample { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
 .q-why { margin-top: var(--sp-2); }
-.q-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); }
-.q-strip li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); padding: var(--sp-2); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.q-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 1fr; gap: var(--sp-2); }
+.q-strip li { display: flex; flex-direction: row; justify-content: space-between; align-items: center; gap: var(--sp-2); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
 .q-strip li[aria-current="true"] { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
 .q-day { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-2); }
 .q-strip .badge { height: auto; min-height: 24px; white-space: normal; padding: 2px 8px; }
@@ -1350,7 +1350,6 @@ a.nt-title:hover { color: var(--link); text-decoration: underline; }
   .wf-flow-row { grid-template-columns: 1fr; }
   .wf-flow-arrow { display: none; }
   .int-grid, .pr-grid, .pf-two { grid-template-columns: 1fr; }
-  .q-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .pr-top, .pr-foot { padding-left: var(--sp-4); padding-right: var(--sp-4); }
   .pr-main { padding: var(--sp-5) var(--sp-4); }
   .pr-cmp thead { display: none; }
@@ -4334,7 +4333,7 @@ function bellHtml(st, inline) {
   return head + body + foot;
 }
 registerActions((el, e) => ({
-  'notif-menu': () => { const m = openMenu(el, bellHtml('default', false), 'dialog', 'Notifications'); m.classList.add('nt-pop'); },
+  'notif-menu': () => { const m = openMenu(el, bellHtml('default', false), 'dialog', 'Notifications'); m.classList.add('nt-pop'); const r = el.getBoundingClientRect(); m.style.left = `${Math.max(8, Math.min(r.right - m.offsetWidth + window.scrollX, window.innerWidth - m.offsetWidth - 8))}px`; },
   'nt-close': () => { closeMenus(); const b = document.querySelector('[data-action="notif-menu"]'); if (b) b.focus(); },
   'nt-retry': () => toast('Notifications reloaded'),
   'nt-read-all': () => {

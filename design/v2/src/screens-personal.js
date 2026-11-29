@@ -112,7 +112,7 @@ function bellHtml(st, inline) {
   return head + body + foot;
 }
 registerActions((el, e) => ({
-  'notif-menu': () => { const m = openMenu(el, bellHtml('default', false), 'dialog', 'Notifications'); m.classList.add('nt-pop'); },
+  'notif-menu': () => { const m = openMenu(el, bellHtml('default', false), 'dialog', 'Notifications'); m.classList.add('nt-pop'); const r = el.getBoundingClientRect(); m.style.left = `${Math.max(8, Math.min(r.right - m.offsetWidth + window.scrollX, window.innerWidth - m.offsetWidth - 8))}px`; },
   'nt-close': () => { closeMenus(); const b = document.querySelector('[data-action="notif-menu"]'); if (b) b.focus(); },
   'nt-retry': () => toast('Notifications reloaded'),
   'nt-read-all': () => {

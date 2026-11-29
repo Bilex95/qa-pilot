@@ -7,12 +7,12 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 
 | Theme | Mode | Pairs passed | Tightest pair (margin above its minimum) |
 | --- | --- | --- | --- |
-| indigo | light | 175 of 175 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| indigo | dark | 175 of 175 | on-danger --on-danger on --danger-solid 4.83 |
-| teal | light | 175 of 175 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| teal | dark | 175 of 175 | on-danger --on-danger on --danger-solid 4.83 |
-| coral | light | 175 of 175 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| coral | dark | 175 of 175 | on-danger --on-danger on --danger-solid 4.83 |
+| indigo | light | 182 of 182 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| indigo | dark | 182 of 182 | on-danger --on-danger on --danger-solid 4.83 |
+| teal | light | 182 of 182 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| teal | dark | 182 of 182 | on-danger --on-danger on --danger-solid 4.83 |
+| coral | light | 182 of 182 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| coral | dark | 182 of 182 | on-danger --on-danger on --danger-solid 4.83 |
 
 ### indigo light
 
@@ -193,6 +193,13 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | set-success-on-card | `--success` #166534 | `--success-wash` #DCFCE7 | 6.49 | 4.5 | pass |
 | set-success-on-card | `--success` #166534 | `--card` #FFFFFF | 7.13 | 4.5 | pass |
 | set-success-on-card | `--success` #166534 | `--sunken` #ECEEF3 | 6.14 | 4.5 | pass |
+| wk-state-edge | `--success` #166534 | `--card` #FFFFFF | 7.13 | 3 | pass |
+| wk-state-edge | `--warning` #854D0E | `--card` #FFFFFF | 6.85 | 3 | pass |
+| wk-state-edge | `--danger` #B91C1C | `--card` #FFFFFF | 6.47 | 3 | pass |
+| wk-flag-on-wash | `--danger` #B91C1C | `--danger-wash` #FEE2E2 | 5.30 | 4.5 | pass |
+| wk-flag-on-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 4.5 | pass |
 
 ### indigo dark
 
@@ -373,6 +380,13 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | set-success-on-card | `--success` #4ADE80 | `--success-wash` #0F2A1C | 8.81 | 4.5 | pass |
 | set-success-on-card | `--success` #4ADE80 | `--card` #151922 | 10.09 | 4.5 | pass |
 | set-success-on-card | `--success` #4ADE80 | `--sunken` #090B10 | 11.29 | 4.5 | pass |
+| wk-state-edge | `--success` #4ADE80 | `--card` #151922 | 10.09 | 3 | pass |
+| wk-state-edge | `--warning` #FBBF24 | `--card` #151922 | 10.54 | 3 | pass |
+| wk-state-edge | `--danger` #F87171 | `--card` #151922 | 6.36 | 3 | pass |
+| wk-flag-on-wash | `--danger` #F87171 | `--danger-wash` #3A1517 | 5.84 | 4.5 | pass |
+| wk-flag-on-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 4.5 | pass |
 
 ### teal light
 
@@ -553,6 +567,13 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | set-success-on-card | `--success` #166534 | `--success-wash` #DCFCE7 | 6.49 | 4.5 | pass |
 | set-success-on-card | `--success` #166534 | `--card` #FFFFFF | 7.13 | 4.5 | pass |
 | set-success-on-card | `--success` #166534 | `--sunken` #ECEEF3 | 6.14 | 4.5 | pass |
+| wk-state-edge | `--success` #166534 | `--card` #FFFFFF | 7.13 | 3 | pass |
+| wk-state-edge | `--warning` #854D0E | `--card` #FFFFFF | 6.85 | 3 | pass |
+| wk-state-edge | `--danger` #B91C1C | `--card` #FFFFFF | 6.47 | 3 | pass |
+| wk-flag-on-wash | `--danger` #B91C1C | `--danger-wash` #FEE2E2 | 5.30 | 4.5 | pass |
+| wk-flag-on-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 4.5 | pass |
 
 ### teal dark
 
@@ -733,6 +754,13 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | set-success-on-card | `--success` #4ADE80 | `--success-wash` #0F2A1C | 8.81 | 4.5 | pass |
 | set-success-on-card | `--success` #4ADE80 | `--card` #151922 | 10.09 | 4.5 | pass |
 | set-success-on-card | `--success` #4ADE80 | `--sunken` #090B10 | 11.29 | 4.5 | pass |
+| wk-state-edge | `--success` #4ADE80 | `--card` #151922 | 10.09 | 3 | pass |
+| wk-state-edge | `--warning` #FBBF24 | `--card` #151922 | 10.54 | 3 | pass |
+| wk-state-edge | `--danger` #F87171 | `--card` #151922 | 6.36 | 3 | pass |
+| wk-flag-on-wash | `--danger` #F87171 | `--danger-wash` #3A1517 | 5.84 | 4.5 | pass |
+| wk-flag-on-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 4.5 | pass |
 
 ### coral light
 
@@ -913,6 +941,13 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | set-success-on-card | `--success` #166534 | `--success-wash` #DCFCE7 | 6.49 | 4.5 | pass |
 | set-success-on-card | `--success` #166534 | `--card` #FFFFFF | 7.13 | 4.5 | pass |
 | set-success-on-card | `--success` #166534 | `--sunken` #ECEEF3 | 6.14 | 4.5 | pass |
+| wk-state-edge | `--success` #166534 | `--card` #FFFFFF | 7.13 | 3 | pass |
+| wk-state-edge | `--warning` #854D0E | `--card` #FFFFFF | 6.85 | 3 | pass |
+| wk-state-edge | `--danger` #B91C1C | `--card` #FFFFFF | 6.47 | 3 | pass |
+| wk-flag-on-wash | `--danger` #B91C1C | `--danger-wash` #FEE2E2 | 5.30 | 4.5 | pass |
+| wk-flag-on-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 4.5 | pass |
 
 ### coral dark
 
@@ -1093,3 +1128,10 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | set-success-on-card | `--success` #4ADE80 | `--success-wash` #0F2A1C | 8.81 | 4.5 | pass |
 | set-success-on-card | `--success` #4ADE80 | `--card` #151922 | 10.09 | 4.5 | pass |
 | set-success-on-card | `--success` #4ADE80 | `--sunken` #090B10 | 11.29 | 4.5 | pass |
+| wk-state-edge | `--success` #4ADE80 | `--card` #151922 | 10.09 | 3 | pass |
+| wk-state-edge | `--warning` #FBBF24 | `--card` #151922 | 10.54 | 3 | pass |
+| wk-state-edge | `--danger` #F87171 | `--card` #151922 | 6.36 | 3 | pass |
+| wk-flag-on-wash | `--danger` #F87171 | `--danger-wash` #3A1517 | 5.84 | 4.5 | pass |
+| wk-flag-on-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 4.5 | pass |
+| wk-dashed-chip | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 4.5 | pass |

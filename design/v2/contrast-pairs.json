@@ -56,6 +56,9 @@
     { "id": "chart-series", "label": "Chart series lines against cards (non text)", "fg": ["--series-1", "--series-2"], "bg": ["--card", "--sunken"], "min": 3 },
     { "id": "set-tile-selected", "label": "Settings choice tile: secondary text and the red over limit meter fill on the selected tile wash and the meter track", "fg": ["--text-2"], "bg": ["--brand-wash"], "min": 4.5 },
     { "id": "set-meter-over", "label": "Settings meter over the suggested limit: danger fill on the track (non text)", "fg": ["--danger"], "bg": ["--sunken", "--card"], "min": 3 },
-    { "id": "set-success-on-card", "label": "Settings saved, import ready and yes marks: success text on the save bar wash and cards", "fg": ["--success"], "bg": ["--success-wash", "--card", "--sunken"], "min": 4.5 }
+    { "id": "set-success-on-card", "label": "Settings saved, import ready and yes marks: success text on the save bar wash and cards", "fg": ["--success"], "bg": ["--success-wash", "--card", "--sunken"], "min": 4.5 },
+    { "id": "wk-state-edge", "label": "Release readiness sample card edge (ready, at risk, blocked) against the card (non text)", "fg": ["--success", "--warning", "--danger"], "bg": ["--card"], "min": 3 },
+    { "id": "wk-flag-on-wash", "label": "Workflow problem flag: danger text and primary text on the flagged matrix row", "fg": ["--danger", "--text"], "bg": ["--danger-wash"], "min": 4.5 },
+    { "id": "wk-dashed-chip", "label": "Switched off visibility chip: muted text on the card and the sunken surface", "fg": ["--text-3"], "bg": ["--card", "--sunken"], "min": 4.5 }
   ]
 }

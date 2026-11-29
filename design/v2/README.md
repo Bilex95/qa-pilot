@@ -29,6 +29,7 @@ The version 2 prototype is ONE self contained file, `design/reference/approved-v
 | `src/app.js` | preferences, router, shell, AI panel, preview menu, boot (boots on DOMContentLoaded) |
 | `src/data-ai.js`, `components-ai.css`, `screens-ai.js` | part 2: the AI surfaces |
 | `src/data-settings.js`, `components-settings.css`, `screens-settings.js`, `screens-members.js` | part 3a: the settings shell, General, Data, Email, import wizard, Audit log, Plan, Members, Roles, Security, two factor setup and sign in step |
+| `src/data-work.js`, `components-work.css`, `screens-work.js`, `screens-connect.js`, `screens-personal.js`, `screens-pricing.js` | part 3b: Workflow, Fields and templates, SLAs and quality rules, Integrations (and stubs for the detail screens), API keys, Profile, notifications and appearance, the shortcuts dialog, the notification bell popover and inbox, Pricing, the waitlist dialog, Permission denied |
 | `scr-map.json` | every SCR id mapped to a registered screen and its states, or to the part that will build it |
 | `contrast-pairs.json` | the foreground and background pairs the contrast check measures |
 | `fonts/` | Inter variable woff2 (latin) and its licence |
