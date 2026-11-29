@@ -67,6 +67,10 @@ const SET_MEMBER_META = {
   u1: ['active', true, 'Active now'], u2: ['active', true, '12 minutes ago'], u3: ['active', true, '1 hour ago'], u4: ['active', false, 'Yesterday'], u5: ['active', false, '3 days ago'],
   u6: ['active', true, '2 hours ago'], u7: ['active', false, '4 days ago'], u8: ['active', true, 'Yesterday'], u9: ['deactivated', false, '6 weeks ago'], u10: ['active', true, 'Today, 08:40'],
 };
+/* Arjun Mehta became an Org Admin (audit event ev5), so ownership can be transferred to him. v1 screens keep the old role value. */
+const SET_ROLE_OVERRIDE = { u10: 'org_admin' };
+const setRoleKey = u => SET_ROLE_OVERRIDE[u.id] || u.role;
+const setCustomOf = u => SET_ROLES.find(r => r.members.includes(u.id));
 const SET_PENDING = [
   ['tomas.silva@lumenfreight.test', 'QA Engineer', 'Expires 23 Nov 2026', false], ['nadia.haddad@lumenfreight.test', 'Developer', 'Expires 19 Nov 2026', false],
   ['guest@partner-studio.test', 'Viewer', 'Expires 21 Nov 2026', true],
@@ -85,7 +89,7 @@ const PERM_AREAS = [
 const PERM_ROLE_LETTERS = [['A', 'org_admin'], ['L', 'qa_lead'], ['E', 'qa_engineer'], ['D', 'developer'], ['V', 'viewer']];
 /* Custom roles. keys is a list of permission keys. members is the list of user ids using the role. */
 const SET_ROLES = [
-  { id: 'cr1', name: 'Release manager', desc: 'Runs releases and reports without any admin access.', from: 'QA Lead', members: ['u10'], keys: ['bug.create', 'bug.edit', 'bug.sevpri', 'bug.assign', 'comment.create', 'attachment.upload', 'test.manage', 'release.manage', 'report.approve', 'report.share', 'ai.ask', 'ai.ask_read', 'ai.usage', 'member.list', 'mcp.use'] },
+  { id: 'cr1', name: 'Release manager', desc: 'Runs releases and reports without any admin access.', from: 'QA Lead', members: ['u7'], keys: ['bug.create', 'bug.edit', 'bug.sevpri', 'bug.assign', 'comment.create', 'attachment.upload', 'test.manage', 'release.manage', 'report.approve', 'report.share', 'ai.ask', 'ai.ask_read', 'ai.usage', 'member.list', 'mcp.use'] },
   { id: 'cr2', name: 'Support triager', desc: 'Reads and triages customer reported bugs.', from: 'QA Engineer', members: [], keys: ['bug.create', 'bug.edit', 'bug.sevpri', 'comment.create', 'ai.ask_read'] },
   { id: 'cr3', name: 'Auditor', desc: 'Reads the audit log and the members list. Changes nothing.', from: 'Viewer', members: ['u9'], keys: ['comment.create', 'ai.ask_read', 'member.list', 'audit.read', 'settings.plan.read'] },
 ];
@@ -109,7 +113,7 @@ const SET_AUDIT = [
   ['ev2', '1 hour ago', 'u1', 'invitation.created', 'nadia.haddad@lumenfreight.test', 'ui', false, '203.0.113.x', {}, { role: 'Developer', expires: '19 Nov 2026' }],
   ['ev3', '3 hours ago', 'u2', 'bug.updated', 'WEB-142', 'ai', true, '203.0.113.x', { severity: 'High' }, { severity: 'Critical' }],
   ['ev4', '5 hours ago', 'u3', 'bug.commented', 'API-88', 'mcp', true, '198.51.100.x', {}, { comment: 'Added reproduction steps' }],
-  ['ev5', '1 day ago', 'u1', 'member.role_changed', 'Arjun Mehta', 'ui', false, '203.0.113.x', { role: 'QA Engineer' }, { role: 'QA Lead' }],
+  ['ev5', '1 day ago', 'u1', 'member.role_changed', 'Arjun Mehta', 'ui', false, '203.0.113.x', { role: 'QA Lead' }, { role: 'Org Admin' }],
   ['ev6', '1 day ago', 'u4', 'bug.updated', 'API-87', 'api_key', false, '198.51.100.x', { assignee: 'None' }, { assignee: 'Diego Alvarez' }],
   ['ev7', '2 days ago', 'u1', 'ai.limit_changed', 'AI settings', 'ui', false, '203.0.113.x', { daily_limit: 300 }, { daily_limit: 500 }],
   ['ev8', '2 days ago', 'u1', 'member.deactivated', 'Sofia Rossi', 'ui', false, '203.0.113.x', { status: 'Active' }, { status: 'Deactivated' }],

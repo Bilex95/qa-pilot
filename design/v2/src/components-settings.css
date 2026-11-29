@@ -98,6 +98,12 @@
 .perm-t td.ck .yes { color: var(--success); font-weight: var(--fw-bold); }
 .perm-t td.ck .no { color: var(--text-3); }
 .perm-t tr.locked td { background: var(--sunken); }
+.perm-t td.ck .checkbox { min-width: var(--target); justify-content: center; }
+.perm-t td.pk { min-width: 220px; }
+.t tr.set-off td, .t tr.set-off td .muted { color: var(--text-3); }
+.set-owner { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--brand-wash-text); background: var(--brand-wash); border-radius: var(--r-pill); padding: 2px 8px; margin-left: var(--sp-2); }
+.set-gate { position: fixed; inset: 0; z-index: var(--z-modal); background: var(--page); overflow-y: auto; padding: var(--sp-8) var(--sp-4); }
+.set-gate-in { max-width: 680px; margin: 0 auto; display: flex; flex-direction: column; gap: var(--sp-4); }
 .perm-key { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
 .perm-why { display: flex; gap: var(--sp-1); color: var(--text-2); font-size: var(--fs-xs); align-items: flex-start; }
 .perm-why svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }

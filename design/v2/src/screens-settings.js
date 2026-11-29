@@ -346,4 +346,4 @@ document.addEventListener('keydown', e => {
   if (e.key !== 'Escape') return;
   if (document.querySelector('.set-drawer')) go(o('/settings/audit'));
   else if (document.querySelector('.modal-back[data-action="set-close"]')) setState('default');
-});
+}, true); /* capture phase: runs before the core Escape handler removes the dialog */

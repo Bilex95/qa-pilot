@@ -2,5 +2,5 @@
   "output": "design/reference/approved-v2.html",
   "font": "fonts/inter-latin-wght-normal.woff2",
   "css": ["tokens.css", "base.css", "components.css", "components-ai.css", "components-settings.css"],
-  "js": ["registry.js", "icons.js", "data.js", "components.js", "data-ai.js", "data-settings.js", "screens-core.js", "screens-stubs.js", "screens-ai.js", "screens-settings.js", "actions-core.js", "app.js"]
+  "js": ["registry.js", "icons.js", "data.js", "components.js", "data-ai.js", "data-settings.js", "screens-core.js", "screens-stubs.js", "screens-ai.js", "screens-settings.js", "screens-members.js", "actions-core.js", "app.js"]
 }
