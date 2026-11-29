@@ -1106,6 +1106,269 @@ p a, .hint a, .err a, .banner a { min-height: 0; }
   .set-save .row { width: 100%; }
   .set-save .row .btn { flex: 1; }
 }
+
+/* ===== components-work.css ===== */
+/* ==========================================================================
+   Part 3b: Work, Connections, Personal, notifications and pricing.
+   Class prefixes: wk- wf- fl- tpl- q- int- key- nt- pf- kb pr- dn- wl-. Tokens only. No --ai-* token is used here.
+   ========================================================================== */
+
+/* ---- Shared ------------------------------------------------------------------------------------------------------- */
+.panel-intro { padding: var(--sp-3) var(--card-pad) 0; color: var(--text-2); max-width: 78ch; }
+.wk-tight { gap: 2px; flex-wrap: nowrap; }
+.wk-role { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--fs-xs); font-weight: var(--fw-bold); background: var(--sunken); color: var(--text-2); border: 1px solid var(--border-strong); margin-right: var(--sp-1); white-space: nowrap; }
+.wk-role svg { width: 12px; height: 12px; }
+.wk-flag { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--danger); }
+.wk-flag svg { width: 14px; height: 14px; }
+.wk-pass { display: flex; align-items: center; gap: 4px; color: var(--success); margin-top: 4px; }
+.wk-pass svg { width: 14px; height: 14px; }
+.wk-problems ul { margin: var(--sp-1) 0 0; padding-left: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-1); }
+.wk-default { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
+.wk-default .grow { flex: 1; min-width: 240px; }
+.wk-default p { margin: var(--sp-1) 0 0; }
+.wk-ol { margin: var(--sp-2) 0 0; }
+.wk-sw { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.wk-sw-text { padding-top: 10px; }
+.wk-sw-text label { font-weight: var(--fw-bold); }
+.wk-sw-text p { margin: 2px 0 0; color: var(--text-3); font-size: var(--fs-sm); }
+.badge.tone-blue { background: var(--info-wash); color: var(--info); }
+.t td.num { font-variant-numeric: tabular-nums; }
+.t td .title-sub { display: block; }
+.t .title-cell .small { display: block; }
+.t tr.wk-badrow th, .t tr.wk-badrow td { background: var(--danger-wash); }
+
+/* ---- Workflow ---------------------------------------------------------------------------------------------------- */
+.wf-matrix th, .wf-matrix td { text-align: center; padding: 2px; height: auto; }
+.wf-matrix thead th { vertical-align: bottom; padding: var(--sp-2) 2px; min-width: var(--target); }
+.wf-matrix tbody th { text-align: left; white-space: nowrap; padding: 4px 12px; text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); background: var(--card); color: var(--text); border-bottom: 1px solid var(--border); }
+.wf-matrix tbody th > div { margin-top: 2px; }
+.wf-vert { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; display: inline-block; text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); color: var(--text); }
+.wf-cell { display: grid; place-items: center; min-width: var(--target); min-height: var(--target); cursor: pointer; }
+.wf-cell input { width: 18px; height: 18px; accent-color: var(--brand); margin: 0; }
+.wf-same { color: var(--text-3); background: var(--sunken); }
+.wf-same svg { width: 14px; height: 14px; vertical-align: middle; }
+.wf-mob { display: none; }
+.wf-mob-d { border-bottom: 1px solid var(--border); }
+.wf-mob-d summary { display: flex; align-items: center; gap: var(--sp-3); min-height: var(--target); cursor: pointer; flex-wrap: wrap; }
+.wf-mob-f { border: 0; margin: 0; padding: 0 0 var(--sp-3) var(--sp-2); display: grid; grid-template-columns: 1fr; }
+.wf-flow-wrap { display: flex; flex-direction: column; gap: var(--sp-4); }
+.wf-flow-cat h3 { font-size: var(--fs-sm); color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; margin: 0 0 var(--sp-2); }
+.wf-flow { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.wf-flow-row { display: grid; grid-template-columns: 190px 20px minmax(0, 1fr); gap: var(--sp-2); align-items: center; padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--sunken); }
+.wf-flow-arrow svg { width: 16px; height: 16px; color: var(--text-3); }
+.wf-flow-to { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+
+/* ---- Fields, templates, scales ------------------------------------------------------------------------------------ */
+.fl-tabsel { display: none; margin-bottom: var(--sp-4); }
+.fl-opts, .fl-entity, .fl-vis, .key-presets, .tpl-steps { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.fl-opts legend, .fl-entity legend, .fl-vis legend, .key-presets legend, .tpl-steps legend, fieldset legend { font-weight: var(--fw-bold); font-size: var(--fs-sm); padding: 0; margin-bottom: var(--sp-1); }
+.fl-opt { flex-wrap: nowrap; gap: var(--sp-1); }
+.fl-opt .input { flex: 1; min-width: 0; }
+.fl-opt.invalid .input { border-color: var(--danger); box-shadow: 0 0 0 1px var(--danger); }
+.tpl-steps .row { flex-wrap: nowrap; gap: var(--sp-1); }
+.tpl-steps .input { flex: 1; min-width: 0; }
+.tpl-grid { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: var(--sp-5); align-items: start; }
+.tpl-prev { background: var(--sunken); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
+.tpl-prev h3 { font-size: var(--fs-md); margin: 0; }
+.tpl-prev-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-1); }
+.tpl-prev-title { font-weight: var(--fw-bold); }
+.tpl-prev pre { margin: 0; white-space: pre-wrap; font: inherit; }
+.tpl-prev ol { margin: 0; padding-left: var(--sp-5); }
+
+/* ---- SLAs and quality ------------------------------------------------------------------------------------------- */
+.q-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+.q-grid h3 { font-size: var(--fs-md); margin: var(--sp-2) 0 0; }
+.q-unit { display: flex; align-items: center; gap: var(--sp-2); }
+.q-unit .input { max-width: 120px; }
+.q-live { background: var(--sunken); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); position: sticky; top: var(--sp-4); }
+.q-live input[type="range"] { width: 100%; min-height: var(--target); accent-color: var(--brand); }
+.q-card { background: var(--card); border: 1px solid var(--border); border-left-width: 4px; border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); }
+.q-card.ready { border-left-color: var(--success-solid); }
+.q-card.at_risk { border-left-color: var(--warning-solid); }
+.q-card.blocked { border-left-color: var(--danger-solid); }
+.q-sample { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.q-why { margin-top: var(--sp-2); }
+.q-strip { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--sp-2); }
+.q-strip li { display: flex; flex-direction: column; align-items: flex-start; gap: var(--sp-1); padding: var(--sp-2); border: 1px solid var(--border); border-radius: var(--r-md); background: var(--card); }
+.q-strip li[aria-current="true"] { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); }
+.q-day { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-2); }
+.q-strip .badge { height: auto; min-height: 24px; white-space: normal; padding: 2px 8px; }
+
+/* ---- Integrations and API keys ---------------------------------------------------------------------------------- */
+.int-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); }
+.int-card { padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--sp-3); }
+.int-head { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.int-head h2 { flex: 1; min-width: 120px; font-size: var(--fs-lg); }
+.int-icon { width: 40px; height: 40px; border-radius: var(--r-md); background: var(--brand-wash); color: var(--brand-wash-text); display: grid; place-items: center; flex: none; }
+.int-icon svg { width: 22px; height: 22px; }
+.int-card p { margin: 0; }
+.int-acts { margin-top: auto; }
+.int-sum { margin: 0 0 var(--sp-3); color: var(--text-2); }
+.key-scope { display: inline-flex; align-items: center; height: 22px; padding: 0 8px; border-radius: var(--r-sm); font-family: var(--font-mono); font-size: var(--fs-xs); background: var(--sunken); border: 1px solid var(--border-strong); color: var(--text); }
+.key-scopes { gap: var(--sp-1); }
+.key-opt { display: flex; gap: var(--sp-3); align-items: flex-start; min-height: var(--target); padding: var(--sp-2) 0; cursor: pointer; }
+.key-opt input { width: 18px; height: 18px; accent-color: var(--brand); margin-top: 3px; flex: none; }
+.key-opt > span { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.key-scopes-f.invalid { border: 1px solid var(--danger); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
+.key-projects { display: flex; flex-direction: column; padding-left: var(--sp-6); }
+.key-secret { display: flex; gap: var(--sp-2); align-items: center; flex-wrap: wrap; background: var(--sunken); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: var(--sp-3); }
+.key-secret code { flex: 1; min-width: 200px; font-family: var(--font-mono); font-size: var(--fs-sm); word-break: break-all; color: var(--text); }
+.key-narrow { display: flex; gap: 4px; align-items: center; color: var(--warning); margin-top: 4px; }
+.key-narrow svg { width: 14px; height: 14px; flex: none; }
+.key-narrow a { display: inline-flex; align-items: center; min-height: var(--target); }
+.label-chip.wk-off { background: transparent; border-style: dashed; color: var(--text-3); }
+
+/* ---- Notifications ------------------------------------------------------------------------------------------------ */
+.nt-ico { width: 32px; height: 32px; border-radius: 50%; background: var(--sunken); color: var(--text-2); display: grid; place-items: center; flex: none; }
+.nt-ico svg { width: 16px; height: 16px; }
+.nt-pop, .nt-pop-inline { width: 380px; max-width: 100%; padding: 0; }
+.nt-pop-inline { background: var(--overlay); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-3); overflow: hidden; }
+.nt-pop-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.nt-pop-head h2 { flex: 1; font-size: var(--fs-md); min-width: 100px; }
+.nt-close { display: none; }
+.nt-list { list-style: none; margin: 0; padding: 0; max-height: 380px; overflow-y: auto; }
+.menu .nt-list a, .nt-list a { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--sp-4); min-height: var(--target); border-radius: 0; border-bottom: 1px solid var(--border); text-decoration: none; color: var(--text); width: 100%; }
+.nt-list a:hover { background: var(--hover); }
+.nt-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.nt-title { font-size: var(--fs-sm); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
+.nt-item.unread .nt-title, .nt-row.unread .nt-title { font-weight: var(--fw-bold); }
+.nt-meta { font-size: var(--fs-xs); color: var(--text-3); }
+.nt-dot { width: 10px; height: 10px; border-radius: 50%; background: var(--brand); flex: none; }
+.nt-pop-foot { display: flex; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-1) var(--sp-4); }
+.menu .nt-pop-foot a, .nt-pop-foot a { width: auto; display: inline-flex; align-items: center; min-height: var(--target); padding: 0; color: var(--link); font-size: var(--fs-sm); }
+.nt-state { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-2); padding: var(--sp-6) var(--sp-4); }
+.nt-state > svg { width: 36px; height: 36px; color: var(--text-3); }
+.nt-state p { margin: 0; }
+.nt-skel { padding: var(--sp-2) var(--sp-4); }
+.nt-skel-row { display: flex; gap: var(--sp-3); align-items: center; padding: var(--sp-3) 0; }
+.nt-rows { list-style: none; margin: 0; padding: 0; }
+.nt-row { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-2) var(--sp-4); border-bottom: 1px solid var(--border); }
+.nt-row.unread { background: var(--brand-wash); }
+.nt-row.unread .nt-meta { color: var(--text-2); }
+.nt-title { color: var(--text); text-decoration: none; }
+a.nt-title:hover { color: var(--link); text-decoration: underline; }
+.nt-state-tag { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-2); min-width: 52px; text-align: center; }
+.nt-unread-tag { color: var(--brand-wash-text); }
+.nt-head { padding: 0 var(--sp-4); border-bottom: 1px solid var(--border); }
+.nt-sel { min-width: var(--target); justify-content: center; }
+.nt-bulk { display: flex; gap: var(--sp-3); align-items: center; justify-content: space-between; flex-wrap: wrap; padding: var(--sp-2) var(--sp-4); background: var(--brand-wash); color: var(--brand-wash-text); border-bottom: 1px solid var(--border); }
+.nt-filters .grow { flex: 1; }
+.nt-tabs .count { margin-left: var(--sp-2); font-size: var(--fs-xs); background: var(--sunken); border-radius: var(--r-pill); padding: 1px 8px; color: var(--text); }
+.tab.nt-t { display: inline-flex; align-items: center; }
+.fl-tabs .tab { display: inline-flex; align-items: center; text-decoration: none; }
+
+/* ---- Profile ---------------------------------------------------------------------------------------------------------- */
+.pf-rules { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-1); font-size: var(--fs-sm); color: var(--text-2); }
+.pf-rules li { display: flex; gap: var(--sp-2); align-items: center; }
+.pf-rules svg { width: 14px; height: 14px; flex: none; }
+.pf-rules li.ok { color: var(--success); }
+.pf-rules li.bad { color: var(--danger); }
+.pf-kind { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.pf-kind > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+.pf-sw { display: flex; align-items: center; gap: var(--sp-2); }
+.pf-note { margin: var(--sp-3) var(--card-pad) 0; }
+.pf-tile { align-items: center; }
+.pf-two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.pf-mini { display: grid; grid-template-columns: repeat(3, 1fr); gap: 2px; width: 44px; height: 32px; padding: 4px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); flex: none; align-content: center; }
+.pf-mini i { display: block; height: 4px; border-radius: 2px; background: var(--text-3); grid-column: span 3; }
+.pf-mini.m-light { background: var(--page); }
+.pf-mini.m-dark { background: var(--text); }
+.pf-mini.m-dark i { background: var(--page); }
+.pf-mini.m-system { background: linear-gradient(90deg, var(--page) 50%, var(--text) 50%); }
+.pf-mini.d-compact i { height: 3px; }
+.pf-mini.d-comfortable { gap: 5px 2px; }
+.kb { display: inline-flex; align-items: center; justify-content: center; min-width: 28px; height: 26px; padding: 0 8px; border: 1px solid var(--border-strong); border-bottom-width: 2px; border-radius: var(--r-sm); background: var(--sunken); color: var(--text); font-family: var(--font-mono); font-size: var(--fs-xs); font-weight: var(--fw-medium); }
+.kb-then { margin: 0 var(--sp-2); font-size: var(--fs-xs); color: var(--text-3); }
+.kb-group h3 { font-size: var(--fs-md); margin: var(--sp-3) 0 var(--sp-1); }
+.kb-list { margin: 0; display: flex; flex-direction: column; }
+.kb-list > div { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: var(--sp-3); align-items: center; min-height: 40px; border-bottom: 1px solid var(--border); padding: 4px 0; }
+.kb-list dt { display: flex; align-items: center; flex-wrap: wrap; }
+.kb-list dd { margin: 0; }
+
+/* ---- Pricing and waitlist ------------------------------------------------------------------------------------------- */
+.pr-public { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); }
+.pr-top { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-6); border-bottom: 1px solid var(--border); background: var(--card); }
+.pr-top .brand { display: inline-flex; align-items: center; gap: var(--sp-2); color: var(--text); font-weight: var(--fw-heavy); text-decoration: none; min-height: var(--target); }
+.pr-nav { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.pr-nav > a:not(.btn) { display: inline-flex; align-items: center; min-height: var(--target); }
+.pr-main { flex: 1; width: 100%; max-width: 1180px; margin: 0 auto; padding: var(--sp-8) var(--sp-6); display: flex; flex-direction: column; gap: var(--sp-5); }
+.pr-hero h1 { font-size: var(--fs-3xl, 36px); letter-spacing: var(--tracking-display); }
+.pr-hero p { max-width: 62ch; color: var(--text-2); margin: var(--sp-2) 0 0; font-size: var(--fs-lg); }
+.pr-app { display: flex; flex-direction: column; gap: var(--sp-5); }
+.pr-bill { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.pr-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--sp-4); align-items: stretch; }
+.pr-card { position: relative; padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--sp-3); }
+.pr-card h3 { font-size: var(--fs-xl); }
+.pr-card p { margin: 0; }
+.pr-card.current { border-color: var(--brand); box-shadow: 0 0 0 2px var(--brand); }
+.pr-ribbon { align-self: flex-start; background: var(--brand-wash); color: var(--brand-wash-text); font-size: var(--fs-xs); font-weight: var(--fw-bold); border-radius: var(--r-pill); padding: 2px 10px; }
+.pr-amount { font-size: var(--fs-2xl); font-weight: var(--fw-heavy); line-height: 1.1; font-variant-numeric: tabular-nums; }
+.pr-per { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-2); }
+.pr-points { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); font-size: var(--fs-sm); }
+.pr-points li { display: flex; gap: var(--sp-2); align-items: flex-start; }
+.pr-points svg { width: 16px; height: 16px; flex: none; margin-top: 2px; color: var(--success); }
+.pr-cta { margin-top: auto; padding-top: var(--sp-2); }
+.pr-cta .btn { width: 100%; justify-content: center; }
+.pr-section { display: flex; flex-direction: column; gap: var(--sp-3); }
+.pr-section h2 { font-size: var(--fs-xl); }
+.pr-cmp-wrap { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); }
+.pr-cmp th, .pr-cmp td { text-align: left; }
+.pr-cmp tbody th[scope="row"] { text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); font-weight: var(--fw-medium); background: transparent; color: var(--text); white-space: normal; }
+.pr-cmp .pr-grp th { background: var(--sunken); color: var(--text); text-transform: none; letter-spacing: 0; font-size: var(--fs-sm); padding: var(--sp-2) 12px; }
+.pr-yes, .pr-no { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); }
+.pr-yes { color: var(--success); }
+.pr-no { color: var(--text-3); }
+.pr-yes svg, .pr-no svg { width: 14px; height: 14px; flex: none; }
+.pr-faq details { background: var(--card); border: 1px solid var(--border); border-radius: var(--r-md); padding: 0 var(--sp-4); }
+.pr-faq summary { min-height: var(--target); display: flex; align-items: center; cursor: pointer; font-weight: var(--fw-bold); }
+.pr-faq details p { margin: 0 0 var(--sp-3); color: var(--text-2); max-width: 70ch; }
+.pr-faq { gap: var(--sp-2); }
+.pr-foot { display: flex; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-4) var(--sp-6); border-top: 1px solid var(--border); color: var(--text-2); font-size: var(--fs-sm); }
+.pr-foot a { display: inline-flex; align-items: center; min-height: var(--target); }
+.wl-ok { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.wl-ok > svg { width: 28px; height: 28px; color: var(--success); flex: none; }
+.wl-ok p { margin: 0 0 var(--sp-2); }
+.wl-consent { align-items: flex-start; }
+.wl-consent input { margin-top: 12px; flex: none; }
+.dn-card { max-width: 640px; margin: var(--sp-6) auto; }
+
+/* ---- Responsive ------------------------------------------------------------------------------------------------------ */
+@media (max-width: 1100px) {
+  .pr-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .q-grid { grid-template-columns: 1fr; }
+  .q-live { position: static; }
+  .tpl-grid { grid-template-columns: 1fr; }
+}
+@media (max-width: 1023px) {
+  .wf-flow-row { grid-template-columns: 160px 20px minmax(0, 1fr); }
+}
+@media (max-width: 767px) {
+  .fl-tabs { display: none; }
+  .fl-tabsel { display: flex; }
+  .wf-desk { display: none; }
+  .wf-mob { display: block; }
+  .wf-flow-row { grid-template-columns: 1fr; }
+  .wf-flow-arrow { display: none; }
+  .int-grid, .pr-grid, .pf-two { grid-template-columns: 1fr; }
+  .q-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pr-top, .pr-foot { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  .pr-main { padding: var(--sp-5) var(--sp-4); }
+  .pr-cmp thead { display: none; }
+  .pr-cmp, .pr-cmp tbody, .pr-cmp tr, .pr-cmp th, .pr-cmp td { display: block; width: 100%; }
+  .pr-cmp tbody { border-bottom: 1px solid var(--border); }
+  .pr-cmp tr { padding: var(--sp-2) var(--sp-4); }
+  .pr-cmp .pr-grp { padding: 0; }
+  .pr-cmp tbody th[scope="row"] { padding: var(--sp-2) 0 2px; font-weight: var(--fw-bold); }
+  .pr-cmp td { display: flex; justify-content: space-between; gap: var(--sp-3); align-items: center; border: 0; padding: 3px 0; height: auto; }
+  .pr-cmp td::before { content: attr(data-label); color: var(--text-3); font-size: var(--fs-xs); }
+  .menu.nt-pop { position: fixed !important; inset: 0 !important; left: 0 !important; top: 0 !important; width: 100%; max-width: none; border-radius: 0; max-height: none; overflow-y: auto; }
+  .nt-pop .nt-close { display: inline-grid; }
+  .nt-pop .nt-list { max-height: none; }
+  .nt-row { flex-wrap: wrap; align-items: flex-start; }
+  .nt-row .nt-main { flex-basis: calc(100% - 140px); }
+  .kb-list > div { grid-template-columns: 1fr; gap: 2px; padding: var(--sp-2) 0; }
+  .nt-pop-inline { width: 100%; }
+}
 </style>
 </head>
 <body>
@@ -1746,6 +2009,185 @@ const SET_SRC_LABEL = { ui: 'Person', ai: 'AI assisted', mcp: 'Via MCP', api_key
 /* ---- Plan ---------------------------------------------------------------------------------------------------------------- */
 const SET_PLAN_INCLUDES = ['Up to 3 members suggested', 'Unlimited bugs and test cases', 'AI with your own key, the free provider or the daily built in allowance', 'Basic reports'];
 const SET_USAGE = { membersActive: 9, membersSuggested: 3, storageMb: 412, storageGuideMb: 2048 };
+</script>
+<script>
+/* ===== data-work.js ===== */
+/* Mock data for part 3b: Work, Connections, Personal, notifications and pricing. Fictional workspace Lumen Freight.
+   Every secret, key and token here is an obviously fake placeholder (the word DEMO or numbered filler). */
+
+/* More icons, in the same stroke style as icons.js. Generic glyphs, no brand logos. */
+Object.assign(ic, {
+  branch: I('<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/>'),
+  hash: I('<path d="M5 9h15M4 15h15M10 4L8 20M16 4l-2 16"/>'),
+  pipeline: I('<rect x="3" y="4" width="6" height="6" rx="1"/><rect x="15" y="4" width="6" height="6" rx="1"/><rect x="9" y="14" width="6" height="6" rx="1"/><path d="M9 7h6M6 10v2h6v2M18 10v2h-6"/>'),
+  ticket: I('<path d="M4 8a2 2 0 0 0 0 8v2h16v-2a2 2 0 0 1 0-8V6H4z"/><path d="M10 8v8"/>'),
+  webhook: I('<circle cx="12" cy="7" r="2.5"/><circle cx="6" cy="17" r="2.5"/><circle cx="18" cy="17" r="2.5"/><path d="M11 9.5L7.5 15M8.5 17h7M13 9.5l3.5 5.5"/>'),
+  key: I('<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M16 7l3 3M14 9l2 2"/>'),
+  keyboard: I('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
+  at: I('<circle cx="12" cy="12" r="4"/><path d="M16 12v1.5a2.5 2.5 0 0 0 5 0V12a9 9 0 1 0-3.5 7.1"/>'),
+  clock: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  inbox: I('<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>'),
+  flag: I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  swap: I('<path d="M7 7h12M15 3l4 4-4 4M17 17H5M9 21l-4-4 4-4"/>'),
+  tag: I('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>'),
+  mail: I('<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 7l9 6 9-6"/>'),
+  shield: I('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>'),
+  sun: I('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'),
+});
+
+/* ---- Workflow (SCR-36) ------------------------------------------------------------------------------------------ */
+const WF_CATS = { open: 'Open', progress: 'In progress', resolved: 'Resolved', closed: 'Closed', rejected: 'Rejected' };
+/* [key, name, category, bugs in use across the workspace, can be archived without a reassign] */
+const WF_STATUSES = [
+  ['new', 'New', 'open', 14], ['triaged', 'Triaged', 'open', 9], ['in_progress', 'In progress', 'progress', 11], ['fixed', 'Fixed', 'resolved', 6],
+  ['ready_for_retest', 'Ready for retest', 'resolved', 5], ['verified', 'Verified', 'resolved', 18], ['closed', 'Closed', 'closed', 212],
+  ['reopened', 'Reopened', 'open', 4], ['wont_fix', "Won't fix", 'rejected', 17],
+];
+const WF_NAME = Object.fromEntries(WF_STATUSES.map(s => [s[0], s[1]]));
+const WF_REQUIRED = { in_progress: ['Assignee'], fixed: ['Resolution note'], ready_for_retest: ['Fix version'], wont_fix: ['Resolution note'] };
+const WF_REQ_FIELDS = ['Assignee', 'Resolution note', 'Fix version'];
+const WF_ROLE_COLS = [['qa_engineer', 'QA Engineer'], ['developer', 'Developer']];
+
+/* ---- Fields and templates (SCR-37) --------------------------------------------------------------------------- */
+const FLD_TYPES = { text: 'Text', number: 'Number', select: 'Select', date: 'Date', user: 'User' };
+/* [id, entity, name, type, options, required, visible on (form, list, filter), project scope, records using it, order] */
+const FLD_LIST = [
+  ['f1', 'bug', 'Customer tier', 'select', ['Standard', 'Plus', 'Enterprise'], false, ['form', 'list', 'filter'], 'Whole workspace', 142],
+  ['f2', 'bug', 'Affected build', 'text', [], true, ['form', 'list'], 'Whole workspace', 188],
+  ['f3', 'bug', 'Customer impact (shippers)', 'number', [], false, ['form'], 'Customer portal', 37],
+  ['f4', 'bug', 'Fix due', 'date', [], false, ['form', 'list', 'filter'], 'Whole workspace', 54],
+  ['f5', 'bug', 'Reviewer', 'user', [], false, ['form', 'filter'], 'Whole workspace', 29],
+  ['f6', 'test_case', 'Automation state', 'select', ['Manual', 'Scripted', 'Automated'], true, ['form', 'list', 'filter'], 'Whole workspace', 96],
+  ['f7', 'test_case', 'Last reviewed', 'date', [], false, ['form'], 'Whole workspace', 41],
+];
+const FLD_ARCHIVED = [['f8', 'bug', 'Legacy ticket id', 'text', 12, '3 weeks ago']];
+const FLD_LIMIT = 20;
+/* [id, entity, name, project, default, title pattern, description, steps, severity, labels, uses] */
+const TPL_LIST = [
+  ['t1', 'bug', 'Standard bug report', 'Whole workspace', true, '[Area] Short summary of what is wrong', 'What happened:\nWhat you expected:\nImpact:', ['Open the page', 'Do the action', 'Observe the result'], 'medium', ['regression'], 64],
+  ['t2', 'bug', 'Payment issue', 'Customer portal', false, '[Payments] Summary', 'Payment method:\nAmount and currency:\nWhat the shipper saw:', ['Add a parcel to the cart', 'Open checkout', 'Pay with the card'], 'high', ['payments'], 11],
+  ['t3', 'test_case', 'Positive flow case', 'Whole workspace', true, 'Verify that [outcome] when [action]', 'Precondition:\nTest data:', ['Open the start page', 'Perform the action', 'Check the result'], '', [], 38],
+  ['t4', 'test_case', 'API contract case', 'Shipment tracking API', false, 'GET [path] returns [status]', 'Fixture shipment:\nAuthentication:', ['Send the request', 'Check the status code', 'Check the response body'], '', ['api'], 9],
+];
+/* The vivid palette a scale may use. Each tone maps to existing badge colours. level is where it sits by default. */
+const SCALE_TONES = [['red', 'Red', 'sev-critical'], ['orange', 'Orange', 'sev-high'], ['amber', 'Amber', 'sev-medium'], ['green', 'Green', 'sev-low'], ['blue', 'Blue', 'tone-blue']];
+const SCALE_SEV = [['critical', 'Critical', 'red'], ['high', 'High', 'orange'], ['medium', 'Medium', 'amber'], ['low', 'Low', 'green']];
+const SCALE_PRI = [['p1', 'P1', 'Urgent'], ['p2', 'P2', 'High'], ['p3', 'P3', 'Normal'], ['p4', 'P4', 'Low']];
+const LABEL_USE = { regression: 41, payments: 18, browser: 12, ui: 22, ux: 9, api: 27, security: 7, docs: 5, crash: 8, 'data loss': 3, android: 14, performance: 10 };
+
+/* ---- SLAs and quality rules (SCR-38) ---------------------------------------------------------------------------- */
+/* Hours to fix per severity. The prototype keeps the v1 defaults (D-019). Breach counts come from the sample bugs. */
+const QR_SLA = { critical: 24, high: 72, medium: 336, low: 720 };
+const QR_DEFAULTS = { crit: 1, pass_block: 80, high: 1, pass_risk: 95 };
+/* Sample release for the live preview: five days of the same release. [label, open critical, open high, pass rate, runs in progress] */
+const QR_DAYS = [['Mon', 2, 5, 70, 1], ['Tue', 1, 4, 78, 1], ['Wed', 0, 3, 86, 1], ['Thu', 0, 1, 93, 0], ['Fri', 0, 0, 98, 0]];
+const QR_REOPEN = [
+  ['p1', 'Customer portal', true, 'WEB'], ['p2', 'Shipment API', true, 'API'], ['p3', 'Driver app', false, 'MOB'],
+];
+
+/* ---- Integrations (SCR-40) -------------------------------------------------------------------------------------- */
+/* [id, name, icon, one line, connected summary, needs attention reason, detail path] */
+const INT_LIST = [
+  { id: 'github', name: 'GitHub', icon: 'branch', line: 'Link pull requests and commits to bugs, and move a bug when its fix is merged.', ok: 'lumen-freight/portal and 2 more repositories. Last event 4 minutes ago.', bad: 'The app installation lost access to lumen-freight/portal. Reinstall it on GitHub, then test again.', path: '/settings/integrations/github' },
+  { id: 'slack', name: 'Slack', icon: 'hash', line: 'Post new critical bugs and release changes to a channel you choose.', ok: 'Posting to #qa-alerts. Last message 22 minutes ago.', bad: 'Slack answered invalid_auth. The bot token was revoked. Reconnect to restore messages.', path: '/settings/integrations/slack' },
+  { id: 'ci', name: 'CI results import', icon: 'pipeline', line: 'Send test results from your pipeline and see them as a test run.', ok: 'Last import 2 hours ago: 214 results into run R-32.', bad: 'The last import was rejected: the key has no ci:write scope. Create a key with that scope.', path: '/settings/integrations/ci' },
+  { id: 'jira', name: 'Jira', icon: 'ticket', line: 'Keep bugs in step with Jira issues. QA Pilot workflow wins a status conflict.', ok: 'Project LUM linked. 3 conflicts in the last 7 days, all resolved.', bad: 'Jira rejected the API token. Create a new token and paste it in.', path: '/settings/integrations/jira' },
+  { id: 'webhooks', name: 'Webhooks', icon: 'webhook', line: 'Send signed events to your own endpoints when bugs and releases change.', ok: '2 endpoints active. Last delivery 9 minutes ago, 200.', bad: 'An endpoint failed for 7 days and was disabled. Fix it and enable it again.', path: '/settings/integrations/webhooks' },
+];
+/* Per state: status of each connector. ok, bad, none. */
+const INT_STATUS = {
+  default: { github: 'ok', slack: 'bad', ci: 'none', jira: 'none', webhooks: 'ok' },
+  connected: { github: 'ok', slack: 'ok', ci: 'ok', jira: 'ok', webhooks: 'ok' },
+  none: { github: 'none', slack: 'none', ci: 'none', jira: 'none', webhooks: 'none' },
+  soon: { github: 'none', slack: 'none', ci: 'none', jira: 'none', webhooks: 'none' },
+  disconnect: { github: 'ok', slack: 'bad', ci: 'none', jira: 'none', webhooks: 'ok' },
+};
+
+/* ---- API keys (SCR-44) --------------------------------------------------------------------------------------------- */
+const KEY_SCOPES = [
+  ['read', 'Read', 'Read bugs, tests, releases and reports. Nothing can change.'],
+  ['write', 'Write', 'Create and update records within your own role. Never settings, members or keys.'],
+  ['ci:write', 'CI write', 'Only the CI results import. Use it in a pipeline.'],
+  ['capture', 'Capture', 'Only the browser extension draft endpoint.'],
+  ['mcp', 'MCP', 'Lets an AI client such as Claude or Cursor connect. Pair it with Read, and Write if it may change bugs.'],
+];
+/* Obviously fake prefixes. status: active, soon (expires in under 14 days), expired, revoked, narrowed. */
+const KEY_LIST = [
+  { id: 'k1', name: 'CI results, staging', prefix: 'qap_demo_a1b2', scopes: ['ci:write'], projects: 'Customer portal, Shipment API', last: '2 hours ago', by: 'u1', created: '12 Oct 2026', exp: 'Never', status: 'active' },
+  { id: 'k2', name: 'Claude connection', prefix: 'qap_demo_c3d4', scopes: ['mcp', 'read', 'write'], projects: 'All projects', last: 'Yesterday', by: 'u1', created: '2 Nov 2026', exp: '1 Feb 2027', status: 'active' },
+  { id: 'k3', name: 'Capture extension, Priya', prefix: 'qap_demo_e5f6', scopes: ['capture'], projects: 'Customer portal', last: '3 days ago', by: 'u2', created: '20 Sep 2026', exp: '24 Nov 2026', status: 'soon' },
+  { id: 'k4', name: 'Release dashboard export', prefix: 'qap_demo_g7h8', scopes: ['read'], projects: 'All projects', last: '9 days ago', by: 'u6', created: '1 Aug 2026', exp: '1 Nov 2026', status: 'expired' },
+  { id: 'k5', name: 'Old nightly script', prefix: 'qap_demo_i9j0', scopes: ['read', 'write'], projects: 'Shipment API', last: '6 weeks ago', by: 'u1', created: '3 Jun 2026', exp: 'Never', status: 'revoked' },
+  { id: 'k6', name: 'Triage bot', prefix: 'qap_demo_k1l2', scopes: ['read', 'write'], projects: 'Customer portal', last: '1 hour ago', by: 'u6', created: '8 Sep 2026', exp: 'Never', status: 'narrowed' },
+];
+const KEY_STATUS = { active: ['Active', 'ready'], soon: ['Expires soon', 'at_risk'], expired: ['Expired', 'st-wont_fix'], revoked: ['Revoked', 'st-wont_fix'], narrowed: ['Narrowed', 'at_risk'] };
+const KEY_FAKE_SECRET = 'qap_demo_DEMO0000FAKE1111FAKE2222FAKE3333';
+
+/* ---- Notifications (SCR-49, SCR-50, SCR-45) ------------------------------------------------------------------------ */
+/* [kind, label, what it tells you, in app default, email default]. The kinds are those of D-105. */
+const NT_KINDS = [
+  ['assigned', 'A bug is assigned to me', 'Someone gives you a bug.', true, false],
+  ['mention', 'I am mentioned', 'Someone writes @ and your name in a comment.', true, false],
+  ['status_changed', 'A bug I report or follow changes status', 'The status of a bug you reported, own or follow moves.', true, false],
+  ['sla_warning', 'An SLA warning on a bug I own', 'A bug you own reaches 80 percent of its time.', true, false],
+  ['sla_breach', 'An SLA breach on a bug I own', 'A bug you own passes its time.', true, false],
+  ['ai_proposal_pending', 'An AI suggestion is waiting for me', 'A proposal needs your confirmation before it expires.', true, false],
+  ['report_ready', 'A written report is ready', 'A release report is ready to approve or read.', true, false],
+  ['integration_error', 'An integration needs attention', 'A connection such as Slack or Jira stopped working. For Org Admins and QA Leads.', true, false],
+  ['webhook_disabled', 'A webhook was disabled', 'An endpoint failed for 7 days. For Org Admins.', true, false],
+  ['import_finished', 'An import finished', 'A CSV import you started is done, with the counts.', true, false],
+  ['export_ready', 'An export is ready', 'A workspace export you asked for can be downloaded.', true, false],
+];
+const NT_KIND_ICON = { assigned: 'user', mention: 'at', status_changed: 'swap', sla_warning: 'clock', sla_breach: 'flag', ai_proposal_pending: 'spark', report_ready: 'report', integration_error: 'alert', webhook_disabled: 'webhook', import_finished: 'download', export_ready: 'download' };
+/* Which inbox tab each kind belongs to. */
+const NT_TAB_OF = { assigned: 'assigned', mention: 'mentions', status_changed: 'status', sla_warning: 'sla', sla_breach: 'sla', ai_proposal_pending: 'ai' };
+const NT_TABS = [['all', 'All', 'default'], ['unread', 'Unread', 'unread'], ['assigned', 'Assigned to me', 'assigned'], ['mentions', 'Mentions', 'mentions'], ['status', 'Status changes', 'status'], ['sla', 'SLA warnings', 'sla'], ['ai', 'AI suggestions waiting', 'ai']];
+/* [id, kind, title (140 characters at most, no description text), link, actor, when, unread] */
+const NT_ITEMS = [
+  ['n1', 'assigned', 'Lukas Weber assigned WEB-142 to you', '/bugs/WEB-142', 'u2', '10 minutes ago', true],
+  ['n2', 'mention', 'Priya Raman mentioned you on API-88', '/bugs/API-88', 'u3', '40 minutes ago', true],
+  ['n3', 'sla_warning', 'WEB-131 is at 80 percent of its 24 hour SLA', '/bugs/WEB-131', null, '1 hour ago', true],
+  ['n4', 'status_changed', 'Diego Alvarez moved WEB-138 to Fixed', '/bugs/WEB-138', 'u4', '3 hours ago', false],
+  ['n5', 'ai_proposal_pending', 'An AI suggestion is waiting: set WEB-142 to Critical', '/bugs/WEB-142', null, '5 hours ago', false],
+  ['n6', 'sla_breach', 'API-77 passed its 72 hour SLA', '/bugs/API-77', null, 'Yesterday', false],
+  ['n7', 'report_ready', 'The release report for WEB 2.4.0 is ready to approve', '/releases', null, 'Yesterday', false],
+  ['n8', 'mention', 'Mei Chen mentioned you on MOB-55', '/bugs/MOB-55', 'u7', '2 days ago', false],
+  ['n9', 'assigned', 'Amara Okafor assigned API-85 to you', '/bugs/API-85', 'u1', '2 days ago', false],
+  ['n10', 'status_changed', 'Kwame Mensah moved MOB-52 to Verified', '/bugs/MOB-52', 'u8', '3 days ago', false],
+  ['n11', 'import_finished', 'Import finished: 38 bugs added, 3 rows skipped', '/settings/data/import', null, '3 days ago', false],
+  ['n12', 'integration_error', 'Slack needs attention: the bot token was revoked', '/settings/integrations', null, '3 days ago', false],
+  ['n13', 'export_ready', 'Your workspace export is ready to download', '/settings/data', null, '4 days ago', false],
+  ['n14', 'status_changed', 'Priya Raman moved API-82 to Ready for retest', '/bugs/API-82', 'u3', '4 days ago', false],
+];
+const NT_TOTAL = 41;
+
+/* ---- Profile (SCR-45) and shortcuts (SCR-46) ------------------------------------------------------------------------ */
+const PROFILE_TABS = [['profile', 'Profile', 'default'], ['security', 'Security', 'security'], ['notifications', 'Notifications', 'notifications'], ['appearance', 'Appearance', 'appearance']];
+/* [group, [keys, what it does]] */
+const SHORTCUTS = [
+  ['Anywhere', [['Ctrl K', 'Open Ask QA Pilot'], ['/', 'Go to search'], ['?', 'Show this list'], ['Esc', 'Close a dialog, menu or panel']]],
+  ['Go to', [['G then B', 'All bugs'], ['G then D', 'Dashboard'], ['G then R', 'Releases'], ['G then T', 'Test runs']]],
+  ['Create', [['N then B', 'Report a new bug'], ['N then T', 'New test case']]],
+  ['Lists and boards', [['J or K', 'Next or previous row'], ['Enter', 'Open the row'], ['Space', 'Select the row']]],
+];
+
+/* ---- Pricing (SCR-72, SCR-73) ----------------------------------------------------------------------------------------- */
+/* The plans are fixed by D-092. month and year are dollars per member. */
+const PLANS = [
+  { id: 'solo_flight', name: 'Solo Flight', month: 0, year: 0, who: 'One tester or a small team trying QA Pilot.', limit: 'Up to 3 members', line: 'Free', points: ['Unlimited bugs and tests', 'AI with your own key, the free provider or the daily allowance', 'Basic reports'] },
+  { id: 'co_pilot', name: 'Co-Pilot', month: 8, year: 80, who: 'A team that shares reports with clients.', limit: 'Unlimited members', points: ['Everything in Solo Flight', 'Written report with PDF and share links', 'GitHub and Slack', 'Client share pages'] },
+  { id: 'flight_crew', name: 'Flight Crew', month: 16, year: 160, who: 'A QA team with its own process and pipeline.', limit: 'Unlimited members', points: ['Everything in Co-Pilot', 'CI results import and Jira', 'Custom workflow and fields', 'Scheduled reports and higher AI limits'], popular: true },
+  { id: 'mission_control', name: 'Mission Control', month: null, year: null, who: 'A company with security, audit or data needs.', limit: 'Unlimited members', points: ['Everything in Flight Crew', 'Single sign on (planned)', 'Custom roles', 'Audit export', 'Own cloud AI and data retention controls'] },
+];
+/* Comparison: [group, [[feature, solo, copilot, crew, mission]]]. true is included, false is not, text is a limit. */
+const PLAN_COMPARE = [
+  ['Testing and bugs', [['Bugs, test cases and runs', 'Unlimited', 'Unlimited', 'Unlimited', 'Unlimited'], ['Members', 'Up to 3', 'Unlimited', 'Unlimited', 'Unlimited'], ['Releases and readiness', true, true, true, true], ['Custom workflow and fields', false, false, true, true]]],
+  ['AI', [['Bug Writer, triage and test cases', true, true, true, true], ['Provider', 'Own key, free provider or daily allowance', 'Same', 'Same, higher limits', 'Own cloud AI'], ['Ask QA Pilot and MCP', true, true, true, true]]],
+  ['Reports and sharing', [['Basic reports', true, true, true, true], ['Written report with PDF', false, true, true, true], ['Client share pages', false, true, true, true], ['Scheduled reports', false, false, true, true]]],
+  ['Connections', [['GitHub and Slack', false, true, true, true], ['CI results import and Jira', false, false, true, true], ['Webhooks and API keys', true, true, true, true]]],
+  ['Security and control', [['Two factor sign in', true, true, true, true], ['Custom roles', false, false, false, true], ['Audit export and retention controls', false, false, false, true], ['Single sign on', false, false, false, 'Planned']]],
+];
+const WL_PLANS = [['co_pilot', 'Co-Pilot'], ['flight_crew', 'Flight Crew'], ['mission_control', 'Mission Control']];
 </script>
 <script>
 /* ===== screens-core.js ===== */
@@ -2867,7 +3309,7 @@ function generalBody() {
     </div></section>
     <section class="panel"><div class="panel-head"><h2>Brand accent</h2></div><div class="panel-body stack">
       <fieldset class="set-tiles"><legend>Default accent for this workspace</legend>${SET_ACCENTS.map(([k, l, d]) => `<label class="set-tile"><input type="radio" name="g-accent" value="${k}" ${k === g.accent ? 'checked' : ''}><span class="swatch" aria-hidden="true"><i class="${k}"></i></span><span><b>${l}</b><span class="small">${d}</span></span></label>`).join('')}</fieldset>
-      <p class="hint">New members start with this accent. Each person can still choose their own under Profile, notifications and appearance.</p></div></section>
+      <p class="hint">The brand colour applies to everyone in the workspace. Each person chooses light, dark or system and the density under Profile, notifications and appearance.</p></div></section>
     <section class="panel"><div class="panel-head"><h2>Region</h2></div><div class="panel-body stack"><div class="grid g3">
       <div class="field"><label for="g-tz">Time zone</label><select class="select" id="g-tz">${SET_TZ.map(z => `<option ${z === g.tz ? 'selected' : ''}>${z}</option>`).join('')}</select></div>
       <div class="field"><label for="g-df">Date format</label><select class="select" id="g-df">${SET_DATEFMT.map(([k, l]) => `<option value="${k}" ${k === g.dateFmt ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
@@ -3364,6 +3806,703 @@ document.addEventListener('change', e => {
   }
   if (t.id === 'mfa-saved') { const b = document.getElementById('mfa-finish'); if (b) { b.disabled = !t.checked; b.setAttribute('aria-disabled', String(!t.checked)); } }
 });
+</script>
+<script>
+/* ===== screens-work.js ===== */
+/* ==========================================================================
+   Part 3b, the Work group of the settings shell: Workflow (SCR-36), Fields and templates (SCR-37),
+   SLAs and quality rules (SCR-38). Registered under the ids of the part 3a stubs, so they replace them.
+   Uses settingsPage, saveBar, setDialog, roNote and fieldErr from screens-settings.js.
+   ========================================================================== */
+const wkRo = () => S.state === 'readonly';
+const wkDis = on => (on ? ' disabled aria-disabled="true"' : '');
+const wkBar = map => saveBar(map[S.state] || '');
+const roleChip = (name, locked) => `<span class="wk-role ${locked ? 'locked' : ''}">${locked ? ic.lock : ''}${name}</span>`;
+const stBadgeN = k => `<span class="badge st st-${k}">${WF_NAME[k]}</span>`;
+const hoursText = h => (h % 24 === 0 && h >= 48 ? `${h / 24} days` : `${h} hours`);
+const wkSwitch = (id, label, hint, on, off) => `<div class="wk-sw"><label class="switch"><input type="checkbox" id="${id}" ${on ? 'checked' : ''}${wkDis(off)} aria-describedby="${id}-h"><span></span></label><div class="wk-sw-text"><label for="${id}">${label}</label><p id="${id}-h">${hint}</p></div></div>`;
+
+/* ---- Workflow (SCR-36) ------------------------------------------------------------------------------------------ */
+function wfTrans() {
+  let t = TRANSITIONS.map(([f, to, roles]) => [f, to, roles.slice()]);
+  if (S.state === 'warning') t = t.filter(x => x[0] !== 'wont_fix');
+  if (S.state === 'unreachable') t = t.filter(x => !(x[0] === 'ready_for_retest' && x[1] === 'verified'));
+  if (S.state === 'dirty') { const x = t.find(y => y[0] === 'fixed' && y[1] === 'ready_for_retest'); if (x) x[2].push('qa_engineer'); }
+  return t;
+}
+function wfCheck(t) {
+  const noExit = WF_STATUSES.filter(s => !t.some(x => x[0] === s[0])).map(s => s[0]);
+  const seen = new Set(['new']); let grew = true;
+  while (grew) { grew = false; t.forEach(([f, to]) => { if (seen.has(f) && !seen.has(to)) { seen.add(to); grew = true; } }); }
+  return { noExit, unreachable: WF_STATUSES.filter(s => !seen.has(s[0])).map(s => s[0]) };
+}
+const wfNames = ks => ks.map(k => WF_NAME[k]).join(' and ');
+function wfDialog(st) {
+  if (st === 'reset') {
+    return setDialog({ id: 'wf-reset', title: 'Reset to the default workflow?', cls: 'sheet-md', body: `<p>This puts back the nine statuses, the 16 allowed moves, who may make each move and the required fields as QA Pilot ships them.</p><div class="banner warn">${ic.alert}<div><b>What you lose.</b> 3 added moves and 2 changed required fields are removed. Bugs keep their status, because the nine default statuses are kept.</div></div><p class="small muted">The reset is written to the audit log. Nothing is deleted from any bug.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn danger-solid" data-action="wfx-reset-confirm">Reset to default</button>` });
+  }
+  if (st === 'in-use') {
+    const n = WF_STATUSES.find(s => s[0] === 'wont_fix')[3];
+    return setDialog({ id: 'wf-use', title: "Archive Won't fix?", cls: 'sheet-md', body: `<div class="banner error" role="alert">${ic.alert}<div><b>${n} bugs are in Won't fix.</b> A status that bugs use cannot be archived (409 <span class="mono">status_in_use</span>). Move them first.</div></div>
+      <div class="field"><label for="wf-reassign">Reassign the ${n} bugs to</label><select class="select" id="wf-reassign" aria-describedby="wf-reassign-h">${WF_STATUSES.filter(s => s[0] !== 'wont_fix').map(s => `<option value="${s[0]}" ${s[0] === 'closed' ? 'selected' : ''}>${s[1]}</option>`).join('')}</select><div class="hint" id="wf-reassign-h">Each bug gets one history entry by System. A bug that cannot enter the new status because a required field is empty is listed, not moved.</div></div>
+      <p class="small">Archived statuses stay readable on old bugs and in exports. You can restore the status later.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="wfx-archive-confirm">Reassign ${n} bugs and archive</button>` });
+  }
+  return '';
+}
+function workflowBody() {
+  const st = S.state, ro = wkRo(), dis = wkDis(ro);
+  const trans = wfTrans(), chk = wfCheck(trans);
+  const has = (f, t) => trans.some(x => x[0] === f && x[1] === t);
+  const problems = [];
+  chk.noExit.forEach(k => problems.push(`<b>${WF_NAME[k]}</b> has no way out. Bugs in it would be stuck. Allow at least one move from ${WF_NAME[k]}, for example to Reopened.`));
+  if (chk.unreachable.length) problems.push(`<b>${wfNames(chk.unreachable)}</b> can no longer be reached from New. Allow a move into ${chk.unreachable.length > 1 ? 'the first of them' : WF_NAME[chk.unreachable[0]]}.`);
+  const banner = problems.length ? `<div class="banner error wk-problems" role="alert">${ic.alert}<div><b>Fix ${problems.length === 1 ? 'this' : 'these'} before saving.</b><ul>${problems.map(p => `<li>${p}</li>`).join('')}</ul></div></div>` : '';
+  const sErr = st === 'save-error' ? `<div class="banner error" role="alert">${ic.alert}<div><b>Could not save the workflow.</b> The server answered with an error. Your changes are still here. Try again, and share request id 7f3c9a12 if it keeps happening.</div></div>` : '';
+  const flag = k => (chk.noExit.includes(k) ? `<span class="wk-flag">${ic.alert}No way out</span>` : chk.unreachable.includes(k) ? `<span class="wk-flag">${ic.alert}Not reachable</span>` : '');
+
+  const statusRows = WF_STATUSES.map(([k, name, cat, n], i) => {
+    const up = ro || i === 0, down = ro || i === WF_STATUSES.length - 1;
+    return `<tr><td class="no-label" data-label="Order"><div class="row wk-tight"><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Moved ${name} up" aria-label="Move ${name} up"${wkDis(up)}>${ic.up}</button><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Moved ${name} down" aria-label="Move ${name} down"${wkDis(down)}>${ic.down}</button></div></td>
+      <td class="title-cell"><div class="row"><span class="badge st st-${k}">${name}</span>${flag(k)}</div></td>
+      <td data-label="Category"><select class="select" aria-label="Category of ${name}"${dis}>${Object.entries(WF_CATS).map(([c, l]) => `<option value="${c}" ${c === cat ? 'selected' : ''}>${l}</option>`).join('')}</select></td>
+      <td data-label="Bugs in it" class="num">${n}</td>
+      <td class="no-label"><div class="row"><button class="btn sm" type="button" data-action="toast" data-msg="Rename ${name} and save" aria-label="Rename ${name}"${dis}>Rename</button><button class="btn sm" type="button" data-action="wfx-archive" aria-label="Archive ${name}"${dis}>Archive</button></div></td></tr>`;
+  }).join('');
+  const statuses = `<section class="panel"><div class="panel-head"><h2>Statuses</h2><span class="badge"><span class="dot"></span>${WF_STATUSES.length} statuses, 5 categories</span></div>
+    <p class="panel-intro small">Each status sits in one of five fixed categories, so reports and SLAs keep working when you add or rename statuses. The colour comes from the status and is not changed here.</p>
+    <div class="table-wrap"><table class="t stackable"><thead><tr><th>Order</th><th>Status</th><th>Category</th><th>Bugs in it</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${statusRows}</tbody></table></div>
+    <div class="panel-body"><button class="btn" type="button" data-action="toast" data-msg="New status added at the end of Open"${dis}>${ic.plus}Add a status</button></div></section>`;
+
+  const head = WF_STATUSES.map(([k, name]) => `<th scope="col" class="wf-colh"><span class="wf-vert">${name}</span></th>`).join('');
+  const mrows = WF_STATUSES.map(([k, name]) => `<tr class="${chk.noExit.includes(k) ? 'wk-badrow' : ''}"><th scope="row">${stBadgeN(k)}${flag(k) ? `<div>${flag(k)}</div>` : ''}</th>${WF_STATUSES.map(([t, tn]) => k === t ? `<td class="wf-same"><span class="sr-only">${name} to itself, not applicable</span><span aria-hidden="true">${ic.minus}</span></td>` : `<td class="ck"><label class="wf-cell"><input type="checkbox" ${has(k, t) ? 'checked' : ''}${dis}><span class="sr-only">${name} can move to ${tn}</span></label></td>`).join('')}</tr>`).join('');
+  const mobile = WF_STATUSES.map(([k, name]) => `<details class="wf-mob-d"><summary>${stBadgeN(k)}<span class="muted small">${trans.filter(x => x[0] === k).length} moves</span>${flag(k)}</summary><fieldset class="wf-mob-f"><legend class="sr-only">From ${name}, can move to</legend>${WF_STATUSES.filter(s => s[0] !== k).map(([t, tn]) => `<label class="checkbox"><input type="checkbox" ${has(k, t) ? 'checked' : ''}${dis}>${tn}</label>`).join('')}</fieldset></details>`).join('');
+  const matrix = `<section class="panel"><div class="panel-head"><h2>Allowed moves</h2></div><p class="panel-intro small">Tick a box to allow a bug to move from the status on the left to the status above. A move that is not ticked is refused with 409 <span class="mono">invalid_transition</span>.</p>
+    <div class="wf-desk table-wrap"><table class="t wf-matrix"><caption class="sr-only">Allowed moves, from status in rows to status in columns</caption><thead><tr><th scope="col"><span class="sr-only">From</span><span aria-hidden="true">From</span></th>${head}</tr></thead><tbody>${mrows}</tbody></table></div>
+    <div class="wf-mob panel-body">${mobile}</div></section>`;
+
+  const flowGroups = Object.entries(WF_CATS).map(([c, cl]) => {
+    const rows = WF_STATUSES.filter(s => s[2] === c).map(([k]) => { const to = trans.filter(x => x[0] === k).map(x => x[1]); return `<li class="wf-flow-row"><div class="wf-flow-from">${stBadgeN(k)}</div><span class="wf-flow-arrow" aria-hidden="true">${ic.chevr}</span><div class="wf-flow-to"><span class="sr-only">${WF_NAME[k]} can move to</span>${to.length ? to.map(stBadgeN).join('') : `<span class="wk-flag">${ic.alert}No way out</span>`}</div></li>`; }).join('');
+    return `<div class="wf-flow-cat"><h3>${cl}</h3><ul class="wf-flow">${rows}</ul></div>`;
+  }).join('');
+  const flow = `<section class="panel"><div class="panel-head"><h2>Flow view</h2></div><p class="panel-intro small">The same moves as a map: each status and where it can go next. New is where every bug starts.</p><div class="panel-body wf-flow-wrap">${flowGroups}</div></section>`;
+
+  const wrows = trans.map(([f, t, roles]) => {
+    const changed = st === 'dirty' && f === 'fixed' && t === 'ready_for_retest';
+    return `<tr><td class="title-cell"><div class="row">${stBadgeN(f)}<span class="muted" aria-hidden="true">${ic.chevr}</span><span class="sr-only">to</span>${stBadgeN(t)}${changed ? '<span class="badge st-in_progress">Changed</span>' : ''}</div></td>
+      <td data-label="Always">${roleChip('Org Admin', true)}${roleChip('QA Lead', true)}</td>
+      ${WF_ROLE_COLS.map(([r, rl]) => `<td data-label="${rl}"><label class="checkbox"><input type="checkbox" ${roles.includes(r) ? 'checked' : ''}${dis}><span class="sr-only">${rl} may move ${WF_NAME[f]} to ${WF_NAME[t]}</span><span aria-hidden="true">${rl}</span></label></td>`).join('')}</tr>`;
+  }).join('');
+  const who = `<section class="panel"><div class="panel-head"><h2>Who may move what</h2></div><p class="panel-intro small">Org Admin and QA Lead can make every allowed move. Choose which other roles may make each one. A Developer may only move bugs assigned to them. A move by a role not on the list is refused with 403 <span class="mono">forbidden</span>. The Viewer role never moves bugs.</p>
+    <div class="table-wrap"><table class="t stackable"><thead><tr><th>Move</th><th>Always</th>${WF_ROLE_COLS.map(([, l]) => `<th>${l}</th>`).join('')}</tr></thead><tbody>${wrows}</tbody></table></div></section>`;
+
+  const rrows = WF_STATUSES.map(([k, name]) => `<tr><td class="title-cell">${stBadgeN(k)}</td>${WF_REQ_FIELDS.map(f => `<td data-label="${f}"><label class="checkbox"><input type="checkbox" ${(WF_REQUIRED[k] || []).includes(f) ? 'checked' : ''}${dis}><span class="sr-only">${f} is required to enter ${name}</span><span aria-hidden="true">${f}</span></label></td>`).join('')}</tr>`).join('');
+  const req = `<section class="panel"><div class="panel-head"><h2>Required fields per status</h2></div><p class="panel-intro small">A bug cannot move into a status until its required fields are filled. The board and the bug page say so before the move. A move without them is refused with 422 <span class="mono">required_field_missing</span> and the field names.</p>
+    <div class="table-wrap"><table class="t stackable"><thead><tr><th>Moving into</th>${WF_REQ_FIELDS.map(f => `<th>${f}</th>`).join('')}</tr></thead><tbody>${rrows}</tbody></table></div></section>`;
+
+  const def = `<section class="panel"><div class="panel-body wk-default"><div class="grow"><div class="row"><b>Default workflow</b><span class="set-lock">${ic.lock}Cannot be deleted</span></div><p class="small muted">QA Pilot always keeps the default workflow so every workspace has one that works. You can change it, and put it back at any time. Every existing bug keeps its status.</p></div><a class="btn" href="${o('/settings/workflow?state=reset')}" ${ro ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>${ic.refresh}Reset to default</a></div></section>`;
+  return `<form class="set-cards" data-dirty novalidate onsubmit="return false">${ro ? roNote('You can see how bugs move. Your role cannot change the workflow.') : ''}${banner}${sErr}${statuses}${matrix}${flow}${who}${req}${def}${wkBar({ dirty: 'dirty', warning: 'error', unreachable: 'error', saving: 'saving', saved: 'saved', 'save-error': 'error' })}</form>${wfDialog(st)}`;
+}
+SET_BODIES.workflow = workflowBody;
+registerScreen({ id: 'settings-workflow', route: '/o/:org/settings/workflow', title: 'Workflow', nav: 'settings', roles: R_OAQL,
+  states: ['default', 'dirty', 'warning', 'unreachable', 'in-use', 'reset', 'saving', 'saved', 'save-error', 'readonly', 'loading', 'error', 'denied'],
+  sample: '/o/lumen/settings/workflow', checkRoles: ['qa_lead'],
+  render: () => settingsPage('workflow', { body: workflowBody, skeleton: 'table', actions: wkRo() ? '' : `<a class="btn" href="${o('/settings/workflow?state=reset')}">${ic.refresh}Reset to default</a>` }) });
+
+/* ---- Fields and templates (SCR-37) ---------------------------------------------------------------------------------- */
+const FLD_TAB_OF = { default: 'fields', empty: 'fields', limit: 'fields', 'field-new': 'fields', 'field-select': 'fields', 'field-edit': 'fields', 'field-invalid': 'fields', 'field-archive': 'fields', templates: 'templates', 'templates-empty': 'templates', 'template-new': 'templates', 'template-edit': 'templates', scales: 'scales', 'scale-contrast': 'scales', 'scale-saved': 'scales', labels: 'labels' };
+const FLD_TABS = [['fields', 'Custom fields', 'default'], ['templates', 'Templates', 'templates'], ['scales', 'Severity and priority', 'scales'], ['labels', 'Labels', 'labels']];
+const flTab = () => FLD_TAB_OF[S.state] || 'fields';
+function flTabs() {
+  const cur = flTab();
+  return `<nav class="tabs set-subtabs fl-tabs" aria-label="Fields and templates sections">${FLD_TABS.map(([k, l, s]) => `<a class="tab" href="${o('/settings/fields' + (s === 'default' ? '' : '?state=' + s))}" ${k === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+    <div class="fl-tabsel field"><label for="fl-tabsel">Section</label><select class="select" id="fl-tabsel">${FLD_TABS.map(([k, l, s]) => `<option value="${s}" ${k === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+}
+const vis = v => ['form', 'list', 'filter'].map(k => `<span class="label-chip ${v.includes(k) ? '' : 'wk-off'}">${{ form: 'Form', list: 'List', filter: 'Filter' }[k]}${v.includes(k) ? '' : ' off'}</span>`).join(' ');
+function fieldTable(entity, title, list, dis, limitHit) {
+  const rows = list.map(([id, , name, type, opts, req, v, scope, n], i) => `<tr><td class="no-label"><div class="row wk-tight"><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Moved ${esc(name)} up" aria-label="Move ${esc(name)} up"${wkDis(wkRo() || i === 0)}>${ic.up}</button><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Moved ${esc(name)} down" aria-label="Move ${esc(name)} down"${wkDis(wkRo() || i === list.length - 1)}>${ic.down}</button></div></td>
+    <td class="title-cell"><b>${esc(name)}</b><span class="small muted">${scope}</span></td>
+    <td data-label="Type">${FLD_TYPES[type]}${opts.length ? `<div class="small muted">${opts.join(', ')}</div>` : ''}</td>
+    <td data-label="Required">${req ? '<span class="badge"><span class="dot"></span>Required</span>' : '<span class="muted">Optional</span>'}</td>
+    <td data-label="Shown on">${vis(v)}</td><td data-label="Records using it" class="num">${n}</td>
+    <td class="no-label"><div class="row"><a class="btn sm" href="${o('/settings/fields?state=' + (type === 'select' ? 'field-edit' : 'field-edit'))}" aria-label="Edit ${esc(name)}" ${wkRo() ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>Edit</a><a class="btn sm" href="${o('/settings/fields?state=field-archive')}" aria-label="Archive ${esc(name)}" ${wkRo() ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>Archive</a></div></td></tr>`).join('');
+  return `<section class="panel"><div class="panel-head"><h2>${title}</h2><span class="badge ${limitHit ? 'blocked' : ''}">${limitHit ? FLD_LIMIT : list.length} of ${FLD_LIMIT} used</span><a class="btn sm primary" href="${o('/settings/fields?state=field-new')}" ${wkRo() || limitHit ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>${ic.plus}New field</a></div>
+    <div class="table-wrap"><table class="t stackable"><thead><tr><th>Order</th><th>Name</th><th>Type</th><th>Required</th><th>Shown on</th><th>Records using it</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+function fieldsTabBody() {
+  const st = S.state;
+  if (st === 'empty') return emptyBox(ic.tag, 'No custom fields yet', 'Add fields your team needs on bugs and test cases, such as customer tier or affected build. Up to 20 for each.', `<a class="btn primary" href="${o('/settings/fields?state=field-new')}">${ic.plus}New field</a>`);
+  const limit = st === 'limit';
+  const bugs = FLD_LIST.filter(f => f[1] === 'bug'), tcs = FLD_LIST.filter(f => f[1] === 'test_case');
+  const full = limit ? bugs.concat(Array.from({ length: FLD_LIMIT - bugs.length }, (_, i) => ['fx' + i, 'bug', 'Extra field ' + (i + 1), 'text', [], false, ['form'], 'Whole workspace', i])) : bugs;
+  const lim = limit ? `<div class="banner warn">${ic.alert}<div><b>Bug fields are at the limit of ${FLD_LIMIT}.</b> Archive a field you no longer use to add another. Archived fields keep their stored values.</div></div>` : '';
+  const arch = `<section class="panel"><div class="panel-head"><h2>Archived</h2><span class="badge">${FLD_ARCHIVED.length}</span></div><div class="table-wrap"><table class="t stackable"><thead><tr><th>Name</th><th>Kept values</th><th>Archived</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${FLD_ARCHIVED.map(([id, , n, t, c, w]) => `<tr><td class="title-cell"><b>${n}</b><span class="small muted">${FLD_TYPES[t]} on bugs</span></td><td data-label="Kept values" class="num">${c}</td><td data-label="Archived">${w}</td><td class="no-label"><button class="btn sm" type="button" data-action="toast" data-msg="${n} restored"${wkDis(wkRo())} aria-label="Restore ${n}">Restore</button></td></tr>`).join('')}</tbody></table></div></section>`;
+  return `${lim}${fieldTable('bug', 'Bug fields', full, wkRo(), limit)}${fieldTable('test_case', 'Test case fields', tcs, wkRo(), false)}${arch}<p class="hint">A field can be limited to one project. Values are checked by type (422 <span class="mono">custom_field_invalid</span>), and a user field only accepts an active member.</p>`;
+}
+function tplBody() {
+  const st = S.state, dis = wkDis(wkRo());
+  if (st === 'templates-empty') return emptyBox(ic.file, 'No templates yet', 'A template pre fills the New bug or New test case form with a title pattern, description, steps and defaults. The AI Bug Writer uses the headings as its target structure.', `<a class="btn primary" href="${o('/settings/fields?state=template-new')}">${ic.plus}New template</a>`);
+  const group = (entity, title) => `<section class="panel"><div class="panel-head"><h2>${title}</h2><a class="btn sm primary" href="${o('/settings/fields?state=template-new')}" ${wkRo() ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>${ic.plus}New template</a></div><div class="table-wrap"><table class="t stackable"><thead><tr><th>Name</th><th>Applies to</th><th>Used</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${TPL_LIST.filter(t => t[1] === entity).map(t => `<tr><td class="title-cell"><div class="row"><b>${t[2]}</b>${t[4] ? '<span class="badge ready"><span class="dot"></span>Default</span>' : ''}</div><span class="small muted">${esc(t[5])}</span></td><td data-label="Applies to">${t[3]}</td><td data-label="Used" class="num">${t[10]} times</td><td class="no-label"><div class="row"><a class="btn sm" href="${o('/settings/fields?state=template-edit')}" aria-label="Edit ${t[2]}" ${wkRo() ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>Edit</a><button class="btn sm" type="button" data-action="toast" data-msg="${t[2]} is now the default"${wkDis(wkRo() || t[4])} aria-label="Make default: ${t[2]}">Make default</button></div></td></tr>`).join('')}</tbody></table></div></section>`;
+  return `${group('bug', 'Bug templates')}${group('test_case', 'Test case templates')}<p class="hint">One default template for each kind and project. Picking a template on New bug or New test case pre fills the form.</p>`;
+}
+function tplDialog() {
+  const edit = S.state === 'template-edit', t = TPL_LIST[0];
+  const title = edit ? t[5] : '[Area] Short summary';
+  const desc = edit ? t[6] : 'What happened:\nWhat you expected:';
+  const steps = edit ? t[7] : ['Open the page', 'Do the action'];
+  const body = `<div class="tpl-grid"><div class="stack">
+    <div class="field"><label for="tp-name">Template name</label><input class="input" id="tp-name" value="${edit ? t[2] : ''}" placeholder="For example Payment issue"></div>
+    <div class="grid g2"><div class="field"><label for="tp-kind">Applies to</label><select class="select" id="tp-kind"><option>Bugs</option><option>Test cases</option></select></div><div class="field"><label for="tp-proj">Project</label><select class="select" id="tp-proj"><option>Whole workspace</option>${PROJECTS.map(p => `<option>${p.name}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="tp-title">Title pattern</label><input class="input" id="tp-title" value="${esc(title)}"></div>
+    <div class="field"><label for="tp-desc">Description headings</label><textarea class="textarea" id="tp-desc" rows="4">${esc(desc)}</textarea></div>
+    <fieldset class="tpl-steps"><legend>Steps</legend>${steps.map((s, i) => `<div class="row"><label class="sr-only" for="tp-s${i}">Step ${i + 1}</label><input class="input" id="tp-s${i}" value="${esc(s)}"><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Step removed" aria-label="Remove step ${i + 1}">${ic.trash}</button></div>`).join('')}<button class="btn sm" type="button" data-action="toast" data-msg="Step added">${ic.plus}Add a step</button></fieldset>
+    <div class="grid g2"><div class="field"><label for="tp-sev">Default severity</label><select class="select" id="tp-sev">${SEVS.map(([k, l]) => `<option value="${k}" ${edit && k === t[8] ? 'selected' : ''}>${l}</option>`).join('')}</select></div><div class="field"><span class="label">Labels</span><div class="row">${(edit ? t[9] : []).map(l => `<span class="label-chip">${LABELS[l]}</span>`).join('') || '<span class="muted small">None</span>'}</div></div></div>
+    <label class="checkbox"><input type="checkbox" ${edit && t[4] ? 'checked' : ''}>Make this the default for bugs in the whole workspace</label></div>
+    <aside class="tpl-prev" aria-labelledby="tp-prev-h"><h3 id="tp-prev-h">Preview of the New bug form</h3><div class="tpl-prev-card"><div class="small muted">Title</div><div class="tpl-prev-title">${esc(title)}</div><div class="small muted">Description</div><pre>${esc(desc)}</pre><div class="small muted">Steps to reproduce</div><ol>${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol><div class="row">${sevBadge(edit ? t[8] : 'medium')}${(edit ? t[9] : []).map(l => `<span class="label-chip">${LABELS[l]}</span>`).join('')}</div></div><p class="hint">The AI Bug Writer receives these headings as the structure it fills in. It still only suggests; you accept.</p></aside></div>`;
+  return setDialog({ id: 'tpl', title: edit ? 'Edit template' : 'New template', cls: 'wide', body, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="set-close">Save template</button>` });
+}
+function fieldDialog() {
+  const st = S.state, edit = st === 'field-edit', isSel = st === 'field-select' || st === 'field-invalid' || edit, inv = st === 'field-invalid';
+  const f = FLD_LIST[0], opts = edit || isSel ? f[4].concat(inv ? [''] : []) : [];
+  const optRows = opts.map((x, i) => `<div class="row fl-opt${inv && x === '' ? ' invalid' : ''}"><label class="sr-only" for="fo-${i}">Option ${i + 1}</label><input class="input" id="fo-${i}" value="${esc(x)}" ${inv && x === '' ? 'aria-invalid="true" aria-describedby="fo-e"' : ''}><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Moved option up" aria-label="Move option ${i + 1} up">${ic.up}</button><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Moved option down" aria-label="Move option ${i + 1} down">${ic.down}</button><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="Option removed" aria-label="Remove option ${i + 1}">${ic.trash}</button></div>`).join('');
+  const body = `${edit ? `<div class="banner info">${ic.info}<div><b>${f[8]} bugs use Customer tier.</b> The type cannot change while records use it (422 <span class="mono">custom_field_invalid</span>). An option that records use cannot be removed until they are reassigned.</div></div>` : ''}
+    <fieldset class="fl-entity"><legend>Applies to</legend><label class="checkbox"><input type="radio" name="fe" checked>Bugs</label><label class="checkbox"><input type="radio" name="fe">Test cases</label></fieldset>
+    <div class="field ${inv ? 'invalid' : ''}"><label for="fd-name">Field name</label><input class="input" id="fd-name" value="${edit || isSel ? 'Customer tier' : ''}" placeholder="For example Customer tier" ${inv ? 'aria-invalid="true" aria-describedby="fd-name-e"' : ''}>${inv ? fieldErr('fd-name-e', 'A bug field named Customer tier already exists. Choose a different name.') : ''}</div>
+    <div class="field"><label for="fd-type">Type</label><select class="select" id="fd-type"${edit ? ' disabled aria-disabled="true" aria-describedby="fd-type-h"' : ''}>${Object.entries(FLD_TYPES).map(([k, l]) => `<option value="${k}" ${(isSel ? 'select' : 'text') === k ? 'selected' : ''}>${l}</option>`).join('')}</select>${edit ? '<div class="hint" id="fd-type-h">Locked while records use the field.</div>' : ''}</div>
+    ${isSel ? `<fieldset class="fl-opts"><legend>Options, shown in this order</legend>${optRows}${inv ? fieldErr('fo-e', 'Option 4 is empty. Fill it in or remove it.') : ''}<button class="btn sm" type="button" data-action="toast" data-msg="Option added">${ic.plus}Add an option</button><p class="hint">Each option must be different. A person picks one.</p></fieldset>` : ''}
+    <label class="checkbox"><input type="checkbox" ${edit ? '' : ''}>Required when a bug is created</label>
+    <fieldset class="fl-vis"><legend>Show it on</legend><label class="checkbox"><input type="checkbox" checked>The form</label><label class="checkbox"><input type="checkbox" checked>List columns</label><label class="checkbox"><input type="checkbox" checked>Filters</label></fieldset>
+    <div class="field"><label for="fd-scope">Where it applies</label><select class="select" id="fd-scope"><option>Whole workspace</option>${PROJECTS.map(p => `<option>${p.name} only</option>`).join('')}</select></div>`;
+  return setDialog({ id: 'fld', title: edit ? 'Edit Customer tier' : 'New custom field', cls: 'sheet-md', body, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="set-close">${edit ? 'Save field' : 'Create field'}</button>` });
+}
+function archiveFieldDialog() {
+  return setDialog({ id: 'fld-arch', title: 'Archive Customer tier?', cls: 'sheet-md', body: `<div class="banner warn">${ic.alert}<div><b>142 bugs have a value in this field.</b></div></div><ul class="set-list"><li>Every stored value is kept and still appears in exports and the audit log.</li><li>The field leaves forms, list columns and filters.</li><li>You can restore it later and the values come back.</li></ul>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="set-close">Archive field</button>` });
+}
+function scalesBody() {
+  const st = S.state, dis = wkDis(wkRo()), bad = st === 'scale-contrast';
+  const toneOf = t => SCALE_TONES.find(x => x[0] === t);
+  const rows = SCALE_SEV.map(([k, l, tone], i) => {
+    const isBad = bad && k === 'medium';
+    const cls = toneOf(isBad ? 'amber' : tone)[2];
+    return `<tr><td data-label="Level" class="title-cell"><b>Level ${i + 1}</b><span class="small muted">${i === 0 ? 'Highest risk' : i === 3 ? 'Lowest risk' : 'Fixed position'}</span></td>
+      <td data-label="Label"><div class="field ${isBad ? 'invalid' : ''}"><label class="sr-only" for="sv-${k}">Label for level ${i + 1}</label><input class="input" id="sv-${k}" value="${l}" ${dis} ${isBad ? 'aria-invalid="true" aria-describedby="sv-e"' : ''}></div></td>
+      <td data-label="Colour"><label class="sr-only" for="sc-${k}">Colour for ${l}</label><select class="select" id="sc-${k}"${dis}>${SCALE_TONES.map(([t, n]) => `<option value="${t}" ${!isBad && t === tone ? 'selected' : ''}>${n}</option>`).join('')}${isBad ? '<option selected>Lime</option>' : ''}</select></td>
+      <td data-label="Preview"><span class="badge ${cls}"><span class="dot"></span>${l}</span>${isBad ? '' : `<div class="small wk-pass">${ic.check}Passes contrast</div>`}</td>
+      <td class="no-label"><div class="row wk-tight"><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="${l} swapped up" aria-label="Move ${l} label up"${wkDis(wkRo() || i === 0)}>${ic.up}</button><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="${l} swapped down" aria-label="Move ${l} label down"${wkDis(wkRo() || i === 3)}>${ic.down}</button></div></td></tr>`;
+  }).join('');
+  const err = bad ? `<div class="banner error" role="alert" id="sv-e">${ic.alert}<div><b>Medium was not saved.</b> Lime reaches 2.6 to 1 on its background and a label needs 4.5 to 1 (422 <span class="mono">scale_contrast_failed</span>). Choose Red, Orange, Amber, Green or Blue.</div></div>` : '';
+  const ok = st === 'scale-saved' ? `<div class="banner ok" role="status">${ic.check}<div><b>Scales saved.</b> Reports, the board and the AI mapping use the new labels. SLAs follow the level, not the label.</div></div>` : '';
+  const pri = SCALE_PRI.map(([k, code, l], i) => `<tr><td data-label="Level" class="title-cell"><b>${code}</b><span class="small muted">${i === 0 ? 'Do first' : 'Fixed position'}</span></td><td data-label="Label"><label class="sr-only" for="pr-${k}">Label for ${code}</label><input class="input" id="pr-${k}" value="${l}"${dis}></td><td data-label="Preview"><span class="pri ${k}">${code}</span> <span>${l}</span></td><td class="no-label"><div class="row wk-tight"><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="${l} swapped up" aria-label="Move ${l} priority label up"${wkDis(wkRo() || i === 0)}>${ic.up}</button><button class="btn ghost icon-btn" type="button" data-action="toast" data-msg="${l} swapped down" aria-label="Move ${l} priority label down"${wkDis(wkRo() || i === 3)}>${ic.down}</button></div></td></tr>`).join('');
+  const bar = { 'scale-contrast': 'error', 'scale-saved': 'saved' };
+  return `<form class="set-cards" data-dirty novalidate onsubmit="return false">${ok}${err}
+    <section class="panel"><div class="panel-head"><h2>Severity</h2></div><p class="panel-intro small">There are always four levels, in this order, because SLAs, reports and the AI mapping depend on them. You may rename a level and pick a colour from the palette. The label always shows next to the colour.</p><div class="table-wrap"><table class="t stackable"><thead><tr><th>Level</th><th>Label</th><th>Colour</th><th>Preview</th><th><span class="sr-only">Reorder</span></th></tr></thead><tbody>${rows}</tbody></table></div></section>
+    <section class="panel"><div class="panel-head"><h2>Priority</h2></div><p class="panel-intro small">Four fixed levels. Colours are fixed too: P1 uses the Critical colours so it stands out. The code and the label both show.</p><div class="table-wrap"><table class="t stackable"><thead><tr><th>Level</th><th>Label</th><th>Preview</th><th><span class="sr-only">Reorder</span></th></tr></thead><tbody>${pri}</tbody></table></div></section>
+    ${saveBar(bar[st] || '')}</form>`;
+}
+function labelsBody() {
+  const dis = wkDis(wkRo());
+  const rows = Object.entries(LABELS).map(([k, l]) => `<tr><td class="title-cell"><span class="label-chip">${l}</span></td><td data-label="Bugs using it" class="num">${LABEL_USE[k]}</td><td class="no-label"><div class="row"><button class="btn sm" type="button" data-action="toast" data-msg="Rename ${l} and save" aria-label="Rename ${l}"${dis}>Rename</button><button class="btn sm danger" type="button" data-action="toast" data-msg="${l} removed from ${LABEL_USE[k]} bugs" aria-label="Delete ${l}"${dis}>Delete</button></div></td></tr>`).join('');
+  return `<section class="panel"><div class="panel-head"><h2>Labels</h2></div><div class="panel-body"><div class="set-inline"><div class="field"><label for="lb-new">New label</label><input class="input" id="lb-new" placeholder="For example Accessibility"${dis}></div><button class="btn primary" type="button" data-action="toast" data-msg="Label added"${dis}>${ic.plus}Add label</button></div></div><div class="table-wrap"><table class="t stackable"><thead><tr><th>Label</th><th>Bugs using it</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${rows}</tbody></table></div></section>`;
+}
+function fieldsBody() {
+  const st = S.state, tab = flTab();
+  let main;
+  if (tab === 'templates') main = tplBody(); else if (tab === 'scales') main = scalesBody(); else if (tab === 'labels') main = labelsBody(); else main = fieldsTabBody();
+  const bar = { dirty: 'dirty', saving: 'saving', saved: 'saved', error: '' }[st];
+  const form = tab === 'fields' && ['dirty', 'saving', 'saved'].includes(st) ? saveBar(bar) : '';
+  let dlg = '';
+  if (['field-new', 'field-select', 'field-edit', 'field-invalid'].includes(st)) dlg = fieldDialog();
+  else if (st === 'field-archive') dlg = archiveFieldDialog();
+  else if (st === 'template-new' || st === 'template-edit') dlg = tplDialog();
+  const ro = wkRo() ? roNote('You can see the fields, templates and scales. Your role cannot change them.') : '';
+  return `${ro}<div class="set-cards">${main}${form}</div>${dlg}`;
+}
+SET_BODIES.fields = fieldsBody;
+registerScreen({ id: 'settings-fields', route: '/o/:org/settings/fields', title: 'Fields and templates', nav: 'settings', roles: R_OAQL,
+  states: ['default', 'dirty', 'saving', 'saved', 'empty', 'limit', 'field-new', 'field-select', 'field-edit', 'field-invalid', 'field-archive', 'templates', 'templates-empty', 'template-new', 'template-edit', 'scales', 'scale-contrast', 'scale-saved', 'labels', 'readonly', 'loading', 'error', 'denied'],
+  sample: '/o/lumen/settings/fields', checkRoles: ['qa_lead'],
+  render: () => settingsPage('fields', { tabs: flTabs(), body: fieldsBody, skeleton: 'table' }) });
+
+/* ---- SLAs and quality rules (SCR-38) ----------------------------------------------------------------------------------- */
+function qThresholds() {
+  const g = id => { const el = document.getElementById(id); return el ? Number(el.value) : NaN; };
+  const d = QR_DEFAULTS;
+  const v = (id, def) => { const x = g(id); return Number.isFinite(x) ? x : def; };
+  return { crit: v('q-crit', d.crit), pass_block: v('q-pb', d.pass_block), high: v('q-high', d.high), pass_risk: v('q-pr', d.pass_risk), prog: (document.getElementById('q-prog') || { checked: true }).checked };
+}
+function qState(th, d) {
+  const [, crit, high, rate, prog] = d;
+  const block = [];
+  if (crit >= th.crit) block.push(`${crit} open Critical bug${crit === 1 ? '' : 's'}`);
+  if (rate < th.pass_block) block.push(`Pass rate ${rate}% is below ${th.pass_block}%`);
+  if (block.length) return ['blocked', block];
+  const risk = [];
+  if (high >= th.high) risk.push(`${high} open High bug${high === 1 ? '' : 's'}`);
+  if (rate < th.pass_risk) risk.push(`Pass rate ${rate}% is below ${th.pass_risk}%`);
+  if (th.prog && prog) risk.push(`${prog} run still in progress`);
+  if (risk.length) return ['at_risk', risk];
+  return ['ready', [`No limit reached, pass rate ${rate}%`]];
+}
+function qPrevHtml(th, day) {
+  const d = QR_DAYS[day], [s, why] = qState(th, d);
+  const strip = QR_DAYS.map((x, i) => `<li ${i === day ? 'aria-current="true"' : ''}><span class="q-day">${x[0]}</span>${readyBadge(qState(th, x)[0])}</li>`).join('');
+  return `<div class="q-card ${s}"><div class="row between"><div><div class="small muted">WEB 2.4.0, ${d[0]}</div><div class="q-sample">${d[1]} open Critical, ${d[2]} open High, ${d[3]}% pass rate</div></div>${readyBadge(s)}</div><ul class="set-list q-why">${why.map(w => `<li>${w}</li>`).join('')}</ul></div><ol class="q-strip" aria-label="The same release over five days">${strip}</ol>`;
+}
+function qualityBody() {
+  const st = S.state, ro = wkRo(), dis = wkDis(ro), bad = st === 'sla-invalid';
+  const d = QR_DEFAULTS;
+  const breaches = hrs => SEVS.reduce((n, [k]) => n + BUGS.filter(b => b.sev === k && NOT_FIXED(b.status) && createdHoursAgo(b) > hrs[k]).length, 0);
+  const total = breaches(QR_SLA);
+  const slaRows = SEVS.map(([k, l]) => {
+    const err = bad && (k === 'critical' || k === 'high');
+    const val = bad ? (k === 'critical' ? 0 : k === 'high' ? 2500 : QR_SLA[k]) : QR_SLA[k];
+    const n = BUGS.filter(b => b.sev === k && NOT_FIXED(b.status) && createdHoursAgo(b) > QR_SLA[k]).length;
+    return `<tr><td class="title-cell">${sevBadge(k)}</td><td data-label="Hours to fix"><div class="field ${err ? 'invalid' : ''}"><label class="sr-only" for="sla-${k}">Hours to fix ${l}</label><input class="input num" type="number" id="sla-${k}" value="${val}" min="1" max="2000" inputmode="numeric"${dis} ${err ? `aria-invalid="true" aria-describedby="sla-${k}-e"` : `aria-describedby="sla-${k}-h"`}>${err ? fieldErr(`sla-${k}-e`, 'Enter a whole number from 1 to 2,000 hours.') : `<div class="hint" id="sla-${k}-h">${hoursText(QR_SLA[k])}</div>`}</div></td><td data-label="Open past the time" class="num">${n}</td></tr>`;
+  }).join('');
+  const sla = `<section class="panel"><div class="panel-head"><h2>Time to fix</h2><span class="badge ${total ? 'blocked' : 'ready'}"><span class="dot"></span>${total} past their time now</span></div>
+    <p class="panel-intro small">Hours from when a bug is created until it is Fixed. Won't fix stops the clock and Reopened restarts it from creation. Changing a value recalculates the flags that show on the dashboard, lists and bug pages. History is not rewritten.</p>
+    <div class="table-wrap"><table class="t stackable"><thead><tr><th>Severity</th><th>Hours to fix</th><th>Open past the time</th></tr></thead><tbody>${slaRows}</tbody></table></div></section>`;
+  const num = (id, label, val, unit, hint) => `<div class="field"><label for="${id}">${label}</label><div class="q-unit"><input class="input num" type="number" id="${id}" data-qprev value="${val}" min="0" max="${unit === '%' ? 100 : 99}" inputmode="numeric" aria-describedby="${id}-h"${dis}><span class="muted">${unit}</span></div><div class="hint" id="${id}-h">${hint}</div></div>`;
+  const th = { ...d, prog: true };
+  const readiness = `<section class="panel"><div class="panel-head"><h2>Release readiness</h2></div>
+    <p class="panel-intro small">What makes a release Ready, At risk or Blocked. The defaults are the rules QA Pilot shipped with. The release page and the written report use these values.</p>
+    <div class="panel-body q-grid"><div class="stack"><h3>Blocked when any of these is true</h3>${num('q-crit', 'Open Critical bugs, at least', d.crit, 'bugs', 'One open Critical bug blocks by default.')}${num('q-pb', 'Pass rate is below', d.pass_block, '%', 'Of the runs linked to the release.')}
+      <h3>At risk when any of these is true</h3>${num('q-high', 'Open High bugs, at least', d.high, 'bugs', 'Checked only when the release is not Blocked.')}${num('q-pr', 'Pass rate is below', d.pass_risk, '%', 'Between this and the Blocked limit.')}
+      <label class="checkbox"><input type="checkbox" id="q-prog" data-qprev checked${dis}>A run still in progress counts as At risk</label><label class="checkbox"><input type="checkbox" checked${dis}>A release with no linked runs counts as At risk</label></div>
+      <div class="q-live"><h3 id="q-live-h">Live preview</h3><div class="field"><label for="q-day">Sample day</label><input type="range" id="q-day" data-qprev min="0" max="4" value="0" aria-valuetext="Mon"><div class="hint">Move through five days of a sample release and see its state change.</div></div><div id="q-prev" aria-live="polite">${qPrevHtml(th, 0)}</div></div></div></section>`;
+  const reopenRows = QR_REOPEN.map(([id, name, on, key]) => `<tr><td class="title-cell"><b>${name}</b><span class="small muted mono">${key}</span></td><td data-label="Auto reopen"><div class="wk-sw"><label class="switch"><input type="checkbox" id="ar-${id}" ${on ? 'checked' : ''}${dis} aria-describedby="ar-${id}-h"><span></span></label><div class="wk-sw-text"><label for="ar-${id}">${on ? 'On' : 'Off'}<span class="sr-only"> for ${name}</span></label></div></div></td><td data-label="Last fired" id="ar-${id}-h">${on ? (id === 'p1' ? '2 days ago, WEB-137' : 'Never') : 'Off by default'}</td></tr>`).join('');
+  const reopen = `<section class="panel"><div class="panel-head"><h2>Reopen automatically</h2></div>
+    <p class="panel-intro small">Reopen a bug that is Resolved when a test linked to it fails in a completed run. Off by default for every project.</p>
+    <div class="table-wrap"><table class="t stackable"><thead><tr><th>Project</th><th>Rule</th><th>Last fired</th></tr></thead><tbody>${reopenRows}</tbody></table></div>
+    <div class="panel-body"><div class="banner info">${ic.info}<div><b>What happens when the rule fires.</b><ol class="set-list wk-ol"><li>The bug moves to Reopened by an allowed move, even when no person is involved.</li><li>A comment records the failed result with a link to the run.</li><li>The activity shows "reopened automatically" and the actor is System.</li><li>The assignee and the reporter get a notification, if they have that kind switched on.</li><li>The audit log records it with source System.</li></ol></div></div></div></section>`;
+  const bar = { dirty: 'dirty', 'sla-invalid': 'error', saving: 'saving', saved: 'saved' };
+  return `<form class="set-cards" data-dirty novalidate onsubmit="return false">${ro ? roNote('You can see the rules. Your role cannot change them.') : ''}${sla}${readiness}${reopen}${wkBar(bar)}</form>`;
+}
+SET_BODIES.quality = qualityBody;
+registerScreen({ id: 'settings-quality', route: '/o/:org/settings/quality', title: 'SLAs and quality rules', nav: 'settings', roles: R_OAQL,
+  states: ['default', 'dirty', 'sla-invalid', 'saving', 'saved', 'readonly', 'loading', 'error', 'denied'],
+  sample: '/o/lumen/settings/quality', checkRoles: ['qa_lead'],
+  render: () => settingsPage('quality', { body: qualityBody, skeleton: 'grid' }) });
+
+/* ---- Actions and live behaviour ---------------------------------------------------------------------------------------------- */
+registerActions((el, e) => ({
+  'wfx-archive': () => setState('in-use'),
+  'wfx-archive-confirm': () => { toast("Won't fix archived. 17 bugs reassigned."); setState('saved'); },
+  'wfx-reset-confirm': () => { toast('Workflow reset to the default'); setState('saved'); },
+}));
+function qualityLive() {
+  const prev = document.getElementById('q-prev'); if (!prev) return;
+  const day = Number((document.getElementById('q-day') || { value: 0 }).value);
+  prev.innerHTML = qPrevHtml(qThresholds(), day);
+  const r = document.getElementById('q-day'); if (r) r.setAttribute('aria-valuetext', QR_DAYS[day][0]);
+}
+document.addEventListener('input', e => { if (e.target.closest && e.target.closest('[data-qprev]')) qualityLive(); });
+document.addEventListener('change', e => { if (e.target.id === 'fl-tabsel') setState(e.target.value); });
+</script>
+<script>
+/* ===== screens-connect.js ===== */
+/* ==========================================================================
+   Part 3b, the Connections group of the settings shell: Integrations (SCR-40) and API keys (SCR-44).
+   The detail screens SCR-41 to SCR-43 are built later (part 4c); here they are marked stub screens so the
+   links from the cards land somewhere. Registering the same ids later replaces the stubs.
+   ========================================================================== */
+const scopeChip = s => `<span class="key-scope">${s}</span>`;
+const canChangeConn = () => S.role === 'org_admin';
+
+/* ---- Integrations list (SCR-40) -------------------------------------------------------------------------------------------- */
+const INT_BADGE = { ok: ['ready', 'Connected'], bad: ['at_risk', 'Needs attention'], none: ['', 'Not connected'] };
+function intCard(c, status, soon) {
+  const [bc, bl] = INT_BADGE[status];
+  const badge = soon ? `<span class="badge"><span class="dot"></span>Coming in a later release</span>` : `<span class="badge ${bc}"><span class="dot"></span>${bl}</span>`;
+  const edit = canChangeConn();
+  let detail, acts = '';
+  if (soon) detail = '<p class="small">Not connected. This connection arrives in a later release. The card is here so you can see how it will look.</p>';
+  else if (status === 'ok') detail = `<p class="small">${c.ok}</p>`;
+  else if (status === 'bad') detail = `<div class="banner warn int-warn">${ic.alert}<div><b>${c.name} needs attention.</b> ${c.bad}</div></div>`;
+  else detail = '<p class="small">Not connected. Nothing is sent or received.</p>';
+  if (soon) acts = `<button class="btn" disabled aria-disabled="true">Connect ${c.name}</button>`;
+  else if (!edit) acts = `<a class="btn" href="${o(c.path)}" aria-label="View details for ${c.name}">View details</a><span class="small muted">Only an Org Admin can change this.</span>`;
+  else if (status === 'ok') acts = `<a class="btn" href="${o(c.path)}" aria-label="Manage ${c.name}">Manage</a><button class="btn" type="button" data-action="toast" data-msg="${c.name} answered. The connection works." aria-label="Test ${c.name}">Test</button><a class="btn danger" href="${o('/settings/integrations?state=disconnect')}" aria-label="Disconnect ${c.name}">Disconnect</a>`;
+  else if (status === 'bad') acts = `<a class="btn primary" href="${o(c.path)}" aria-label="Reconnect ${c.name}">Reconnect</a><a class="btn danger" href="${o('/settings/integrations?state=disconnect')}" aria-label="Disconnect ${c.name}">Disconnect</a>`;
+  else acts = `<a class="btn primary" href="${o(c.path)}" aria-label="Connect ${c.name}">Connect</a>`;
+  return `<article class="panel int-card" aria-labelledby="int-${c.id}-h"><div class="int-head"><span class="int-icon" aria-hidden="true">${ic[c.icon]}</span><h2 id="int-${c.id}-h">${c.name}</h2>${badge}</div><p class="small muted">${c.line}</p>${detail}<div class="row int-acts">${acts}</div></article>`;
+}
+function integrationsBody() {
+  const st = S.state, soon = st === 'soon', map = INT_STATUS[st] || INT_STATUS.default;
+  const counts = INT_LIST.reduce((a, c) => { a[map[c.id]]++; return a; }, { ok: 0, bad: 0, none: 0 });
+  const intro = soon ? `<div class="banner info">${ic.info}<div><b>Connections arrive in a later release.</b> Nothing here is connected and no setting is saved. The cards show the layout that will be used.</div></div>`
+    : `<p class="small int-sum" role="status">${counts.ok} connected, ${counts.bad} needs attention, ${counts.none} not connected.</p>`;
+  const dlg = st === 'disconnect' ? setDialog({ id: 'int-dc', title: 'Disconnect Slack?', cls: 'sheet-md', body: `<ul class="set-list"><li>QA Pilot stops posting to #qa-alerts at once.</li><li>The stored bot token is deleted and cannot be read again.</li><li>Bugs and releases keep their history. Channel settings are removed.</li></ul><p class="small">You can connect Slack again later and choose the channel again.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn danger-solid" data-action="set-close">Disconnect Slack</button>` }) : '';
+  return `${canChangeConn() ? '' : roNote('You can see the status of each connection. Only an Org Admin connects, changes or removes them.')}${intro}<div class="int-grid">${INT_LIST.map(c => intCard(c, map[c.id], soon)).join('')}</div>${dlg}`;
+}
+SET_BODIES.integrations = integrationsBody;
+registerScreen({ id: 'integrations', route: '/o/:org/settings/integrations', title: 'Integrations', nav: 'settings', roles: R_OAQL,
+  states: ['default', 'connected', 'none', 'soon', 'disconnect', 'loading', 'error', 'denied'],
+  sample: '/o/lumen/settings/integrations', checkRoles: ['org_admin', 'qa_lead'],
+  render: () => settingsPage('integrations', { body: integrationsBody, skeleton: 'grid' }) });
+
+/* Stub screens for SCR-41 to SCR-43. Part 4c registers the same ids with the real screens. */
+function intStubBody(what, slotName) {
+  return `<div class="banner info set-stub-note">${ic.info}<div><b>Placeholder.</b> ${what} is built in part 4c of the prototype. The list, the card status and the access rules around it are final.</div></div>${slot(slotName, what + ' arrives in part 4c.')}<div class="row"><a href="${o('/settings/integrations')}">Back to integrations</a></div>`;
+}
+[['integration-detail', '/o/:org/settings/integrations/:provider', 'Integration details', 'SCR-41, the status, mappings, rules and the test for one connector', '/o/lumen/settings/integrations/github'],
+  ['webhooks', '/o/:org/settings/integrations/webhooks', 'Webhooks', 'SCR-42, the webhook list and the create dialog', '/o/lumen/settings/integrations/webhooks'],
+  ['webhook-log', '/o/:org/settings/integrations/webhooks/:id', 'Webhook deliveries', 'SCR-43, the delivery log of one endpoint', '/o/lumen/settings/integrations/webhooks/wh1']].forEach(([id, route, title, what, sample]) => {
+  registerScreen({ id, route, title, nav: 'settings', roles: R_OAQL, states: SET_STATES, sample, checkRoles: ['org_admin'],
+    render: () => settingsPage('integrations', { crumb: `<a href="${o('/settings/integrations')}">Integrations</a> / ${title}`, title, sub: 'Opens from a card on the Integrations list.', body: () => intStubBody(what, 'screen:' + id) }) });
+});
+
+/* ---- API keys (SCR-44) --------------------------------------------------------------------------------------------------------------------- */
+function keyRow(k) {
+  const [bc, bl] = KEY_STATUS[k.status], gone = k.status === 'revoked';
+  const acts = gone ? '<span class="muted small">No longer works</span>' : `<div class="row"><a class="btn sm" href="${o('/settings/api-keys?state=rotate')}" aria-label="Rotate ${esc(k.name)}">Rotate</a><a class="btn sm danger" href="${o('/settings/api-keys?state=revoke')}" aria-label="Revoke ${esc(k.name)}">Revoke</a></div>`;
+  const narrow = k.status === 'narrowed' ? `<div class="small key-narrow">${ic.alert}<span>Narrowed. <a href="${o('/settings/api-keys?state=narrowed')}">See why</a></span></div>` : '';
+  return `<tr class="${gone || k.status === 'expired' ? 'set-off' : ''}"><td class="title-cell"><b>${esc(k.name)}</b><span class="mono small muted">${k.prefix}</span></td>
+    <td data-label="Scopes"><div class="row key-scopes">${k.scopes.map(scopeChip).join('')}</div></td><td data-label="Projects" class="small">${k.projects}</td>
+    <td data-label="Last used" class="small">${k.last}</td><td data-label="Created by" class="small">${who(k.by)}</td><td data-label="Expires" class="small">${k.exp}</td>
+    <td data-label="Status"><span class="badge ${bc}"><span class="dot"></span>${bl}</span>${narrow}</td><td class="no-label">${acts}</td></tr>`;
+}
+function keyDialog(st) {
+  const inv = st === 'create-invalid';
+  const scopes = KEY_SCOPES.map(([k, l, d]) => `<label class="key-opt"><input type="checkbox" ${!inv && k === 'read' ? 'checked' : ''}><span><b>${l}</b> <span class="mono small muted">${k}</span><span class="small muted">${d}</span></span></label>`).join('');
+  const projects = PROJECTS.map(p => `<label class="checkbox"><input type="checkbox" ${p.key === 'WEB' ? 'checked' : ''}>${p.name}</label>`).join('');
+  if (st === 'create' || inv) {
+    return setDialog({ id: 'key-new', title: 'Create an API key', cls: 'sheet-md', body: `
+      <div class="field ${inv ? 'invalid' : ''}"><label for="k-name">Name</label><input class="input" id="k-name" ${inv ? 'aria-invalid="true" aria-describedby="k-name-e"' : 'aria-describedby="k-name-h"'} placeholder="For example CI results, staging">${inv ? fieldErr('k-name-e', 'Give the key a name so you can tell keys apart later.') : '<div class="hint" id="k-name-h">Shown in the list and in the audit log. Never the secret.</div>'}</div>
+      <fieldset class="key-presets"><legend>Start from</legend><div class="row"><button class="btn sm" type="button" data-action="toast" data-msg="Read only selected">Read only</button><button class="btn sm" type="button" data-action="toast" data-msg="CI import selected">CI import</button><button class="btn sm" type="button" data-action="toast" data-msg="Extension capture selected">Extension capture</button><button class="btn sm" type="button" data-action="toast" data-msg="MCP connection selected">MCP connection</button></div></fieldset>
+      <fieldset class="key-scopes-f ${inv ? 'invalid' : ''}" ${inv ? 'aria-describedby="k-sc-e"' : ''}><legend>What it may do</legend>${scopes}${inv ? fieldErr('k-sc-e', 'Choose at least one scope. MCP needs Read, and Write if the client may change bugs.') : ''}</fieldset>
+      <fieldset><legend>Which projects</legend><label class="checkbox"><input type="radio" name="kp" ${inv ? 'checked' : ''}>All projects</label><label class="checkbox"><input type="radio" name="kp" ${inv ? '' : 'checked'}>Only the projects I choose</label><div class="key-projects">${projects}</div></fieldset>
+      <div class="field"><label for="k-exp">Expires</label><select class="select" id="k-exp"><option>In 30 days</option><option selected>In 90 days</option><option>In 1 year</option><option>Never</option></select></div>
+      <div class="banner info">${ic.info}<div>A key never has more access than you, now or later. If you lose a role, the key is narrowed to match.</div></div>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="keyx-create">Create key</button>` });
+  }
+  if (st === 'secret' || st === 'rotate-secret') {
+    const rot = st === 'rotate-secret';
+    return setDialog({ id: 'key-secret', title: rot ? 'New secret for Claude connection' : 'Your new API key', cls: 'sheet-md', body: `
+      <div class="banner warn" role="alert">${ic.alert}<div><b>Copy this key now.</b> It is shown once. QA Pilot keeps only a fingerprint, so it cannot be shown again. If you lose it, rotate the key.</div></div>
+      <div class="key-secret"><code id="key-secret-v">${KEY_FAKE_SECRET}</code><button class="btn" type="button" data-action="keyx-copy">${ic.copy}Copy</button></div>
+      <p class="small muted">This is a made up value for the design preview. It is not a working key.</p>
+      ${rot ? `<p class="small">The old key keeps working for 24 hours, then stops. Update whatever uses it before then.</p>` : ''}
+      <label class="checkbox"><input type="checkbox" id="key-stored" data-action="keyx-stored">I have stored it somewhere safe</label>`, foot: `<button class="btn primary" id="key-done" data-action="set-close" disabled aria-disabled="true">Done</button>` });
+  }
+  if (st === 'rotate') {
+    return setDialog({ id: 'key-rot', title: 'Rotate Claude connection?', cls: 'sheet-md', body: `<p>A new secret is made with the same name, scopes and projects. Anything that uses the old secret must be updated.</p><div class="field"><label for="k-keep">Keep the old secret working for</label><select class="select" id="k-keep" aria-describedby="k-keep-h"><option>Not at all</option><option>1 hour</option><option selected>24 hours</option></select><div class="hint" id="k-keep-h">So you can switch over without a gap. At most 24 hours.</div></div>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="keyx-rotate">Rotate key</button>` });
+  }
+  if (st === 'revoke') {
+    return setDialog({ id: 'key-rev', title: 'Revoke Triage bot?', cls: 'sheet-md', body: `<div class="banner error">${ic.alert}<div><b>This cannot be undone.</b> Every call that uses this key stops at once and gets a 401 answer.</div></div><p class="small">The key stays in the list as Revoked, so the audit log still makes sense. Create a new key if something still needs access.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn danger-solid" data-action="set-close">Revoke key</button>` });
+  }
+  if (st === 'narrowed') {
+    return setDialog({ id: 'key-nar', title: 'Why is Triage bot narrowed?', cls: 'sheet-md', body: `<p>This key was created by <b>Tomás Silva</b>. On 14 Nov 2026 his role changed from QA Lead to QA Engineer. A key never exceeds what its creator can do now.</p><dl class="set-facts"><dt>Still works</dt><dd>Read, and writes a QA Engineer may make</dd><dt>Paused</dt><dd>Anything only a QA Lead may do, such as deleting bugs</dd><dt>Calls refused</dt><dd>403 <span class="mono">api_key_scope_denied</span></dd></dl><p class="small">If the creator is deactivated, the key is refused entirely. Rotate it as yourself to give the integration a key you own.</p>`, foot: `<button class="btn" data-action="set-close">Close</button><a class="btn primary" href="${o('/settings/api-keys?state=rotate')}">Rotate as me</a>` });
+  }
+  return '';
+}
+function apiKeysBody() {
+  const st = S.state;
+  const list = st === 'empty' ? emptyBox(ic.key, 'No API keys yet', 'Create a key for a script, your CI pipeline, the browser extension or an MCP connection. You see the secret once, when you create it.', `<a class="btn primary" href="${o('/settings/api-keys?state=create')}">${ic.plus}Create an API key</a>`)
+    : `<section class="panel"><div class="panel-head"><h2>Keys</h2><span class="badge">${KEY_LIST.length} keys</span></div><div class="table-wrap"><table class="t stackable key-t"><thead><tr><th>Name</th><th>Scopes</th><th>Projects</th><th>Last used</th><th>Created by</th><th>Expires</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${KEY_LIST.map(keyRow).join('')}</tbody></table></div></section>`;
+  return `<div class="set-cards"><div class="banner info">${ic.info}<div>Keys sign scripts and tools in as you, within your role. Use one per tool. For Claude, ChatGPT or Cursor, see the MCP card in <a href="${o('/settings/ai')}">Settings, AI</a>.</div></div>${list}</div>${keyDialog(st)}`;
+}
+SET_BODIES['api-keys'] = apiKeysBody;
+registerScreen({ id: 'api-keys', route: '/o/:org/settings/api-keys', title: 'API keys', nav: 'settings', roles: R_OA,
+  states: ['default', 'empty', 'create', 'create-invalid', 'secret', 'rotate', 'rotate-secret', 'revoke', 'narrowed', 'loading', 'error', 'denied'],
+  sample: '/o/lumen/settings/api-keys', checkRoles: ['org_admin'],
+  render: () => settingsPage('api-keys', { body: apiKeysBody, skeleton: 'table', actions: S.state === 'empty' ? '' : `<a class="btn primary" href="${o('/settings/api-keys?state=create')}">${ic.plus}Create an API key</a>` }) });
+
+registerActions((el, e) => ({
+  'keyx-create': () => setState('secret'),
+  'keyx-rotate': () => setState('rotate-secret'),
+  'keyx-copy': () => { el.innerHTML = `${ic.check}Copied`; toast('Key copied'); },
+  'keyx-stored': () => {},
+}));
+document.addEventListener('change', e => {
+  if (e.target.id !== 'key-stored') return;
+  const b = document.getElementById('key-done'); if (!b) return;
+  b.disabled = !e.target.checked; b.setAttribute('aria-disabled', String(!e.target.checked));
+});
+</script>
+<script>
+/* ===== screens-personal.js ===== */
+/* ==========================================================================
+   Part 3b, Personal: Profile, notifications and appearance (SCR-45), Keyboard shortcuts (SCR-46),
+   the notification bell popover (SCR-49) and the notification inbox (SCR-50).
+   The bell and the user menu are shell parts; they are re-pointed by registering the same actions first
+   (the first matching action wins), so no earlier file is edited.
+   ========================================================================== */
+
+/* ---- Keyboard shortcuts dialog (SCR-46) ---------------------------------------------------------------------------------- */
+function kbKeys(keys) { return keys.split(' then ').map((k, i, a) => `<kbd class="kb">${k}</kbd>${i < a.length - 1 ? '<span class="kb-then">then</span>' : ''}`).join(''); }
+function kbBody() {
+  return `<p class="small muted">Shortcuts work when you are not typing in a field. Press the question mark key to open this list from any page.</p>${SHORTCUTS.map(([g, rows], i) => `<section class="kb-group" aria-labelledby="kb-g${i}"><h3 id="kb-g${i}">${g}</h3><dl class="kb-list">${rows.map(([k, w]) => `<div><dt>${kbKeys(k)}</dt><dd>${w}</dd></div>`).join('')}</dl></section>`).join('')}`;
+}
+function kbDialogHtml(closeAction, global) {
+  return `<div class="modal-back" data-action="${closeAction}" ${global ? 'data-kb="1"' : ''}><div class="modal sheet-md" role="dialog" aria-modal="true" aria-labelledby="kb-h" data-stop><div class="modal-head"><h2 id="kb-h">Keyboard shortcuts</h2><button class="btn ghost icon-btn" data-action="${closeAction}" aria-label="Close">${ic.x}</button></div><div class="modal-body">${kbBody()}</div><div class="modal-foot"><button class="btn primary" data-action="${closeAction}">Close</button></div></div></div>`;
+}
+let kbReturn = null, kbPending = false;
+function kbOpenGlobal() {
+  if (document.querySelector('.modal-back')) return;
+  kbReturn = document.activeElement;
+  closeMenus();
+  const d = document.createElement('div'); d.innerHTML = kbDialogHtml('kb-close', true); document.body.appendChild(d.firstElementChild);
+  const f = document.querySelector('.modal button'); if (f) f.focus();
+}
+function kbCloseGlobal() {
+  document.querySelectorAll('.modal-back[data-kb]').forEach(m => m.remove());
+  if (kbReturn && kbReturn.focus) kbReturn.focus();
+}
+document.addEventListener('keydown', e => {
+  const t = e.target, typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable);
+  if (e.key === '?' && !typing && !e.ctrlKey && !e.metaKey && !e.altKey) { e.preventDefault(); kbOpenGlobal(); }
+  if (e.key === 'Escape' && document.querySelector('.modal-back[data-kb]')) { const r = kbReturn; setTimeout(() => { if (r && r.focus) r.focus(); }, 0); }
+}, true);
+
+/* ---- Profile, notifications and appearance (SCR-45) -------------------------------------------------------------------------- */
+const PF_TAB_OF = { default: 'profile', dirty: 'profile', saving: 'profile', saved: 'profile', invalid: 'profile', 'pw-error': 'profile', 'pw-saved': 'profile', security: 'security', notifications: 'notifications', 'notif-dirty': 'notifications', 'notif-saved': 'notifications', appearance: 'appearance', shortcuts: 'appearance' };
+const pfTab = () => PF_TAB_OF[S.state] || 'profile';
+function pfTabs() {
+  const cur = pfTab();
+  return `<nav class="tabs set-subtabs fl-tabs" aria-label="Personal sections">${PROFILE_TABS.map(([k, l, s]) => `<a class="tab" href="${o('/settings/profile' + (s === 'default' ? '' : '?state=' + s))}" ${k === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>
+    <div class="fl-tabsel field"><label for="pf-tabsel">Section</label><select class="select" id="pf-tabsel">${PROFILE_TABS.map(([k, l, s]) => `<option value="${s}" ${k === cur ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+}
+function pfProfile() {
+  const u = user(me()), st = S.state, inv = st === 'invalid', pwE = st === 'pw-error';
+  const bar = { dirty: 'dirty', saving: 'saving', saved: 'saved', invalid: 'error' }[st] || '';
+  const hint = (ok, t) => `<li class="${ok === null ? '' : ok ? 'ok' : 'bad'}">${ok === null ? ic.minus : ok ? ic.check : ic.alert}<span>${t}</span></li>`;
+  return `<form class="set-cards" data-dirty novalidate onsubmit="return false">
+    <section class="panel ${st === 'saved' ? 'just-saved' : ''}"><div class="panel-head"><h2>Profile</h2></div><div class="panel-body stack">
+      <div class="field ${inv ? 'invalid' : ''}"><label for="pf-name">Name</label><input class="input" id="pf-name" value="${inv ? 'A' : esc(u.name)}" ${inv ? 'aria-invalid="true" aria-describedby="pf-name-e"' : 'aria-describedby="pf-name-h"'} autocomplete="name">${inv ? fieldErr('pf-name-e', 'The name needs 2 to 80 characters. You entered 1.') : '<div class="hint" id="pf-name-h">Shown on bugs, comments and in the members list.</div>'}</div>
+      <div class="field"><label for="pf-email">Email</label><input class="input" id="pf-email" value="${esc(u.email)}" disabled aria-describedby="pf-email-h"><div class="hint" id="pf-email-h">Your email is how you sign in. It cannot be changed here. Ask an Org Admin if it must change.</div></div>
+      <dl class="set-facts"><dt>Role</dt><dd>${ROLES[S.role]}</dd><dt>Workspace</dt><dd>Lumen Freight</dd></dl></div></section>
+    ${bar ? saveBar(bar) : saveBar('')}</form>
+    <form class="set-cards pf-pw" novalidate onsubmit="return false"><section class="panel ${st === 'pw-saved' ? 'just-saved' : ''}"><div class="panel-head"><h2>Password</h2></div><div class="panel-body stack">
+      ${st === 'pw-saved' ? `<div class="banner ok" role="status">${ic.check}<div><b>Password changed.</b> Your other sessions were signed out. This device stays signed in.</div></div>` : ''}
+      <div class="field ${pwE ? 'invalid' : ''}"><label for="pw-cur">Current password</label><input class="input" id="pw-cur" type="password" autocomplete="current-password" ${pwE ? 'aria-invalid="true" aria-describedby="pw-cur-e"' : ''}>${pwE ? fieldErr('pw-cur-e', 'That is not your current password.') : ''}</div>
+      <div class="field ${pwE ? 'invalid' : ''}"><label for="pw-new">New password</label><input class="input" id="pw-new" type="password" autocomplete="new-password" aria-describedby="pw-rules" ${pwE ? 'aria-invalid="true" value="correct horse"' : ''}></div>
+      <div class="field"><label for="pw-new2">Repeat the new password</label><input class="input" id="pw-new2" type="password" autocomplete="new-password"></div>
+      <ul class="pf-rules" id="pw-rules" aria-label="Password rules">${hint(pwE ? true : null, '12 to 64 characters')}${hint(pwE ? false : null, 'At least three of: lower case, upper case, a number, a symbol')}${hint(pwE ? false : null, 'Not a common password')}</ul>
+      <div><button class="btn primary" type="button" data-action="toast" data-msg="Password changed. Other sessions were signed out.">Change password</button></div></div></section></form>`;
+}
+function pfSecurity() {
+  const on = SET_MEMBER_META[me()][1];
+  return `<div class="set-cards"><section class="panel"><div class="panel-head"><h2>Two factor sign in</h2><span class="badge ${on ? 'ready' : 'at_risk'}"><span class="dot"></span>${on ? 'On' : 'Off'}</span></div><div class="panel-body stack">
+    ${on ? '<p class="small">A code from your authenticator app is asked for each time you sign in. You have 8 of 10 recovery codes left.</p>' : '<p class="small">Add a second step to sign in with a code from an authenticator app. It protects your account if your password leaks.</p>'}
+    <div class="row"><a class="btn ${on ? '' : 'primary'}" href="${o('/security/setup')}">${on ? 'Manage two factor' : 'Set up two factor'}</a>${S.role === 'org_admin' ? `<a href="${o('/settings/security')}">Workspace security policy</a>` : ''}</div></div></section>
+    ${sessionsPanel(SET_SESSIONS)}</div>`;
+}
+function pfNotifications() {
+  const st = S.state, saved = st === 'notif-saved', dirty = st === 'notif-dirty';
+  const kinds = NT_KINDS.filter(k => k[0] === 'integration_error' ? ['org_admin', 'qa_lead'].includes(S.role) : k[0] === 'webhook_disabled' ? S.role === 'org_admin' : true);
+  const rows = kinds.map(([k, label, what, a, m]) => `<tr><td class="title-cell"><span class="pf-kind"><span class="nt-ico" aria-hidden="true">${ic[NT_KIND_ICON[k]]}</span><span><b>${label}</b><span class="small muted">${what}</span></span></span></td>
+    <td data-label="In app"><div class="pf-sw"><label class="switch"><input type="checkbox" ${a ? 'checked' : ''}><span></span><span class="sr-only">In app: ${label}</span></label><span class="small" aria-hidden="true">In app</span></div></td>
+    <td data-label="Email"><div class="pf-sw"><label class="switch"><input type="checkbox" ${m ? 'checked' : ''}><span></span><span class="sr-only">Email: ${label}</span></label><span class="small" aria-hidden="true">Email</span></div></td></tr>`).join('');
+  return `<form class="set-cards" data-dirty novalidate onsubmit="return false"><section class="panel ${saved ? 'just-saved' : ''}"><div class="panel-head"><h2>Which notifications you get</h2></div>
+    <p class="panel-intro small">Choose, for each kind, whether it shows in the bell and the inbox, and whether it is also emailed. In app is on by default and email is off. Only the kinds that apply to your role are listed. Your own actions never notify you.</p>
+    <div class="banner info pf-note">${ic.info}<div>Email is only sent when an Org Admin has set up outgoing email for the workspace. Until then, the email switches are saved but nothing is mailed.</div></div>
+    <div class="table-wrap"><table class="t stackable pf-nt"><thead><tr><th>Kind</th><th>In app</th><th>Email</th></tr></thead><tbody>${rows}</tbody></table></div></section>${saveBar(dirty ? 'dirty' : saved ? 'saved' : '')}</form>`;
+}
+function pfAppearance() {
+  const modes = [['light', 'Light', 'Bright surfaces'], ['dark', 'Dark', 'Easy on the eyes at night'], ['system', 'System', 'Follows your device']];
+  const dens = [['comfortable', 'Comfortable', 'Roomy, 44 px targets'], ['compact', 'Compact', 'More on screen, 32 px targets on large screens']];
+  const tiles = (name, list, cur) => list.map(([k, l, d]) => `<label class="set-tile pf-tile"><input type="radio" name="${name}" value="${k}" ${k === cur ? 'checked' : ''}><span class="pf-mini ${name === 'pf-mode' ? 'm-' + k : 'd-' + k}" aria-hidden="true"><i></i><i></i><i></i></span><span><b>${l}</b><span class="small">${d}</span></span></label>`).join('');
+  return `<div class="set-cards"><section class="panel"><div class="panel-head"><h2>Colour mode</h2></div><div class="panel-body stack"><fieldset class="set-tiles"><legend>Light, dark or system</legend>${tiles('pf-mode', modes, S.modePref)}</fieldset><p class="hint">Applies at once and is remembered for you in this workspace.</p></div></section>
+    <section class="panel"><div class="panel-head"><h2>Density</h2></div><div class="panel-body stack"><fieldset class="set-tiles pf-two"><legend>How much fits on a page</legend>${tiles('pf-dens', dens, S.density)}</fieldset><p class="hint">On a phone every target stays at 44 px in both densities.</p></div></section>
+    <section class="panel"><div class="panel-head"><h2>Workspace brand</h2></div><div class="panel-body"><dl class="set-facts"><dt>Brand colour</dt><dd>${THEME_NAMES[S.theme]}, set for everyone by an Org Admin in General settings. It is not a personal choice.</dd></dl></div></section>
+    <section class="panel"><div class="panel-head"><h2>Keyboard shortcuts</h2></div><div class="panel-body row"><a class="btn" id="pf-kb-btn" href="${o('/settings/profile?state=shortcuts')}">${ic.keyboard}Keyboard shortcuts</a><span class="small muted">Or press the question mark key on any page.</span></div></section></div>${S.state === 'shortcuts' ? kbDialogHtml('set-close', false) : ''}`;
+}
+function profileBody() {
+  const t = pfTab();
+  return t === 'security' ? pfSecurity() : t === 'notifications' ? pfNotifications() : t === 'appearance' ? pfAppearance() : pfProfile();
+}
+SET_BODIES.profile = profileBody;
+registerScreen({ id: 'settings-profile', route: '/o/:org/settings/profile', title: 'Profile, notifications and appearance', nav: 'settings', roles: 'all',
+  states: ['default', 'dirty', 'saving', 'saved', 'invalid', 'pw-error', 'pw-saved', 'security', 'notifications', 'notif-dirty', 'notif-saved', 'appearance', 'shortcuts', 'loading', 'error'],
+  sample: '/o/lumen/settings/profile', checkRoles: ['qa_engineer'],
+  render: () => { if (S.state === 'shortcuts') kbPending = true; return settingsPage('profile', { tabs: pfTabs(), body: profileBody, skeleton: 'grid' }); } });
+registerAfterRender('settings-profile', () => { if (S.state !== 'shortcuts' && kbPending) { kbPending = false; const b = document.getElementById('pf-kb-btn'); if (b) b.focus(); } });
+
+/* ---- Notification bell popover (SCR-49) ------------------------------------------------------------------------------------------- */
+const ntRel = i => `${i[5]}`;
+const ntItem = i => `<li class="nt-item ${i[6] ? 'unread' : ''}"><a href="${o(i[3])}"><span class="nt-ico" aria-hidden="true">${ic[NT_KIND_ICON[i[1]]]}</span><span class="nt-main"><span class="nt-title">${esc(i[2])}</span><span class="nt-meta">${ntRel(i)}</span></span>${i[6] ? '<span class="nt-dot" aria-hidden="true"></span><span class="sr-only">Unread</span>' : ''}</a></li>`;
+function bellHtml(st, inline) {
+  const unread = NT_ITEMS.filter(i => i[6]).length;
+  const capped = st === 'capped';
+  const count = capped ? '99+' : String(unread);
+  const head = `<div class="nt-pop-head"><h2 id="nt-h">Notifications</h2>${st === 'default' || capped ? `<span class="badge" id="nt-count">${count} unread</span>` : ''}<button class="btn sm" type="button" data-action="nt-read-all" ${st === 'default' || capped ? '' : 'disabled aria-disabled="true"'}>Mark all read</button>${inline ? '' : `<button class="btn ghost icon-btn nt-close" type="button" data-action="nt-close" aria-label="Close notifications">${ic.x}</button>`}</div>`;
+  let body;
+  if (st === 'loading') body = `<div role="status" aria-live="polite" class="nt-skel"><span class="sr-only">Loading notifications</span>${[1, 2, 3, 4].map(() => '<div class="nt-skel-row" aria-hidden="true"><div class="sk" style="height:32px;width:32px;border-radius:50%"></div><div class="grow"><div class="sk sk-line" style="width:85%"></div><div class="sk sk-line" style="width:40%"></div></div></div>').join('')}</div>`;
+  else if (st === 'error') body = `<div class="nt-state" role="alert">${ic.alert}<p><b>Could not load notifications.</b></p><p class="small muted">The server did not respond. Your items are safe.</p><button class="btn sm" type="button" data-action="nt-retry">${ic.refresh}Try again</button></div>`;
+  else if (st === 'empty') body = `<div class="nt-state">${ic.inbox}<p><b>You are all caught up.</b></p><p class="small muted">New assignments, mentions and warnings show up here.</p></div>`;
+  else body = `<ul class="nt-list" aria-labelledby="nt-h">${NT_ITEMS.slice(0, 6).map(ntItem).join('')}</ul>`;
+  const foot = `<div class="nt-pop-foot"><a href="${o('/notifications')}">Open the inbox</a><a href="${o('/settings/profile?state=notifications')}">Notification settings</a></div>`;
+  return head + body + foot;
+}
+registerActions((el, e) => ({
+  'notif-menu': () => { const m = openMenu(el, bellHtml('default', false), 'dialog', 'Notifications'); m.classList.add('nt-pop'); },
+  'nt-close': () => { closeMenus(); const b = document.querySelector('[data-action="notif-menu"]'); if (b) b.focus(); },
+  'nt-retry': () => toast('Notifications reloaded'),
+  'nt-read-all': () => {
+    document.querySelectorAll('.nt-item.unread, .nt-row.unread').forEach(x => { x.classList.remove('unread'); x.querySelectorAll('.nt-dot, .nt-unread-tag').forEach(d => d.remove()); });
+    const c = document.getElementById('nt-count'); if (c) c.textContent = '0 unread';
+    const b = document.querySelector('[data-action="notif-menu"]'); if (b) { b.setAttribute('aria-label', 'Notifications, none unread'); const n = b.querySelector('.badge-count'); if (n) n.hidden = true; }
+    el.disabled = true; el.setAttribute('aria-disabled', 'true'); toast('All notifications marked read');
+  },
+  'nt-toggle': () => {
+    const row = el.closest('.nt-row'); if (!row) return;
+    const was = row.classList.contains('unread'); row.classList.toggle('unread', !was);
+    el.textContent = was ? 'Mark unread' : 'Mark read'; el.setAttribute('aria-label', `${el.textContent}: ${row.dataset.title}`);
+    const tag = row.querySelector('.nt-state-tag'); if (tag) tag.textContent = was ? 'Read' : 'Unread';
+    toast(was ? 'Marked read' : 'Marked unread');
+  },
+  'nt-bulk': () => toast(el.dataset.msg),
+  'kb-open': () => { closeMenus(); kbReturn = document.querySelector('.user-btn'); const d = document.createElement('div'); d.innerHTML = kbDialogHtml('kb-close', true); document.body.appendChild(d.firstElementChild); const f = document.querySelector('.modal button'); if (f) f.focus(); },
+  'kb-close': () => kbCloseGlobal(),
+  'user-menu': () => openMenu(el, `<div class="menu-label">${esc(user(me()).name)}, ${ROLES[S.role]}</div><a href="${o('/settings/profile')}" role="menuitem">${ic.user.replace('<svg', '<svg width="14" height="14"')}My profile</a><button role="menuitem" data-action="kb-open">${ic.keyboard.replace('<svg', '<svg width="14" height="14"')}Keyboard shortcuts</button><a href="#/login" role="menuitem">${ic.logout.replace('<svg', '<svg width="14" height="14"')}Sign out</a>`),
+}));
+registerScreen({ id: 'notif-bell', route: '/o/:org/notifications/bell', title: 'Notification bell', nav: null, roles: 'all',
+  states: ['default', 'empty', 'loading', 'error', 'capped'], sample: '/o/lumen/notifications/bell', checkRoles: ['developer'],
+  render: () => `${pageHead('Notification bell', 'Design review page. In the product this is the popover that opens from the bell in the top bar. At 390 px it opens as a full screen sheet.', '', `<a href="${o('/notifications')}">Notifications</a> / Bell`)}<div class="nt-pop-inline" role="region" aria-label="Notification popover, preview">${bellHtml(S.state, true)}</div>` });
+
+/* ---- Notification inbox (SCR-50) ------------------------------------------------------------------------------------------------------- */
+const NT_TAB_STATE = { default: 'all', empty: 'all', bulk: 'all', page2: 'all', error: 'all', loading: 'all', unread: 'unread', 'unread-empty': 'unread', assigned: 'assigned', 'assigned-empty': 'assigned', mentions: 'mentions', 'mentions-empty': 'mentions', status: 'status', 'status-empty': 'status', sla: 'sla', 'sla-empty': 'sla', ai: 'ai', 'ai-empty': 'ai' };
+const NT_EMPTY = {
+  all: ['No notifications yet', 'When someone assigns you a bug or mentions you, or a bug you follow changes, it shows up here.'],
+  unread: ['You are all caught up', 'Nothing is waiting. New items appear here until you read them.'],
+  assigned: ['No bugs assigned to you', 'When someone assigns a bug to you, you are told here.'],
+  mentions: ['Nobody has mentioned you', 'Write @ and a name in a comment to mention someone. You see yours here.'],
+  status: ['No status changes', 'You are told when a bug you reported, own or follow changes status.'],
+  sla: ['No SLA warnings', 'The bugs you own are inside their time. Warnings come at 80 percent and at breach.'],
+  ai: ['No AI suggestions are waiting', 'When a proposal needs your confirmation before it expires, it is listed here.'],
+};
+function ntRow(i, sel) {
+  const u = i[6];
+  return `<li class="nt-row ${u ? 'unread' : ''}" data-title="${esc(i[2])}"><label class="checkbox nt-sel"><input type="checkbox" ${sel ? 'checked' : ''}><span class="sr-only">Select: ${esc(i[2])}</span></label><span class="nt-ico" aria-hidden="true">${ic[NT_KIND_ICON[i[1]]]}</span>
+    <div class="nt-main"><a class="nt-title" href="${o(i[3])}">${esc(i[2])}</a><span class="nt-meta">${NT_KINDS.find(k => k[0] === i[1])[1]}, ${i[5]}</span></div>
+    <span class="nt-state-tag ${u ? 'nt-unread-tag' : ''}">${u ? 'Unread' : 'Read'}</span><button class="btn sm" type="button" data-action="nt-toggle" aria-label="${u ? 'Mark read' : 'Mark unread'}: ${esc(i[2])}">${u ? 'Mark read' : 'Mark unread'}</button></li>`;
+}
+function inboxBody() {
+  const st = S.state, tab = NT_TAB_STATE[st] || 'all', empty = st.endsWith('empty') || st === 'empty';
+  const unreadN = NT_ITEMS.filter(i => i[6]).length;
+  const tabs = `<nav class="tabs set-subtabs fl-tabs nt-tabs" aria-label="Notification filters">${NT_TABS.map(([k, l, s]) => `<a class="tab" href="${o('/notifications' + (s === 'default' ? '' : '?state=' + s))}" ${k === tab ? 'aria-current="page"' : ''}>${l}${k === 'unread' && !empty ? `<span class="count">${unreadN}</span>` : ''}</a>`).join('')}</nav>
+    <div class="fl-tabsel field"><label for="nt-tabsel">Show</label><select class="select" id="nt-tabsel">${NT_TABS.map(([k, l, s]) => `<option value="${s}" ${k === tab ? 'selected' : ''}>${l}</option>`).join('')}</select></div>`;
+  const gate = stateGate('table', 'notifications');
+  if (gate) return tabs + gate;
+  let list = NT_ITEMS.slice();
+  if (tab === 'unread') list = list.filter(i => i[6]);
+  else if (tab !== 'all') list = list.filter(i => NT_TAB_OF[i[1]] === tab);
+  const page2 = st === 'page2';
+  if (empty) list = [];
+  const total = empty ? 0 : tab === 'all' ? NT_TOTAL : list.length;
+  const shown = page2 ? list.slice(7, 14) : list.slice(0, 7);
+  const from = empty ? 0 : page2 ? 8 : 1, to = empty ? 0 : from + shown.length - 1;
+  const filters = `<div class="filters nt-filters"><div class="field"><label class="sr-only" for="nt-proj">Project</label><select class="select" id="nt-proj"><option>All projects</option>${PROJECTS.map(p => `<option>${p.name}</option>`).join('')}</select></div><div class="field"><label class="sr-only" for="nt-when">Time</label><select class="select" id="nt-when"><option>Any time</option><option>Last 24 hours</option><option>Last 7 days</option><option>Last 30 days</option></select></div><span class="grow"></span><button class="btn sm" type="button" data-action="nt-read-all" ${unreadN && !empty ? '' : 'disabled aria-disabled="true"'}>Mark all read</button></div>`;
+  const bulk = st === 'bulk' ? `<div class="nt-bulk" role="region" aria-label="Bulk actions"><span><b>3 selected</b></span><div class="row"><button class="btn sm" type="button" data-action="nt-bulk" data-msg="3 marked read">Mark read</button><button class="btn sm" type="button" data-action="nt-bulk" data-msg="3 marked unread">Mark unread</button><button class="btn sm ghost" type="button" data-action="nt-bulk" data-msg="Selection cleared">Clear selection</button></div></div>` : '';
+  let main;
+  if (empty) {
+    const [t, d] = NT_EMPTY[tab];
+    main = `<section class="panel">${filters}<div class="state-box">${(tab === 'unread' ? ic.check : ic.inbox).replace('<svg', '<svg class="big"')}<h2>${t}</h2><p>${d}</p>${tab === 'all' ? '' : `<a class="btn" href="${o('/notifications')}">Show all notifications</a>`}</div></section>`;
+  }
+  else {
+    const selAll = `<div class="nt-head"><label class="checkbox"><input type="checkbox" ${st === 'bulk' ? 'checked' : ''}><span>Select all on this page</span></label></div>`;
+    const pager = `<div class="pager"><span class="grow" role="status">Showing ${from} to ${to} of ${total}</span><a class="btn sm" href="${o('/notifications')}" ${page2 ? '' : 'aria-disabled="true" tabindex="-1" style="pointer-events:none"'}>Previous</a><a class="btn sm" href="${o('/notifications?state=page2')}" ${page2 || shown.length < 7 || total <= 7 ? 'aria-disabled="true" tabindex="-1" style="pointer-events:none"' : ''}>Next</a></div>`;
+    main = `<section class="panel">${filters}${bulk}${selAll}<ul class="nt-rows">${shown.map((i, n) => ntRow(i, st === 'bulk' && n < 3)).join('')}</ul>${pager}</section>`;
+  }
+  return tabs + main;
+}
+registerScreen({ id: 'notifications', route: '/o/:org/notifications', title: 'Notifications', nav: null, roles: 'all',
+  states: ['default', 'unread', 'assigned', 'mentions', 'status', 'sla', 'ai', 'empty', 'unread-empty', 'assigned-empty', 'mentions-empty', 'status-empty', 'sla-empty', 'ai-empty', 'bulk', 'page2', 'loading', 'error'],
+  sample: '/o/lumen/notifications', checkRoles: ['developer'],
+  render: () => `${pageHead('Notifications', 'Everything that needs you, newest first. You only ever see your own.', `<a class="btn" href="${o('/settings/profile?state=notifications')}">${ic.sliders}Notification settings</a>`, `<a href="${o('/dashboard')}">Dashboard</a> / Notifications`)}${inboxBody()}` });
+
+document.addEventListener('change', e => {
+  if (e.target.id === 'pf-tabsel') setState(e.target.value);
+  if (e.target.id === 'nt-tabsel') { const { params } = parse(); const s = e.target.value; go(o('/notifications') + (s === 'default' ? '' : '?state=' + s)); }
+  if (e.target.name === 'pf-mode') { S.modePref = e.target.value; applyPrefs(); savePrefs(); toast('Colour mode saved'); }
+  if (e.target.name === 'pf-dens') { S.density = e.target.value; applyPrefs(); savePrefs(); toast('Density saved'); }
+});
+</script>
+<script>
+/* ===== screens-pricing.js ===== */
+/* ==========================================================================
+   Part 3b: Pricing (SCR-72, public page and the in app variant), the Waitlist dialog (SCR-73) and
+   Permission denied (SCR-77). The plans are fixed by D-092. Nothing can be bought: paid plans are a waitlist.
+   ========================================================================== */
+const WL = { plan: 'co_pilot' };
+const WL_STATES = ['waitlist', 'waitlist-submitting', 'waitlist-done', 'waitlist-joined', 'waitlist-invalid', 'waitlist-consent', 'waitlist-rate', 'waitlist-error'];
+
+function wlDialog(st) {
+  if (!WL_STATES.includes(st)) return '';
+  const name = WL_PLANS.find(p => p[0] === WL.plan)[1];
+  if (st === 'waitlist-done' || st === 'waitlist-joined') {
+    const done = st === 'waitlist-done';
+    return setDialog({ id: 'wl', title: done ? 'You are on the waitlist' : 'You are already on the list', cls: 'sheet-md', body: `<div class="wl-ok" role="status">${ic.check}<div><p><b>${done ? `Thank you. You are on the waitlist for ${name}.` : `That email is already on the waitlist for ${name}.`}</b></p><p class="small">${done ? 'Nothing was charged and no payment details were asked for. We store your email and the plan only, and we send no email from this form.' : 'Nothing changed and no second entry was made. Joining again is safe.'}</p><p class="small muted">To have your entry deleted, ask the owner of the workspace you signed up from, or write to the address in the footer.</p></div></div>`, foot: `<button class="btn primary" data-action="set-close">Close</button>` });
+  }
+  const inv = st === 'waitlist-invalid', noC = st === 'waitlist-consent', sub = st === 'waitlist-submitting';
+  const email = inv ? 'ada@lumen' : sub || noC ? 'ada@lumenfreight.test' : '';
+  const banner = st === 'waitlist-rate' ? `<div class="banner error" role="alert">${ic.alert}<div><b>Too many tries from your network.</b> Wait a minute, then try again (429 <span class="mono">rate_limited</span>).</div></div>`
+    : st === 'waitlist-error' ? `<div class="banner error" role="alert">${ic.alert}<div><b>We could not reach the server.</b> Nothing was saved. Check your connection and try again.</div></div>` : '';
+  const body = `${banner}<div class="field ${inv ? 'invalid' : ''}"><label for="wl-email">Email</label><input class="input" id="wl-email" type="email" value="${email}" autocomplete="email" placeholder="name@example.test" ${inv ? 'aria-invalid="true" aria-describedby="wl-email-e"' : ''}${sub ? ' disabled aria-disabled="true"' : ''}>${inv ? fieldErr('wl-email-e', 'Enter an email address such as name@example.test.') : ''}</div>
+    <div class="field"><label for="wl-plan">Plan you are interested in</label><select class="select" id="wl-plan"${sub ? ' disabled aria-disabled="true"' : ''}>${WL_PLANS.map(([k, l]) => `<option value="${k}" ${k === WL.plan ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="field ${noC ? 'invalid' : ''}"><label class="checkbox wl-consent"><input type="checkbox" id="wl-ok" ${noC ? '' : 'checked'} ${noC ? 'aria-invalid="true" aria-describedby="wl-ok-e"' : ''}${sub ? ' disabled aria-disabled="true"' : ''}><span>I agree that QA Pilot stores my email and the plan I chose, so it can tell me when paid plans open. Nothing is charged and no payment details are asked for. I can ask for my entry to be deleted.</span></label>${noC ? fieldErr('wl-ok-e', 'Tick the box to agree, or close this window.') : ''}</div>`;
+  const foot = `<button class="btn" data-action="set-close"${sub ? ' disabled aria-disabled="true"' : ''}>Cancel</button><button class="btn primary" data-action="wl-submit"${sub ? ' disabled aria-disabled="true"' : ''}>${sub ? '<span class="spinner" aria-hidden="true"></span>Joining' : 'Join the waitlist'}</button>`;
+  return setDialog({ id: 'wl', title: WL.plan === 'mission_control' ? 'Talk to us about Mission Control' : `Join the waitlist for ${name}`, cls: 'sheet-md', body, foot });
+}
+
+/* ---- Pricing (SCR-72) --------------------------------------------------------------------------------------------------------- */
+function planCard(p, annual, inApp) {
+  const current = inApp && p.id === 'solo_flight';
+  let price;
+  if (p.month === null) price = `<div class="pr-amount">Talk to us</div><div class="pr-unit small muted">Pricing fits your needs</div>`;
+  else if (p.month === 0) price = `<div class="pr-amount">$0</div><div class="pr-unit small muted">Free, with no card needed</div>`;
+  else price = `<div class="pr-amount">$${annual ? p.year : p.month}<span class="pr-per"> per member a ${annual ? 'year' : 'month'}</span></div><div class="pr-unit small muted">${annual ? `Two months free. It is $${p.month} a member if you pay monthly.` : `Or $${p.year} a member a year, two months free.`}</div>`;
+  let cta;
+  if (p.id === 'solo_flight') cta = current ? `<span class="badge ready pr-cur"><span class="dot"></span>Your current plan</span>` : `<a class="btn" href="#/register">Start free</a>`;
+  else if (p.id === 'mission_control') cta = `<button class="btn" type="button" data-action="pr-waitlist" data-plan="mission_control" aria-label="Talk to us about ${p.name}">Talk to us</button>`;
+  else cta = `<button class="btn primary" type="button" data-action="pr-waitlist" data-plan="${p.id}" aria-label="Join the waitlist for ${p.name}">Join the waitlist</button>`;
+  return `<article class="panel pr-card ${current ? 'current' : ''}" aria-labelledby="pl-${p.id}">${current ? '<div class="pr-ribbon">Current plan</div>' : ''}<h3 id="pl-${p.id}">${p.name}</h3><p class="small muted">${p.who}</p>${price}<p class="pr-limit"><b>${p.limit}</b></p><ul class="pr-points">${p.points.map(x => `<li>${ic.check}<span>${x}</span></li>`).join('')}</ul><div class="pr-cta">${cta}</div></article>`;
+}
+const cmpCell = v => v === true ? `<span class="pr-yes">${ic.check}<span>Included</span></span>` : v === false ? `<span class="pr-no">${ic.minus}<span>Not included</span></span>` : `<span>${v}</span>`;
+function planTable(inApp) {
+  const names = PLANS.map(p => p.name);
+  return `<div class="table-wrap pr-cmp-wrap"><table class="t pr-cmp"><caption class="sr-only">What each plan includes</caption><thead><tr><th scope="col">Feature</th>${names.map((n, i) => `<th scope="col">${n}${inApp && i === 0 ? ' <span class="small">(your plan)</span>' : ''}</th>`).join('')}</tr></thead>${PLAN_COMPARE.map(([g, rows]) => `<tbody><tr class="pr-grp"><th scope="rowgroup" colspan="5">${g}</th></tr>${rows.map(r => `<tr><th scope="row">${r[0]}</th>${[1, 2, 3, 4].map(i => `<td data-label="${names[i - 1]}">${cmpCell(r[i])}</td>`).join('')}</tr>`).join('')}</tbody>`).join('')}</table></div>`;
+}
+function pricingContent(inApp) {
+  const st = S.state, annual = st === 'annual';
+  const gate = st === 'loading' ? loadingWrap('grid') : st === 'error' ? errorBox('the plans') : null;
+  const toggle = `<div class="pr-bill"><span class="label" id="pr-bill-l">Show prices</span><div class="seg" role="group" aria-labelledby="pr-bill-l"><button type="button" data-action="pr-billing" data-v="monthly" aria-pressed="${!annual}">Monthly</button><button type="button" data-action="pr-billing" data-v="annual" aria-pressed="${annual}">Annual, 2 months free</button></div></div>`;
+  const note = `<div class="banner info pr-note">${ic.info}<div><b>Nothing is charged.</b> Paid plans cannot be bought yet. QA Pilot has no payment provider and asks for no card. Joining the waitlist stores your email and the plan only.${annual ? ' Annual prices are shown for comparison.' : ''}</div></div>`;
+  const body = gate ? gate : `${toggle}${note}<h2 class="sr-only">Plans</h2><div class="pr-grid">${PLANS.map(p => planCard(p, annual, inApp)).join('')}</div>
+    <section class="pr-section" aria-labelledby="pr-cmp-h"><h2 id="pr-cmp-h">Compare the plans</h2>${planTable(inApp)}</section>
+    <section class="pr-section pr-faq" aria-labelledby="pr-faq-h"><h2 id="pr-faq-h">Questions</h2>
+      <details><summary>Can I pay for a plan today?</summary><p>No. Paid plans are on a waitlist and QA Pilot cannot take payment yet. Every workspace is on Solo Flight and nothing is blocked while you wait.</p></details>
+      <details><summary>What does the waitlist store?</summary><p>Your email and the plan you chose, nothing else. It is kept outside any workspace, so no Org Admin can read it. You can ask for your entry to be deleted.</p></details>
+      <details><summary>What happens to my work if I never upgrade?</summary><p>Nothing. The limits on this page are suggestions for now. No feature is hidden and nobody is locked out.</p></details></section>`;
+  return body;
+}
+const prFoot = `<footer class="pr-foot"><span>QA Pilot design preview. Fictional data only.</span><span>Questions: <a href="mailto:hello@qa-pilot.test">hello@qa-pilot.test</a></span></footer>`;
+registerScreen({ id: 'pricing', route: '/pricing', title: 'Pricing', roles: 'all', shell: false,
+  states: ['default', 'annual', 'loading', 'error', ...WL_STATES], sample: '/pricing', checkRoles: ['viewer'],
+  render: () => `<div class="pr-public"><header class="pr-top"><a class="brand" href="#/login">${brandMark}<span>QA Pilot</span></a><nav class="pr-nav" aria-label="Public pages"><a href="#/login">Sign in</a><a class="btn primary" href="#/register">Create a workspace</a>${S.clean ? '' : previewButton()}</nav></header>
+    <main id="main" class="pr-main" tabindex="-1"><div class="pr-hero"><h1>Pricing</h1><p>Start free and add a paid plan when you need one. Four plans, priced per member, with two months free when billed yearly.</p></div>${pricingContent(false)}</main>${prFoot}</div>${wlDialog(S.state)}` });
+registerScreen({ id: 'pricing-app', route: '/o/:org/pricing', title: 'Pricing', nav: 'settings', roles: 'all',
+  states: ['default', 'annual', 'loading', 'error', 'waitlist', 'waitlist-joined'], sample: '/o/lumen/pricing', checkRoles: ['qa_lead'],
+  render: () => `${pageHead('Plans and pricing', 'You are on Solo Flight. Compare the plans and join the waitlist for a paid one.', '', `<a href="${o('/settings/plan')}">Plan and usage</a> / Pricing`)}<div class="pr-app">${pricingContent(true)}</div>${wlDialog(S.state)}` });
+
+registerActions((el, e) => ({
+  'pr-billing': () => setState(el.dataset.v === 'annual' ? 'annual' : 'default'),
+  'pr-waitlist': () => { WL.plan = el.dataset.plan || 'co_pilot'; setState('waitlist'); },
+  'wl-submit': () => { setState('waitlist-submitting'); setTimeout(() => { if (parse().params.get('state') === 'waitlist-submitting') setState('waitlist-done'); }, 900); },
+}));
+
+/* ---- Permission denied (SCR-77) ------------------------------------------------------------------------------------------------------ */
+function deniedBody() {
+  const st = S.state;
+  if (st === 'settings') return settingsPage('security', { allow: false });
+  if (st === 'deactivated') {
+    return `<div class="set-gate" role="dialog" aria-modal="true" aria-labelledby="dn-h"><div class="set-gate-in"><a class="brand" href="#/login" style="color:var(--text)">${brandMark}<span>QA Pilot</span></a>
+      <div class="panel"><div class="state-box">${ic.lock.replace('<svg', '<svg class="big"')}<h1 id="dn-h">Your access to Lumen Freight is turned off</h1><p>An Org Admin deactivated your account on 14 Nov 2026, so nothing in this workspace can be opened. The server answered 403 <span class="mono">member_deactivated</span>. Nothing about the workspace was loaded.</p><p class="small muted">If this is a mistake, ask Amara Okafor, an Org Admin. Your name stays on the work you did.</p><a class="btn primary" href="#/login">${ic.logout}Sign out</a></div></div></div></div>`;
+  }
+  return `<div class="panel dn-card"><div class="state-box">${ic.lock.replace('<svg', '<svg class="big"')}<h1>You do not have access to this page</h1><p>This page is for an Org Admin or a QA Lead. Your role is ${ROLES[S.role]}, so it was not loaded and nothing on it was requested.</p><p class="small muted">Ask Lukas Weber (QA Lead) or Amara Okafor (Org Admin) if you need it. The server answered 403 <span class="mono">forbidden</span>.</p><div class="row"><a class="btn primary" href="${o('/dashboard')}">Back to the dashboard</a><a class="btn" href="${o('/settings')}">Go to settings</a></div></div></div>`;
+}
+registerScreen({ id: 'denied', route: '/o/:org/denied', title: 'Permission denied', nav: null, roles: 'all',
+  states: ['default', 'settings', 'deactivated'], sample: '/o/lumen/denied', checkRoles: ['viewer'],
+  render: () => deniedBody() });
 </script>
 <script>
 /* ===== actions-core.js ===== */

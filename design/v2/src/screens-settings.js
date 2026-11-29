@@ -99,7 +99,7 @@ function generalBody() {
     </div></section>
     <section class="panel"><div class="panel-head"><h2>Brand accent</h2></div><div class="panel-body stack">
       <fieldset class="set-tiles"><legend>Default accent for this workspace</legend>${SET_ACCENTS.map(([k, l, d]) => `<label class="set-tile"><input type="radio" name="g-accent" value="${k}" ${k === g.accent ? 'checked' : ''}><span class="swatch" aria-hidden="true"><i class="${k}"></i></span><span><b>${l}</b><span class="small">${d}</span></span></label>`).join('')}</fieldset>
-      <p class="hint">New members start with this accent. Each person can still choose their own under Profile, notifications and appearance.</p></div></section>
+      <p class="hint">The brand colour applies to everyone in the workspace. Each person chooses light, dark or system and the density under Profile, notifications and appearance.</p></div></section>
     <section class="panel"><div class="panel-head"><h2>Region</h2></div><div class="panel-body stack"><div class="grid g3">
       <div class="field"><label for="g-tz">Time zone</label><select class="select" id="g-tz">${SET_TZ.map(z => `<option ${z === g.tz ? 'selected' : ''}>${z}</option>`).join('')}</select></div>
       <div class="field"><label for="g-df">Date format</label><select class="select" id="g-df">${SET_DATEFMT.map(([k, l]) => `<option value="${k}" ${k === g.dateFmt ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
