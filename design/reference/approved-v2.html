@@ -1542,6 +1542,211 @@ a.nt-title:hover { color: var(--link); text-decoration: underline; }
   .pub-head, .pub-foot { border: 0; }
   .rp-sec > summary svg { display: none; }
 }
+
+/* ===== components-testing.css ===== */
+/* Part 4b: test plans, milestones, exploratory sessions, annotation editor, automated runs, unmatched tests, flaky tests. Tokens only. */
+
+/* Links inside table cells are real targets (44 px), same as the title links */
+.t td a:not(.btn) { display: inline-flex; align-items: center; min-height: var(--target); }
+
+/* ---- Status chips: every status has an icon and its name, never colour alone ---- */
+.tt-st svg { width: 14px; height: 14px; flex: none; }
+.tt-planned { background: var(--sunken); color: var(--text-2); border: 1px solid var(--border-strong); }
+.tt-progress { background: var(--info-wash); color: var(--info); }
+.tt-complete, .tt-track, .tt-finished { background: var(--success-wash); color: var(--success); }
+.tt-overdue, .tt-late { background: var(--danger-wash); color: var(--danger); border: 1px dashed var(--danger); }
+.tt-risk, .tt-paused { background: var(--warning-wash); color: var(--warning); }
+.tt-done { background: var(--sunken); color: var(--text-2); border: 1px solid var(--border-strong); }
+.tt-running { background: var(--info-wash); color: var(--info); }
+.tt-src { border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-weight: var(--fw-bold); }
+.tt-src svg { width: 14px; height: 14px; }
+.tt-src.ci { background: var(--sunken); }
+
+/* ---- Progress with counts and text ---- */
+.tt-prog { min-width: 160px; }
+.tt-prog .small { margin-top: 4px; color: var(--text-2); }
+.tt-bar { height: 10px; border-radius: var(--r-pill); background: var(--sunken); border: 1px solid var(--border-strong); overflow: hidden; }
+.tt-bar > i { display: block; height: 100%; background: var(--series-2); }
+.tt-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-5); margin: 0; }
+.tt-meta > div { min-width: 140px; }
+.tt-meta dt { font-size: var(--fs-xs); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.tt-meta dd { margin: 2px 0 0; }
+.tt-sec h3 { font-size: var(--fs-lg); }
+.tt-runlist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.tt-runlist > li { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
+.tt-runlist > li:first-child { border-top: 0; }
+.tt-todo { color: var(--text-2); }
+.tt-suites { display: flex; flex-direction: column; gap: var(--sp-3); }
+.tt-suite-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); gap: var(--sp-4); align-items: center; }
+.tt-note { border: 1px dashed var(--border-strong); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); background: var(--sunken); color: var(--text); font-size: var(--fs-sm); }
+
+/* ---- Milestone timeline: a vertical rail with a dot per milestone, status in words ---- */
+.ms-tl { list-style: none; margin: 0; padding: 0 0 0 var(--sp-5); border-left: 3px solid var(--border-strong); display: flex; flex-direction: column; gap: var(--sp-4); }
+.ms-tl > li { position: relative; display: grid; grid-template-columns: 110px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; }
+.ms-tl > li::before { content: ""; position: absolute; left: calc(-1 * var(--sp-5) - 9px); top: 50%; width: 15px; height: 15px; margin-top: -7px; border-radius: 50%; background: var(--card); border: 3px solid var(--border-strong); }
+.ms-tl > li.late::before { border-color: var(--danger); border-style: dashed; }
+.ms-tl > li.risk::before { border-color: var(--warning); }
+.ms-tl > li.track::before { border-color: var(--success); }
+.ms-tl > li.done::before { border-color: var(--text-3); background: var(--sunken); }
+.ms-date { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; }
+.ms-rule { margin-top: var(--sp-3); }
+
+/* ---- Exploratory list and runner ---- */
+.ex-charter { position: sticky; top: 0; z-index: var(--z-sticky); background: var(--card); border: 1px solid var(--border); border-left: 6px solid var(--brand); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); box-shadow: var(--shadow-2); display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-3) var(--sp-5); align-items: center; margin-bottom: var(--sp-4); }
+.ex-charter h2 { font-size: var(--fs-lg); }
+.ex-charter .tt-meta { margin-top: var(--sp-2); }
+.ex-timer { display: flex; flex-direction: column; align-items: flex-end; gap: var(--sp-2); }
+.ex-clock { font-size: var(--fs-3xl); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; letter-spacing: var(--tracking-display); line-height: 1; }
+.ex-clock small { font-size: var(--fs-sm); font-weight: var(--fw-medium); color: var(--text-2); margin-left: var(--sp-2); }
+.ex-controls { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
+.ex-box { position: relative; grid-column: 1 / -1; }
+.ex-box .tt-bar { height: 12px; }
+.ex-box .tt-bar > i { background: var(--series-2); }
+.ex-box.warn .tt-bar > i { background: var(--warning-solid); }
+.ex-box.over .tt-bar > i { background: var(--danger-solid); }
+.ex-mark { position: absolute; top: -3px; left: 80%; width: 0; height: 18px; border-left: 2px dashed var(--text); }
+.ex-box-legend { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-xs); color: var(--text-2); margin-top: 4px; }
+.ex-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-4); align-items: start; }
+.ex-compose { display: flex; flex-direction: column; gap: var(--sp-3); }
+.ex-types { display: flex; gap: var(--sp-2); flex-wrap: wrap; }
+.ex-types button { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); padding: 0 var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--text); font-weight: var(--fw-bold); font-size: var(--fs-sm); cursor: pointer; }
+.ex-types button[aria-pressed="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.ex-types button kbd, .tt-kbd { font-family: var(--font-ui); font-size: var(--fs-xs); padding: 1px 6px; border-radius: var(--r-sm); border: 1px solid var(--border-strong); background: var(--sunken); color: var(--text); }
+.ex-types button[aria-pressed="true"] kbd { background: transparent; color: var(--on-brand); border-color: var(--on-brand); }
+.ex-stream { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.ex-stream > li { display: grid; grid-template-columns: 58px 92px minmax(0, 1fr); gap: var(--sp-3); padding: var(--sp-3) 0; border-top: 1px solid var(--border); align-items: start; }
+.ex-stream > li:first-child { border-top: 0; }
+.ex-at { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; color: var(--text-2); }
+.ex-type { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-weight: var(--fw-bold); padding: 2px 8px; border-radius: var(--r-pill); border: 1px solid var(--border-strong); background: var(--card); color: var(--text); width: fit-content; }
+.ex-type.bug { background: var(--danger-wash); color: var(--danger); border-style: dashed; border-color: var(--danger); }
+.ex-type.question { background: var(--warning-wash); color: var(--warning); border-color: var(--warning); }
+.ex-type.idea { background: var(--info-wash); color: var(--info); border-color: var(--info); }
+.ex-type svg { width: 12px; height: 12px; }
+.ex-strip { display: flex; gap: var(--sp-2); flex-wrap: wrap; margin-top: var(--sp-2); }
+.ex-thumb { display: inline-flex; align-items: center; gap: 8px; border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: 4px 4px 4px 4px; background: var(--card); }
+.ex-thumb .pic { display: grid; place-items: center; width: 56px; height: 40px; border-radius: var(--r-sm); background: var(--sunken); color: var(--text-2); border: 1px solid var(--border); }
+.ex-thumb .pic svg { width: 20px; height: 20px; }
+.ex-thumb .btn { min-height: var(--target); }
+.ex-save { display: inline-flex; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--text-2); min-height: 28px; }
+.ex-save svg { width: 14px; height: 14px; }
+.ex-save.err { color: var(--danger); font-weight: var(--fw-bold); }
+.ex-raise { border: 2px solid var(--brand); border-radius: var(--r-lg); padding: var(--sp-4); background: var(--card); display: flex; flex-direction: column; gap: var(--sp-3); }
+.ex-warn { display: flex; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--sp-4); border-radius: var(--r-md); font-weight: var(--fw-bold); margin-bottom: var(--sp-4); }
+.ex-warn svg { width: 20px; height: 20px; flex: none; }
+.ex-warn.warn { background: var(--warning-wash); border: 1px solid var(--warning-solid); color: var(--warning); }
+.ex-warn.over { background: var(--danger-wash); border: 2px dashed var(--danger); color: var(--danger); }
+.ex-debrief { display: flex; flex-direction: column; gap: var(--sp-4); }
+.ex-list-ul { margin: 0; padding-left: var(--sp-5); }
+
+/* ---- Automated runs: source badge, result groups, stack region ---- */
+.ci-meta { display: flex; flex-wrap: wrap; gap: var(--sp-2) var(--sp-4); font-size: var(--fs-sm); color: var(--text-2); margin-top: 4px; }
+.ci-group > summary { display: flex; align-items: center; gap: var(--sp-3); min-height: 52px; padding: 0 var(--card-pad); cursor: pointer; list-style: none; border-top: 1px solid var(--border); }
+.ci-group:first-child > summary { border-top: 0; }
+.ci-group > summary::-webkit-details-marker { display: none; }
+.ci-group > summary h3 { flex: 1; font-size: var(--fs-md); }
+.ci-group > summary svg { width: 16px; height: 16px; color: var(--text-2); }
+.ci-group[open] > summary svg { transform: rotate(180deg); }
+.ci-group > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.ci-row { display: grid; grid-template-columns: 90px minmax(0, 1fr) 90px; gap: var(--sp-3); align-items: start; padding: var(--sp-3) var(--card-pad); border-top: 1px solid var(--border); }
+.ci-row .nm { overflow-wrap: anywhere; }
+.ci-stack { margin-top: var(--sp-2); max-height: 112px; overflow: auto; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--sunken); padding: var(--sp-2) var(--sp-3); font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text); white-space: pre; }
+.ci-stack:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.ci-msg { margin-top: var(--sp-2); font-weight: var(--fw-bold); color: var(--danger); overflow-wrap: anywhere; }
+.ci-flaky { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: var(--fw-bold); padding: 1px 8px; border-radius: var(--r-pill); border: 1px dashed var(--warning); background: var(--warning-wash); color: var(--warning); }
+.ci-um-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--card-pad); border-top: 1px solid var(--border); }
+.ci-um-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
+.ci-bulk { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--card-pad); background: var(--brand-wash); color: var(--brand-wash-text); border-top: 1px solid var(--border); font-weight: var(--fw-bold); }
+.ci-pick { border: 1px solid var(--border-strong); border-radius: var(--r-md); max-height: 220px; overflow: auto; background: var(--card); }
+.ci-pick label { display: flex; gap: var(--sp-3); align-items: flex-start; min-height: var(--target); padding: var(--sp-2) var(--sp-3); border-top: 1px solid var(--border); cursor: pointer; }
+.ci-pick label:first-child { border-top: 0; }
+.ci-pick label:hover { background: var(--hover); }
+.ci-pick input { margin-top: 3px; accent-color: var(--brand); }
+
+/* ---- Flaky tests ---- */
+.fk-strip { display: inline-flex; gap: 2px; }
+.fk-flags { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+.help-pop { position: relative; display: inline-block; }
+.help-pop > summary { list-style: none; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); padding: 0 var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--text); font-weight: var(--fw-bold); font-size: var(--fs-sm); }
+.help-pop > summary::-webkit-details-marker { display: none; }
+.help-pop > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.help-pop > summary svg { width: 16px; height: 16px; }
+.help-pop .help-body { position: absolute; right: 0; top: calc(100% + 6px); z-index: var(--z-menu); width: min(360px, calc(100vw - 32px)); background: var(--overlay); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-3); padding: var(--sp-4); font-size: var(--fs-sm); color: var(--text); }
+.help-pop .help-body p + p { margin-top: var(--sp-2); }
+
+/* ---- Annotation editor: a full viewport dialog, toolbar on top (desktop) or at the bottom (390) ---- */
+.modal-back.an-back { padding: var(--sp-4); }
+.modal.an { max-width: 1280px; width: 100%; height: calc(100vh - 32px); max-height: none; display: flex; flex-direction: column; overflow: hidden; }
+.an-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
+.an-head h2 { font-size: var(--fs-xl); flex: 1; min-width: 180px; }
+.an-tools { display: flex; align-items: center; gap: var(--sp-3) var(--sp-4); flex-wrap: wrap; padding: var(--sp-3) var(--sp-5); border-bottom: 1px solid var(--border); background: var(--sunken); }
+.an-grp { display: inline-flex; gap: 4px; align-items: center; flex-wrap: wrap; }
+.an-grp + .an-grp { border-left: 1px solid var(--border-strong); padding-left: var(--sp-4); }
+.an-tool { display: inline-flex; align-items: center; gap: 6px; min-height: var(--target); min-width: var(--target); padding: 0 var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); color: var(--text); font-weight: var(--fw-bold); font-size: var(--fs-sm); cursor: pointer; justify-content: center; }
+.an-tool svg { width: 18px; height: 18px; flex: none; }
+.an-tool:hover { background: var(--hover); }
+.an-tool[aria-pressed="true"], .an-tool[aria-checked="true"] { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
+.an-tool[disabled] { background: var(--disabled-fill); color: var(--disabled-text); cursor: not-allowed; }
+.an-tool:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.an-sw { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--card); outline: 1px solid var(--text); flex: none; }
+.an-sw.danger { background: var(--danger-solid); } .an-sw.info { background: var(--info-solid); } .an-sw.success { background: var(--success-solid); } .an-sw.ink { background: var(--text); }
+.an-body { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 320px; }
+.an-stage { overflow: auto; padding: var(--sp-4); background: var(--page); position: relative; }
+.an-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+.an-canvas { background: var(--card); border: 1px solid var(--border-strong); border-radius: var(--r-md); display: block; width: 100%; height: auto; max-width: 900px; margin: 0 auto; touch-action: pinch-zoom; }
+.an-side { border-left: 1px solid var(--border); overflow: auto; padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-4); background: var(--card); }
+.an-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--sp-2); }
+.an-item { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-2); }
+.an-item.sel { border: 2px solid var(--brand); }
+.an-item .top { display: flex; align-items: center; gap: var(--sp-2); }
+.an-item .top b { flex: 1; }
+.an-foot { display: flex; gap: var(--sp-2); align-items: center; justify-content: flex-end; flex-wrap: wrap; padding: var(--sp-3) var(--sp-5); border-top: 1px solid var(--border); }
+.an-foot .grow { flex: 1; min-width: 200px; }
+.an-state { display: grid; place-items: center; text-align: center; gap: var(--sp-3); padding: var(--sp-8); min-height: 320px; color: var(--text); }
+.an-state svg.big { width: 40px; height: 40px; }
+.an-handle { fill: var(--card); stroke: var(--brand); stroke-width: 2; }
+.an-sel { fill: none; stroke: var(--brand); stroke-width: 2; stroke-dasharray: 5 3; }
+.an-blur { fill: var(--text-3); }
+.an-ink { fill: var(--text); } .an-s-danger { stroke: var(--danger-solid); fill: none; } .an-s-info { stroke: var(--info-solid); fill: none; } .an-s-success { stroke: var(--success-solid); fill: none; } .an-s-ink { stroke: var(--text); fill: none; }
+.an-f-danger { fill: var(--danger-solid); } .an-f-info { fill: var(--info-solid); } .an-f-success { fill: var(--success-solid); } .an-f-ink { fill: var(--text); }
+.an-t-danger { fill: var(--danger); } .an-t-info { fill: var(--info); } .an-t-success { fill: var(--success); } .an-t-ink { fill: var(--text); }
+.an-shape { cursor: pointer; } .an-shape:not([data-sel="true"]) .an-selbox { display: none; }
+.an-shot-bg { fill: var(--card); } .an-shot-t { fill: var(--text); } .an-shot-m { fill: var(--text-3); } .an-shot-line { stroke: var(--border-strong); fill: none; } .an-shot-box { fill: var(--sunken); stroke: var(--border-strong); }
+.modal.an { position: relative; }
+.an-confirm { position: absolute; inset: 0; background: var(--scrim); display: grid; place-items: center; padding: var(--sp-4); z-index: 2; }
+.an-confirm-card { background: var(--overlay); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-4); padding: var(--sp-5); max-width: 460px; display: flex; flex-direction: column; gap: var(--sp-3); }
+.an-confirm-card h2 { font-size: var(--fs-xl); }
+.an-hint { font-size: var(--fs-sm); color: var(--text-2); }
+.an-attach { display: inline-flex; gap: var(--sp-2); align-items: center; }
+.an-paste { display: flex; flex-wrap: wrap; gap: var(--sp-2); margin-top: var(--sp-2); }
+
+@media (max-width: 1024px) {
+  .ex-layout { grid-template-columns: minmax(0, 1fr); }
+  .an-body { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; }
+  .an-side { border-left: 0; border-top: 1px solid var(--border); max-height: 40vh; }
+}
+@media (max-width: 640px) {
+  .ex-charter { grid-template-columns: minmax(0, 1fr); padding: var(--sp-3) var(--sp-4); }
+  .ex-timer { align-items: flex-start; }
+  .ex-controls { justify-content: flex-start; }
+  .ex-stream > li { grid-template-columns: 52px minmax(0, 1fr); }
+  .ex-stream > li > :nth-child(3) { grid-column: 1 / -1; }
+  .ms-tl > li { grid-template-columns: minmax(0, 1fr); gap: var(--sp-1); }
+  .tt-runlist > li { grid-template-columns: minmax(0, 1fr); }
+  .tt-suite-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .ci-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
+  .ci-um-row { grid-template-columns: 36px minmax(0, 1fr); }
+  .ci-um-actions { grid-column: 1 / -1; justify-content: flex-start; }
+  .modal-back.an-back { padding: 0; }
+  .modal.an { height: 100vh; border-radius: 0; border: 0; }
+  .an-head { padding: var(--sp-3) var(--sp-4); }
+  .an-tools { order: 5; border-top: 1px solid var(--border); border-bottom: 0; flex-wrap: nowrap; overflow-x: auto; padding: var(--sp-2) var(--sp-3); gap: var(--sp-2); }
+  .an-grp { flex-wrap: nowrap; flex: none; }
+  .an-grp + .an-grp { padding-left: var(--sp-2); }
+  .an-tool { min-height: 48px; min-width: 48px; }
+  .an-tool .lbl { display: none; }
+  .an-foot { order: 4; padding: var(--sp-2) var(--sp-3); }
+  .an-side { max-height: 28vh; }
+}
 </style>
 </head>
 <body>
@@ -2594,6 +2799,235 @@ function dbReadiness() {
     return { id: r.id, name: r.name, days };
   });
 }
+</script>
+<script>
+/* ===== data-testing.js ===== */
+/* Part 4b data: test plans, milestones, exploratory sessions, automated (CI) runs, unmatched tests, flaky tests and the annotation sample.
+   Rule (note 63): every figure is computed from the shared dataset (RUNS, CASES, BUGS, RELEASES, RP_HISTORY, passRate, runCounts).
+   Plan progress reads RUNS, milestone progress reads the plans, session counts read the notes, run counts read the results, the flaky
+   list reads RP_HISTORY (the same history the dashboard widget and the written reports use). The only typed values are small extras the
+   dataset does not hold (planned runs that do not exist yet, session notes, CI results, owners and commits) and they are labelled here. */
+Object.assign(PERM, {
+  'plan.manage': ['org_admin', 'qa_lead'],
+  'milestone.manage': ['org_admin', 'qa_lead'],
+  'exploratory.create': ['org_admin', 'qa_lead', 'qa_engineer'],
+  'attachment.annotate': ['org_admin', 'qa_lead', 'qa_engineer', 'developer'],
+  'data.import': ['org_admin', 'qa_lead'],
+  'case.flaky': ['org_admin', 'qa_lead', 'qa_engineer'],
+});
+/* Icons for this part (same style as icons.js; that file stays untouched) */
+const tic = {
+  play: I('<path d="M7 4l13 8-13 8z"/>'),
+  pause: I('<path d="M8 5v14M16 5v14"/>'),
+  stop: I('<rect x="6" y="6" width="12" height="12" rx="1"/>'),
+  clock: I('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
+  branch: I('<circle cx="6" cy="5" r="2"/><circle cx="6" cy="19" r="2"/><circle cx="18" cy="9" r="2"/><path d="M6 7v10M18 11c0 4-6 3-12 6"/>'),
+  bolt: I('<path d="M13 3L5 14h6l-1 7 8-11h-6z"/>'),
+  hand: I('<path d="M8 12V5a1.5 1.5 0 0 1 3 0v6M11 11V4a1.5 1.5 0 0 1 3 0v7M14 11V6a1.5 1.5 0 0 1 3 0v8c0 4-2 6-5 6-3 0-4-2-5-4l-2-4a1.5 1.5 0 0 1 3-1l1 2"/>'),
+  cursor: I('<path d="M5 3l14 7-6 2-2 6z"/>'),
+  arrow: I('<path d="M5 19L19 5M10 5h9v9"/>'),
+  box: I('<rect x="4" y="6" width="16" height="12" rx="1"/>'),
+  text: I('<path d="M5 6h14M12 6v13M9 19h6"/>'),
+  blur: I('<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M4 10h16M4 15h16M10 4v16M15 4v16"/>'),
+  undo: I('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/>'),
+  redo: I('<path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/>'),
+  zoomin: I('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M11 8v6M8 11h6"/>'),
+  zoomout: I('<circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5M8 11h6"/>'),
+  fit: I('<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>'),
+  question: I('<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.7.4-1 .9-1 1.7M12 17h.01"/>'),
+  bulb: I('<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>'),
+  note: I('<path d="M5 4h14v12l-4 4H5z"/><path d="M15 20v-4h4M8 9h8M8 13h5"/>'),
+  camera: I('<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>'),
+  flag: I('<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>'),
+  keyboard: I('<rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/>'),
+  cloudoff: I('<path d="M7 18a5 5 0 0 1-.5-9.9A6 6 0 0 1 18 9a4 4 0 0 1 1 7.9"/><path d="M3 3l18 18"/>'),
+};
+const TODAY = '2026-11-16';
+const ttDays = d => Math.round((Date.parse(d + 'T00:00:00Z') - Date.parse(TODAY + 'T00:00:00Z')) / 864e5);
+const ttPlural = (n, w, pl) => `${n} ${n === 1 ? w : (pl || w + 's')}`;
+const ttDue = d => { const n = ttDays(d); return n < 0 ? `${ttPlural(-n, 'day')} over due` : n === 0 ? 'Due today' : `Due in ${ttPlural(n, 'day')}`; };
+const ttDur = s => s >= 3600 ? `${Math.floor(s / 3600)} h ${Math.round((s % 3600) / 60)} min` : s >= 60 ? `${Math.floor(s / 60)} min ${Math.round(s % 60)} s` : `${(Math.round(s * 10) / 10)} s`;
+const ttClock = sec => `${String(Math.floor(sec / 60)).padStart(2, '0')}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+
+/* ---- Test plans (typed: which runs a plan expects; a planned run without a run id is not created yet) ---- */
+const TP_PLANS = [
+  { id: 'pl1', name: 'WEB 2.4.0 release test plan', project: 'p1', release: 'r1', milestone: 'm1', owner: 'u2', suites: ['s1', 's2'], due: '2026-11-24', closed: false,
+    scope: 'Checkout and account flows for the new checkout and saved payment methods. Full regression on staging, then a cross browser pass and an accessibility pass before the release.',
+    risks: ['Discount codes are dropped after an address change (WEB-142), so the checkout suite cannot pass yet.', 'Safari 17 is covered by one tester only.'],
+    planned: [{ run: 'R-31' }, { name: 'Cross browser pass', env: 'staging' }, { name: 'Accessibility pass', env: 'staging' }] },
+  { id: 'pl2', name: 'API 1.9.0 release test plan', project: 'p2', release: 'r2', milestone: 'm2', owner: 'u10', suites: ['s3'], due: '2026-11-27', closed: false,
+    scope: 'Tracking events endpoint with decimal weights and the webhook retry policy.',
+    risks: ['The retry policy has one open High bug (API-87).'],
+    planned: [{ run: 'R-30' }, { run: 'R-26' }, { name: 'Load check', env: 'staging' }] },
+  { id: 'pl3', name: 'MOB 3.1.0 release test plan', project: 'p3', release: 'r3', milestone: 'm3', owner: 'u2', suites: ['s4'], due: '2026-11-19', closed: false,
+    scope: 'Driver onboarding on phones and the new tablet layout for proof of delivery.',
+    risks: ['Tablet devices are shared with another team until Thursday.'],
+    planned: [{ run: 'R-29' }, { name: 'Tablet layout pass', env: 'staging' }] },
+  { id: 'pl4', name: 'WEB 2.3.2 hotfix plan', project: 'p1', release: 'r4', milestone: 'm4', owner: 'u3', suites: ['s1', 's2'], due: '2026-11-02', closed: true,
+    scope: 'Saved addresses hotfix. One production check of the checkout and account suites.',
+    risks: [], planned: [{ run: 'R-27' }] },
+  { id: 'pl5', name: 'Shipping API contract plan', project: 'p2', release: null, milestone: 'm5', owner: 'u10', suites: ['s3'], due: '2026-11-10', closed: false,
+    scope: 'Contract tests for the public tracking and rates endpoints before partners upgrade.',
+    risks: ['No run has started and the due date has passed.'],
+    planned: [{ name: 'Contract tests', env: 'staging' }, { name: 'Webhook retry check', env: 'staging' }] },
+  { id: 'pl6', name: 'Checkout redesign plan', project: 'p1', release: null, milestone: null, owner: 'u2', suites: ['s1'], due: '2026-12-08', closed: false,
+    scope: 'Smoke and regression for the redesigned checkout, planned for the next sprint.',
+    risks: [], planned: [{ name: 'Smoke run', env: 'staging' }, { name: 'Regression run', env: 'staging' }] },
+];
+const tpById = id => TP_PLANS.find(p => p.id === id);
+const tpRuns = pl => pl.planned.filter(x => x.run).map(x => RUNS.find(r => r.id === x.run));
+function tpProgress(pl) {
+  const runs = tpRuns(pl), c = { pass: 0, fail: 0, blocked: 0, skipped: 0, untested: 0 };
+  runs.forEach(r => { const k = runCounts(r); Object.keys(c).forEach(x => { c[x] += k[x]; }); });
+  const total = Object.values(c).reduce((a, b) => a + b, 0), done = c.pass + c.fail + c.blocked + c.skipped;
+  const completed = runs.filter(r => r.status === 'completed').length, planned = pl.planned.length;
+  return { runs, counts: c, total, done, completed, planned, started: runs.length, rate: passRate(runs), pct: planned ? Math.round(100 * completed / planned) : 0 };
+}
+const TP_STATUS = { planned: 'Planned', progress: 'In progress', complete: 'Complete', overdue: 'Over due' };
+function tpStatus(pl) {
+  const g = tpProgress(pl);
+  if (pl.closed || (g.completed === g.planned && g.planned)) return 'complete';
+  if (ttDays(pl.due) < 0) return 'overdue';
+  return g.started ? 'progress' : 'planned';
+}
+const tpCoverage = pl => { const ids = CASES.filter(c => pl.suites.includes(c.suite)).map(c => c.id); const hit = ids.filter(id => tpRuns(pl).some(r => id in r.results && r.results[id] !== 'untested')); return { ids, hit: hit.length, total: ids.length }; };
+/* Requirement coverage of a plan: requirements linked (REQS in data-reports.js) to cases in the plan's suites */
+const tpReqs = pl => { const c = tpCoverage(pl); return (typeof REQS !== 'undefined' ? REQS : []).filter(q => (q.cases || []).some(id => c.ids.includes(id))); };
+
+/* ---- Milestones (typed: name, due date, which plans; progress and status are computed from the plans) ---- */
+const MILESTONES = [
+  { id: 'm1', name: 'WEB 2.4.0 beta freeze', due: '2026-11-20', plans: ['pl1'], desc: 'Checkout feature complete and the first regression run closed.' },
+  { id: 'm2', name: 'API 1.9.0 launch', due: '2026-11-28', plans: ['pl2'], desc: 'Partners can upgrade to decimal weights.' },
+  { id: 'm3', name: 'Driver app tablet release', due: '2026-11-20', plans: ['pl3'], desc: 'Tablet layout for proof of delivery in the stores.' },
+  { id: 'm4', name: 'WEB 2.3.2 hotfix', due: '2026-11-02', plans: ['pl4'], desc: 'Saved addresses fix in production.' },
+  { id: 'm5', name: 'Contract tests sign off', due: '2026-11-10', plans: ['pl5'], desc: 'Partner contract checks signed off by the QA Lead.' },
+];
+const msById = id => MILESTONES.find(m => m.id === id);
+function msProgress(m) {
+  const ps = m.plans.map(tpById), planned = ps.reduce((a, p) => a + p.planned.length, 0), done = ps.reduce((a, p) => a + tpProgress(p).completed, 0);
+  return { planned, done, pct: planned ? Math.round(100 * done / planned) : 0 };
+}
+/* Rule: done at 100 percent; late when the due date has passed; at risk when 7 days or fewer are left and under half is done; otherwise on track. */
+function msStatus(m) {
+  const g = msProgress(m), n = ttDays(m.due);
+  if (g.pct === 100) return 'done';
+  if (n < 0) return 'late';
+  if (n <= 7 && g.pct < 50) return 'risk';
+  return 'track';
+}
+const MS_STATUS = { track: 'On track', risk: 'At risk', late: 'Late', done: 'Done' };
+const MS_RULE = 'Done at 100 percent. Late when the due date has passed. At risk when 7 days or fewer are left and less than half of the planned runs are complete. Otherwise on track.';
+const msReleases = m => [...new Set(m.plans.map(tpById).map(p => p.release).filter(Boolean))].map(id => RELEASES.find(r => r.id === id));
+
+/* ---- Exploratory sessions (typed: charters and notes; counts, bugs and timer text are computed) ---- */
+const EX_TYPES = { note: 'Note', question: 'Question', bug: 'Bug', idea: 'Idea' };
+const EX_SESSIONS = [
+  { id: 'ex1', charter: 'Explore discount codes when the delivery address changes', mission: 'Find out which discount codes survive an address change and what the customer sees when one is dropped.', area: 'Checkout', project: 'p1', tester: 'u3', box: 45, status: 'running', elapsed: 22,
+    notes: [
+      { at: 120, type: 'note', text: 'Started with SAVE10 on one parcel. Total shows 90.00 before the address change.' },
+      { at: 360, type: 'question', text: 'Should an expired code be removed silently when the address changes?' },
+      { at: 690, type: 'bug', text: 'SAVE10 disappears after choosing another saved address.', bug: 'WEB-142', shots: 1 },
+      { at: 900, type: 'idea', text: 'Show a short message under the total when a code is removed.' },
+      { at: 1140, type: 'note', text: 'With two codes only the first is kept. May be by design, ask product.' },
+      { at: 1260, type: 'note', text: 'Summary page keeps the discount line when the page is reloaded.', shots: 1 },
+    ] },
+  { id: 'ex2', charter: 'Explore the tablet layout of proof of delivery', mission: 'Check signature, photo and note capture on a 10 inch tablet in both orientations.', area: 'Proof of delivery', project: 'p3', tester: 'u6', box: 60, status: 'planned', elapsed: 0, notes: [] },
+  { id: 'ex3', charter: 'Explore webhook retry behaviour', mission: 'See how retries behave when an endpoint answers 410, 500 or never answers.', area: 'Webhooks', project: 'p2', tester: 'u3', box: 30, status: 'finished', elapsed: 33,
+    notes: [
+      { at: 180, type: 'note', text: 'Endpoint answering 500 is retried after 1, 5 and 30 minutes as documented.' },
+      { at: 540, type: 'bug', text: 'An endpoint answering 410 is still retried forever.', bug: 'API-87', shots: 1 },
+      { at: 1200, type: 'question', text: 'Is the retry cap per event or per endpoint?' },
+      { at: 1740, type: 'idea', text: 'List disabled endpoints on the integrations page.' },
+    ],
+    debrief: { summary: 'Retry timing matches the written policy. A 410 answer should stop retries and does not (API-87). The retry cap is unclear in the documentation.', areas: ['Retry schedule', 'Disabled endpoint handling', 'Delivery log'], followups: ['Add a test case for a 410 answer', 'Ask the platform team about the retry cap'] } },
+  { id: 'ex4', charter: 'Explore password reset edge cases', mission: 'Try expired, reused and parallel reset links.', area: 'Accounts', project: 'p1', tester: 'u6', box: 45, status: 'paused', elapsed: 18,
+    notes: [
+      { at: 150, type: 'note', text: 'Reset link works once, second use shows the expired page.' },
+      { at: 600, type: 'question', text: 'Does a new link cancel the old one?' },
+      { at: 1020, type: 'note', text: 'Two links requested in a row: both worked for a minute.' },
+    ] },
+  { id: 'ex5', charter: 'Explore saved addresses on mobile web', mission: 'Add, edit and delete addresses on a small screen.', area: 'Accounts', project: 'p1', tester: 'u6', box: 45, status: 'finished', elapsed: 45,
+    notes: [
+      { at: 240, type: 'note', text: 'Delete asks for confirmation on every address.' },
+      { at: 900, type: 'idea', text: 'Allow dragging to set the default address.' },
+      { at: 1700, type: 'note', text: 'A long street name wraps correctly.' },
+    ],
+    debrief: { summary: 'No defects found. The address form is usable on a 390 pixel wide screen.', areas: ['Add address', 'Delete address', 'Long text'], followups: ['Consider a default address shortcut'] } },
+];
+const exById = id => EX_SESSIONS.find(s => s.id === id);
+const exBugs = s => s.notes.filter(n => n.type === 'bug').map(n => n.bug);
+const EX_STATUS = { planned: 'Planned', running: 'Running', paused: 'Paused', finished: 'Finished' };
+const exNote = at => ttClock(at);
+
+/* ---- Automated runs (typed: CI results; counts, duration text and flaky marks are computed) ---- */
+const CI_RUNS = [
+  { id: 'R-34', project: 'p1', name: 'WEB main, CI build 2184', env: 'staging', branch: 'main', commit: '3fa9c1e', durS: 412, started: 3, by: 'u3',
+    results: [
+      { suite: 'Checkout', name: 'checkout applies a valid discount code', id: 'TC-101', status: 'pass', dur: 1.9 },
+      { suite: 'Checkout', name: 'checkout recalculates total after address change', id: 'TC-103', status: 'fail', dur: 4.2, msg: 'AssertionError: expected total 85.50 but received 95.00', stack: ['at checkout.spec.ts:58:24', 'at Object.recalculate (pricing/total.ts:112:9)', 'at CartPage.changeAddress (pages/cart.ts:74:15)', 'at async Context.<anonymous> (checkout.spec.ts:55:5)'] },
+      { suite: 'Checkout', name: 'checkout pays with a 3D Secure card', id: 'TC-104', status: 'pass', dur: 7.3 },
+      { suite: 'Checkout', name: 'checkout with 100 parcels loads under 2 seconds', id: 'TC-105', status: 'pass', dur: 9.8 },
+      { suite: 'Checkout', name: 'checkout remembers the last used card', id: null, status: 'pass', dur: 2.4 },
+      { suite: 'Login and accounts', name: 'login with a valid account', id: 'TC-111', status: 'pass', dur: 1.2 },
+      { suite: 'Login and accounts', name: 'login locks after 10 wrong passwords', id: 'TC-112', status: 'pass', dur: 6.1 },
+      { suite: 'Login and accounts', name: 'login trims trailing spaces in the email', id: 'TC-114', status: 'skipped', dur: 0 },
+      { suite: 'Login and accounts', name: 'account export my data link', id: null, status: 'fail', dur: 3.5, msg: 'TimeoutError: link "Export my data" not found within 3000 ms', stack: ['at account.spec.ts:31:18', 'at Page.click (playwright/page.ts:204:11)', 'at async Context.<anonymous> (account.spec.ts:29:5)'] },
+      { suite: 'Login and accounts', name: 'login shows a banner after logout', id: null, status: 'pass', dur: 1.7 },
+      { suite: 'Cart', name: 'cart keeps the order note field', id: null, status: 'skipped', dur: 0 },
+    ] },
+  { id: 'R-33', project: 'p2', name: 'API contract tests, CI build 2183', env: 'staging', branch: 'release/1.9', commit: 'b71d20a', durS: 96, started: 20, by: 'u6',
+    results: [
+      { suite: 'Shipment tracking API', name: 'list tracking events for a shipment', id: 'TC-121', status: 'pass', dur: 0.8 },
+      { suite: 'Shipment tracking API', name: 'unknown shipment returns 404', id: 'TC-122', status: 'pass', dur: 0.6 },
+      { suite: 'Shipment tracking API', name: 'events are ordered for multi leg shipments', id: 'TC-123', status: 'pass', dur: 1.4 },
+    ] },
+  { id: 'R-32', project: 'p3', name: 'MOB instrumented tests, CI build 2180', env: 'staging', branch: 'main', commit: '9e4c7d2', durS: 1260, started: 30, by: 'u6',
+    results: [
+      { suite: 'Driver onboarding', name: 'complete onboarding as a new driver', id: 'TC-131', status: 'pass', dur: 42 },
+      { suite: 'Driver onboarding', name: 'licence photo step cannot be skipped', id: 'TC-132', status: 'fail', dur: 18.4, msg: 'AssertionError: Skip button is visible on the licence step', stack: ['at LicenceStepTest.kt:44', 'at androidx.test.espresso.ViewInteraction.check (ViewInteraction.java:171)'] },
+      { suite: 'Driver onboarding', name: 'onboarding with low storage', id: 'TC-133', status: 'pass', dur: 55 },
+    ] },
+];
+const ciById = id => CI_RUNS.find(r => r.id === id);
+const ciCounts = r => { const c = { pass: 0, fail: 0, blocked: 0, skipped: 0, untested: 0 }; r.results.forEach(x => { c[x.status]++; }); return c; };
+const ciRate = r => { const c = ciCounts(r), t = c.pass + c.fail; return t ? Math.round(100 * c.pass / t) : null; };
+const ciUnmatched = r => r.results.filter(x => !x.id);
+const ciFlakyId = id => !!id && rpIsFlaky(id);
+const ciProject = r => PROJECTS.find(p => p.id === r.project);
+/* Close name matches the picker offers for an unmatched result (typed: the closest case by words in the name) */
+const CI_CLOSE = {
+  'checkout remembers the last used card': [['TC-104', 'Pay with a 3D Secure card'], ['TC-101', 'Apply a valid discount code']],
+  'account export my data link': [['TC-111', 'Sign in with a valid account']],
+  'login shows a banner after logout': [['TC-111', 'Sign in with a valid account'], ['TC-113', 'Reset password from the email link']],
+  'cart keeps the order note field': [['TC-105', 'Checkout with 100 parcels in the cart']],
+};
+const ciSuiteFor = r => SUITES.find(s => s.project === r.project);
+
+/* ---- Flaky tests (typed: owner, last commit, known flaky marks; flip counts and rates are computed from RP_HISTORY) ---- */
+const FK_EXTRA = {
+  'TC-123': { owner: 'u10', commit: 'b71d20a', same: false, known: null },
+  'TC-104': { owner: 'u3', commit: '3fa9c1e', same: true, known: null },
+  'TC-105': { owner: 'u2', commit: '3fa9c1e', same: false, known: { by: 'u2', reason: 'Depends on a shared test database that is slow on Mondays. Tracked in the platform backlog.' } },
+};
+function fkRows() {
+  return Object.keys(RP_HISTORY).filter(rpIsFlaky).map(id => {
+    const h = RP_HISTORY[id], flips = rpFlips(h), x = FK_EXTRA[id] || { owner: 'u2', commit: '3fa9c1e', same: false, known: null }, c = CASES.find(k => k.id === id);
+    const rate = Math.round(100 * flips / (h.length - 1));
+    const runs = [...RUNS.filter(r => id in r.results).map(r => r.id), ...CI_RUNS.filter(r => r.results.some(y => y.id === id)).map(r => r.id)];
+    return { id, title: c.title, hist: h, flips, rate, fail: rpFailRate(id), owner: x.owner, commit: x.commit, same: x.same, known: x.known, quarantine: !x.known && rate >= 60, runs };
+  }).sort((a, b) => b.rate - a.rate);
+}
+const FK_DEFINITION = 'A test is flaky when it both passes and fails on the same commit, or when its result changes at least 3 times in its last 10 runs. The flake rate is the number of changes divided by the 9 possible changes in 10 runs.';
+
+/* ---- Annotation sample: shapes on the sample screenshot (typed; view box 640 by 360) ---- */
+const AN_SHAPES = [
+  { id: 'a1', kind: 'box', x: 36, y: 152, w: 568, h: 34, color: 'danger', label: 'Box', alt: 'Red box around the line that should show the SAVE10 discount' },
+  { id: 'a2', kind: 'arrow', x1: 520, y1: 264, x2: 520, y2: 194, color: 'danger', label: 'Arrow', alt: 'Red arrow pointing up at the discount line' },
+  { id: 'a3', kind: 'text', x: 300, y: 292, text: 'Code gone after address change', color: 'info', label: 'Text label', alt: 'Blue text: Code gone after address change' },
+  { id: 'a4', kind: 'blur', x: 56, y: 272, w: 200, h: 28, color: 'ink', label: 'Blur', alt: 'Blurred area over the shipper email address' },
+];
+const AN_COLORS = [['danger', 'Red', '--danger-solid'], ['info', 'Blue', '--info-solid'], ['success', 'Green', '--success-solid'], ['ink', 'Ink', '--text']];
+const AN_TOOLS = [['select', 'Select', 'V'], ['arrow', 'Arrow', 'A'], ['box', 'Box', 'B'], ['text', 'Text label', 'T'], ['blur', 'Blur private data', 'U']];
 </script>
 <script>
 /* ===== screens-core.js ===== */
@@ -5437,6 +5871,614 @@ registerNav({ id: 'requirements', group: 'Testing', order: 25, label: 'Requireme
 registerActions((el, e) => ({
   'rq-save': () => { toast('Saved'); setState('default'); },
 }));
+</script>
+<script>
+/* ===== screens-testing.js ===== */
+/* ==========================================================================
+   Part 4b, testing depth: test plans (SCR-60), plan detail (SCR-61), milestones (SCR-62), exploratory sessions (SCR-63) and the
+   session runner (SCR-64). All figures come from data-testing.js, which reads the shared dataset (RUNS, CASES, BUGS, RELEASES, REQS).
+   ========================================================================== */
+const ttBadge = (kind, label, icon) => `<span class="badge tt-st tt-${kind}">${icon}${label}</span>`;
+const tpIcon = { planned: tic.clock, progress: ic.refresh, complete: ic.check, overdue: ic.alert };
+const tpChip = pl => { const s = tpStatus(pl); return ttBadge(s, TP_STATUS[s], tpIcon[s]); };
+const msIcon = { track: ic.check, risk: ic.alert, late: tic.flag, done: ic.check };
+const msChip = m => { const s = msStatus(m); return ttBadge(s, MS_STATUS[s], msIcon[s]); };
+const tpPath = (pl, tail = '') => o('/plans/' + pl.id + tail);
+const ttDo = (label, attrs, cls = 'btn') => `<button class="${cls}" data-action="tt-do" ${attrs}>${label}</button>`;
+const ttState = (label, s, cls = 'btn') => `<button class="${cls}" data-action="tt-state" data-state="${s}">${label}</button>`;
+const ttSel = (id, label, opts, cur, extra = '') => `<div class="field"><label for="${id}">${label}</label><select class="select" id="${id}" ${extra}>${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${esc(t)}</option>`).join('')}</select></div>`;
+const ttPeople = () => USERS.filter(u => ['qa_lead', 'qa_engineer', 'org_admin'].includes(u.role)).map(u => [u.id, u.name]);
+const ttDenied = (id, title, text) => setDialog({ id, title, body: `<div class="banner info">${ic.lock}<div><b>${text}</b> Ask a QA Lead or an Org Admin.</div></div>`, foot: `<button class="btn" data-action="set-close">Close</button>` });
+const tpProgCell = pl => {
+  const g = tpProgress(pl);
+  return `<div class="tt-prog"><div class="tt-bar" role="img" aria-label="${g.completed} of ${g.planned} runs complete"><i style="width:${g.pct}%"></i></div><div class="small">${g.completed} of ${g.planned} runs complete</div><div class="xs muted">${g.done ? `${g.done} of ${g.total} cases executed, pass rate ${g.rate === null ? 'n/a' : g.rate + '%'}` : 'No cases executed yet'}</div></div>`;
+};
+const tpRelease = pl => pl.release ? RELEASES.find(r => r.id === pl.release) : null;
+const tpForRelease = pl => { const r = tpRelease(pl), m = pl.milestone ? msById(pl.milestone) : null; return `${r ? `<a href="${o('/releases/' + r.id)}">${esc(r.name)}</a>` : '<span class="muted">No release</span>'}${m ? `<div class="xs muted">Milestone: <a href="${o('/plans/milestones')}">${esc(m.name)}</a></div>` : ''}`; };
+
+/* ---- SCR-60 Test plans ---------------------------------------------------------------------------------------------------------------- */
+function tpNewDialog() {
+  if (!can('plan.manage')) return ttDenied('tpn', 'New test plan', 'Your role cannot create test plans.');
+  const inv = S.state === 'create-invalid';
+  const body = `<form class="stack" novalidate onsubmit="return false">
+    <div class="field ${inv ? 'invalid' : ''}"><label for="tpn-name">Name</label><input class="input" id="tpn-name" ${inv ? 'aria-invalid="true" aria-describedby="tpn-name-e"' : 'aria-describedby="tpn-name-h"'} placeholder="WEB 2.5.0 release test plan">${inv ? fieldErr('tpn-name-e', 'Enter a name of 3 to 120 characters.') : '<div class="hint" id="tpn-name-h">Shown in the list and in the release report.</div>'}</div>
+    <div class="grid g2">${ttSel('tpn-proj', 'Project', PROJECTS.map(p => [p.id, p.name]), 'p1')}${ttSel('tpn-rel', 'Release (optional)', [['', 'No release'], ...RELEASES.filter(r => r.project === 'p1').map(r => [r.id, r.name])], '')}</div>
+    <div class="grid g2">${ttSel('tpn-ms', 'Milestone (optional)', [['', 'No milestone'], ...MILESTONES.map(m => [m.id, m.name])], '')}${ttSel('tpn-own', 'Owner', ttPeople(), me() && ttPeople().some(p => p[0] === me()) ? me() : 'u2')}</div>
+    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Scope: suites</legend>${SUITES.filter(s => s.project === 'p1').map(s => `<label class="checkbox"><input type="checkbox" ${s.id === 's1' ? 'checked' : ''}>${esc(s.name)}</label>`).join('')}</fieldset>
+    <div class="field"><label for="tpn-runs">Planned runs</label><textarea class="textarea" id="tpn-runs" rows="3" placeholder="Smoke run&#10;Cross browser pass"></textarea><div class="hint">One name per line. You can link existing runs later.</div></div>
+    <div class="field"><label for="tpn-due">Due date</label><input class="input" id="tpn-due" type="date" value="2026-12-04"></div></form>`;
+  return setDialog({ id: 'tpn', title: 'New test plan', cls: 'sheet-md', body, foot: `<button class="btn" data-action="set-close">Cancel</button>${ttDo('Create plan', 'data-msg="Plan created" data-go="/plans/pl6"', 'btn primary')}` });
+}
+function scrPlans() {
+  const canNew = can('plan.manage'), st = S.state;
+  const head = pageHead('Test plans', 'Group runs toward a release, with a scope, a due date and one place to see progress.',
+    `<a class="btn" href="${o('/plans/milestones')}">${tic.flag}Milestones</a>${canNew ? ttState(ic.plus + 'New plan', 'create', 'btn primary') : ''}`, `<a href="${o('/runs')}">Test runs</a> / Test plans`);
+  const dlg = ['create', 'create-invalid'].includes(st) ? tpNewDialog() : '';
+  const g = stateGate('table', 'test plans'); if (g) return head + g;
+  if (st === 'empty') return head + emptyBox(ic.plan, 'No test plans yet', canNew ? 'A plan groups the runs you need before a release. Create one, choose its suites and add the runs as you start them.' : 'A QA Lead creates test plans. Once one exists you can follow its progress here.', canNew ? ttState(ic.plus + 'New plan', 'create', 'btn primary') : `<a class="btn" href="${o('/runs')}">Browse test runs</a>`) + dlg;
+  const f = st === 'filtered' ? { q: 'web', status: 'progress', project: 'p1' } : st === 'filtered-empty' ? { q: 'mobile', status: 'complete', project: '' } : { q: '', status: '', project: '' };
+  const rows = st === 'archived' ? [] : TP_PLANS.filter(p => (!f.q || p.name.toLowerCase().includes(f.q)) && (!f.status || tpStatus(p) === f.status) && (!f.project || p.project === f.project));
+  const sel = (id, label, opts, cur) => `<label class="sr-only" for="${id}">${label}</label><select class="select" id="${id}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  const bar = `<div class="filters" role="search" aria-label="Filter test plans"><label class="sr-only" for="tpf-q">Search plans</label><input class="input search-f" id="tpf-q" type="search" placeholder="Search by plan name" value="${esc(f.q)}">
+    ${sel('tpf-st', 'Status', [['', 'All statuses'], ...Object.entries(TP_STATUS)], f.status)}${sel('tpf-pr', 'Project', [['', 'All projects'], ...PROJECTS.map(p => [p.id, p.name])], f.project)}
+    <label class="checkbox"><input type="checkbox" ${st === 'archived' ? 'checked' : ''} data-action="tt-state" data-state="${st === 'archived' ? 'default' : 'archived'}">Show archived</label>
+    ${f.q || f.status || st === 'archived' ? ttState('Clear filters', 'default', 'btn ghost') : ''}</div>`;
+  let body;
+  if (!rows.length) body = `<div class="state-box">${ic.search.replace('<svg', '<svg class="big"')}<h2>${st === 'archived' ? 'No archived plans' : 'No plans match these filters'}</h2><p>${st === 'archived' ? 'Plans you archive are kept here and can be restored by a QA Lead.' : 'Try another status or clear the filters to see every plan.'}</p>${ttState('Clear filters', 'default')}</div>`;
+  else body = `<div class="table-wrap"><table class="t stackable"><thead><tr><th>Plan</th><th>Status</th><th>Release and milestone</th><th>Owner</th><th style="width:26%">Progress</th><th>Due</th></tr></thead><tbody>${rows.map(p => `<tr>
+    <td class="title-cell"><a href="${tpPath(p)}">${esc(p.name)}</a><div class="xs muted">${esc(PROJECTS.find(x => x.id === p.project).name)}</div></td><td data-label="Status">${tpChip(p)}</td><td data-label="Release and milestone">${tpForRelease(p)}</td><td data-label="Owner">${who(p.owner)}</td><td data-label="Progress">${tpProgCell(p)}</td>
+    <td data-label="Due" class="small">${fmtDate(p.due)}<div class="xs muted">${ttDays(p.due) < 0 && tpStatus(p) !== 'complete' ? ttDue(p.due) : tpStatus(p) === 'complete' ? 'Complete' : ttDue(p.due)}</div></td></tr>`).join('')}</tbody></table></div><div class="pager"><span class="grow" role="status">Showing ${rows.length} of ${TP_PLANS.length} plans</span><button class="btn sm" disabled>Previous</button><button class="btn sm" disabled>Next</button></div>`;
+  return head + `<section class="panel">${bar}${body}</section>` + dlg;
+}
+
+/* ---- SCR-61 Test plan detail ---------------------------------------------------------------------------------------------------------- */
+function tpSuiteStats(pl, sid) {
+  const cs = CASES.filter(c => c.suite === sid), runs = tpRuns(pl); let ex = 0, pass = 0;
+  cs.forEach(c => { const r = runs.map(x => x.results[c.id]).filter(v => v && v !== 'untested'); if (r.length) { ex++; if (r[0] === 'pass') pass++; } });
+  return { name: SUITES.find(s => s.id === sid).name, total: cs.length, ex, pass };
+}
+function tpReqRows(pl) {
+  const ids = CASES.filter(c => pl.suites.includes(c.suite)).map(c => c.id), runs = tpRuns(pl);
+  return REQS.filter(q => q.project === pl.project).map(q => {
+    const mine = q.cases.filter(id => ids.includes(id));
+    const res = mine.map(id => runs.map(r => r.results[id]).find(v => v && v !== 'untested') || 'untested');
+    const state = !q.cases.length ? 'gap' : !mine.length ? 'out' : res.includes('fail') ? 'fail' : res.every(v => v === 'pass') ? 'pass' : 'open';
+    return { q, mine, state, pass: res.filter(v => v === 'pass').length };
+  });
+}
+function tpDialogs(pl) {
+  const st = S.state;
+  if (st === 'add-run' || st === 'add-run-none' || st === 'add-run-error') {
+    if (!can('plan.manage')) return ttDenied('tpa', 'Add a run', 'Your role cannot change a plan.');
+    const free = RUNS.filter(r => r.project === pl.project && !pl.planned.some(x => x.run === r.id));
+    const err = st === 'add-run-error', none = st === 'add-run-none';
+    const opts = none ? [] : err ? RUNS.filter(r => r.project !== pl.project) : free;
+    const body = none ? `<div class="state-box" style="padding:var(--sp-5)">${ic.run.replace('<svg', '<svg class="big"')}<h2>No other runs in this project</h2><p>Every run of ${esc(PROJECTS.find(p => p.id === pl.project).name)} is already in this plan. Start a new run, then add it here.</p><a class="btn primary" href="${o('/runs')}">Go to test runs</a></div>`
+      : `<form class="stack" novalidate onsubmit="return false">${err ? `<div class="banner error" role="alert">${ic.alert}<div><b>${opts[0].id} belongs to another project.</b> A plan only takes runs of its own project. The server answered 422.</div></div>` : ''}
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Choose runs to link</legend>${opts.map((r, i) => `<label class="checkbox"><input type="checkbox" ${i === 0 ? 'checked' : ''}><span><b>${esc(r.name)}</b> <span class="mono xs">${r.id}</span><span class="xs muted" style="display:block">${r.status === 'completed' ? 'Completed' : 'In progress'}, ${runCounts(r).pass} passed</span></span></label>`).join('')}</fieldset>
+      <p class="hint">The plan counts a run as complete when the run is completed.</p></form>`;
+    return setDialog({ id: 'tpa', title: 'Add a run to the plan', cls: 'sheet-md', body, foot: `<button class="btn" data-action="set-close">Cancel</button>${none ? '' : ttDo('Add to plan', 'data-msg="Run added to the plan" data-state="default"', 'btn primary')}` });
+  }
+  if (st === 'close') {
+    if (!can('plan.manage')) return ttDenied('tpc', 'Close plan', 'Your role cannot close a plan.');
+    const open = tpRuns(pl).filter(r => r.status !== 'completed');
+    const body = `<p>Closing marks <b>${esc(pl.name)}</b> as complete. Its figures stay as they are and you can still read it.</p>
+      ${open.length ? `<div class="banner warn" role="alert">${ic.alert}<div><b>${ttPlural(open.length, 'run')} still in progress:</b> ${open.map(r => `<span class="mono">${r.id}</span>`).join(', ')}. ${open.length === 1 ? 'It stays' : 'They stay'} open and keep their results, but no new runs can be added.</div></div><label class="checkbox"><input type="checkbox" id="tpc-ok"> Close the plan even though ${open.length === 1 ? 'a run is' : 'runs are'} still in progress</label>` : `<div class="banner ok">${ic.check}<div>Every linked run is completed.</div></div>`}`;
+    return setDialog({ id: 'tpc', title: 'Close this plan?', body, foot: `<button class="btn" data-action="set-close">Keep it open</button>${ttDo('Close plan', 'data-msg="Plan closed" data-state="complete"', 'btn primary')}` });
+  }
+  return '';
+}
+function scrPlan(id) {
+  const st = S.state;
+  const pl = st === 'planned' ? tpById('pl6') : st === 'complete' ? tpById('pl4') : st === 'overdue' ? tpById('pl5') : tpById(id);
+  if (!pl) return scrNotFound();
+  const crumbs = `<a href="${o('/plans')}">Test plans</a> / ${esc(pl.name)}`;
+  const editing = ['edit', 'edit-invalid', 'saving', 'saved', 'save-error'].includes(st);
+  const status = tpStatus(pl), canM = can('plan.manage');
+  const actions = canM && status !== 'complete' ? `${editing ? '' : ttState(ic.sliders + 'Edit plan', 'edit')}${ttState(ic.plus + 'Add run', 'add-run')}${ttState(ic.check + 'Close plan', 'close', 'btn')}` : canM ? ttState(ic.plus + 'Add run', 'add-run') : '';
+  const head = pageHead(`${esc(pl.name)}`, `${tpChip(pl)} <span class="small">${esc(PROJECTS.find(p => p.id === pl.project).name)}. Owner ${esc(user(pl.owner).name)}. ${tpStatus(pl) === 'complete' ? 'Complete.' : ttDue(pl.due) + '.'}</span>`, actions, crumbs);
+  const g = stateGate('detail', 'this plan'); if (g) return head + g;
+  const gp = tpProgress(pl), rel = tpRelease(pl), ms = pl.milestone ? msById(pl.milestone) : null;
+  const inv = st === 'edit-invalid';
+  const bar = { edit: 'dirty', 'edit-invalid': 'error', saving: 'saving', saved: 'saved', 'save-error': 'error' }[st] || '';
+  const banner = status === 'overdue' ? `<div class="banner error" role="alert">${ic.alert}<div><b>Over due by ${-ttDays(pl.due)} days.</b> ${gp.started ? 'Some runs are still open.' : 'No run has started.'} Move the due date, start the runs, or close the plan.</div></div>` : status === 'planned' ? `<div class="banner info">${ic.info}<div><b>Not started.</b> No run is linked yet. Create the planned runs when testing begins, or add an existing run.</div></div>` : status === 'complete' ? `<div class="banner ok">${ic.check}<div><b>Complete.</b> ${pl.closed ? 'This plan was closed.' : 'Every planned run is completed.'} The figures below are final.</div></div>` : '';
+  const stErr = st === 'save-error' ? `<div class="banner error" role="alert">${ic.alert}<div><b>The plan could not be saved.</b> The server did not answer. Your changes are still in the form. Try again.</div></div>` : '';
+  const details = editing ? `<section class="panel"><div class="panel-head"><h2>Plan details</h2></div><div class="panel-body stack">
+      <div class="field ${inv ? 'invalid' : ''}"><label for="tpe-name">Name</label><input class="input" id="tpe-name" value="${inv ? '' : esc(pl.name)}" ${inv ? 'aria-invalid="true" aria-describedby="tpe-name-e"' : ''}>${inv ? fieldErr('tpe-name-e', 'Enter a name of 3 to 120 characters.') : ''}</div>
+      <div class="field"><label for="tpe-scope">Scope</label><textarea class="textarea" id="tpe-scope" rows="3">${esc(pl.scope)}</textarea></div>
+      <div class="grid g2"><div class="field"><label for="tpe-due">Due date</label><input class="input" id="tpe-due" type="date" value="${pl.due}"></div>${ttSel('tpe-own', 'Owner', ttPeople(), pl.owner)}</div>
+      <div class="grid g2">${ttSel('tpe-rel', 'Release', [['', 'No release'], ...RELEASES.filter(r => r.project === pl.project).map(r => [r.id, r.name])], pl.release || '')}${ttSel('tpe-ms', 'Milestone', [['', 'No milestone'], ...MILESTONES.map(m => [m.id, m.name])], pl.milestone || '')}</div></div></section>`
+    : `<section class="panel tt-sec"><div class="panel-head"><h2>Scope</h2></div><div class="panel-body stack"><p>${esc(pl.scope)}</p><dl class="tt-meta"><div><dt>Suites</dt><dd>${pl.suites.map(s => esc(SUITES.find(x => x.id === s).name)).join(', ')}</dd></div><div><dt>Due</dt><dd>${fmtDate(pl.due)}</dd></div><div><dt>Owner</dt><dd>${who(pl.owner)}</dd></div></dl></div></section>`;
+  const tiles = `<section class="readout" aria-label="Plan progress"><div><div class="num">${gp.completed} of ${gp.planned}</div><div class="cap">Runs complete</div></div><div><div class="num">${gp.done}</div><div class="cap">Cases executed</div><div class="sub">of ${gp.total}</div></div><div class="${gp.counts.fail ? 'alert' : ''}"><div class="num">${gp.counts.fail}</div><div class="cap">Failed</div></div><div><div class="num">${gp.rate === null ? 'n/a' : gp.rate + '%'}</div><div class="cap">Pass rate</div></div></section>`;
+  const suiteRows = pl.suites.map(sid => { const s = tpSuiteStats(pl, sid); return `<div class="tt-suite-row"><div><b>${esc(s.name)}</b><div class="xs muted">${ttPlural(s.total, 'case')} in the suite</div></div><div><div class="tt-bar" role="img" aria-label="${esc(s.name)}: ${s.ex} of ${s.total} cases executed, ${s.pass} passed"><i style="width:${s.total ? 100 * s.ex / s.total : 0}%"></i></div><div class="xs">${s.ex} of ${s.total} executed, ${s.pass} passed</div></div></div>`; }).join('');
+  const runItems = pl.planned.map(x => {
+    if (x.run) { const r = RUNS.find(k => k.id === x.run), c = runCounts(r); return `<li><div><a href="${o('/runs/' + r.id)}"><b>${esc(r.name)}</b></a> <span class="mono xs">${r.id}</span><div class="xs muted">${r.env}, started ${ago(r.started)}</div></div><div>${progressBar(c)}<div class="xs muted" style="margin-top:4px">${c.pass + c.fail + c.blocked + c.skipped} of ${Object.keys(r.results).length} executed, pass rate ${passRate([r])}%</div></div><span class="badge ${r.status === 'completed' ? 'st-verified' : 'st-in_progress'}">${r.status === 'completed' ? 'Completed' : 'In progress'}</span></li>`; }
+    return `<li><div class="tt-todo"><b>${esc(x.name)}</b><div class="xs muted">Planned on ${x.env}. Not created yet.</div></div><div class="xs muted">No results yet</div>${can('test.manage') ? `<a class="btn sm" href="${o('/runs')}">Create run</a>` : '<span class="badge tt-st tt-planned">' + tic.clock + 'Planned</span>'}</li>`;
+  }).join('');
+  const reqRows = tpReqRows(pl), covered = reqRows.filter(r => ['pass', 'fail', 'open'].includes(r.state)), gaps = reqRows.filter(r => r.state === 'gap');
+  const reqLabel = { pass: ['Passing', 'res-pass', ic.check], fail: ['Failing', 'res-fail', ic.x], open: ['Not all run', 'res-untested', tic.clock], out: ['Other suite', 'res-untested', ic.info], gap: ['No cases', 'res-fail', ic.alert] };
+  const reqTbl = reqRows.length ? `<div class="table-wrap"><table class="t stackable"><thead><tr><th>Requirement</th><th>Cases in this plan</th><th>Result</th></tr></thead><tbody>${reqRows.map(r => { const [w, k, i] = reqLabel[r.state]; return `<tr><td class="title-cell"><a href="${o('/requirements')}"><span class="mono">${r.q.key}</span></a> ${esc(r.q.title)}</td><td data-label="Cases in this plan">${r.mine.length ? r.mine.map(c => `<a class="mono" href="${o('/tests/cases/' + c)}">${c}</a>`).join(', ') : '<span class="muted">None</span>'}</td><td data-label="Result"><span class="res ${k}">${w}</span></td></tr>`; }).join('')}</tbody></table></div>` : `<p class="small muted" style="padding:var(--sp-4)">No requirements are recorded for this project.</p>`;
+  const reports = rel ? QA_REPORTS.filter(r => r.kind === 'release' && r.subject === rel.id && rpVisible(r)) : [];
+  const rep = reports.find(r => r.status === 'approved') || reports[0];
+  const aside = `<aside class="stack">
+    <section class="panel"><div class="panel-head"><h3>Release</h3></div><div class="panel-body stack">${rel ? `<div><a href="${o('/releases/' + rel.id)}"><b>${esc(rel.name)}</b></a><div class="small muted">Target ${fmtDate(rel.target)}</div></div><div>${readyBadge(readiness(rel).status)}</div><p class="small">${esc(readiness(rel).reasons.join('. '))}</p>` : `<p class="small muted">This plan is not linked to a release. Edit the plan to link one.</p>`}</div></section>
+    <section class="panel"><div class="panel-head"><h3>Milestone</h3></div><div class="panel-body stack">${ms ? `<div><a href="${o('/plans/milestones')}"><b>${esc(ms.name)}</b></a><div class="small muted">Due ${fmtDate(ms.due)}</div></div><div>${msChip(ms)}</div>` : '<p class="small muted">No milestone. Link one when you edit the plan.</p>'}</div></section>
+    <section class="panel"><div class="panel-head"><h3>Written report</h3></div><div class="panel-body stack">${rep ? `<div><a href="${rpPath(rep)}"><b>${esc(rpTitleOf(rpData(rep)))}</b></a><div class="small muted">Version ${rep.version}</div></div><div>${rpChip(rep)}</div>` : `<p class="small muted">${rel ? 'No written report for this release yet.' : 'A written report needs a release.'}</p>${rel && can('report.create_release') ? `<a class="btn sm" href="${o('/releases/' + rel.id + '?state=report-new')}">${ic.report}Write QA report</a>` : ''}`}</div></section>
+    <section class="panel"><div class="panel-head"><h3>Risks</h3></div><div class="panel-body">${pl.risks.length ? `<ul class="rp-list">${pl.risks.map(r => `<li>${esc(r)}</li>`).join('')}</ul>` : '<p class="small muted">No risks recorded.</p>'}</div></section></aside>`;
+  const main = `<div class="stack">${banner}${stErr}${details}${tiles}
+    <section class="panel tt-sec"><div class="panel-head"><h2>Progress by suite</h2></div><div class="panel-body tt-suites">${suiteRows}</div></section>
+    <section class="panel tt-sec"><div class="panel-head"><h2>${rel ? `Runs toward ${esc(rel.name)}` : 'Planned runs'}</h2><span class="small muted">${ttPlural(pl.planned.length, 'run')}</span></div><div class="panel-body"><ul class="tt-runlist">${runItems}</ul></div></section>
+    <section class="panel tt-sec"><div class="panel-head"><h2>Requirement coverage</h2><span class="small muted">${covered.length} of ${reqRows.length} covered by this plan${gaps.length ? `, ${gaps.length} with no cases` : ''}</span></div>${reqTbl}</section></div>`;
+  const form = editing ? `<form data-dirty novalidate onsubmit="return false"><div class="split">${main}${aside}</div>${saveBar(bar)}</form>` : `<div class="split">${main}${aside}</div>`;
+  return head + form + tpDialogs(pl);
+}
+
+/* ---- SCR-62 Milestones ---------------------------------------------------------------------------------------------------------------- */
+function msDialog() {
+  const st = S.state;
+  if (!['create', 'create-invalid', 'edit'].includes(st)) return '';
+  if (!can('milestone.manage')) return ttDenied('msd', 'Milestone', 'Your role cannot change milestones.');
+  const edit = st === 'edit', m = edit ? MILESTONES[0] : null, inv = st === 'create-invalid';
+  const body = `<form class="stack" novalidate onsubmit="return false">
+    <div class="field ${inv ? 'invalid' : ''}"><label for="msd-name">Name</label><input class="input" id="msd-name" value="${edit ? esc(m.name) : ''}" ${inv ? 'aria-invalid="true" aria-describedby="msd-name-e"' : ''} placeholder="WEB 2.5.0 beta freeze">${inv ? fieldErr('msd-name-e', 'Enter a name of 3 to 120 characters.') : ''}</div>
+    <div class="field ${inv ? 'invalid' : ''}"><label for="msd-due">Due date</label><input class="input" id="msd-due" type="date" value="${edit ? m.due : ''}" ${inv ? 'aria-invalid="true" aria-describedby="msd-due-e"' : ''}>${inv ? fieldErr('msd-due-e', 'Choose a due date.') : ''}</div>
+    <div class="field"><label for="msd-desc">Description (optional)</label><textarea class="textarea" id="msd-desc" rows="2">${edit ? esc(m.desc) : ''}</textarea></div>
+    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Linked plans</legend>${TP_PLANS.map(p => `<label class="checkbox"><input type="checkbox" ${edit && m.plans.includes(p.id) ? 'checked' : ''}>${esc(p.name)}</label>`).join('')}</fieldset>
+    ${ttSel('msd-rel', 'Link to a release (optional)', [['', 'No release'], ...RELEASES.map(r => [r.id, r.name])], edit ? 'r1' : '')}
+    <p class="hint">Status is worked out from the due date and the progress of the linked plans. You do not set it by hand.</p></form>`;
+  return setDialog({ id: 'msd', title: edit ? 'Edit milestone' : 'New milestone', cls: 'sheet-md', body, foot: `<button class="btn" data-action="set-close">Cancel</button>${ttDo(edit ? 'Save milestone' : 'Create milestone', `data-msg="${edit ? 'Milestone saved' : 'Milestone created'}" data-state="default"`, 'btn primary')}` });
+}
+function scrMilestones() {
+  const canM = can('milestone.manage'), st = S.state;
+  const head = pageHead('Milestones', 'Dates that matter, with the progress of the plans and runs behind them.', canM ? ttState(ic.plus + 'New milestone', 'create', 'btn primary') : '', `<a href="${o('/plans')}">Test plans</a> / Milestones`);
+  const g = stateGate('table', 'milestones'); if (g) return head + g;
+  const dlg = msDialog();
+  if (st === 'empty') return head + emptyBox(tic.flag, 'No milestones yet', canM ? 'A milestone is a date with plans and releases attached. Create one and link the plans that must be done by then.' : 'A QA Lead creates milestones. Once one exists you can follow it here.', canM ? ttState(ic.plus + 'New milestone', 'create', 'btn primary') : `<a class="btn" href="${o('/plans')}">Browse test plans</a>`) + dlg;
+  const list = MILESTONES.slice().sort((a, b) => a.due.localeCompare(b.due));
+  const tl = `<section class="panel"><div class="panel-head"><h2>Timeline</h2><span class="small muted">Earliest first. Today is ${fmtDate(TODAY)}.</span></div><div class="panel-body"><ol class="ms-tl" aria-label="Milestones in date order">${list.map(m => { const g2 = msProgress(m), s = msStatus(m); return `<li class="${s}"><span class="ms-date">${fmtDate(m.due)}</span><span><b>${esc(m.name)}</b><span class="xs muted" style="display:block">${s === 'done' ? 'Done' : ttDue(m.due)}. ${g2.done} of ${g2.planned} planned runs complete.</span></span>${msChip(m)}</li>`; }).join('')}</ol><p class="xs muted ms-rule"><b>How status is worked out:</b> ${MS_RULE}</p></div></section>`;
+  const tbl = `<section class="panel"><div class="panel-head"><h2>All milestones</h2></div><div class="table-wrap"><table class="t stackable"><thead><tr><th>Milestone</th><th>Due</th><th>Plans and runs</th><th>Release</th><th style="width:20%">Progress</th><th>Status</th>${canM ? '<th><span class="sr-only">Actions</span></th>' : ''}</tr></thead><tbody>${list.map(m => { const g2 = msProgress(m), ps = m.plans.map(tpById), runs = ps.reduce((a, p) => a + tpRuns(p).length, 0), rels = msReleases(m);
+    return `<tr><td class="title-cell"><b>${esc(m.name)}</b><div class="xs muted">${esc(m.desc)}</div></td><td data-label="Due">${fmtDate(m.due)}<div class="xs muted">${msStatus(m) === 'done' ? 'Done' : ttDue(m.due)}</div></td><td data-label="Plans and runs">${ps.map(p => `<a href="${tpPath(p)}">${esc(p.name)}</a>`).join('<br>')}<div class="xs muted">${ttPlural(runs, 'run')} created</div></td><td data-label="Release">${rels.length ? rels.map(r => `<a href="${o('/releases/' + r.id)}">${esc(r.name)}</a>`).join(', ') : '<span class="muted">None</span>'}</td>
+    <td data-label="Progress"><div class="tt-bar" role="img" aria-label="${g2.done} of ${g2.planned} planned runs complete"><i style="width:${g2.pct}%"></i></div><div class="xs">${g2.done} of ${g2.planned} runs complete</div></td><td data-label="Status">${msChip(m)}</td>${canM ? `<td data-label="Actions">${ttState('Edit', 'edit', 'btn sm')}</td>` : ''}</tr>`; }).join('')}</tbody></table></div></section>`;
+  return head + `<div class="stack">${tl}${tbl}</div>` + dlg;
+}
+
+/* ---- SCR-63 Exploratory sessions -------------------------------------------------------------------------------------------------------- */
+const exChip = s => ttBadge(s, EX_STATUS[s], { planned: tic.clock, running: tic.play, paused: tic.pause, finished: ic.check }[s]);
+const exPath = (s, tail = '') => o('/exploratory/' + s.id + tail);
+function exNewDialog() {
+  if (!can('exploratory.create')) return ttDenied('exn', 'New session', 'Your role cannot start sessions. Developers and Viewers read them.');
+  const inv = S.state === 'create-invalid';
+  const body = `<form class="stack" novalidate onsubmit="return false">
+    <div class="field ${inv ? 'invalid' : ''}"><label for="exn-goal">Charter: what do you want to find out?</label><textarea class="textarea" id="exn-goal" rows="2" ${inv ? 'aria-invalid="true" aria-describedby="exn-goal-e"' : 'aria-describedby="exn-goal-h"'} placeholder="Explore saved addresses when the postcode is missing"></textarea>${inv ? fieldErr('exn-goal-e', 'Write a charter of 10 to 300 characters so the debrief has something to answer.') : '<div class="hint" id="exn-goal-h">One sentence. It stays pinned at the top of the session.</div>'}</div>
+    <div class="grid g2">${ttSel('exn-proj', 'Project', PROJECTS.map(p => [p.id, p.name]), 'p1')}<div class="field"><label for="exn-area">Area</label><input class="input" id="exn-area" placeholder="Checkout"></div></div>
+    <div class="grid g2">${ttSel('exn-box', 'Time box', [['30', '30 minutes'], ['45', '45 minutes (default)'], ['60', '60 minutes'], ['90', '90 minutes']], '45')}${ttSel('exn-rel', 'Release (optional)', [['', 'No release'], ...RELEASES.map(r => [r.id, r.name])], '')}</div></form>`;
+  return setDialog({ id: 'exn', title: 'New exploratory session', cls: 'sheet-md', body, foot: `<button class="btn" data-action="set-close">Cancel</button>${ttDo('Create session', 'data-msg="Session created. Start it when you are ready." data-go="/exploratory/ex2"', 'btn primary')}` });
+}
+function scrExploratory() {
+  const st = S.state, canN = can('exploratory.create');
+  const head = pageHead('Exploratory sessions', 'Timed sessions with a charter, notes, screenshots and the bugs they raise.', canN ? ttState(ic.plus + 'New session', 'create', 'btn primary') : '');
+  const g = stateGate('table', 'exploratory sessions'); if (g) return head + g;
+  const dlg = ['create', 'create-invalid'].includes(st) ? exNewDialog() : '';
+  if (st === 'empty') return head + emptyBox(ic.compass, 'No exploratory sessions yet', canN ? 'Write a charter, set a time box and start exploring. Notes, screenshots and bugs stay with the session.' : 'QA roles run sessions. Once one has been recorded you can read its notes and findings here.', canN ? ttState(ic.plus + 'New session', 'create', 'btn primary') : `<a class="btn" href="${o('/runs')}">Browse test runs</a>`) + dlg;
+  const f = st === 'filtered' ? { status: 'finished', project: 'p2', q: 'webhook' } : st === 'filtered-empty' ? { status: 'paused', project: 'p3', q: '' } : { status: '', project: '', q: '' };
+  const rows = EX_SESSIONS.filter(s => (!f.status || s.status === f.status) && (!f.project || s.project === f.project) && (!f.q || s.charter.toLowerCase().includes(f.q)));
+  const sel = (id, label, opts, cur) => `<label class="sr-only" for="${id}">${label}</label><select class="select" id="${id}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  const bar = `<div class="filters" role="search" aria-label="Filter sessions"><label class="sr-only" for="exf-q">Search charters</label><input class="input search-f" id="exf-q" type="search" placeholder="Search by charter" value="${esc(f.q)}">
+    ${sel('exf-st', 'Status', [['', 'All statuses'], ...Object.entries(EX_STATUS)], f.status)}${sel('exf-pr', 'Project', [['', 'All projects'], ...PROJECTS.map(p => [p.id, p.name])], f.project)}${sel('exf-te', 'Tester', [['', 'Any tester'], ...USERS.filter(u => ['qa_lead', 'qa_engineer'].includes(u.role)).map(u => [u.id, u.name])], '')}
+    ${f.status || f.q ? ttState('Clear filters', 'default', 'btn ghost') : ''}</div>`;
+  const body = rows.length ? `<div class="table-wrap"><table class="t stackable"><thead><tr><th>Charter</th><th>Tester</th><th>Time box</th><th>Status</th><th>Bugs raised</th><th>Notes</th></tr></thead><tbody>${rows.map(s => { const bugs = exBugs(s); return `<tr>
+    <td class="title-cell"><a href="${exPath(s)}">${esc(s.charter)}</a><div class="xs muted">${esc(s.area)}, ${esc(PROJECTS.find(p => p.id === s.project).name)}</div></td><td data-label="Tester">${who(s.tester)}</td>
+    <td data-label="Time box">${s.box} min<div class="xs muted">${s.status === 'planned' ? 'Not started' : `${s.elapsed} min used`}</div></td><td data-label="Status">${exChip(s.status)}</td>
+    <td data-label="Bugs raised">${bugs.length ? bugs.map(k => `<a class="mono" href="${o('/bugs/' + k)}">${k}</a>`).join(', ') : '<span class="muted">None</span>'}</td><td data-label="Notes">${s.notes.length}</td></tr>`; }).join('')}</tbody></table></div><div class="pager"><span class="grow" role="status">Showing ${rows.length} of ${EX_SESSIONS.length} sessions</span><button class="btn sm" disabled>Previous</button><button class="btn sm" disabled>Next</button></div>`
+    : `<div class="state-box">${ic.search.replace('<svg', '<svg class="big"')}<h2>No sessions match these filters</h2><p>Try another status or clear the filters to see every session.</p>${ttState('Clear filters', 'default')}</div>`;
+  return head + `<section class="panel">${bar}${body}</section>` + dlg;
+}
+
+/* ---- SCR-64 Exploratory session runner ------------------------------------------------------------------------------------------------ */
+const EX_SHORTCUTS = [['Alt + N', 'Note'], ['Alt + Q', 'Question'], ['Alt + B', 'Bug'], ['Alt + I', 'Idea'], ['Alt + S', 'Add a screenshot'], ['Alt + R', 'Raise a bug'], ['Ctrl + Enter', 'Add the note']];
+const exTypeIcon = { note: tic.note, question: tic.question, bug: ic.bug, idea: tic.bulb };
+function exShortcutHelp() {
+  return `<details class="help-pop"><summary aria-label="Keyboard shortcuts for notes">${tic.keyboard}Shortcuts</summary><div class="help-body" role="group" aria-label="Keyboard shortcuts"><p><b>Add notes without leaving the keyboard.</b></p><table class="t" style="margin-top:8px"><tbody>${EX_SHORTCUTS.map(([k, t]) => `<tr><td><kbd class="tt-kbd">${k}</kbd></td><td>${t}</td></tr>`).join('')}</tbody></table></div></details>`;
+}
+function exThumbs(n, canAnnotate) {
+  return `<div class="ex-strip" aria-label="Screenshots on this note">${Array.from({ length: n }, (_, i) => `<span class="ex-thumb"><span class="pic" role="img" aria-label="Screenshot ${i + 1} thumbnail">${ic.img}</span><span class="small">Screenshot ${i + 1}</span>${canAnnotate ? ttState('Annotate', 'annotate', 'btn sm') : ''}</span>`).join('')}</div>`;
+}
+function exStream(s, canAnnotate, extra = '') {
+  if (!s.notes.length && !extra) return `<p class="small muted">No notes yet. Notes appear here with the time they were written.</p>`;
+  const items = s.notes.map(n => `<li><span class="ex-at">${exNote(n.at)}</span><span><span class="ex-type ${n.type}">${exTypeIcon[n.type]}${EX_TYPES[n.type]}</span></span><div>${esc(n.text)}${n.bug ? `<div class="small" style="margin-top:4px">Raised <a class="mono" href="${o('/bugs/' + n.bug)}">${n.bug}</a></div>` : ''}${n.shots ? exThumbs(n.shots, canAnnotate) : ''}</div></li>`).join('');
+  return `<ol class="ex-stream" aria-label="Notes in time order, oldest first">${items}${extra}</ol>`;
+}
+function exSaveLine(st) {
+  if (st === 'saving') return `<span class="ex-save" role="status"><span class="spinner" aria-hidden="true"></span>Saving your notes</span>`;
+  if (st === 'save-error') return `<span class="ex-save err" role="alert">${ic.alert}Not saved. Retrying in 10 seconds. Your notes stay in this tab.</span>${ttState('Retry now', 'default', 'btn sm')}`;
+  if (st === 'offline') return `<span class="ex-save err" role="status">${tic.cloudoff}Offline. Notes wait in this tab.</span>`;
+  return `<span class="ex-save" role="status">${ic.check}All notes saved 12 seconds ago</span>`;
+}
+function exBugPanel(s, ai, saved) {
+  const draft = { title: 'SAVE10 disappears after choosing another saved address', steps: ['Sign in as a shipper with a parcel in the cart.', 'Apply discount code SAVE10.', 'Choose another saved address on the checkout page.'] };
+  if (saved) return `<section class="panel"><div class="panel-head"><h3>Bug raised</h3></div><div class="panel-body"><div class="banner ok" role="status">${ic.check}<div><b>WEB-151 was created</b> and linked to this session. It shows in the list below.</div></div></div></section>`;
+  return `<section class="ex-raise" aria-labelledby="exr-h"><h3 id="exr-h">Raise a bug from this session</h3>
+    <p class="small">Prefilled from the charter and your last notes. The bug links back to this session and keeps its screenshots.</p>
+    ${ai ? `<div>${aiSuggestionCard({ tag: 'AI suggestion, not saved', title: 'Bug draft from your notes', body: `<p><b>${esc(draft.title)}</b></p><ol class="ex-list-ul">${draft.steps.map(x => `<li>${esc(x)}</li>`).join('')}</ol>`, why: 'Your note at 11:30 names the code and the address change, and the charter names the checkout area.', inputs: [{ label: 'Session charter' }, { label: '3 notes of this session' }, { label: '1 screenshot caption' }], conf: 'medium', actions: false })}
+      <div class="suggest-actions"><button class="btn primary sm" data-action="tt-state" data-state="bug">${ic.check}Use this draft</button><button class="btn sm" data-action="tt-state" data-state="bug">Edit</button><button class="btn ghost sm" data-action="tt-state" data-state="bug">Dismiss</button></div></div>` : `<div class="row">${ttState(ic.spark + 'Draft with the AI Bug Writer', 'bug-ai', 'btn sm')}<span class="xs muted">Optional. You review everything it suggests.</span></div>`}
+    <form class="stack" novalidate onsubmit="return false">
+      <div class="field"><label for="exr-title">Title</label><input class="input" id="exr-title" value="${esc(draft.title)}"></div>
+      <div class="field"><label for="exr-steps">Steps to reproduce</label><textarea class="textarea" id="exr-steps" rows="3">${esc(draft.steps.map((x, i) => `${i + 1}. ${x}`).join('\n'))}</textarea></div>
+      <div class="grid g2">${ttSel('exr-sev', 'Severity', SEVS, 'high', can('bug.sevpri') ? '' : 'disabled')}${ttSel('exr-env', 'Environment', ENVS.map(e => [e, e]), 'staging')}</div>
+      <p class="xs muted">Linked to session ${s.id}. Charter: ${esc(s.charter)}</p>
+      <div class="row">${ttDo('Save bug', 'data-msg="WEB-151 created and linked to this session" data-state="bug-saved"', 'btn primary')}${ttState('Cancel', 'default')}</div></form></section>`;
+}
+function scrExSession(id) {
+  const st = S.state;
+  const sid = st === 'planned' ? 'ex2' : st === 'paused' ? 'ex4' : st === 'finished' ? 'ex3' : (EX_SESSIONS.some(x => x.id === id) && !['debrief', 'debrief-invalid', 'warn', 'over', 'bug', 'bug-ai', 'bug-saved', 'annotate', 'saving', 'save-error', 'offline'].includes(st) ? id : 'ex1');
+  const s = exById(sid);
+  const crumbs = `<a href="${o('/exploratory')}">Exploratory sessions</a> / <span class="mono">${s.id}</span>`;
+  const g0 = st === 'loading' ? loadingWrap('detail') : st === 'error' ? errorBox('this session') : null;
+  if (g0) return pageHead('Exploratory session', '', '', crumbs) + g0;
+  const canRun = can('exploratory.create');
+  let status = s.status, elapsed = s.elapsed * 60;
+  if (st === 'warn') elapsed = Math.ceil(s.box * 0.8) * 60;
+  if (st === 'over') elapsed = (s.box + 3) * 60 + 20;
+  if (st === 'debrief' || st === 'debrief-invalid') status = 'running';
+  const boxSec = s.box * 60, pct = Math.min(100, 100 * elapsed / boxSec), warn = elapsed >= boxSec * 0.8 && elapsed < boxSec, over = elapsed >= boxSec && status !== 'finished';
+  const left = Math.max(0, Math.round((boxSec - elapsed) / 60));
+  const finished = status === 'finished', debrief = st === 'debrief' || st === 'debrief-invalid';
+  const controls = !canRun ? '' : status === 'planned' ? ttDo(tic.play + 'Start session', 'data-msg="Session started" data-state="default"', 'btn primary') : status === 'running' ? `${ttState(tic.pause + 'Pause', 'paused')}${ttState(tic.stop + 'Stop and debrief', 'debrief', 'btn')}` : status === 'paused' ? `${ttState(tic.play + 'Resume', 'default', 'btn primary')}${ttState(tic.stop + 'Stop and debrief', 'debrief', 'btn')}` : '';
+  const charter = `<section class="ex-charter" aria-label="Charter and timer"><div><p class="label" style="color:var(--text-2)">Charter</p><h1>${esc(s.charter)}</h1><dl class="tt-meta"><div><dt>Mission</dt><dd>${esc(s.mission)}</dd></div><div><dt>Area</dt><dd>${esc(s.area)}</dd></div><div><dt>Time box</dt><dd>${s.box} minutes</dd></div><div><dt>Tester</dt><dd>${who(s.tester)}</dd></div></dl></div>
+    <div class="ex-timer"><div class="ex-clock"><span aria-hidden="true">${ttClock(elapsed)}</span><span class="sr-only">Elapsed ${Math.floor(elapsed / 60)} minutes ${elapsed % 60} seconds of ${s.box} minutes</span><small aria-hidden="true">of ${s.box}:00</small></div>${exChip(status)}<div class="ex-controls">${controls}</div></div>
+    ${status === 'planned' ? '' : `<div class="ex-box ${over ? 'over' : warn ? 'warn' : ''}"><div class="tt-bar" role="img" aria-label="${Math.round(pct)} percent of the time box used"><i style="width:${pct}%"></i></div>${finished ? '' : '<span class="ex-mark" aria-hidden="true"></span>'}<div class="ex-box-legend"><span>Start</span><span>${Math.round(pct)} percent used${finished ? '' : '. Dashed line: 80 percent'}</span><span>End</span></div></div>`}</section>`;
+  const alertBox = over && !finished ? `<div class="ex-warn over" role="alert">${ic.alert}<span>The time box has ended. You are ${Math.floor((elapsed - boxSec) / 60)} minutes over. Stop and write the debrief, or keep going. The extra time is recorded.</span></div>` : warn && !finished ? `<div class="ex-warn warn" role="status">${ic.alert}<span>80 percent of the time box is used. ${left} minutes are left.</span></div>` : '';
+  const live = `<div class="sr-only" role="status" aria-live="polite">${finished ? 'Session finished' : `Timer ${EX_STATUS[status].toLowerCase()}, ${Math.floor(elapsed / 60)} of ${s.box} minutes`}</div>`;
+  const roBanner = !canRun ? `<div class="banner info" style="margin-bottom:var(--sp-4)">${ic.lock}<div><b>Read only.</b> You can read this session. QA Engineers, QA Leads and Org Admins run sessions.</div></div>` : '';
+  const offline = st === 'offline' ? `<div class="banner warn" role="status" style="margin-bottom:var(--sp-4)">${tic.cloudoff}<div><b>You are offline.</b> Notes are kept in this tab and sent when the connection is back. The timer keeps its server time, so nothing is lost on reload.</div></div>` : '';
+  const bugs = exBugs(s);
+  const extraBug = st === 'bug-saved' ? `<li><span class="ex-at">${exNote(Math.round(elapsed - 5))}</span><span><span class="ex-type bug">${ic.bug}Bug</span></span><div>SAVE10 disappears after choosing another saved address.<div class="small" style="margin-top:4px">Raised <span class="mono">WEB-151</span>, just now</div></div></li>` : '';
+  const stream = exStream(s, canRun && !finished, extraBug);
+  const bugsList = `<section class="panel"><div class="panel-head"><h3>Bugs raised</h3><span class="small muted">${bugs.length + (st === 'bug-saved' ? 1 : 0)}</span></div><div class="panel-body">${bugs.length || st === 'bug-saved' ? `<ul class="rp-list">${st === 'bug-saved' ? `<li><span class="mono">WEB-151</span> SAVE10 disappears after choosing another saved address ${sevBadge('high')}</li>` : ''}${bugs.map(k => { const b = BUGS.find(x => x.key === k); return `<li><a class="mono" href="${o('/bugs/' + k)}">${k}</a> ${esc(b.title)} ${sevBadge(b.sev)}</li>`; }).join('')}</ul>` : '<p class="small muted">No bugs raised yet.</p>'}</div></section>`;
+  const info = `<section class="panel"><div class="panel-head"><h3>Session</h3></div><div class="panel-body"><dl class="dl"><dt>Project</dt><dd>${esc(PROJECTS.find(p => p.id === s.project).name)}</dd><dt>Notes</dt><dd>${s.notes.length + (st === 'bug-saved' ? 1 : 0)}</dd><dt>Screenshots</dt><dd>${s.notes.reduce((a, n) => a + (n.shots || 0), 0)}</dd><dt>Status</dt><dd>${EX_STATUS[status]}</dd></dl></div></section>`;
+  const composeOff = status === 'planned' ? 'Start the session to add notes.' : status === 'paused' ? 'Resume the session to add notes.' : '';
+  const compose = !canRun || finished ? '' : debrief ? '' : `<section class="panel"><div class="panel-head"><h2>Add a note</h2>${exShortcutHelp()}</div><div class="panel-body ex-compose">
+      <div class="ex-types" role="group" aria-label="Note type">${Object.entries(EX_TYPES).map(([k, l], i) => `<button type="button" data-action="ex-type" data-type="${k}" aria-pressed="${i === 0}" ${composeOff ? 'disabled' : ''}>${exTypeIcon[k]}${l} <kbd>Alt ${l[0]}</kbd></button>`).join('')}</div>
+      <div class="field"><label for="ex-text">Note</label><textarea class="textarea" id="ex-text" rows="3" ${composeOff ? 'disabled' : ''} placeholder="What did you try and what happened?"></textarea>${composeOff ? `<div class="hint">${composeOff}</div>` : '<div class="hint">Press Ctrl and Enter to add it. The time is added for you.</div>'}</div>
+      <div class="row"><button class="btn primary" data-action="ex-add" ${composeOff ? 'disabled aria-disabled="true"' : ''}>Add note</button><button class="btn" data-action="tt-do" data-msg="File picker opened" ${composeOff ? 'disabled aria-disabled="true"' : ''}>${tic.camera}Add screenshot</button><button class="btn" data-action="tt-state" data-state="bug" ${composeOff ? 'disabled aria-disabled="true"' : ''}>${ic.bug}Raise a bug</button><span class="grow"></span>${exSaveLine(st)}</div>
+      <div><span class="small muted">Or paste an image with Ctrl and V. A screenshot ready to attach:</span><div class="ex-strip"><span class="ex-thumb"><span class="pic" role="img" aria-label="Pasted screenshot thumbnail">${ic.img}</span><span class="small">pasted-image.png, 118 KB</span>${ttState('Annotate', 'annotate', 'btn sm')}${ttDo('Remove', 'data-msg="Screenshot removed" aria-label="Remove pasted-image.png"', 'btn ghost sm')}</span></div></div></div></section>`;
+  const debriefForm = debrief ? `<section class="panel"><div class="panel-head"><h2>Debrief</h2></div><div class="panel-body ex-debrief"><p class="small">You stopped the session at ${ttClock(elapsed)}. A QA Lead reads this summary and it goes into the release report.</p>
+      <div class="field ${st === 'debrief-invalid' ? 'invalid' : ''}"><label for="exd-sum">Summary</label><textarea class="textarea" id="exd-sum" rows="4" ${st === 'debrief-invalid' ? 'aria-invalid="true" aria-describedby="exd-sum-e"' : ''} placeholder="What did you learn and how risky is this area now?"></textarea>${st === 'debrief-invalid' ? fieldErr('exd-sum-e', 'Write a summary of at least 20 characters before you finish.') : ''}</div>
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Areas covered</legend>${['Discount codes', 'Address change', 'Totals and rounding', 'Error messages'].map((a, i) => `<label class="checkbox"><input type="checkbox" ${i < 2 ? 'checked' : ''}>${a}</label>`).join('')}</fieldset>
+      <div class="field"><label for="exd-fu">Follow ups, one per line</label><textarea class="textarea" id="exd-fu" rows="3" placeholder="Add a test case for two codes at once"></textarea></div>
+      <div class="row">${ttDo('Finish session', 'data-msg="Session finished and read only" data-state="finished"', 'btn primary')}${ttState('Back to the session', 'default')}</div></div></section>` : '';
+  const done = finished ? `<section class="panel"><div class="panel-head"><h2>Debrief</h2>${exChip('finished')}</div><div class="panel-body ex-debrief"><div class="banner ok">${ic.check}<div><b>Finished and read only.</b> Notes and the debrief cannot be changed.</div></div><div><h3>Summary</h3><p>${esc(s.debrief.summary)}</p></div><div><h3>Areas covered</h3><ul class="ex-list-ul">${s.debrief.areas.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div><div><h3>Follow ups</h3><ul class="ex-list-ul">${s.debrief.followups.map(a => `<li>${esc(a)}</li>`).join('')}</ul></div></div></section>` : '';
+  const raise = st === 'bug' || st === 'bug-ai' ? exBugPanel(s, st === 'bug-ai', false) : st === 'bug-saved' ? exBugPanel(s, false, true) : '';
+  const streamPanel = `<section class="panel"><div class="panel-head"><h2>Notes</h2><span class="small muted">${s.notes.length + (st === 'bug-saved' ? 1 : 0)} in time order</span></div><div class="panel-body">${stream}</div></section>`;
+  const dlg = st === 'annotate' ? anEditor({ from: 'runner', file: 'pasted-image.png' }) : '';
+  return `<div class="crumbs">${crumbs}</div>${charter}${alertBox}${live}${roBanner}${offline}<div class="ex-layout"><div class="stack">${raise}${debriefForm}${compose}${done}${streamPanel}</div><aside class="stack">${bugsList}${info}</aside></div>${dlg}`;
+}
+
+registerScreen({ id: 'test-plans', route: '/o/:org/plans', title: 'Test plans', nav: 'plans', states: ['default', 'empty', 'filtered', 'filtered-empty', 'archived', 'create', 'create-invalid', 'loading', 'error'], sample: '/o/lumen/plans', checkRoles: ['qa_lead', 'viewer'], render: () => scrPlans() });
+registerScreen({ id: 'test-plan', route: '/o/:org/plans/:id', title: 'Test plan', nav: 'plans', states: ['default', 'planned', 'complete', 'overdue', 'edit', 'edit-invalid', 'saving', 'saved', 'save-error', 'add-run', 'add-run-none', 'add-run-error', 'close', 'loading', 'error'], sample: '/o/lumen/plans/pl1', checkRoles: ['qa_lead', 'viewer'], render: p => scrPlan(p.id) });
+registerScreen({ id: 'milestones', route: '/o/:org/plans/milestones', title: 'Milestones', nav: 'milestones', states: ['default', 'empty', 'create', 'create-invalid', 'edit', 'loading', 'error'], sample: '/o/lumen/plans/milestones', checkRoles: ['qa_lead', 'viewer'], render: () => scrMilestones() });
+registerScreen({ id: 'exploratory', route: '/o/:org/exploratory', title: 'Exploratory sessions', nav: 'explore', states: ['default', 'empty', 'filtered', 'filtered-empty', 'create', 'create-invalid', 'loading', 'error'], sample: '/o/lumen/exploratory', checkRoles: ['qa_lead', 'viewer'], render: () => scrExploratory() });
+registerScreen({ id: 'exploratory-session', route: '/o/:org/exploratory/:id', title: 'Exploratory session', nav: 'explore', states: ['default', 'planned', 'paused', 'warn', 'over', 'bug', 'bug-ai', 'bug-saved', 'annotate', 'debrief', 'debrief-invalid', 'finished', 'saving', 'save-error', 'offline', 'loading', 'error'], sample: '/o/lumen/exploratory/ex1', checkRoles: ['qa_lead', 'viewer'], render: p => scrExSession(p.id) });
+registerNav({ id: 'plans', group: 'Testing', order: 21, label: 'Test plans', icon: ic.plan, path: '/plans', parent: 'runs' });
+registerNav({ id: 'milestones', group: 'Testing', order: 21.5, label: 'Milestones', icon: tic.flag, path: '/plans/milestones', parent: 'runs' });
+
+registerActions((el, e) => ({
+  'tt-state': () => setState(el.dataset.state),
+  'tt-do': () => { if (el.dataset.msg) toast(el.dataset.msg); if (el.dataset.go) go(o(el.dataset.go)); else if (el.dataset.state) setState(el.dataset.state); },
+  'ex-type': () => { document.querySelectorAll('.ex-types button').forEach(b => { b.setAttribute('aria-pressed', String(b === el)); }); const t = document.getElementById('ex-text'); if (t) t.focus(); },
+  'ex-add': () => {
+    const t = document.getElementById('ex-text'), list = document.querySelector('.ex-stream'); if (!t) return;
+    if (!t.value.trim()) { t.setAttribute('aria-invalid', 'true'); toast('Write something first', 'error'); t.focus(); return; }
+    const type = (document.querySelector('.ex-types button[aria-pressed="true"]') || { dataset: { type: 'note' } }).dataset.type;
+    if (list) list.insertAdjacentHTML('beforeend', `<li><span class="ex-at">${ttClock(1330)}</span><span><span class="ex-type ${type}">${exTypeIcon[type]}${EX_TYPES[type]}</span></span><div>${esc(t.value)}</div></li>`);
+    t.value = ''; t.removeAttribute('aria-invalid'); toast('Note added');
+  },
+}));
+/* Shortcuts of the runner: Alt plus the first letter of a type picks it, Ctrl and Enter adds the note, Alt S and Alt R open the other actions. */
+document.addEventListener('keydown', e => {
+  if (current.slug !== 'exploratory-session') return;
+  const k = e.key.toLowerCase();
+  if (e.altKey && !e.ctrlKey && !e.metaKey && 'nqbi'.includes(k) && k.length === 1) { const map = { n: 'note', q: 'question', b: 'bug', i: 'idea' }, b = document.querySelector(`.ex-types button[data-type="${map[k]}"]:not([disabled])`); if (b) { e.preventDefault(); b.click(); } }
+  if (e.altKey && k === 's') { e.preventDefault(); toast('File picker opened'); }
+  if (e.altKey && k === 'r' && can('exploratory.create')) { e.preventDefault(); setState('bug'); }
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && e.target.id === 'ex-text') { e.preventDefault(); const b = document.querySelector('[data-action="ex-add"]'); if (b) b.click(); }
+});
+</script>
+<script>
+/* ===== screens-automated.js ===== */
+/* ==========================================================================
+   Part 4b, automated runs next to manual runs: the changes to the runs list (source badge, commit, branch, duration, filters), the
+   automated run page (results by suite, failure text, flaky marks), SCR-70 unmatched tests and SCR-71 flaky tests.
+   Figures come from data-testing.js (CI_RUNS, RP_HISTORY through rpIsFlaky, RUNS).
+   ========================================================================== */
+const srcBadge = kind => kind === 'ci' ? ttBadge('src ci', 'CI', tic.bolt) : ttBadge('src', 'Manual', tic.hand);
+const ciRunFlaky = r => (r.results ? r.results.some(x => ciFlakyId(x.id)) : Object.keys(r).some(ciFlakyId));
+const manualHasFlaky = r => Object.keys(r.results).some(ciFlakyId);
+const ciFlakyChip = id => { const h = RP_HISTORY[id], x = FK_EXTRA[id]; return x && x.known ? `<span class="ci-flaky">${ic.alert}Known flaky</span>` : `<span class="ci-flaky">${ic.alert}Flaky, ${rpFlips(h)} changes in 10 runs</span>`; };
+const ciStatus = { pass: ['Passed', 'res-pass', ic.check], fail: ['Failed', 'res-fail', ic.x], skipped: ['Skipped', 'res-skipped', ic.minus], blocked: ['Blocked', 'res-blocked', ic.alert] };
+
+/* ---- Runs list: source badge, filters, CI rows ---------------------------------------------------------------------------------------- */
+function ciRunRow(r) {
+  const c = ciCounts(r), mgr = user(r.by).name.split(' ')[0];
+  return `<tr><td class="title-cell"><a href="${o('/runs/' + r.id)}">${esc(r.name)}</a><div class="ci-meta">${srcBadge('ci')}<span class="mono">${r.id}</span><span>${tic.branch.replace('<svg', '<svg width="14" height="14"')} ${esc(r.branch)}</span><span>Commit <span class="mono">${r.commit}</span></span><span>${ttDur(r.durS)}</span>${ciRunFlaky(r) ? `<span class="ci-flaky">${ic.alert}Has flaky tests</span>` : ''}</div></td>
+    <td data-label="Status"><span class="badge st-verified">Completed</span></td><td data-label="Environment"><span class="mono small">${r.env}</span></td><td data-label="Release"><span class="muted">None</span></td>
+    <td data-label="Progress">${progressBar(c)}<div class="xs muted" style="margin-top:4px">${c.pass} passed, ${c.fail} failed, ${c.skipped} skipped</div></td><td data-label="Pass rate"><b>${ciRate(r)}%</b></td><td data-label="Started" class="small">${ago(r.started)}, imported by ${esc(mgr)}</td></tr>`;
+}
+function ciFilterBar(f) {
+  const sel = (id, label, opts, cur) => `<label class="sr-only" for="${id}">${label}</label><select class="select" id="${id}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  return `<div class="filters" role="search" aria-label="Filter test runs">${sel('rf-src', 'Source', [['', 'All sources'], ['manual', 'Manual'], ['ci', 'CI']], f.src)}${sel('rf-proj', 'Project', [['', 'All projects'], ...PROJECTS.map(p => [p.id, p.name])], f.project)}
+    <label class="checkbox"><input type="checkbox" ${f.flaky ? 'checked' : ''} data-action="tt-state" data-state="${f.flaky ? 'default' : 'filter-flaky'}">Has flaky tests</label>${f.src || f.flaky || f.project ? ttState('Clear filters', 'default', 'btn ghost') : ''}</div>`;
+}
+rpOverride('test-runs', { states: ['default', 'empty', 'loading', 'error', 'filter-ci', 'filter-flaky', 'filter-empty'], wrap: html => {
+  const st = S.state;
+  if (['loading', 'error', 'empty'].includes(st)) return html;
+  const f = { src: st === 'filter-ci' || st === 'filter-empty' ? 'ci' : '', flaky: st === 'filter-flaky' || st === 'filter-empty', project: st === 'filter-empty' ? 'p3' : '' };
+  const keepM = r => f.src !== 'ci' && (!f.flaky || manualHasFlaky(r)) && (!f.project || r.project === f.project);
+  const keepC = r => f.src !== 'manual' && (!f.flaky || ciRunFlaky(r)) && (!f.project || r.project === f.project);
+  let shown = 0;
+  let out = html.replace(/<tr><td class="title-cell"><a href="[^"]*\/runs\/(R-\d+)">[\s\S]*?<\/tr>/g, (m, id) => {
+    const r = RUNS.find(x => x.id === id); if (!keepM(r)) return '';
+    shown++;
+    return m.replace(`<div class="xs muted mono">${id}</div>`, `<div class="ci-meta">${srcBadge('manual')}<span class="mono">${id}</span>${manualHasFlaky(r) ? `<span class="ci-flaky">${ic.alert}Has flaky tests</span>` : ''}</div>`);
+  });
+  const ci = CI_RUNS.filter(keepC); shown += ci.length;
+  out = out.replace('</tbody>', ci.map(ciRunRow).join('') + '</tbody>');
+  out = out.replace('<div class="panel"><div class="filters"><div class="legend">', `<div class="panel">${ciFilterBar(f)}<div class="filters"><div class="legend">`);
+  if (!shown) {
+    const i = out.indexOf('<div class="panel">');
+    return out.slice(0, i) + `<div class="panel">${ciFilterBar(f)}<div class="state-box">${ic.search.replace('<svg', '<svg class="big"')}<h2>No test runs match these filters</h2><p>No run from CI in the Driver app has flaky tests. Clear the filters to see every run.</p>${ttState('Clear filters', 'default')}</div></div>`;
+  }
+  return out + `<p class="xs muted" style="margin-top:var(--sp-3)" role="status">Showing ${shown} of ${RUNS.length + CI_RUNS.length} runs. Manual and CI runs share this list, the filters, the dashboard and the reports.</p>`;
+} });
+
+/* ---- Automated run page ---------------------------------------------------------------------------------------------------------------- */
+const UM_STATES = ['unmatched-match', 'unmatched-create', 'unmatched-ignore', 'unmatched-bulk', 'unmatched-bulk-create', 'unmatched-created', 'unmatched-ignored', 'unmatched-error', 'unmatched-loading'];
+const CI_STATES = ['auto', 'auto-clean', ...UM_STATES];
+function ciResultRow(r, x) {
+  const [w, k, i] = ciStatus[x.status];
+  const cs = x.id ? CASES.find(c => c.id === x.id) : null;
+  const stack = x.stack ? `<div class="ci-stack" tabindex="0" role="region" aria-label="Stack trace for ${esc(x.name)}">${esc(x.stack.join('\n'))}</div>` : '';
+  const bug = x.status === 'fail' && can('bug.create') ? `<div style="margin-top:var(--sp-2)"><a class="btn sm" href="${o('/bugs/new?from=run')}">${ic.bug}Create bug from this result</a> <span class="xs muted">Prefills the title, the failure message and the stack.</span></div>` : '';
+  return `<div class="ci-row"><div><span class="res ${k}">${i.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}${w}</span></div>
+    <div class="nm"><b>${esc(x.name)}</b><div class="small muted">${cs ? `Case <a class="mono" href="${o('/tests/cases/' + cs.id)}">${cs.id}</a> ${esc(cs.title)}` : 'No matching case. See Unmatched tests.'}${x.id && ciFlakyId(x.id) ? ` ${ciFlakyChip(x.id)}` : ''}</div>${x.msg ? `<div class="ci-msg">${esc(x.msg)}</div>` : ''}${stack}${bug}</div><div class="small" style="text-align:right">${ttDur(x.dur)}</div></div>`;
+}
+function ciUnmatchedPanel(r) {
+  const st = S.state, um = ciUnmatched(r), canM = can('data.import');
+  const head = (n, extra = '') => `<div class="panel-head"><h2 id="um-h">Unmatched tests</h2><span class="badge ${n ? 'tt-st tt-risk' : 'tt-st tt-complete'}">${n ? ic.alert : ic.check}${n} unmatched</span>${extra}</div>`;
+  if (st === 'unmatched-loading') return `<section class="panel" id="ci-unmatched" aria-labelledby="um-h" aria-busy="true">${head(0).replace(/<span class="badge[^]*?<\/span>/, '')}<div class="panel-body" role="status"><span class="sr-only">Loading unmatched tests</span>${[1, 2, 3].map(() => `<div class="sk" style="height:44px;margin-bottom:var(--sp-2)"></div>`).join('')}</div></section>`;
+  if (st === 'unmatched-error') return `<section class="panel" id="ci-unmatched" aria-labelledby="um-h">${head(0).replace(/<span class="badge[^]*?<\/span>/, '')}<div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h3>Could not load unmatched tests</h3><p>The server did not answer. The results above are not affected. Try again.</p>${ttState(ic.refresh + 'Try again', 'auto', 'btn primary')}<div class="err-code">Request id 2c7b81e4</div></div></section>`;
+  if (!um.length) return `<section class="panel" id="ci-unmatched" aria-labelledby="um-h">${head(0)}<div class="state-box">${ic.check.replace('<svg', '<svg class="big"')}<h3>Every result matched a test case</h3><p>All ${r.results.length} results were linked by case id or by name. Nothing needs your attention here.</p></div></section>`;
+  const created = st === 'unmatched-created', ignored = st === 'unmatched-ignored', bulk = st === 'unmatched-bulk' || st === 'unmatched-bulk-create';
+  const rows = um.map((x, i) => {
+    const [w, k, ic2] = ciStatus[x.status];
+    const done = created && i < 2, ign = ignored && i === 1;
+    const side = done ? `<span class="ci-um-actions"><span class="res res-pass">${ic.check.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}Case TC-${141 + i} created</span></span>`
+      : ign ? `<span class="ci-um-actions"><span class="small">Ignored: not a product test</span>${canM ? ttState('Restore', 'auto', 'btn sm') : ''}</span>`
+      : canM ? `<span class="ci-um-actions">${ttState('Match to case', 'unmatched-match', 'btn sm')}${ttState('Create case', 'unmatched-create', 'btn sm')}${ttState('Ignore', 'unmatched-ignore', 'btn sm')}</span>` : '<span></span>';
+    return `<div class="ci-um-row">${canM && !done && !ign ? `<label class="checkbox" style="min-height:var(--target)"><input type="checkbox" aria-label="Select ${esc(x.name)}" ${bulk && i < 2 ? 'checked' : ''}></label>` : '<span></span>'}<div><b>${esc(x.name)}</b><div class="small muted">${esc(x.suite)}. <span class="res ${k}">${w}</span>, ${ttDur(x.dur)}</div>${x.msg ? `<div class="xs" style="margin-top:2px;overflow-wrap:anywhere">${esc(x.msg)}</div>` : ''}</div>${side}</div>`;
+  }).join('');
+  const left = created ? um.length - 2 : ignored ? um.length - 1 : um.length;
+  const banner = created ? `<div class="banner ok" role="status" style="margin:var(--sp-3) var(--card-pad)">${ic.check}<div><b>2 cases created in the Checkout suite.</b> The results now link to them, and future imports with these names match on their own.</div></div>` : '';
+  const bar = bulk ? `<div class="ci-bulk" role="region" aria-label="Bulk actions"><span>2 selected</span>${ttState('Create cases in a suite', 'unmatched-bulk-create', 'btn sm')}${ttState('Ignore selected', 'unmatched-ignore', 'btn sm')}${ttState('Clear selection', 'auto', 'btn ghost sm')}</div>` : '';
+  return `<section class="panel" id="ci-unmatched" aria-labelledby="um-h">${head(left)}<p class="small muted" style="padding:var(--sp-3) var(--card-pad) 0">These results matched no case by id or by name. Match them to a case, create a case from them, or ignore them with a reason.${canM ? '' : ' A QA Lead or an Org Admin resolves them. You can read the list.'}</p>${banner}${bar}${rows}${canM && !bulk && !created ? `<div class="ci-bulk" style="background:var(--sunken);color:var(--text)"><span>${ic.info.replace('<svg', '<svg width="16" height="16" style="vertical-align:-3px"')} Select rows to create or ignore several at once.</span>${ttState('Select all ' + um.length, 'unmatched-bulk', 'btn sm')}</div>` : ''}</section>`;
+}
+function ciUmDialog(r) {
+  const st = S.state, um = ciUnmatched(r); if (!UM_STATES.includes(st) || ['unmatched-created', 'unmatched-ignored', 'unmatched-error', 'unmatched-loading', 'unmatched-bulk'].includes(st)) return '';
+  if (!can('data.import')) return ttDenied('umd', 'Resolve a test', 'Your role cannot match, create or ignore tests.');
+  const x = um[0], close = ttState('Cancel', 'auto');
+  if (st === 'unmatched-match') {
+    const near = CI_CLOSE[x.name] || [], rest = CASES.filter(c => SUITES.find(s => s.id === c.suite).project === r.project && !near.some(n => n[0] === c.id)).slice(0, 4);
+    return setDialog({ id: 'umd', title: 'Match to an existing case', cls: 'sheet-md', body: `<p class="small">Result: <b>${esc(x.name)}</b></p><div class="field"><label for="um-q">Find a case</label><input class="input" id="um-q" type="search" placeholder="Search by id or title"></div>
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Closest by name, then others in the project</legend><div class="ci-pick">${[...near.map(n => [n[0], n[1], true]), ...rest.map(c => [c.id, c.title, false])].map(([id, t, nr], i) => `<label><input type="radio" name="um-case" ${i === 0 ? 'checked' : ''}><span><span class="mono">${id}</span> ${esc(t)}${nr ? ' <span class="badge tt-st tt-progress">Close match</span>' : ''}</span></label>`).join('')}</div></fieldset>
+      <p class="hint">Future results with this name will match this case on their own.</p>`, foot: `${close}${ttDo('Match to case', 'data-msg="Result matched to the case" data-state="auto"', 'btn primary')}` });
+  }
+  if (st === 'unmatched-create' || st === 'unmatched-bulk-create') {
+    const many = st === 'unmatched-bulk-create', suite = ciSuiteFor(r);
+    return setDialog({ id: 'umd', title: many ? 'Create cases from 2 results' : 'Create a case from this result', cls: 'sheet-md', body: `<form class="stack" novalidate onsubmit="return false">${many ? `<ul class="rp-list">${um.slice(0, 2).map(y => `<li>${esc(y.name)}</li>`).join('')}</ul>` : `<div class="field"><label for="umc-t">Case title</label><input class="input" id="umc-t" value="${esc(x.name.charAt(0).toUpperCase() + x.name.slice(1))}"></div>`}
+      ${ttSel('umc-s', 'Suite', SUITES.filter(s => s.project === r.project).map(s => [s.id, s.name]), suite.id)}${many ? '' : ttSel('umc-ty', 'Type', [['positive', 'Positive'], ['negative', 'Negative'], ['edge', 'Edge']], 'positive')}
+      <p class="hint">The case starts with no steps and the note "Created from CI result ${r.id}". Add steps when you review it. Only Org Admins and QA Leads create cases from results.</p></form>`, foot: `${close}${ttDo(many ? 'Create 2 cases' : 'Create case', `data-msg="${many ? '2 cases created' : 'Case created'}" data-state="unmatched-created"`, 'btn primary')}` });
+  }
+  return setDialog({ id: 'umd', title: 'Ignore this result', cls: 'sheet-md', body: `<form class="stack" novalidate onsubmit="return false"><p class="small">Result: <b>${esc(x.name)}</b></p>${ttSel('umi-r', 'Reason', [['np', 'Not a product test'], ['dup', 'Duplicate of another test'], ['fx', 'Broken fixture, being fixed'], ['ot', 'Other']], 'np')}<div class="field"><label for="umi-n">Note (optional)</label><textarea class="textarea" id="umi-n" rows="2"></textarea></div><p class="hint">Ignored results stay visible with their reason. You can restore them at any time.</p></form>`, foot: `${close}${ttDo('Ignore result', 'data-msg="Result ignored" data-state="unmatched-ignored"', 'btn primary')}` });
+}
+function scrAutoRun(r) {
+  const c = ciCounts(r), n = r.results.length, um = ciUnmatched(r), p = ciProject(r);
+  const head = pageHead(esc(r.name), `${srcBadge('ci')} Completed on <span class="mono">${r.env}</span>. Imported from CI ${ago(r.started)} by ${esc(user(r.by).name)}.`, '', `<a href="${o('/runs')}">Test runs</a> / <span class="mono">${r.id}</span>`);
+  const g = stateGate('detail', 'this run'); if (g) return head + g;
+  const tiles = `<section class="readout" aria-label="Run results"><div><div class="num">${ciRate(r)}%</div><div class="cap">Pass rate</div></div><div><div class="num">${c.pass}</div><div class="cap">Passed</div></div><div class="${c.fail ? 'alert' : ''}"><div class="num">${c.fail}</div><div class="cap">Failed</div></div><div><div class="num">${c.skipped}</div><div class="cap">Skipped</div><div class="sub">${um.length} unmatched</div></div></section>`;
+  const meta = `<div class="ci-meta" style="margin:0 0 var(--sp-3)"><span>${esc(p.name)}</span><span>${tic.branch.replace('<svg', '<svg width="14" height="14"')} Branch <span class="mono">${esc(r.branch)}</span></span><span>Commit <span class="mono">${r.commit}</span></span><span>Duration ${ttDur(r.durS)}</span><span>${n} results</span></div>`;
+  const suites = [...new Set(r.results.map(x => x.suite))];
+  const groups = suites.map((s, i) => { const rs = r.results.filter(x => x.suite === s), f = rs.filter(x => x.status === 'fail').length; return `<details class="ci-group" open><summary><h3>${esc(s)}</h3><span class="small muted">${ttPlural(rs.length, 'result')}${f ? `, ${f} failed` : ''}</span>${ic.chev}</summary>${rs.map(x => ciResultRow(r, x)).join('')}</details>`; }).join('');
+  const flakyN = r.results.filter(x => ciFlakyId(x.id)).length;
+  return head + `<div class="stack">${tiles}<div>${progressBar(c)}</div>${meta}
+    ${flakyN ? `<div class="banner warn">${ic.alert}<div><b>${ttPlural(flakyN, 'flaky test')} in this run.</b> They are marked below. See <a href="${o('/tests/flaky')}">Flaky tests</a> for the history and the definition.</div></div>` : ''}
+    <section class="panel" aria-label="Results by suite"><div class="panel-head"><h2>Results by suite</h2></div>${groups}</section>${ciUnmatchedPanel(r)}</div>` + ciUmDialog(r);
+}
+rpOverride('test-run', { states: ['default', 'failed', 'loading', 'error', 'report-new', ...CI_STATES], checkRoles: ['qa_lead', 'viewer'], wrap: (html, p) => {
+  const ci = ciById(p.id) || (CI_STATES.includes(S.state) ? ciById(S.state === 'auto-clean' ? 'R-33' : 'R-34') : null);
+  return ci ? scrAutoRun(ci) : html;
+} });
+
+/* ---- SCR-71 Flaky tests ---------------------------------------------------------------------------------------------------------------- */
+function fkMarkDialog(rows) {
+  const st = S.state; if (!['mark', 'mark-invalid'].includes(st)) return '';
+  if (!can('case.flaky')) return ttDenied('fkm', 'Mark known flaky', 'Your role cannot mark a test as known flaky.');
+  const inv = st === 'mark-invalid', x = rows.find(r => !r.known) || rows[0];
+  return setDialog({ id: 'fkm', title: 'Mark as known flaky', cls: 'sheet-md', body: `<form class="stack" novalidate onsubmit="return false"><p><span class="mono">${x.id}</span> ${esc(x.title)}</p><div class="banner info">${ic.info}<div>A known flaky test stays visible and is listed in report risks, but its failures no longer count against release readiness. The mark is recorded in the audit log.</div></div>
+    <div class="field ${inv ? 'invalid' : ''}"><label for="fkm-r">Reason</label><textarea class="textarea" id="fkm-r" rows="3" ${inv ? 'aria-invalid="true" aria-describedby="fkm-r-e"' : ''} placeholder="Depends on a shared test database that is slow on Mondays">${''}</textarea>${inv ? fieldErr('fkm-r-e', 'Give a reason of at least 10 characters so the next person knows why.') : '<div class="hint">Required. Shown next to the mark.</div>'}</div></form>`, foot: `<button class="btn" data-action="set-close">Cancel</button>${ttDo('Mark known flaky', 'data-msg="Marked as known flaky" data-state="default"', 'btn primary')}` });
+}
+function scrFlaky() {
+  const st = S.state, rows = fkRows(), canMark = can('case.flaky');
+  const help = `<details class="help-pop" ${st === 'help' ? 'open' : ''}><summary aria-label="What counts as flaky?">${tic.question}What counts as flaky?</summary><div class="help-body" role="group" aria-label="Definition of flaky"><p><b>Flaky</b></p><p>${FK_DEFINITION}</p><p>A person can mark a test as <b>known flaky</b>. Known flaky tests are listed in report risks but do not count as readiness failures.</p></div></details>`;
+  const range = `<label class="sr-only" for="fk-range">Range</label><select class="select" id="fk-range"><option>Last 7 days</option><option selected>Last 30 days</option><option>Last 90 days</option></select>`;
+  const head = pageHead('Flaky tests', 'Tests whose result changes without a code change, with the last 10 results of each.', `${range}${help}`, `<a href="${o('/tests')}">Test suites</a> / Flaky tests`);
+  const g = stateGate('table', 'flaky tests'); if (g) return head + g;
+  if (st === 'hidden') return head + `<div class="panel"><div class="state-box">${ic.info.replace('<svg', '<svg class="big"')}<h2>Not enough history yet</h2><p>Flaky tests need at least 3 completed runs. This workspace has 1 completed run in the range, so the list is hidden rather than guessed. It appears after the third completed run.</p><a class="btn" href="${o('/runs')}">Go to test runs</a></div></div>`;
+  if (st === 'empty') return head + `<div class="panel"><div class="state-box">${ic.check.replace('<svg', '<svg class="big"')}<h2>No flaky tests found</h2><p>No test passed and failed on the same commit, and none changed result 3 or more times in its last 10 runs. This page updates after every completed run.</p><a class="btn" href="${o('/runs')}">Browse test runs</a></div></div>`;
+  const known = rows.filter(r => r.known).length, qn = rows.filter(r => r.quarantine).length;
+  const flags = r => `<div class="fk-flags">${r.known ? `<span class="ci-flaky">${ic.alert}Known flaky</span>` : `<span class="ci-flaky">${ic.alert}Flaky</span>`}${r.quarantine ? `<span class="badge tt-st tt-risk">${ic.alert}Quarantine suggested</span>` : ''}</div>${r.known ? `<div class="xs" style="margin-top:4px">Marked by ${esc(user(r.known.by).name)}: ${esc(r.known.reason)}</div>` : r.quarantine ? `<div class="xs muted" style="margin-top:4px">Fails or flips in ${r.rate} percent of runs. Move it out of the release gate until it is fixed.</div>` : ''}${r.same ? `<div class="xs muted" style="margin-top:4px">Passed and failed on commit <span class="mono">${r.commit}</span>.</div>` : ''}`;
+  const table = `<div class="table-wrap"><table class="t stackable"><thead><tr><th>Test case</th><th>Flake rate</th><th>Last 10 results</th><th>Last commit and owner</th><th>Flag</th><th>Links</th></tr></thead><tbody>${rows.map(r => `<tr>
+    <td class="title-cell"><a href="${o('/tests/cases/' + r.id)}"><span class="mono">${r.id}</span> ${esc(r.title)}</a></td><td data-label="Flake rate"><b>${r.rate}%</b><div class="xs muted">${r.flips} changes in 10 runs</div></td>
+    <td data-label="Last 10 results"><span class="fk-strip" aria-hidden="true">${r.hist.split('').map(ch => `<span class="dw-cell ${ch === 'P' ? 'p' : 'f'}">${ch}</span>`).join('')}</span><span class="sr-only">Last 10 results, oldest first: ${r.hist.split('').map(ch => ch === 'P' ? 'pass' : 'fail').join(', ')}</span><div class="xs muted">P pass, F fail. Oldest on the left.</div></td>
+    <td data-label="Last commit and owner"><span class="mono">${r.commit}</span><div>${who(r.owner)}</div></td><td data-label="Flag">${flags(r)}${canMark && !r.known ? `<div style="margin-top:var(--sp-2)">${ttState('Mark known flaky', 'mark', 'btn sm')}</div>` : ''}</td>
+    <td data-label="Links"><a href="${o('/tests/cases/' + r.id)}">Case</a><div class="xs">${r.runs.map(id => `<a class="mono" href="${o('/runs/' + id)}">${id}</a>`).join(', ')}</div></td></tr>`).join('')}</tbody></table></div>`;
+  return head + `<div class="stack"><p class="dw-sentence" role="status">${ttPlural(rows.length, 'flaky test')} in the range. ${known} known flaky, ${qn} with a quarantine suggestion. The history is the same one the dashboard and the written reports read.</p><section class="panel">${table}</section></div>` + fkMarkDialog(rows);
+}
+registerScreen({ id: 'flaky', route: '/o/:org/tests/flaky', title: 'Flaky tests', nav: 'flaky', states: ['default', 'hidden', 'empty', 'help', 'mark', 'mark-invalid', 'loading', 'error'], sample: '/o/lumen/tests/flaky', checkRoles: ['qa_lead', 'viewer'], render: () => scrFlaky() });
+registerNav({ id: 'flaky', group: 'Testing', order: 26, label: 'Flaky tests', icon: ic.alert, path: '/tests/flaky', parent: 'tests' });
+</script>
+<script>
+/* ===== screens-annotate.js ===== */
+/* ==========================================================================
+   Part 4b, SCR-65 annotation editor. One modal editor (anEditor) opened from the bug detail attachments, from the comment box,
+   from the exploratory runner and from a capture draft. The design review screen "annotation-editor" shows every state of it.
+   Keyboard path: the toolbar is a labelled toolbar; every shape is focusable; arrow keys move the selected shape, Alt plus arrow keys
+   resize it; the list of annotations beside the canvas is the accessible alternative, with alt text per annotation.
+   ========================================================================== */
+const AN_STATES = ['default', 'selected', 'blur', 'loading', 'too-large', 'unsupported', 'saving', 'saved', 'error', 'discard', 'replace', 'comment', 'capture'];
+const AN_SHORTCUTS = [['V, A, B, T, U', 'Select, arrow, box, text, blur'], ['Tab', 'Move to the image, the list and the buttons'], ['Enter on the image', 'Place the active tool in the centre'], ['Arrow keys on the image', 'Move the selected shape 1 pixel'], ['Shift + arrow keys', 'Move 10 pixels'], ['Alt + arrow keys', 'Resize a box or a blur'], ['Delete', 'Delete the selected shape'], ['Ctrl + Z, Ctrl + Y', 'Undo, redo'], ['+, -, 0', 'Zoom in, zoom out, fit']];
+const AN_FROM = { bug: 'Attachment on bug WEB-142', comment: 'Image pasted in a comment on WEB-142', runner: 'Screenshot from exploratory session ex1', capture: 'Capture draft from the browser extension' };
+const AN_SHORT = { select: 'Select', arrow: 'Arrow', box: 'Box', text: 'Text', blur: 'Blur' };
+const anIcon = { select: tic.cursor, arrow: tic.arrow, box: tic.box, text: tic.text, blur: tic.blur };
+const anS = (x, own) => own ? x : (x === 'default' ? 'default' : x === 'annotate' ? 'annotate' : 'annotate-' + x);
+
+function anBlurGrid(s) {
+  let out = ''; const cs = 8;
+  for (let i = 0; i < Math.ceil(s.w / cs); i++) for (let j = 0; j < Math.ceil(s.h / cs); j++) {
+    out += `<rect class="an-blur" x="${s.x + i * cs}" y="${s.y + j * cs}" width="${Math.min(cs, s.w - i * cs)}" height="${Math.min(cs, s.h - j * cs)}" fill-opacity="${(0.45 + ((i * 7 + j * 3) % 5) * 0.12).toFixed(2)}"/>`;
+  }
+  return out;
+}
+function anBox(s) {
+  if (s.kind === 'arrow') return { x: Math.min(s.x1, s.x2) - 6, y: Math.min(s.y1, s.y2) - 6, w: Math.abs(s.x2 - s.x1) + 12, h: Math.abs(s.y2 - s.y1) + 12 };
+  if (s.kind === 'text') return { x: s.x - 4, y: s.y - 18, w: s.text.length * 9.4 + 8, h: 26 };
+  return { x: s.x - 3, y: s.y - 3, w: s.w + 6, h: s.h + 6 };
+}
+function anShape(s, i, sel, sw) {
+  const cls = `an-s-${s.color}`; let inner = '';
+  if (s.kind === 'box') inner = `<rect class="${cls}" x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" stroke-width="${sw}" rx="3"/>`;
+  else if (s.kind === 'arrow') {
+    const dx = s.x2 - s.x1, dy = s.y2 - s.y1, L = Math.hypot(dx, dy), ux = dx / L, uy = dy / L, hx = s.x2 - ux * 16, hy = s.y2 - uy * 16;
+    inner = `<line class="${cls}" x1="${s.x1}" y1="${s.y1}" x2="${hx}" y2="${hy}" stroke-width="${sw}" stroke-linecap="round"/><polygon class="an-f-${s.color}" points="${s.x2},${s.y2} ${hx - uy * 8},${hy + ux * 8} ${hx + uy * 8},${hy - ux * 8}"/>`;
+  } else if (s.kind === 'text') inner = `<text class="an-t-${s.color}" x="${s.x}" y="${s.y}" font-size="18" font-weight="700">${esc(s.text)}</text>`;
+  else inner = anBlurGrid(s);
+  const b = anBox(s), n = i + 1;
+  const selBox = `<g class="an-selbox"><rect class="an-sel" x="${b.x}" y="${b.y}" width="${b.w}" height="${b.h}"/>${[[b.x, b.y], [b.x + b.w, b.y], [b.x, b.y + b.h], [b.x + b.w, b.y + b.h]].map(([x, y]) => `<rect class="an-handle" x="${x - 5}" y="${y - 5}" width="10" height="10"/>`).join('')}</g>`;
+  return `<g class="an-shape" data-id="${s.id}" data-kind="${s.kind}" data-sel="${sel}"><title>Annotation ${n}, ${AN_SHORT[s.kind].toLowerCase()}: ${esc(s.alt)}</title>${inner}${selBox}</g>`;
+}
+/* The sample screenshot is drawn with page tokens so it reads in light and dark. The shipper email below is private data, which the blur hides. */
+function anScene() {
+  const row = (y, l, r, extra = '') => `<text class="an-shot-t" x="40" y="${y}" font-size="15" ${extra}>${l}</text><text class="an-shot-t" x="600" y="${y}" font-size="15" text-anchor="end" ${extra}>${r}</text>`;
+  return `<rect class="an-shot-bg" x="0" y="0" width="640" height="360"/><rect class="an-shot-box" x="0" y="0" width="640" height="36"/><text class="an-shot-t" x="16" y="23" font-size="14" font-weight="700">Lumen Freight, Checkout</text>
+    <text class="an-shot-t" x="40" y="80" font-size="22" font-weight="700">Order summary</text>${row(118, '1 parcel, Berlin to Lyon', '42.00')}<text class="an-shot-m" x="40" y="174" font-size="15" font-style="italic">Discount line is empty</text><text class="an-shot-m" x="600" y="174" font-size="15" text-anchor="end" font-style="italic">not applied</text>${row(206, 'Shipping', '8.00')}<line class="an-shot-line" x1="40" y1="222" x2="600" y2="222"/>${row(248, 'Total', '95.00', 'font-weight="700"')}<text class="an-shot-m" x="56" y="292" font-size="14">ana.ferreira@shipper.test</text>`;
+}
+function anToolbar(v, hasSel, own) {
+  const dis = ['loading', 'too-large', 'unsupported', 'saving', 'saved'].includes(v) ? 'disabled' : '';
+  const tool = ([k, l, key]) => `<button class="an-tool" data-action="an-tool" data-tool="${k}" aria-pressed="${k === 'select'}" aria-label="${AN_SHORT[k]} tool, key ${key}" ${dis}>${anIcon[k]}<span class="lbl">${AN_SHORT[k]}</span></button>`;
+  const col = ([k, name]) => `<button class="an-tool" data-action="an-color" data-color="${k}" aria-pressed="${k === 'danger'}" aria-label="${name} colour" ${dis}><span class="an-sw ${k}"></span><span class="lbl">${name}</span></button>`;
+  const stroke = (name, w) => `<button class="an-tool" data-action="an-stroke" aria-pressed="${name === 'Medium'}" aria-label="${name} stroke" ${dis}><svg viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="12" x2="21" y2="12" stroke="currentColor" stroke-width="${w}" stroke-linecap="round"/></svg><span class="lbl">${name}</span></button>`;
+  return `<div class="an-tools" role="toolbar" aria-label="Annotation tools">
+    <div class="an-grp" role="group" aria-label="Tool">${AN_TOOLS.map(tool).join('')}</div>
+    <div class="an-grp" role="group" aria-label="Colour">${AN_COLORS.map(col).join('')}</div>
+    <div class="an-grp" role="group" aria-label="Stroke size">${stroke('Thin', 2)}${stroke('Medium', 4)}${stroke('Thick', 7)}</div>
+    <div class="an-grp" role="group" aria-label="History and delete"><button class="an-tool" data-action="an-do" data-msg="Undone" aria-label="Undo, Ctrl Z" ${dis}>${tic.undo}<span class="lbl">Undo</span></button><button class="an-tool" data-action="an-do" data-msg="Redone" aria-label="Redo, Ctrl Y" disabled>${tic.redo}<span class="lbl">Redo</span></button><button class="an-tool" data-action="an-do" data-msg="Annotation deleted" aria-label="Delete selected annotation" ${hasSel && !dis ? '' : 'disabled'}>${ic.trash}<span class="lbl">Delete</span></button></div>
+    <div class="an-grp" role="group" aria-label="Zoom"><button class="an-tool" data-action="an-zoom" data-z="-25" aria-label="Zoom out" ${dis}>${tic.zoomout}</button><span class="an-zoom small" id="an-zoom" role="status">100%</span><button class="an-tool" data-action="an-zoom" data-z="25" aria-label="Zoom in" ${dis}>${tic.zoomin}</button><button class="an-tool" data-action="an-zoom" data-z="0" aria-label="Fit to window" ${dis}>${tic.fit}</button></div>
+    <details class="help-pop"><summary aria-label="Keyboard shortcuts for the editor">${tic.keyboard}<span class="lbl">Shortcuts</span></summary><div class="help-body" role="group" aria-label="Keyboard shortcuts"><p><b>Every tool works from the keyboard.</b></p><table class="t" style="margin-top:8px"><tbody>${AN_SHORTCUTS.map(([k, t]) => `<tr><td><kbd class="tt-kbd">${k}</kbd></td><td>${t}</td></tr>`).join('')}</tbody></table></div></details></div>`;
+}
+function anList(shapes, selId) {
+  return `<section aria-labelledby="an-list-h"><h3 id="an-list-h">Annotations (${shapes.length})</h3><p class="an-hint">The list is the full alternative to drawing. Select an annotation here, then focus the image (Tab) and use the arrow keys to move it. Alt plus arrow keys resize a box. Edit the alt text or delete from the list.</p>
+    <ol class="an-list">${shapes.map((s, i) => `<li class="an-item ${s.id === selId ? 'sel' : ''}"><div class="top"><b>${i + 1}. ${AN_SHORT[s.kind]}</b>${s.id === selId ? '<span class="badge tt-st tt-progress">' + ic.check + 'Selected</span>' : ''}</div>
+      <div class="field"><label for="an-alt-${s.id}">Alt text for annotation ${i + 1}</label><input class="input" id="an-alt-${s.id}" value="${esc(s.alt)}"></div>
+      <div class="xs muted">${s.kind === 'arrow' ? `From ${s.x1}, ${s.y1} to ${s.x2}, ${s.y2}` : s.kind === 'text' ? `At ${s.x}, ${s.y}` : `At ${s.x}, ${s.y}, size ${s.w} by ${s.h}`}</div>
+      <div class="row"><button class="btn sm" data-action="an-select" data-id="${s.id}" aria-pressed="${s.id === selId}" aria-label="Select annotation ${i + 1}">Select</button><button class="btn sm" data-action="an-do" data-msg="Annotation ${i + 1} deleted" aria-label="Delete annotation ${i + 1}">${ic.trash}Delete</button></div></li>`).join('')}</ol></section>`;
+}
+function anConfirm(v, own) {
+  if (v === 'discard') return `<div class="an-confirm"><div class="an-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="anc-h" aria-describedby="anc-d"><h2 id="anc-h">Discard your annotations?</h2><p id="anc-d">You drew 3 annotations. Closing now loses them. The original image stays as it is.</p><div class="row" style="justify-content:flex-end">${ttState('Keep editing', anS('default', own))}${ttDo('Discard annotations', 'data-msg="Annotations discarded" data-state="default"', 'btn danger-solid')}</div></div></div>`;
+  if (v === 'replace') return `<div class="an-confirm"><div class="an-confirm-card" role="alertdialog" aria-modal="true" aria-labelledby="anc-h" aria-describedby="anc-d"><h2 id="anc-h">Replace the original attachment?</h2><p id="anc-d">The annotated image takes the place of the original everywhere it is shown, including comments and reports. The original is kept in a restricted copy that only you, QA Leads and Org Admins can open, and it can be deleted.</p><div class="row" style="justify-content:flex-end">${ttState('Cancel', anS('default', own))}${ttDo('Replace attachment', 'data-msg="Attachment replaced with the annotated image" data-state="default"', 'btn primary')}</div></div></div>`;
+  return '';
+}
+function anEditor({ from = 'bug', file = 'checkout-summary.png', v = 'default', own = false } = {}) {
+  if (!can('attachment.annotate')) return setDialog({ id: 'ann', title: 'Annotate a screenshot', body: `<div class="banner info">${ic.lock}<div><b>Your role cannot annotate images.</b> Viewers read attachments. Developers, QA Engineers, QA Leads and Org Admins can annotate.</div></div>`, foot: `<button class="btn" data-action="set-close">Close</button>` });
+  const blur = ['blur', 'saving', 'saved'].includes(v);
+  const shapes = AN_SHAPES.filter(s => s.kind !== 'blur' || blur);
+  const selId = v === 'selected' ? 'a1' : v === 'blur' ? 'a4' : '';
+  const ro = ['loading', 'too-large', 'unsupported'].includes(v);
+  const busy = v === 'saving', done = v === 'saved';
+  const stage = v === 'loading' ? `<div class="an-state" role="status" aria-live="polite"><span class="spinner" aria-hidden="true"></span><h3>Loading the image</h3><p class="an-hint">Reading ${esc(file)}. Large images can take a few seconds.</p></div>`
+    : v === 'too-large' ? `<div class="an-state" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h3>This image is too large</h3><p class="an-hint">${esc(file)} is 14.2 MB. The limit is 10 MB. Crop or resize it, then try again. The server answered 413.</p><div class="row">${ttDo('Choose another file', 'data-msg="File picker opened"', 'btn primary')}${ttState('Cancel', 'default')}</div></div>`
+    : v === 'unsupported' ? `<div class="an-state" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h3>This file type cannot be annotated</h3><p class="an-hint">diagram.svg is not an image the editor can draw on. Use PNG, JPG, GIF or WEBP. The server answered 415.</p><div class="row">${ttDo('Choose another file', 'data-msg="File picker opened"', 'btn primary')}${ttState('Cancel', 'default')}</div></div>`
+    : `<div class="an-stage" id="an-stage" tabindex="0" role="region" aria-label="Image canvas. Scroll to see the whole image."><svg class="an-canvas" id="an-canvas" viewBox="0 0 640 360" role="img" aria-label="Screenshot of the checkout summary with ${shapes.length} annotations. The list of annotations has the same content."><title>Screenshot of the checkout summary</title>${anScene()}${shapes.map((s, i) => anShape(s, i, s.id === selId, 4)).join('')}</svg></div>`;
+  const blurNote = blur && !ro ? `<div class="banner warn" ${v === 'blur' ? 'role="alert"' : ''} style="margin:var(--sp-3) var(--sp-4) 0">${ic.alert}<div><b>Blurred areas cannot be recovered after you save.</b> The blur is flattened into the saved image. The original stays on the attachment, visible only to you, QA Leads and Org Admins, and it can be deleted. Share links and public reports show only the flattened copy.<label class="checkbox"><input type="checkbox"> Delete the original after saving</label></div></div>` : '';
+  const msg = busy ? `<span class="ex-save" role="status"><span class="spinner" aria-hidden="true"></span>Saving the annotated image</span>`
+    : done ? `<span class="ex-save" role="status">${ic.check}Saved as a new attachment: checkout-summary-annotated.png</span>`
+    : v === 'error' ? `<span class="ex-save err" role="alert">${ic.alert}Could not save. The server did not answer. Your annotations are kept. Try again.</span>`
+    : `<span class="an-hint">${from === 'capture' ? 'From a capture draft. Saving adds the image to the draft.' : 'The original is kept either way.'}</span>`;
+  const foot = done ? `<div class="grow">${msg}</div>${ttDo('Done', 'data-msg="Closed the editor" data-state="default"', 'btn primary')}`
+    : ro ? `<div class="grow"></div>${ttState('Cancel', 'default')}`
+    : `<div class="grow">${msg}</div>${ttState('Cancel', anS('discard', own), 'btn')}<button class="btn" data-action="tt-state" data-state="${anS('replace', own)}" ${busy ? 'disabled aria-disabled="true"' : ''}>Replace original</button><button class="btn primary" data-action="an-save" data-next="${anS('saving', own)}" data-after="${anS('saved', own)}" ${busy ? 'disabled aria-disabled="true"' : ''}>${busy ? '<span class="spinner" aria-hidden="true"></span>Saving' : 'Save as new attachment'}</button>`;
+  return `<div class="modal-back an-back" data-action="an-noop"><div class="modal an" role="dialog" aria-modal="true" aria-labelledby="an-h" data-stop>
+    <div class="an-head"><div class="grow"><h2 id="an-h">Annotate screenshot</h2><div class="small muted">${esc(file)}. ${AN_FROM[from]}</div></div><button class="btn ghost icon-btn" data-action="tt-state" data-state="${anS('discard', own)}" aria-label="Close the editor">${ic.x}</button></div>
+    ${anToolbar(v, !!selId, own)}${blurNote}
+    <div class="an-body">${stage}<aside class="an-side" aria-label="Annotation list">${ro ? '<p class="an-hint">No annotations yet.</p>' : anList(shapes, selId)}</aside></div>
+    <div class="an-foot">${foot}</div>${anConfirm(v, own)}</div></div>`;
+}
+const anHostVariant = () => { const s = S.state; if (s.startsWith('annotate-')) { const r = s.slice(9); return r === 'comment' ? 'default' : r; } return 'default'; };
+
+/* ---- Design review screen: the editor over a neutral page, every state ---------------------------------------------------------------- */
+function scrAnnotate() {
+  const st = S.state;
+  const head = pageHead('Annotation editor', 'Draw on a screenshot before it becomes an attachment. This page opens the editor in each of its states for design review.', '', `<a href="${o('/bugs')}">Bugs</a> / Annotation editor`);
+  const from = st === 'comment' ? 'comment' : st === 'capture' ? 'capture' : 'bug';
+  const body = `<section class="panel"><div class="panel-body stack"><p>The editor opens from four places: the attachments of a bug, the comment box, the exploratory session runner and a capture draft. Close it to return here.</p><div class="row">${ttState('Open the editor', 'default', 'btn primary')}${ttState('Capture draft', 'capture')}${ttState('From a comment', 'comment')}</div></div></section>`;
+  return head + body + anEditor({ from, v: ['comment', 'capture'].includes(st) ? 'default' : st, own: true, file: st === 'unsupported' ? 'diagram.svg' : st === 'too-large' ? 'full-page-capture.png' : 'checkout-summary.png' });
+}
+registerScreen({ id: 'annotation-editor', route: '/o/:org/annotate', title: 'Annotation editor', nav: 'bugs', states: AN_STATES, sample: '/o/lumen/annotate', checkRoles: ['qa_lead', 'developer', 'viewer'], render: () => scrAnnotate() });
+
+/* ---- Wire the annotate action into the bug detail attachments and the comment box ----------------------------------------------------- */
+rpOverride('bug-detail', { states: ['default', 'ai', 'loading', 'error', 'annotate', 'annotate-comment', 'comment-image'], wrap: html => {
+  if (S.state === 'loading' || S.state === 'error') return html;
+  const canA = can('attachment.annotate');
+  let out = html;
+  if (canA) {
+    out = out.replace('checkout-summary.png <span class="muted xs">412 KB</span></span>', `checkout-summary.png <span class="muted xs">412 KB</span></span><button class="btn sm" data-action="tt-state" data-state="annotate" aria-label="Annotate checkout-summary.png">${tic.arrow}Annotate</button>`);
+    out = out.replace(`${ic.clip}Attach file</button>`, `${ic.clip}Attach file</button><span class="xs muted">Paste an image with Ctrl and V to annotate it first.</span>`);
+    const pasted = S.state === 'comment-image' ? `<div class="an-paste" aria-label="Image attached to this comment"><span class="ex-thumb"><span class="pic" role="img" aria-label="Pasted image thumbnail">${ic.img}</span><span class="small">pasted-image.png, 96 KB</span>${ttState('Annotate', 'annotate-comment', 'btn sm')}${ttDo('Remove', 'data-msg="Image removed from the comment" data-state="default" aria-label="Remove pasted-image.png"', 'btn ghost sm')}</span></div>` : '';
+    out = out.replace('<div><button class="btn primary" type="submit">Post comment</button></div>', `${pasted}<div class="row"><button class="btn primary" type="submit">Post comment</button>${ttState(tic.camera + 'Attach screenshot', 'comment-image')}</div>`);
+  }
+  const v = anHostVariant();
+  if (S.state === 'annotate' || S.state.startsWith('annotate-')) out += anEditor({ from: S.state === 'annotate-comment' ? 'comment' : 'bug', v });
+  return out;
+} });
+registerActions((el, e) => ({
+  'an-noop': () => {},
+  'an-save': () => { const to = el.dataset.next, after = el.dataset.after; setState(to); setTimeout(() => { if (parse().params.get('state') === to) setState(after); }, 1100); },
+  'an-do': () => toast(el.dataset.msg),
+  'an-select': () => { anSelect(el.dataset.id); toast('Annotation selected. Focus the image and use the arrow keys.'); },
+  'an-tool': () => { el.closest('.an-tools').querySelectorAll('[data-action="an-tool"]').forEach(b => b.setAttribute('aria-pressed', String(b === el))); toast(`${AN_SHORT[el.dataset.tool]} tool. Press Enter on the image to place it in the centre.`); },
+  'an-color': () => { el.closest('.an-grp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
+  'an-stroke': () => { el.closest('.an-grp').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', String(b === el))); },
+  'an-zoom': () => {
+    const c = document.getElementById('an-canvas'), z = document.getElementById('an-zoom'); if (!c || !z) return;
+    const d = parseInt(el.dataset.z, 10); let cur = parseInt(z.textContent, 10) || 100; cur = d === 0 ? 100 : Math.max(50, Math.min(300, cur + d));
+    z.textContent = cur + '%'; c.style.maxWidth = cur === 100 ? '' : 'none'; c.style.width = cur === 100 ? '' : (cur * 9) + 'px';
+  },
+}));
+const anSelect = id => {
+  document.querySelectorAll('.an-shape').forEach(x => x.setAttribute('data-sel', String(x.dataset.id === id)));
+  document.querySelectorAll('[data-action="an-select"]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.id === id)));
+};
+document.addEventListener('click', e => { const g = e.target.closest && e.target.closest('.an-shape'); if (g) { anSelect(g.dataset.id); toast('Annotation selected. Focus the image and use the arrow keys.'); } });
+document.addEventListener('keydown', e => {
+  const stage = e.target && e.target.id === 'an-stage' ? e.target : null;
+  const g = stage ? stage.querySelector('.an-shape[data-sel="true"]') : null;
+  if (g && ['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'].includes(e.key)) {
+    e.preventDefault();
+    const step = e.shiftKey ? 10 : 1, dx = e.key === 'ArrowLeft' ? -step : e.key === 'ArrowRight' ? step : 0, dy = e.key === 'ArrowUp' ? -step : e.key === 'ArrowDown' ? step : 0;
+    const r = g.querySelector('rect:not(.an-sel):not(.an-handle)');
+    if (e.altKey && r && g.dataset.kind === 'box') { r.setAttribute('width', Math.max(10, parseFloat(r.getAttribute('width')) + dx)); r.setAttribute('height', Math.max(10, parseFloat(r.getAttribute('height')) + dy)); }
+    else { const m = (g.getAttribute('transform') || '').match(/translate\((-?[\d.]+) (-?[\d.]+)\)/); g.setAttribute('transform', `translate(${(m ? +m[1] : 0) + dx} ${(m ? +m[2] : 0) + dy})`); }
+  }
+  if (stage && e.key === 'Enter') { e.preventDefault(); const t = document.querySelector('.an-tool[aria-pressed="true"][data-tool]'); toast(`${t ? AN_SHORT[t.dataset.tool] : 'Select'} placed in the centre. Press Tab to reach it, then use the arrow keys.`); }
+});
 </script>
 <script>
 /* ===== actions-core.js ===== */
