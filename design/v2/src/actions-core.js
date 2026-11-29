@@ -113,11 +113,10 @@ document.addEventListener('mousemove', e => {
 });
 
 registerAfterRender('board', () => {
-  if (slug !== 'board') return;
   document.querySelectorAll('.card[draggable="true"]').forEach(c => {
-    c.addEventListener('dragstart', ev => { dragKey = c.dataset.key; c.classList.add('dragging'); ev.dataTransfer.setData('text/plain', dragKey); ev.dataTransfer.effectAllowed = 'move';
+    c.addEventListener('dragstart', ev => { dragKey = c.dataset.key; c.classList.add('dragging'); document.getElementById('board').classList.add('dragging'); ev.dataTransfer.setData('text/plain', dragKey); ev.dataTransfer.effectAllowed = 'move';
       const ok = allowedTargets(BUGS.find(x => x.key === dragKey)); document.querySelectorAll('.col').forEach(col => col.dataset.ok = ok.includes(col.dataset.col) ? '1' : '0'); });
-    c.addEventListener('dragend', () => { c.classList.remove('dragging'); document.querySelectorAll('.col').forEach(col => col.classList.remove('drop-ok', 'drop-no')); });
+    c.addEventListener('dragend', () => { c.classList.remove('dragging'); document.getElementById('board').classList.remove('dragging'); document.querySelectorAll('.col').forEach(col => col.classList.remove('drop-ok', 'drop-no')); });
   });
   document.querySelectorAll('.col').forEach(col => {
     col.addEventListener('dragover', ev => { ev.preventDefault(); col.classList.toggle('drop-ok', col.dataset.ok === '1'); col.classList.toggle('drop-no', col.dataset.ok !== '1'); });

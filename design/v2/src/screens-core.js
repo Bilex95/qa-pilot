@@ -193,8 +193,8 @@ function scrBoard() {
 function scrBugDetail(key) {
   const b = BUGS.find(x => x.key === key); if (!b) return scrNotFound();
   const crumbs = `<a href="${o('/bugs')}">Bugs</a> / <span class="mono">${b.key}</span>`;
-  if (S.state === 'loading') return `<div class="crumbs">${crumbs}</div>` + loadingWrap('detail');
-  if (S.state === 'error') return `<div class="crumbs">${crumbs}</div><div class="panel"><div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h2>Bug ${b.key} was not found</h2><p>It may have been deleted, or it belongs to a workspace you are not a member of.</p><a class="btn primary" href="${o('/bugs')}">Back to bugs</a></div></div>`;
+  if (S.state === 'loading') return `<div class="crumbs">${crumbs}</div><div class="page-head"><div class="grow"><h1>Bug <span class="mono">${b.key}</span></h1></div></div>` + loadingWrap('detail');
+  if (S.state === 'error') return `<div class="crumbs">${crumbs}</div><div class="panel"><div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h1>Bug ${b.key} was not found</h1><p>It may have been deleted, or it belongs to a workspace you are not a member of.</p><a class="btn primary" href="${o('/bugs')}">Back to bugs</a></div></div>`;
   const targets = allowedTargets(b);
   const canEdit = can('bug.edit') || (S.role === 'developer' && b.reporter === me());
   const ai = S.state === 'ai';
@@ -539,10 +539,10 @@ function scrAIUsage() {
     </tbody></table></div><div class="pager"><span class="grow">Showing 1 to 6 of 893</span><button class="btn sm" disabled>Previous</button><button class="btn sm">Next</button></div></section>`;
 }
 function scrForbidden(what) {
-  return emptyBox(ic.lock, `You do not have access to ${what}`, `Your role is ${ROLES[S.role]}. Ask an Org Admin if you need access.`, `<a class="btn" href="${o('/dashboard')}">Go to dashboard</a>`);
+  return pageHead(what) + emptyBox(ic.lock, `You do not have access to ${what}`, `Your role is ${ROLES[S.role]}. Ask an Org Admin if you need access.`, `<a class="btn" href="${o('/dashboard')}">Go to dashboard</a>`);
 }
 function scrNotFound() {
-  return `<div class="panel"><div class="state-box">${ic.compass.replace('<svg', '<svg class="big"')}<h2>Page not found</h2><p>The page you asked for does not exist, or the link is out of date.</p><div class="row" style="justify-content:center"><a class="btn primary" href="${o('/dashboard')}">Go to dashboard</a><a class="btn" href="${o('/bugs')}">Browse bugs</a></div><div class="err-code">Error 404</div></div></div>`;
+  return `<div class="panel"><div class="state-box">${ic.compass.replace('<svg', '<svg class="big"')}<h1>Page not found</h1><p>The page you asked for does not exist, or the link is out of date.</p><div class="row" style="justify-content:center"><a class="btn primary" href="${o('/dashboard')}">Go to dashboard</a><a class="btn" href="${o('/bugs')}">Browse bugs</a></div><div class="err-code">Error 404</div></div></div>`;
 }
 
 /* ==========================================================================

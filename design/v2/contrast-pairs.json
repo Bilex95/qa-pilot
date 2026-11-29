@@ -18,7 +18,7 @@
     { "id": "warning-on-wash", "label": "Warning text on its wash (banner, at risk badge)", "fg": ["--warning"], "bg": ["--warning-wash"], "min": 4.5 },
     { "id": "danger-on-wash", "label": "Danger text on its wash (banner, blocked badge, past SLA)", "fg": ["--danger"], "bg": ["--danger-wash"], "min": 4.5 },
     { "id": "info-on-wash", "label": "Info text on its wash (banner)", "fg": ["--info"], "bg": ["--info-wash"], "min": 4.5 },
-    { "id": "text-on-feedback-wash", "label": "Body text inside banners", "fg": ["--text"], "bg": ["--success-wash", "--warning-wash", "--danger-wash", "--info-wash"], "min": 4.5 },
+    { "id": "text-on-feedback-wash", "label": "Body, secondary and muted text inside banners and readiness cards", "fg": ["--text", "--text-2", "--text-3"], "bg": ["--success-wash", "--warning-wash", "--danger-wash", "--info-wash"], "min": 4.5 },
     { "id": "on-danger", "label": "White text on the danger button", "fg": ["--on-danger"], "bg": ["--danger-solid"], "min": 4.5 },
     { "id": "sev-critical", "label": "Critical badge text on its background", "fg": ["--sev-critical"], "bg": ["--sev-critical-wash"], "min": 4.5 },
     { "id": "sev-high", "label": "High badge text on its background", "fg": ["--sev-high"], "bg": ["--sev-high-wash"], "min": 4.5 },

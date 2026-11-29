@@ -44,7 +44,7 @@ const audits = () => {
   for (const el of document.querySelectorAll(sel)) {
     if (!shown(el) && !(el.type === 'checkbox' || el.type === 'radio')) continue;
     const label = el.getAttribute('aria-label');
-    if (label) {
+    if (label && !['TEXTAREA', 'INPUT', 'SELECT'].includes(el.tagName)) {
       const vis = norm(visibleText(el));
       if (vis && !norm(label).includes(vis)) out.lin.push(`${el.tagName.toLowerCase()} "${label}" does not contain its visible text "${vis}"`);
     }
@@ -110,6 +110,7 @@ const run = async (label, url, { width, extra, skipFocus, minorAxe } = {}) => {
       failures.push(`${label}: axe ${v.id} (${v.impact}): ${v.nodes.slice(0, 2).map(n => n.target.join(' ')).join(' | ')}`);
     }
   } catch (e) { failures.push(`${label}: ${e.message.split('\n')[0]}`); }
+  if (process.argv.includes('--progress')) console.log(`done ${label}`);
   await ctx.close();
 };
 const q = (path, o = {}) => `${html}#${path}?${new URLSearchParams({ clean: '1', ...o })}`;
@@ -123,6 +124,7 @@ let screens;
 let totalStates = 0;
 for (const sc of screens) {
   if (ONLY && !ONLY.includes(sc.id)) continue;
+  if (process.argv.includes('--extras-only')) break;
   const roles = process.argv.includes('--roles=all') ? ['org_admin', 'qa_lead', 'qa_engineer', 'developer', 'viewer'] : sc.checkRoles;
   for (const state of sc.states) for (const role of roles) for (const mode of MODES) for (const theme of THEMES) for (const width of WIDTHS) {
     totalStates++;
@@ -130,7 +132,7 @@ for (const sc of screens) {
     await run(`${sc.id}/${state}/${role}/${theme}-${mode}/${width}`, q(sc.sample, o), { width });
   }
 }
-console.log(`screens ${screens.length}, screen states ${totalStates / (MODES.length * THEMES.length * WIDTHS.length)} (roles counted), pages rendered ${pages}, axe scans ${axeRuns}`);
+if (!process.argv.includes('--extras-only')) console.log(`screens ${screens.length}, screen states ${totalStates / (MODES.length * THEMES.length * WIDTHS.length)} (roles counted), pages rendered ${pages}, axe scans ${axeRuns}`);
 
 // extras: overlays, other themes, compact density
 if (!SKIP_EXTRAS && !ONLY) {

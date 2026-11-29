@@ -1,0 +1,74 @@
+# QA Pilot prototype, version 2: how it is built and how to add screens
+
+The version 2 prototype is ONE self contained file, `design/reference/approved-v2.html`, built from the sources in `design/v2/src/`. Open it from disk; it makes no network requests. The locked version 1 prototype (`design/reference/approved.html`) stays untouched.
+
+## Commands
+
+* Build: `python scripts/build_prototype_v2.py` (writes the file, runs the lint rules).
+* Is the built file current: `python scripts/build_prototype_v2.py --check` (exit 1 if not).
+* Contrast: `python scripts/check_contrast_v2.py` (3 brand themes x 2 modes, writes `design/CONTRAST_V2.md`).
+* Render and accessibility: `cd e2e && node scripts/check-prototype-v2.mjs` (every registered screen and state at 1440 and 390 px, light and dark). Options: `--only=bug-detail,board`, `--widths=390`, `--modes=dark`, `--themes=teal`, `--roles=all`, `--skip-extras`.
+* All of it: `powershell -File scripts/validate-design-v2.ps1`.
+
+## Files
+
+| File | Holds |
+| --- | --- |
+| `manifest.json` | the explicit order of css and js files, the font, the output path |
+| `src/tokens.css` | every custom property: themes, modes, density, type, space, radii, layers, motion |
+| `src/base.css` | reset, typography, focus, reduced motion switches, the font face marker |
+| `src/components.css` | every component and layout; tokens only |
+| `src/registry.js` | shared state, `registerScreen`, `registerNav`, `registerActions`, `registerAfterRender` (loads first) |
+| `src/icons.js` | inline SVG icons, the brand mark |
+| `src/data.js` | mock data (fictional Lumen Freight), helpers, roles and permissions |
+| `src/components.js` | shared page parts: page head, empty, error and loading states, charts, `slot()`, sparkline |
+| `src/screens-core.js` | the 22 version 1 screens SCR-01 to SCR-22 and their registration and navigation entries |
+| `src/screens-stubs.js` | stub screens for navigation entries whose real screens arrive later |
+| `src/actions-core.js` | toast, menus, dialogs, forms, drag and drop, core actions |
+| `src/app.js` | preferences, router, shell, AI panel, preview menu, boot (boots on DOMContentLoaded) |
+| `contrast-pairs.json` | the foreground and background pairs the contrast check measures |
+| `fonts/` | Inter variable woff2 (latin) and its licence |
+
+## Adding screens (parts 2 to 4)
+
+1. Create `design/v2/src/screens-<group>.js` (for example `screens-ai.js`) and add its name to the `js` list in `manifest.json` after `screens-core.js`. Add no edits to earlier files.
+2. Register each screen:
+
+```js
+registerScreen({
+  id: 'ai-home',                  // unique, kebab case; registering an existing id replaces it (a stub, or an earlier part)
+  route: '/o/:org/ai',            // pattern; the address is #/o/lumen/ai
+  title: 'AI home',
+  roles: ['org_admin', 'qa_lead', 'qa_engineer', 'developer'],   // or 'all'
+  states: ['default', 'empty', 'loading', 'error'],              // see state names below
+  nav: 'ai',                      // navigation entry to highlight
+  sample: '/o/lumen/ai',          // concrete address the checks and the screenshot script open
+  checkRoles: ['qa_lead'],        // roles the render check uses (add 'viewer' or 'developer' for gated screens)
+  render: p => `...html...`,      // p holds route params, for example p.key
+});
+```
+
+3. Navigation: `registerNav({ id, group, label, icon, path, order, show, parent, badge, ai })`. `show` is a permission check such as `() => can('member.view')`. Use `parent` for nested entries.
+4. Actions (click handlers): `registerActions((el, e) => ({ 'my-action': () => { ... } }))` and put `data-action="my-action"` on the element. Use `registerAfterRender(screenId, fn)` for code that runs after a screen renders.
+5. Mock data: add arrays and objects in a new `src/data-<group>.js` file (add it to the manifest before the screen file) or at the top of your screen file. Fictional data only, company Lumen Freight, addresses on `.test` domains. Never real names, brands, keys or local paths.
+6. Run the build, the contrast check (if you added colour pairs) and the render check for your screens: `node scripts/check-prototype-v2.mjs --only=<id>`.
+
+## Conventions
+
+* **Screen ids and routes.** Ids are kebab case. Routes sit under `#/o/<org>/...` for app screens; auth screens use `#/login`, `#/register`, `#/onboarding/org`, `#/invite/<token>`. Version 1 addresses are kept.
+* **State names.** `default`, `empty`, `loading`, `error` are the standard four. Special states use the names version 1 used (`ai`, `failed`, `invite`, `profile`). Open a state with `?state=<name>` after the route. A screen lists the states it supports in `states`; the render check and the screenshot script open every one. Add a new special state by giving it a short lower case name and listing it.
+* **Query switches** (they also persist in local storage): `role=org_admin|qa_lead|qa_engineer|developer|viewer`, `theme=indigo|teal|coral`, `mode=light|dark|system`, `density=comfortable|compact`, `motion=reduced|full`, `state=`, `clean=1` (hides the Preview button, for screenshots). Example: `#/o/lumen/dashboard?theme=teal&mode=dark&role=viewer&clean=1`.
+* **Role switch, theme switch.** Both live in the Preview menu in the header (design preview only, clearly labelled), and on the auth screens in the top right corner.
+* **Screenshot script naming** (used by part 4): `<screen-id>__<state>__<role>__<theme>-<mode>__<width>.png`, for example `bug-detail__ai__qa_lead__indigo-light__1440.png`. State and role names are exactly the strings above.
+* **Slots.** Where a later part plugs content in, the screen holds `slot('name', 'short note')`, which renders an element with `data-slot="name"`. The later part replaces the slot by changing the screen render, or by registering the same screen id again.
+* **Label in name (WCAG 2.5.3).** When a control has an `aria-label`, it must start with, or at least contain, its visible text. Example: the org switcher shows "LF Lumen Freight", its name is "LF Lumen Freight, switch organization", and the two spans have a space node between them. Icon only controls have an `aria-label` and no visible text. The render check enforces it, and axe's `label-content-name-mismatch` rule runs too.
+* **Target size.** Comfortable density: every interactive element is at least 44 px high (icon only controls 44 x 44). Compact density: at least 32 px at desktop widths (above 1024 px). At 1024 px and below, and at 390 px, targets are 44 px in both densities. Use `min-height: var(--target)` and never a fixed pixel height for a control. Inline links inside a sentence are exempt.
+* **Colour carries meaning only.** Severity badges always show a text label and a dot. Status badges show the status name. Never rely on colour alone.
+* **AI colours.** The `--ai-*` tokens (violet to cyan gradient) are for AI surfaces only. A rule that uses one must have a selector containing `.ai` (for example `.ai-panel`, `.ai-btn`, `.ai-text`). The build fails otherwise.
+* **No raw colours in components.** Use tokens. White on a gradient or on a result fill is the one exception.
+* **Motion.** Durations come from `--dur-fast`, `--dur`, `--dur-slow` (150 to 250 ms). Everything animated stops under `prefers-reduced-motion` and under the Preview switch `data-motion="reduced"`.
+* **Prose.** No em dashes and no hyphens used as punctuation in UI copy or docs.
+
+## Extracting tokens later
+
+`tokens.css` is the only file with custom property values. Resolution order: `:root`, then `:root[data-mode=M]`, then `:root[data-theme=T]`, then `:root[data-theme=T][data-mode=M]`. `scripts/build_globals_css.py` style extraction can copy this file as is into the frontend `globals.css`.

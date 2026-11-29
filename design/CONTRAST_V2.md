@@ -7,12 +7,12 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 
 | Theme | Mode | Pairs passed | Tightest pair (margin above its minimum) |
 | --- | --- | --- | --- |
-| indigo | light | 145 of 145 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| indigo | dark | 145 of 145 | on-danger --on-danger on --danger-solid 4.83 |
-| teal | light | 145 of 145 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| teal | dark | 145 of 145 | on-danger --on-danger on --danger-solid 4.83 |
-| coral | light | 145 of 145 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| coral | dark | 145 of 145 | on-danger --on-danger on --danger-solid 4.83 |
+| indigo | light | 153 of 153 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| indigo | dark | 153 of 153 | on-danger --on-danger on --danger-solid 4.83 |
+| teal | light | 153 of 153 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| teal | dark | 153 of 153 | on-danger --on-danger on --danger-solid 4.83 |
+| coral | light | 153 of 153 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| coral | dark | 153 of 153 | on-danger --on-danger on --danger-solid 4.83 |
 
 ### indigo light
 
@@ -79,6 +79,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | text-on-feedback-wash | `--text` #11141B | `--warning-wash` #FEF3C7 | 16.55 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #11141B | `--info-wash` #DBEAFE | 15.10 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--info-wash` #DBEAFE | 8.05 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--success-wash` #DCFCE7 | 5.77 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--warning-wash` #FEF3C7 | 5.69 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--danger-wash` #FEE2E2 | 5.18 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--info-wash` #DBEAFE | 5.19 | 4.5 | pass |
 | on-danger | `--on-danger` #FFFFFF | `--danger-solid` #DC2626 | 4.83 | 4.5 | pass |
 | sev-critical | `--sev-critical` #B91C1C | `--sev-critical-wash` #FEE2E2 | 5.30 | 4.5 | pass |
 | sev-high | `--sev-high` #B23A07 | `--sev-high-wash` #FFEDD5 | 5.23 | 4.5 | pass |
@@ -229,6 +237,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | text-on-feedback-wash | `--text` #ECEFF5 | `--warning-wash` #33260A | 12.82 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #ECEFF5 | `--info-wash` #11233F | 13.65 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--info-wash` #11233F | 9.14 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--success-wash` #0F2A1C | 6.03 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--warning-wash` #33260A | 5.80 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--danger-wash` #3A1517 | 6.35 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--info-wash` #11233F | 6.17 | 4.5 | pass |
 | on-danger | `--on-danger` #FFFFFF | `--danger-solid` #DC2626 | 4.83 | 4.5 | pass |
 | sev-critical | `--sev-critical` #FCA5A5 | `--sev-critical-wash` #3F1518 | 8.31 | 4.5 | pass |
 | sev-high | `--sev-high` #FDBA74 | `--sev-high-wash` #3B1B0A | 9.24 | 4.5 | pass |
@@ -379,6 +395,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | text-on-feedback-wash | `--text` #11141B | `--warning-wash` #FEF3C7 | 16.55 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #11141B | `--info-wash` #DBEAFE | 15.10 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--info-wash` #DBEAFE | 8.05 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--success-wash` #DCFCE7 | 5.77 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--warning-wash` #FEF3C7 | 5.69 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--danger-wash` #FEE2E2 | 5.18 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--info-wash` #DBEAFE | 5.19 | 4.5 | pass |
 | on-danger | `--on-danger` #FFFFFF | `--danger-solid` #DC2626 | 4.83 | 4.5 | pass |
 | sev-critical | `--sev-critical` #B91C1C | `--sev-critical-wash` #FEE2E2 | 5.30 | 4.5 | pass |
 | sev-high | `--sev-high` #B23A07 | `--sev-high-wash` #FFEDD5 | 5.23 | 4.5 | pass |
@@ -529,6 +553,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | text-on-feedback-wash | `--text` #ECEFF5 | `--warning-wash` #33260A | 12.82 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #ECEFF5 | `--info-wash` #11233F | 13.65 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--info-wash` #11233F | 9.14 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--success-wash` #0F2A1C | 6.03 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--warning-wash` #33260A | 5.80 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--danger-wash` #3A1517 | 6.35 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--info-wash` #11233F | 6.17 | 4.5 | pass |
 | on-danger | `--on-danger` #FFFFFF | `--danger-solid` #DC2626 | 4.83 | 4.5 | pass |
 | sev-critical | `--sev-critical` #FCA5A5 | `--sev-critical-wash` #3F1518 | 8.31 | 4.5 | pass |
 | sev-high | `--sev-high` #FDBA74 | `--sev-high-wash` #3B1B0A | 9.24 | 4.5 | pass |
@@ -679,6 +711,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | text-on-feedback-wash | `--text` #11141B | `--warning-wash` #FEF3C7 | 16.55 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #11141B | `--info-wash` #DBEAFE | 15.10 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #3B4453 | `--info-wash` #DBEAFE | 8.05 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--success-wash` #DCFCE7 | 5.77 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--warning-wash` #FEF3C7 | 5.69 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--danger-wash` #FEE2E2 | 5.18 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #566073 | `--info-wash` #DBEAFE | 5.19 | 4.5 | pass |
 | on-danger | `--on-danger` #FFFFFF | `--danger-solid` #DC2626 | 4.83 | 4.5 | pass |
 | sev-critical | `--sev-critical` #B91C1C | `--sev-critical-wash` #FEE2E2 | 5.30 | 4.5 | pass |
 | sev-high | `--sev-high` #B23A07 | `--sev-high-wash` #FFEDD5 | 5.23 | 4.5 | pass |
@@ -829,6 +869,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | text-on-feedback-wash | `--text` #ECEFF5 | `--warning-wash` #33260A | 12.82 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
 | text-on-feedback-wash | `--text` #ECEFF5 | `--info-wash` #11233F | 13.65 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
+| text-on-feedback-wash | `--text-2` #BEC6D4 | `--info-wash` #11233F | 9.14 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--success-wash` #0F2A1C | 6.03 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--warning-wash` #33260A | 5.80 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--danger-wash` #3A1517 | 6.35 | 4.5 | pass |
+| text-on-feedback-wash | `--text-3` #98A3B6 | `--info-wash` #11233F | 6.17 | 4.5 | pass |
 | on-danger | `--on-danger` #FFFFFF | `--danger-solid` #DC2626 | 4.83 | 4.5 | pass |
 | sev-critical | `--sev-critical` #FCA5A5 | `--sev-critical-wash` #3F1518 | 8.31 | 4.5 | pass |
 | sev-high | `--sev-high` #FDBA74 | `--sev-high-wash` #3B1B0A | 9.24 | 4.5 | pass |

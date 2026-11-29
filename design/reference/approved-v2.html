@@ -262,7 +262,7 @@ main:focus-visible { outline: none; }
    ========================================================================== */
 
 /* ---- Controls ------------------------------------------------------------ */
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--control-h); padding: 0 var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-weight: var(--fw-bold); font-size: var(--fs-md); cursor: pointer; white-space: nowrap; text-decoration: none; box-shadow: var(--shadow-1); transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: var(--control-h); min-width: var(--target); padding: 0 var(--sp-4); border-radius: var(--r-md); border: 1px solid var(--border-strong); background: var(--card); color: var(--text); font-weight: var(--fw-bold); font-size: var(--fs-md); cursor: pointer; white-space: nowrap; text-decoration: none; box-shadow: var(--shadow-1); transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
 .btn:hover { background: var(--hover); color: var(--text); }
 .btn:active { transform: translateY(1px) scale(0.99); box-shadow: none; }
 .btn.primary { background: var(--brand); border-color: var(--brand); color: var(--on-brand); }
@@ -637,7 +637,10 @@ table.t { width: 100%; border-collapse: collapse; font-size: var(--fs-md); }
 .auth { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); min-height: 100vh; }
 .auth-side { position: relative; isolation: isolate; background: var(--nav-bg); color: var(--nav-text); padding: var(--sp-10) var(--sp-12); display: flex; flex-direction: column; gap: var(--sp-8); overflow: hidden; }
 .auth-side::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; right: -180px; top: -160px; border-radius: 50%; background: var(--brand); opacity: 0.28; filter: blur(70px); }
-.auth-side .brand { padding: 0; min-height: 0; }
+.auth-side .brand { padding: 0; min-height: var(--target); align-self: flex-start; }
+.state-box h1 { font-size: var(--fs-xl); }
+.row > a:not(.btn), a.small, .panel-head a, .state-box a:not(.btn), .auth-card a.small { display: inline-flex; align-items: center; min-height: var(--target); }
+p a, .hint a, .err a, .banner a { min-height: 0; }
 .auth-side h1 { color: var(--nav-on-active); font-size: var(--fs-3xl); max-width: 16ch; line-height: 1.1; letter-spacing: var(--tracking-display); }
 .auth-side p { max-width: 42ch; color: var(--nav-text); }
 .auth-main { display: flex; align-items: center; justify-content: center; padding: var(--sp-10) var(--sp-6); }
@@ -1376,8 +1379,8 @@ function scrBoard() {
 function scrBugDetail(key) {
   const b = BUGS.find(x => x.key === key); if (!b) return scrNotFound();
   const crumbs = `<a href="${o('/bugs')}">Bugs</a> / <span class="mono">${b.key}</span>`;
-  if (S.state === 'loading') return `<div class="crumbs">${crumbs}</div>` + loadingWrap('detail');
-  if (S.state === 'error') return `<div class="crumbs">${crumbs}</div><div class="panel"><div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h2>Bug ${b.key} was not found</h2><p>It may have been deleted, or it belongs to a workspace you are not a member of.</p><a class="btn primary" href="${o('/bugs')}">Back to bugs</a></div></div>`;
+  if (S.state === 'loading') return `<div class="crumbs">${crumbs}</div><div class="page-head"><div class="grow"><h1>Bug <span class="mono">${b.key}</span></h1></div></div>` + loadingWrap('detail');
+  if (S.state === 'error') return `<div class="crumbs">${crumbs}</div><div class="panel"><div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h1>Bug ${b.key} was not found</h1><p>It may have been deleted, or it belongs to a workspace you are not a member of.</p><a class="btn primary" href="${o('/bugs')}">Back to bugs</a></div></div>`;
   const targets = allowedTargets(b);
   const canEdit = can('bug.edit') || (S.role === 'developer' && b.reporter === me());
   const ai = S.state === 'ai';
@@ -1722,10 +1725,10 @@ function scrAIUsage() {
     </tbody></table></div><div class="pager"><span class="grow">Showing 1 to 6 of 893</span><button class="btn sm" disabled>Previous</button><button class="btn sm">Next</button></div></section>`;
 }
 function scrForbidden(what) {
-  return emptyBox(ic.lock, `You do not have access to ${what}`, `Your role is ${ROLES[S.role]}. Ask an Org Admin if you need access.`, `<a class="btn" href="${o('/dashboard')}">Go to dashboard</a>`);
+  return pageHead(what) + emptyBox(ic.lock, `You do not have access to ${what}`, `Your role is ${ROLES[S.role]}. Ask an Org Admin if you need access.`, `<a class="btn" href="${o('/dashboard')}">Go to dashboard</a>`);
 }
 function scrNotFound() {
-  return `<div class="panel"><div class="state-box">${ic.compass.replace('<svg', '<svg class="big"')}<h2>Page not found</h2><p>The page you asked for does not exist, or the link is out of date.</p><div class="row" style="justify-content:center"><a class="btn primary" href="${o('/dashboard')}">Go to dashboard</a><a class="btn" href="${o('/bugs')}">Browse bugs</a></div><div class="err-code">Error 404</div></div></div>`;
+  return `<div class="panel"><div class="state-box">${ic.compass.replace('<svg', '<svg class="big"')}<h1>Page not found</h1><p>The page you asked for does not exist, or the link is out of date.</p><div class="row" style="justify-content:center"><a class="btn primary" href="${o('/dashboard')}">Go to dashboard</a><a class="btn" href="${o('/bugs')}">Browse bugs</a></div><div class="err-code">Error 404</div></div></div>`;
 }
 
 /* ==========================================================================
@@ -1908,11 +1911,10 @@ document.addEventListener('mousemove', e => {
 });
 
 registerAfterRender('board', () => {
-  if (slug !== 'board') return;
   document.querySelectorAll('.card[draggable="true"]').forEach(c => {
-    c.addEventListener('dragstart', ev => { dragKey = c.dataset.key; c.classList.add('dragging'); ev.dataTransfer.setData('text/plain', dragKey); ev.dataTransfer.effectAllowed = 'move';
+    c.addEventListener('dragstart', ev => { dragKey = c.dataset.key; c.classList.add('dragging'); document.getElementById('board').classList.add('dragging'); ev.dataTransfer.setData('text/plain', dragKey); ev.dataTransfer.effectAllowed = 'move';
       const ok = allowedTargets(BUGS.find(x => x.key === dragKey)); document.querySelectorAll('.col').forEach(col => col.dataset.ok = ok.includes(col.dataset.col) ? '1' : '0'); });
-    c.addEventListener('dragend', () => { c.classList.remove('dragging'); document.querySelectorAll('.col').forEach(col => col.classList.remove('drop-ok', 'drop-no')); });
+    c.addEventListener('dragend', () => { c.classList.remove('dragging'); document.getElementById('board').classList.remove('dragging'); document.querySelectorAll('.col').forEach(col => col.classList.remove('drop-ok', 'drop-no')); });
   });
   document.querySelectorAll('.col').forEach(col => {
     col.addEventListener('dragover', ev => { ev.preventDefault(); col.classList.toggle('drop-ok', col.dataset.ok === '1'); col.classList.toggle('drop-no', col.dataset.ok !== '1'); });
