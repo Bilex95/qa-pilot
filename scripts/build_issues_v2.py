@@ -139,7 +139,7 @@ def render(i: Issue, issues: dict[int, Issue], reqs, api, scr, process) -> str:
     a = L.append
     a(f"# {i.id} Stage {i.stage}: {i.title}")
     a("")
-    a(f"**Stage:** {i.stage} | **Size:** {i.size} ({SIZE_TEXT[i.size]}) | **Batch:** {i.batch} (see [DAG V2](DAG_V2.md)) | **Branch:** `{BRANCH[i.stage]}` | **Status:** Planned")
+    a(f"**Stage:** {i.stage} | **Size:** {i.size} ({SIZE_TEXT[i.size]}) | **Batch:** {i.batch} (see [DAG V2](DAG_V2.md)) | **Branch:** `{BRANCH[i.stage]}` | **Status:** {status_of(i.num)}")
     a("")
     a("## Goal and requirement IDs")
     a("")
@@ -281,6 +281,18 @@ def render(i: Issue, issues: dict[int, Issue], reqs, api, scr, process) -> str:
         a(ln)
     a("```")
     a("")
+    return "\n".join(L)
+
+
+def status_of(num: int) -> str:
+    from issues_v2.status import STATUS
+    return STATUS.get(num, "Planned")
+
+
+def status_md(issues: dict[int, Issue]) -> str:
+    L = ["## Status", "", "Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.", "", "| Issue | Status |", "|---|---|"]
+    for n, i in issues.items():
+        L.append(f"| {i.id} | {status_of(n)} |")
     return "\n".join(L)
 
 
@@ -502,7 +514,7 @@ def main() -> int:
     if not check_only:
         for n, i in issues.items():
             (OUT / i.file).write_text(render(i, issues, reqs, api, scr, process), encoding="utf-8", newline="\n")
-        (OUT / "DAG_V2.md").write_text(dag_md(issues, lv, reqs, api, scr, process, SECTIONS + [cov]), encoding="utf-8", newline="\n")
+        (OUT / "DAG_V2.md").write_text(dag_md(issues, lv, reqs, api, scr, process, SECTIONS + [status_md(issues), cov]), encoding="utf-8", newline="\n")
     print(f"{len(issues)} issues; REQ {len(reqs)}, API {len(api)}, SCR {len(scr)}")
     if problems:
         print("PROBLEMS:")
