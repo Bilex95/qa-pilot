@@ -7,12 +7,12 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 
 | Theme | Mode | Pairs passed | Tightest pair (margin above its minimum) |
 | --- | --- | --- | --- |
-| indigo | light | 198 of 198 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| indigo | dark | 198 of 198 | on-danger --on-danger on --danger-solid 4.83 |
-| teal | light | 198 of 198 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| teal | dark | 198 of 198 | on-danger --on-danger on --danger-solid 4.83 |
-| coral | light | 198 of 198 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| coral | dark | 198 of 198 | on-danger --on-danger on --danger-solid 4.83 |
+| indigo | light | 206 of 206 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| indigo | dark | 206 of 206 | on-danger --on-danger on --danger-solid 4.83 |
+| teal | light | 206 of 206 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| teal | dark | 206 of 206 | on-danger --on-danger on --danger-solid 4.83 |
+| coral | light | 206 of 206 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| coral | dark | 206 of 206 | on-danger --on-danger on --danger-solid 4.83 |
 
 ### indigo light
 
@@ -216,6 +216,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | rp-verdict-text | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
+| tt-annotation-stroke | `--danger-solid` #DC2626 | `--card` #FFFFFF | 4.83 | 3 | pass |
+| tt-annotation-stroke | `--info-solid` #3B82F6 | `--card` #FFFFFF | 3.68 | 3 | pass |
+| tt-annotation-stroke | `--success-solid` #16A34A | `--card` #FFFFFF | 3.30 | 3 | pass |
+| tt-annotation-stroke | `--text` #11141B | `--card` #FFFFFF | 18.43 | 3 | pass |
+| tt-timebox-fill | `--warning` #854D0E | `--sunken` #ECEEF3 | 5.90 | 3 | pass |
+| tt-timebox-fill | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 3 | pass |
+| tt-blur-fill | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 3 | pass |
+| tt-blur-fill | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 3 | pass |
 
 ### indigo dark
 
@@ -419,6 +427,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | rp-verdict-text | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
+| tt-annotation-stroke | `--danger-solid` #DC2626 | `--card` #151922 | 3.64 | 3 | pass |
+| tt-annotation-stroke | `--info-solid` #3B82F6 | `--card` #151922 | 4.78 | 3 | pass |
+| tt-annotation-stroke | `--success-solid` #22C55E | `--card` #151922 | 7.72 | 3 | pass |
+| tt-annotation-stroke | `--text` #ECEFF5 | `--card` #151922 | 15.27 | 3 | pass |
+| tt-timebox-fill | `--warning` #FBBF24 | `--sunken` #090B10 | 11.79 | 3 | pass |
+| tt-timebox-fill | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 3 | pass |
+| tt-blur-fill | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 3 | pass |
+| tt-blur-fill | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 3 | pass |
 
 ### teal light
 
@@ -622,6 +638,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | rp-verdict-text | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
+| tt-annotation-stroke | `--danger-solid` #DC2626 | `--card` #FFFFFF | 4.83 | 3 | pass |
+| tt-annotation-stroke | `--info-solid` #3B82F6 | `--card` #FFFFFF | 3.68 | 3 | pass |
+| tt-annotation-stroke | `--success-solid` #16A34A | `--card` #FFFFFF | 3.30 | 3 | pass |
+| tt-annotation-stroke | `--text` #11141B | `--card` #FFFFFF | 18.43 | 3 | pass |
+| tt-timebox-fill | `--warning` #854D0E | `--sunken` #ECEEF3 | 5.90 | 3 | pass |
+| tt-timebox-fill | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 3 | pass |
+| tt-blur-fill | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 3 | pass |
+| tt-blur-fill | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 3 | pass |
 
 ### teal dark
 
@@ -825,6 +849,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | rp-verdict-text | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
+| tt-annotation-stroke | `--danger-solid` #DC2626 | `--card` #151922 | 3.64 | 3 | pass |
+| tt-annotation-stroke | `--info-solid` #3B82F6 | `--card` #151922 | 4.78 | 3 | pass |
+| tt-annotation-stroke | `--success-solid` #22C55E | `--card` #151922 | 7.72 | 3 | pass |
+| tt-annotation-stroke | `--text` #ECEFF5 | `--card` #151922 | 15.27 | 3 | pass |
+| tt-timebox-fill | `--warning` #FBBF24 | `--sunken` #090B10 | 11.79 | 3 | pass |
+| tt-timebox-fill | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 3 | pass |
+| tt-blur-fill | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 3 | pass |
+| tt-blur-fill | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 3 | pass |
 
 ### coral light
 
@@ -1028,6 +1060,14 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | rp-verdict-text | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
+| tt-annotation-stroke | `--danger-solid` #DC2626 | `--card` #FFFFFF | 4.83 | 3 | pass |
+| tt-annotation-stroke | `--info-solid` #3B82F6 | `--card` #FFFFFF | 3.68 | 3 | pass |
+| tt-annotation-stroke | `--success-solid` #16A34A | `--card` #FFFFFF | 3.30 | 3 | pass |
+| tt-annotation-stroke | `--text` #11141B | `--card` #FFFFFF | 18.43 | 3 | pass |
+| tt-timebox-fill | `--warning` #854D0E | `--sunken` #ECEEF3 | 5.90 | 3 | pass |
+| tt-timebox-fill | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 3 | pass |
+| tt-blur-fill | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 3 | pass |
+| tt-blur-fill | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 3 | pass |
 
 ### coral dark
 
@@ -1231,3 +1271,11 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | rp-verdict-text | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
 | rp-verdict-text | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
+| tt-annotation-stroke | `--danger-solid` #DC2626 | `--card` #151922 | 3.64 | 3 | pass |
+| tt-annotation-stroke | `--info-solid` #3B82F6 | `--card` #151922 | 4.78 | 3 | pass |
+| tt-annotation-stroke | `--success-solid` #22C55E | `--card` #151922 | 7.72 | 3 | pass |
+| tt-annotation-stroke | `--text` #ECEFF5 | `--card` #151922 | 15.27 | 3 | pass |
+| tt-timebox-fill | `--warning` #FBBF24 | `--sunken` #090B10 | 11.79 | 3 | pass |
+| tt-timebox-fill | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 3 | pass |
+| tt-blur-fill | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 3 | pass |
+| tt-blur-fill | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 3 | pass |

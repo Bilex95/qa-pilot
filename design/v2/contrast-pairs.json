@@ -63,6 +63,9 @@
     { "id": "rp-series-on-sunken", "label": "Report and dashboard bars: series colours on the sunken track", "fg": ["--series-1", "--series-2"], "bg": ["--sunken"], "min": 3 },
     { "id": "rp-meter-border", "label": "Meter and comparison track border on the card and the sunken surface", "fg": ["--border-strong"], "bg": ["--sunken", "--card"], "min": 3 },
     { "id": "rp-status-text", "label": "Match, not covered, overdue and shared text on the card and the sunken surface", "fg": ["--success", "--danger", "--info"], "bg": ["--card", "--sunken"], "min": 4.5 },
-    { "id": "rp-verdict-text", "label": "Verdict block: primary and secondary text on the three feedback washes", "fg": ["--text", "--text-2"], "bg": ["--success-wash", "--warning-wash", "--danger-wash"], "min": 4.5 }
+    { "id": "rp-verdict-text", "label": "Verdict block: primary and secondary text on the three feedback washes", "fg": ["--text", "--text-2"], "bg": ["--success-wash", "--warning-wash", "--danger-wash"], "min": 4.5 },
+    { "id": "tt-annotation-stroke", "label": "Annotation strokes and arrow heads (red, blue, green, ink) on the screenshot surface, which is the card colour (non text)", "fg": ["--danger-solid", "--info-solid", "--success-solid", "--text"], "bg": ["--card"], "min": 3 },
+    { "id": "tt-timebox-fill", "label": "Time box bar at 80 percent and over: warning and danger fill on the sunken track (non text)", "fg": ["--warning", "--danger"], "bg": ["--sunken"], "min": 3 },
+    { "id": "tt-blur-fill", "label": "Blur block fill on the screenshot surface (non text)", "fg": ["--text-3"], "bg": ["--card", "--sunken"], "min": 3 }
   ]
 }

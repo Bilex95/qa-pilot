@@ -56,8 +56,8 @@
 .ex-box { position: relative; grid-column: 1 / -1; }
 .ex-box .tt-bar { height: 12px; }
 .ex-box .tt-bar > i { background: var(--series-2); }
-.ex-box.warn .tt-bar > i { background: var(--warning-solid); }
-.ex-box.over .tt-bar > i { background: var(--danger-solid); }
+.ex-box.warn .tt-bar > i { background: var(--warning); }
+.ex-box.over .tt-bar > i { background: var(--danger); }
 .ex-mark { position: absolute; top: -3px; left: 80%; width: 0; height: 18px; border-left: 2px dashed var(--text); }
 .ex-box-legend { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-xs); color: var(--text-2); margin-top: 4px; }
 .ex-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-4); align-items: start; }
@@ -107,7 +107,7 @@
 .ci-stack:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ci-msg { margin-top: var(--sp-2); font-weight: var(--fw-bold); color: var(--danger); overflow-wrap: anywhere; }
 .ci-flaky { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: var(--fw-bold); padding: 1px 8px; border-radius: var(--r-pill); border: 1px dashed var(--warning); background: var(--warning-wash); color: var(--warning); }
-.ci-um-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--card-pad); border-top: 1px solid var(--border); }
+.ci-um-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--card-pad); border-top: 1px solid var(--border); }
 .ci-um-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
 .ci-bulk { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--card-pad); background: var(--brand-wash); color: var(--brand-wash-text); border-top: 1px solid var(--border); font-weight: var(--fw-bold); }
 .ci-pick { border: 1px solid var(--border-strong); border-radius: var(--r-md); max-height: 220px; overflow: auto; background: var(--card); }
@@ -188,7 +188,7 @@
   .tt-runlist > li { grid-template-columns: minmax(0, 1fr); }
   .tt-suite-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
   .ci-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-  .ci-um-row { grid-template-columns: 36px minmax(0, 1fr); }
+  .ci-um-row { grid-template-columns: 44px minmax(0, 1fr); }
   .ci-um-actions { grid-column: 1 / -1; justify-content: flex-start; }
   .modal-back.an-back { padding: 0; }
   .modal.an { height: 100vh; border-radius: 0; border: 0; }

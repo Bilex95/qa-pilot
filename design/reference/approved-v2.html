@@ -1602,8 +1602,8 @@ a.nt-title:hover { color: var(--link); text-decoration: underline; }
 .ex-box { position: relative; grid-column: 1 / -1; }
 .ex-box .tt-bar { height: 12px; }
 .ex-box .tt-bar > i { background: var(--series-2); }
-.ex-box.warn .tt-bar > i { background: var(--warning-solid); }
-.ex-box.over .tt-bar > i { background: var(--danger-solid); }
+.ex-box.warn .tt-bar > i { background: var(--warning); }
+.ex-box.over .tt-bar > i { background: var(--danger); }
 .ex-mark { position: absolute; top: -3px; left: 80%; width: 0; height: 18px; border-left: 2px dashed var(--text); }
 .ex-box-legend { display: flex; justify-content: space-between; gap: var(--sp-3); font-size: var(--fs-xs); color: var(--text-2); margin-top: 4px; }
 .ex-layout { display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: var(--sp-4); align-items: start; }
@@ -1653,7 +1653,7 @@ a.nt-title:hover { color: var(--link); text-decoration: underline; }
 .ci-stack:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .ci-msg { margin-top: var(--sp-2); font-weight: var(--fw-bold); color: var(--danger); overflow-wrap: anywhere; }
 .ci-flaky { display: inline-flex; align-items: center; gap: 4px; font-size: var(--fs-xs); font-weight: var(--fw-bold); padding: 1px 8px; border-radius: var(--r-pill); border: 1px dashed var(--warning); background: var(--warning-wash); color: var(--warning); }
-.ci-um-row { display: grid; grid-template-columns: 36px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--card-pad); border-top: 1px solid var(--border); }
+.ci-um-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; gap: var(--sp-3); align-items: center; padding: var(--sp-3) var(--card-pad); border-top: 1px solid var(--border); }
 .ci-um-actions { display: flex; gap: var(--sp-2); flex-wrap: wrap; justify-content: flex-end; }
 .ci-bulk { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--card-pad); background: var(--brand-wash); color: var(--brand-wash-text); border-top: 1px solid var(--border); font-weight: var(--fw-bold); }
 .ci-pick { border: 1px solid var(--border-strong); border-radius: var(--r-md); max-height: 220px; overflow: auto; background: var(--card); }
@@ -1734,7 +1734,7 @@ a.nt-title:hover { color: var(--link); text-decoration: underline; }
   .tt-runlist > li { grid-template-columns: minmax(0, 1fr); }
   .tt-suite-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
   .ci-row { grid-template-columns: minmax(0, 1fr); gap: var(--sp-2); }
-  .ci-um-row { grid-template-columns: 36px minmax(0, 1fr); }
+  .ci-um-row { grid-template-columns: 44px minmax(0, 1fr); }
   .ci-um-actions { grid-column: 1 / -1; justify-content: flex-start; }
   .modal-back.an-back { padding: 0; }
   .modal.an { height: 100vh; border-radius: 0; border: 0; }
@@ -6255,7 +6255,7 @@ function ciUnmatchedPanel(r) {
     const side = done ? `<span class="ci-um-actions"><span class="res res-pass">${ic.check.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}Case TC-${141 + i} created</span></span>`
       : ign ? `<span class="ci-um-actions"><span class="small">Ignored: not a product test</span>${canM ? ttState('Restore', 'auto', 'btn sm') : ''}</span>`
       : canM ? `<span class="ci-um-actions">${ttState('Match to case', 'unmatched-match', 'btn sm')}${ttState('Create case', 'unmatched-create', 'btn sm')}${ttState('Ignore', 'unmatched-ignore', 'btn sm')}</span>` : '<span></span>';
-    return `<div class="ci-um-row">${canM && !done && !ign ? `<label class="checkbox" style="min-height:var(--target)"><input type="checkbox" aria-label="Select ${esc(x.name)}" ${bulk && i < 2 ? 'checked' : ''}></label>` : '<span></span>'}<div><b>${esc(x.name)}</b><div class="small muted">${esc(x.suite)}. <span class="res ${k}">${w}</span>, ${ttDur(x.dur)}</div>${x.msg ? `<div class="xs" style="margin-top:2px;overflow-wrap:anywhere">${esc(x.msg)}</div>` : ''}</div>${side}</div>`;
+    return `<div class="ci-um-row">${canM && !done && !ign ? `<label class="checkbox" style="min-height:var(--target);min-width:var(--target);justify-content:center"><input type="checkbox" aria-label="Select ${esc(x.name)}" ${bulk && i < 2 ? 'checked' : ''}></label>` : '<span></span>'}<div><b>${esc(x.name)}</b><div class="small muted">${esc(x.suite)}. <span class="res ${k}">${w}</span>, ${ttDur(x.dur)}</div>${x.msg ? `<div class="xs" style="margin-top:2px;overflow-wrap:anywhere">${esc(x.msg)}</div>` : ''}</div>${side}</div>`;
   }).join('');
   const left = created ? um.length - 2 : ignored ? um.length - 1 : um.length;
   const banner = created ? `<div class="banner ok" role="status" style="margin:var(--sp-3) var(--card-pad)">${ic.check}<div><b>2 cases created in the Checkout suite.</b> The results now link to them, and future imports with these names match on their own.</div></div>` : '';
