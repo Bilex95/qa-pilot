@@ -933,6 +933,173 @@ p a, .hint a, .err a, .banner a { min-height: 0; }
   .ai-facts { grid-template-columns: minmax(0, 1fr); gap: 2px; }
   .ai-facts dd { margin-bottom: var(--sp-2); }
 }
+
+/* ===== components-settings.css ===== */
+/* ==========================================================================
+   Settings shell and the Workspace group (part 3a). Every class starts with set-, perm-, mfa- or imp-.
+   Tokens only; no raw colours. No --ai-* token is used here.
+   ========================================================================== */
+
+/* ---- Shell: area list and detail ----------------------------------------- */
+.set-shell { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: var(--sp-6); align-items: start; }
+.set-nav { position: sticky; top: var(--sp-4); background: var(--card); border: 1px solid var(--border); border-radius: var(--r-lg); box-shadow: var(--shadow-1); padding: var(--sp-2); display: flex; flex-direction: column; gap: var(--sp-2); }
+.set-group-h { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-2); text-transform: uppercase; letter-spacing: 0.05em; padding: var(--sp-2) var(--sp-3) 0; }
+.set-nav ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.set-nav a { display: flex; align-items: center; gap: var(--sp-2); min-height: var(--target); padding: 0 var(--sp-3); border-radius: var(--r-md); color: var(--text); text-decoration: none; font-weight: var(--fw-medium); }
+.set-nav a span { flex: 1; min-width: 0; }
+.set-nav a:hover { background: var(--hover); }
+.set-nav a[aria-current="page"] { background: var(--brand-wash); color: var(--brand-wash-text); font-weight: var(--fw-bold); }
+.set-nav a svg { width: 16px; height: 16px; flex: none; color: var(--text-3); }
+.set-nav a[aria-current="page"] svg { color: var(--brand-wash-text); }
+.set-ro { font-size: var(--fs-xs); color: var(--text-2); border: 1px solid var(--border-strong); border-radius: var(--r-pill); padding: 2px 8px; font-weight: var(--fw-bold); white-space: nowrap; }
+.set-detail { min-width: 0; }
+.set-detail > .page-head h1 { word-break: break-word; }
+.set-back { display: none; align-items: center; gap: var(--sp-1); min-height: var(--target); color: var(--link); font-weight: var(--fw-bold); text-decoration: none; margin-bottom: var(--sp-1); }
+.set-back svg { width: 16px; height: 16px; transform: rotate(180deg); }
+.set-index-h { font-size: var(--fs-xl); margin-bottom: var(--sp-3); }
+.set-subtabs { margin-bottom: var(--sp-5); }
+.set-subtabs .tab { display: inline-flex; align-items: center; text-decoration: none; }
+.set-subtabs .tab[aria-current="page"] { color: var(--text); border-bottom-color: var(--brand); }
+.set-stub-note { margin-bottom: var(--sp-3); }
+.set-ro-banner { margin-bottom: var(--sp-4); }
+.set-embed .tabs { display: none; }
+
+/* ---- Save bar -------------------------------------------------------------- */
+.set-save { position: sticky; bottom: var(--sp-3); z-index: var(--z-sticky, 5); margin-top: var(--sp-4); display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); background: var(--overlay); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-3); }
+.set-save[hidden] { display: none; }
+.set-save .set-save-msg { flex: 1; min-width: 180px; display: flex; align-items: center; gap: var(--sp-2); font-weight: var(--fw-bold); }
+.set-save .set-save-msg svg { width: 18px; height: 18px; flex: none; }
+.set-save[data-state="saved"] { border-color: var(--success-solid); background: var(--success-wash); }
+.set-save[data-state="saved"] svg { color: var(--success); }
+.set-save[data-state="error"] { border-color: var(--danger-solid); background: var(--danger-wash); }
+.set-save[data-state="error"] svg { color: var(--danger); }
+.set-save[data-state="dirty"] svg { color: var(--warning); }
+.set-save .row { flex-wrap: wrap; }
+
+/* ---- Cards, meters, facts --------------------------------------------------- */
+.set-cards { display: flex; flex-direction: column; gap: var(--sp-4); }
+.set-meter { height: 12px; border-radius: var(--r-pill); background: var(--sunken); border: 1px solid var(--border-strong); overflow: hidden; }
+.set-meter i { display: block; height: 100%; background: var(--brand); border-radius: var(--r-pill); }
+.set-meter.over i { background: var(--danger); }
+.set-stat { display: flex; flex-direction: column; gap: var(--sp-2); }
+.set-stat .num { font-size: var(--fs-2xl); font-weight: var(--fw-bold); line-height: 1.1; }
+.set-stat .cap { color: var(--text-2); font-weight: var(--fw-bold); font-size: var(--fs-sm); }
+.set-facts { display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: var(--sp-2) var(--sp-4); margin: 0; }
+.set-facts dt { color: var(--text-3); font-size: var(--fs-sm); }
+.set-facts dd { margin: 0; }
+.set-list { margin: 0; padding-left: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-1); }
+.set-danger { border-color: var(--danger-solid); }
+.set-danger .panel-head h2 { color: var(--danger); }
+.set-split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4); align-items: start; }
+.set-inline { display: flex; gap: var(--sp-3); align-items: flex-end; flex-wrap: wrap; }
+.set-inline .field { flex: 1; min-width: 180px; }
+.set-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); border: 0; padding: 0; margin: 0; }
+.set-tiles legend { font-weight: var(--fw-bold); font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
+.set-tile { display: flex; gap: var(--sp-3); align-items: center; min-height: var(--target); padding: var(--sp-3); border: 1px solid var(--border-strong); border-radius: var(--r-md); background: var(--card); cursor: pointer; }
+.set-tile:has(input:checked) { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); background: var(--brand-wash); }
+.set-tile:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
+.set-tile input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
+.set-tile b { display: block; }
+.set-tile .small { color: var(--text-2); }
+.set-logo { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
+.set-logo-prev { width: 72px; height: 72px; border-radius: var(--r-lg); border: 1px solid var(--border-strong); background: var(--sunken); display: grid; place-items: center; font-weight: var(--fw-bold); font-size: var(--fs-xl); color: var(--brand-wash-text); flex: none; }
+.set-logo-prev.has { background: var(--brand-wash); }
+.set-logo-meta { flex: 1; min-width: 200px; display: flex; flex-direction: column; gap: var(--sp-2); }
+
+/* ---- Jobs and steppers -------------------------------------------------------- */
+.set-steps { display: flex; gap: var(--sp-2); list-style: none; margin: 0 0 var(--sp-5); padding: 0; flex-wrap: wrap; }
+.set-steps li { display: flex; align-items: center; gap: var(--sp-2); font-weight: var(--fw-bold); color: var(--text-2); font-size: var(--fs-sm); padding: var(--sp-2) var(--sp-3); border: 1px solid var(--border); border-radius: var(--r-pill); background: var(--card); }
+.set-steps li .n { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--sunken); border: 1px solid var(--border-strong); font-size: var(--fs-xs); }
+.set-steps li[aria-current="step"] { color: var(--brand-wash-text); background: var(--brand-wash); border-color: var(--brand); }
+.set-steps li[aria-current="step"] .n { background: var(--brand); color: var(--on-brand); border-color: var(--brand); }
+.set-steps li.done .n { background: var(--success-wash); color: var(--success); border-color: var(--success-solid); }
+.set-pick { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); border: 0; padding: 0; margin: 0; }
+.set-pick legend { font-weight: var(--fw-bold); font-size: var(--fs-sm); margin-bottom: var(--sp-2); }
+.imp-table td.bad, .imp-table tr.bad td { background: var(--danger-wash); }
+.imp-reason { color: var(--danger); font-size: var(--fs-sm); font-weight: var(--fw-bold); }
+.imp-ok { color: var(--success); font-weight: var(--fw-bold); }
+.imp-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--sp-3); }
+.imp-sum > div { background: var(--sunken); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); }
+.imp-sum .num { font-size: var(--fs-2xl); font-weight: var(--fw-bold); }
+.imp-sum .cap { font-size: var(--fs-sm); color: var(--text-2); font-weight: var(--fw-bold); }
+.imp-map .select { min-width: 160px; }
+
+/* ---- Chips (allowed domains) -------------------------------------------------------- */
+.set-chips { display: flex; flex-wrap: wrap; gap: var(--sp-2); list-style: none; margin: 0; padding: 0; }
+.set-chip { display: inline-flex; align-items: center; gap: var(--sp-1); border: 1px solid var(--border-strong); border-radius: var(--r-pill); background: var(--card); padding-left: var(--sp-3); font-weight: var(--fw-medium); }
+.set-chip .btn { min-height: var(--target); min-width: var(--target); border-radius: var(--r-pill); }
+
+/* ---- Permission grid ------------------------------------------------------------------- */
+.perm-t th.role, .perm-t td.ck { text-align: center; }
+.perm-t tr.perm-area th { background: var(--sunken); color: var(--text); font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; padding: var(--sp-2) var(--sp-3); }
+.perm-t td.ck .yes { color: var(--success); font-weight: var(--fw-bold); }
+.perm-t td.ck .no { color: var(--text-3); }
+.perm-t tr.locked td { background: var(--sunken); }
+.perm-key { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-medium); }
+.perm-why { display: flex; gap: var(--sp-1); color: var(--text-2); font-size: var(--fs-xs); align-items: flex-start; }
+.perm-why svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+.perm-mob { display: none; }
+.perm-mob ul { list-style: none; margin: 0; padding: 0; }
+.perm-mob li { padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--sp-1); }
+.perm-mob h3 { font-size: var(--fs-md); margin: var(--sp-4) 0 var(--sp-1); }
+.set-rolelist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.set-rolelist li { display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); }
+.set-rolelist li:last-child { border-bottom: 0; }
+.set-rolelist .grow { flex: 1; min-width: 200px; }
+.set-lock { display: inline-flex; gap: 4px; align-items: center; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-2); border: 1px solid var(--border-strong); border-radius: var(--r-pill); padding: 2px 8px; }
+.set-lock svg { width: 12px; height: 12px; }
+.modal.wide { max-width: 1000px; }
+.modal.sheet-md { max-width: 560px; }
+
+/* ---- Two factor ------------------------------------------------------------------------------- */
+.mfa-card { max-width: 640px; margin: 0 auto; }
+.mfa-qr { width: 176px; height: 176px; border: 1px solid var(--border-strong); border-radius: var(--r-md); background: repeating-conic-gradient(var(--text) 0 25%, var(--card) 0 50%) 0 0 / 22px 22px; position: relative; flex: none; }
+.mfa-qr::after { content: ""; position: absolute; inset: 56px; background: var(--card); border: 4px solid var(--text); border-radius: var(--r-sm); }
+.mfa-enrol { display: flex; gap: var(--sp-5); align-items: center; flex-wrap: wrap; }
+.mfa-secret { font-family: var(--font-mono); font-size: var(--fs-lg, 18px); font-weight: var(--fw-bold); letter-spacing: 0.08em; background: var(--sunken); border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); display: inline-block; word-break: break-word; }
+.mfa-code { font-family: var(--font-mono); font-size: 28px; letter-spacing: 0.4em; text-align: center; max-width: 280px; }
+.mfa-codes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-2) var(--sp-4); list-style: none; margin: 0; padding: var(--sp-4); background: var(--sunken); border: 1px solid var(--border); border-radius: var(--r-md); counter-reset: rc; }
+.mfa-codes li { font-family: var(--font-mono); font-weight: var(--fw-medium); counter-increment: rc; display: flex; gap: var(--sp-2); }
+.mfa-codes li::before { content: counter(rc) "."; color: var(--text-3); width: 2ch; text-align: right; }
+.mfa-stages { display: flex; flex-direction: column; gap: var(--sp-4); }
+
+/* ---- Audit drawer --------------------------------------------------------------------------------- */
+.set-drawer-back { position: fixed; inset: 0; background: var(--scrim); z-index: var(--z-modal); animation: fade-in var(--dur) var(--ease); }
+.set-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(480px, 100vw); background: var(--overlay); border-left: 1px solid var(--border); box-shadow: var(--shadow-4); z-index: var(--z-modal); display: flex; flex-direction: column; }
+.set-drawer-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border); }
+.set-drawer-head h2 { flex: 1; font-size: var(--fs-lg, 18px); }
+.set-drawer-body { padding: var(--sp-5); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-4); flex: 1; }
+.set-diff { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
+.set-diff > div { border: 1px solid var(--border); border-radius: var(--r-md); overflow: hidden; }
+.set-diff h3 { font-size: var(--fs-sm); padding: var(--sp-2) var(--sp-3); background: var(--sunken); border-bottom: 1px solid var(--border); }
+.set-diff pre { margin: 0; padding: var(--sp-3); font-family: var(--font-mono); font-size: var(--fs-sm); white-space: pre-wrap; word-break: break-word; }
+.set-src { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-sm); font-weight: var(--fw-bold); border: 1px solid var(--border-strong); border-radius: var(--r-pill); padding: 2px 10px; background: var(--card); color: var(--text); white-space: nowrap; }
+.set-sessions .t td { height: auto; }
+.set-this { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--brand-wash-text); background: var(--brand-wash); border-radius: var(--r-pill); padding: 2px 8px; margin-left: var(--sp-2); }
+
+/* ---- Responsive ---------------------------------------------------------------------------------- */
+@media (max-width: 1023px) {
+  .set-shell { grid-template-columns: 220px minmax(0, 1fr); gap: var(--sp-4); }
+  .set-tiles { grid-template-columns: 1fr; }
+  .set-split { grid-template-columns: 1fr; }
+}
+@media (max-width: 767px) {
+  .set-shell { grid-template-columns: 1fr; }
+  .set-nav { position: static; }
+  .set-shell:not(.set-index) > .set-nav-col { display: none; }
+  .set-shell.set-index > .set-detail { display: none; }
+  .set-back { display: inline-flex; }
+  .set-pick, .imp-sum, .set-diff { grid-template-columns: 1fr; }
+  .perm-desk { display: none; }
+  .perm-mob { display: block; }
+  .mfa-codes { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mfa-code { max-width: none; font-size: 24px; }
+  .set-drawer { width: 100vw; }
+  .modal.wide, .modal.sheet-md { max-height: 100vh; border-radius: var(--r-lg); }
+  .set-save { bottom: 0; border-radius: var(--r-md); }
+  .set-save .row { width: 100%; }
+  .set-save .row .btn { flex: 1; }
+}
 </style>
 </head>
 <body>
@@ -1442,6 +1609,133 @@ const AI_KEYS = [
   ['mcp-claude', 'read and write bugs'],
   ['mcp-readonly', 'read only'],
 ];
+</script>
+<script>
+/* ===== data-settings.js ===== */
+/* Mock data for the settings shell and the Workspace group (part 3a). Fictional workspace Lumen Freight.
+   Everything here is invented: addresses use .test or documentation ranges, secrets are obviously fake. */
+const SET_GROUPS = ['Workspace', 'Work', 'Connections', 'Personal'];
+const R_OA = ['org_admin'], R_OAQL = ['org_admin', 'qa_lead'], R_ALL = ['org_admin', 'qa_lead', 'qa_engineer', 'developer', 'viewer'];
+/* The 12 areas (REQ-097). roles: who sees the area (D-091 and the matrix in PERSONAS_AND_ROLES 7.5). ro: roles that see it read only.
+   Data and Email are sub pages of General (D-106). 'import' is the one extra entry: a QA Lead has no General area but may import (D-091). */
+const SET_AREAS = [
+  { id: 'general', group: 'Workspace', label: 'General', path: '/settings/general', roles: R_OA, who: 'an Org Admin', what: 'The workspace name, logo, time zone, data import and export, and email.', part: '' },
+  { id: 'import', group: 'Workspace', label: 'Import data', path: '/settings/data/import', roles: ['qa_lead'], who: 'a QA Lead or an Org Admin', what: 'Bring bugs and test cases in from a CSV file.', part: '' },
+  { id: 'members', group: 'Workspace', label: 'Members and roles', path: '/settings/members', roles: R_OAQL, ro: ['qa_lead'], who: 'an Org Admin', what: 'Who is in the workspace and what each role can do. A QA Lead can look but not change.', part: '' },
+  { id: 'security', group: 'Workspace', label: 'Security', path: '/settings/security', roles: R_OA, who: 'an Org Admin', what: 'Two factor sign in policy, password rules, allowed email domains and session length.', part: '' },
+  { id: 'audit', group: 'Workspace', label: 'Audit log', path: '/settings/audit', roles: R_OA, who: 'an Org Admin', what: 'Every change in the workspace, who made it and how.', part: '' },
+  { id: 'plan', group: 'Workspace', label: 'Plan and usage', path: '/settings/plan', roles: R_OA, who: 'an Org Admin', what: 'The plan, members, AI usage and storage.', part: '' },
+  { id: 'workflow', group: 'Work', label: 'Workflow', path: '/settings/workflow', roles: R_OAQL, who: 'a QA Lead or an Org Admin', what: 'Statuses, transitions and required fields.', part: '3b' },
+  { id: 'fields', group: 'Work', label: 'Fields and templates', path: '/settings/fields', roles: R_OAQL, who: 'a QA Lead or an Org Admin', what: 'Custom fields, templates, severity and priority scales, labels.', part: '3b' },
+  { id: 'quality', group: 'Work', label: 'SLAs and quality rules', path: '/settings/quality', roles: R_OAQL, who: 'a QA Lead or an Org Admin', what: 'Response times, release readiness rules and auto reopen.', part: '3b' },
+  { id: 'ai', group: 'Work', label: 'AI', path: '/settings/ai', roles: R_OAQL, ro: ['qa_lead'], who: 'an Org Admin', what: 'Which AI the workspace uses, keys, switches and limits.', part: '2' },
+  { id: 'integrations', group: 'Connections', label: 'Integrations', path: '/settings/integrations', roles: R_OAQL, ro: ['qa_lead'], who: 'an Org Admin', what: 'GitHub, Slack, CI results, Jira and webhooks.', part: '4' },
+  { id: 'api-keys', group: 'Connections', label: 'API keys', path: '/settings/api-keys', roles: R_OA, who: 'an Org Admin', what: 'Keys for scripts, CI and MCP connections.', part: '4' },
+  { id: 'profile', group: 'Personal', label: 'Profile, notifications and appearance', path: '/settings/profile', roles: R_ALL, who: 'everyone', what: 'Your name, password, two factor, sessions, notifications and theme.', part: '3b' },
+];
+/* Screen id to area id, so a screen highlights the right entry. Sub pages map to their parent. */
+const SET_SCREEN_AREA = {
+  'settings-general': 'general', 'settings-data': 'general', 'settings-email': 'general', 'settings-import': 'general',
+  members: 'members', roles: 'members', 'settings-security': 'security', 'settings-audit': 'audit', 'settings-plan': 'plan',
+  'settings-workflow': 'workflow', 'settings-fields': 'fields', 'settings-quality': 'quality', 'settings-ai': 'ai',
+  integrations: 'integrations', 'api-keys': 'api-keys', 'settings-profile': 'profile',
+};
+
+/* ---- General ---------------------------------------------------------------------------------------------------- */
+const SET_GENERAL = { name: 'Lumen Freight', slug: 'lumen', logo: 'lumen-logo.png', logoKb: 48, accent: 'indigo', tz: 'Europe/Berlin', dateFmt: 'day-month-year', lang: 'en' };
+const SET_TZ = ['Europe/Berlin', 'Europe/London', 'America/New_York', 'America/Los_Angeles', 'Asia/Kolkata', 'Asia/Tokyo', 'Australia/Sydney', 'UTC'];
+const SET_DATEFMT = [['day-month-year', '16 Nov 2026'], ['month-day-year', 'Nov 16, 2026'], ['iso', '2026-11-16']];
+const SET_LANGS = [['en', 'English'], ['de', 'Deutsch (planned, saved for later)'], ['es', 'Espanol (planned, saved for later)']];
+const SET_ACCENTS = [['indigo', 'Indigo', 'The default'], ['teal', 'Teal', 'Calm and cool'], ['coral', 'Coral', 'Warm and bold']];
+
+/* ---- Data: export jobs, retention, import preview -------------------------------------------------------------------- */
+const SET_EXPORTS = [
+  { id: 'ex-1', fmt: 'JSON', by: 'u1', when: '2 hours ago', status: 'ready', size: '18.4 MB', note: 'Link valid for 22 more hours. Only you can download it.' },
+  { id: 'ex-2', fmt: 'CSV', by: 'u1', when: '3 days ago', status: 'expired', size: '9.1 MB', note: 'The link expired after 24 hours. Start a new export.' },
+];
+const SET_EXPORT_STATUS = { queued: ['Queued', 'st-new'], running: ['Running', 'st-in_progress'], ready: ['Ready', 'ready'], expired: ['Expired', 'st-wont_fix'], failed: ['Failed', 'blocked'] };
+const SET_IMPORT_FIELDS = ['Title', 'Description', 'Severity', 'Priority', 'Status', 'Component', 'Environment', 'Labels', 'Do not import'];
+const SET_IMPORT_COLS = [
+  ['Summary', 'Title', 'Matched by header'], ['Details', 'Description', 'Matched by header'], ['Severity', 'Severity', 'Matched by header'],
+  ['Prio', 'Priority', 'Matched from the Jira preset'], ['State', 'Status', 'Matched from the Jira preset'], ['Module', 'Component', 'Matched by header'],
+  ['Env', 'Environment', 'Matched by header'], ['Reporter note', 'Do not import', 'No match, left out'],
+];
+/* [row, title, severity, priority, status, reason or ''] The reason is the plain words of the error code import_invalid. */
+const SET_IMPORT_ROWS = [
+  [2, 'Checkout total ignores gift card', 'High', 'P2', 'New', ''],
+  [3, 'Order history export is empty', 'Medium', 'P3', 'New', ''],
+  [4, 'Driver map pin jumps on zoom', 'Low', 'P4', 'Triaged', ''],
+  [5, '', 'High', 'P2', 'New', 'Title is required'],
+  [6, 'Invoice PDF cut off on page two', 'Urgent', 'P2', 'New', 'Severity "Urgent" is not one of Critical, High, Medium, Low'],
+  [7, 'Rate quote rounds weight down', 'High', 'P1', 'Reopened', ''],
+  [8, 'Login page flickers in dark mode', 'Low', 'P9', 'New', 'Priority "P9" is not one of P1 to P4'],
+  [9, 'Webhook retries ignore backoff', 'Medium', 'P3', 'In review', 'Status "In review" does not exist in this project'],
+];
+
+/* ---- Email (SMTP) ---------------------------------------------------------------------------------------------------- */
+const SET_SMTP = { host: 'smtp.lumenfreight.test', port: '587', user: 'qa-pilot@lumenfreight.test', sender: 'QA Pilot <qa-pilot@lumenfreight.test>', tls: 'starttls' };
+
+/* ---- Members ---------------------------------------------------------------------------------------------------------- */
+/* id: [status, two factor on, last active]. u1 is the owner. u9 was deactivated; u10 has no two factor. */
+const SET_MEMBER_META = {
+  u1: ['active', true, 'Active now'], u2: ['active', true, '12 minutes ago'], u3: ['active', true, '1 hour ago'], u4: ['active', false, 'Yesterday'], u5: ['active', false, '3 days ago'],
+  u6: ['active', true, '2 hours ago'], u7: ['active', false, '4 days ago'], u8: ['active', true, 'Yesterday'], u9: ['deactivated', false, '6 weeks ago'], u10: ['active', true, 'Today, 08:40'],
+};
+const SET_PENDING = [
+  ['tomas.silva@lumenfreight.test', 'QA Engineer', 'Expires 23 Nov 2026', false], ['nadia.haddad@lumenfreight.test', 'Developer', 'Expires 19 Nov 2026', false],
+  ['guest@partner-studio.test', 'Viewer', 'Expires 21 Nov 2026', true],
+];
+
+/* ---- Roles and the permission grid ------------------------------------------------------------------------------------ */
+/* [key, what it allows, built in roles that hold it as letters A L E D V, reserved to Org Admin] */
+const PERM_AREAS = [
+  ['Bugs', [['bug.create', 'Report bugs', 'ALED'], ['bug.edit', 'Edit bug fields', 'ALE'], ['bug.sevpri', 'Set severity and priority', 'ALE'], ['bug.assign', 'Assign bugs', 'ALE'], ['bug.delete', 'Delete bugs', 'AL'], ['comment.create', 'Comment on bugs', 'ALEDV'], ['attachment.upload', 'Upload attachments', 'ALED']]],
+  ['Testing and releases', [['test.manage', 'Write and run tests', 'ALE'], ['plan.manage', 'Manage test plans', 'AL'], ['requirement.manage', 'Manage requirements', 'AL'], ['release.manage', 'Manage releases', 'AL'], ['report.approve', 'Approve written reports', 'AL'], ['report.share', 'Create share links', 'AL']]],
+  ['AI', [['ai.ask', 'Use Ask QA Pilot and proposals', 'ALED'], ['ai.ask_read', 'Read only chat', 'ALEDV'], ['ai.usage', 'See AI usage', 'AL'], ['ai.instructions.workspace', 'Edit workspace instructions', 'AL'], ['ai.provider.manage', 'Choose the AI and keys', 'A']]],
+  ['Members and security', [['member.list', 'See the members list', 'AL'], ['member.update_role', 'Change a role', 'A'], ['member.deactivate', 'Deactivate members', 'A'], ['member.reset_mfa', 'Reset two factor', 'A'], ['member.revoke_sessions', 'End sessions', 'A'], ['role.manage', 'Create and edit custom roles', 'A'], ['settings.security.manage', 'Security policy', 'A'], ['member.remove', 'Remove members', 'A', true], ['org.transfer_ownership', 'Transfer ownership', 'A', true]]],
+  ['Workspace settings', [['settings.general.update', 'Edit General', 'A'], ['settings.plan.read', 'See Plan and usage', 'A'], ['settings.workflow.manage', 'Edit workflow', 'AL'], ['settings.fields.manage', 'Edit fields and templates', 'AL'], ['settings.sla.manage', 'Edit SLAs and rules', 'AL'], ['audit.read', 'Read the audit log', 'A'], ['audit.export', 'Export the audit log', 'A'], ['smtp.manage', 'Edit email settings', 'A']]],
+  ['Data and connections', [['data.import', 'Import CSV files', 'AL'], ['data.export', 'Export the workspace', 'A'], ['data.delete_workspace', 'Delete the workspace', 'A', true], ['integration.read', 'See integration status', 'AL'], ['integration.manage', 'Connect and disconnect', 'A'], ['apikey.manage', 'Create API keys', 'A'], ['mcp.use', 'Use an MCP connection', 'ALED']]],
+];
+const PERM_ROLE_LETTERS = [['A', 'org_admin'], ['L', 'qa_lead'], ['E', 'qa_engineer'], ['D', 'developer'], ['V', 'viewer']];
+/* Custom roles. keys is a list of permission keys. members is the list of user ids using the role. */
+const SET_ROLES = [
+  { id: 'cr1', name: 'Release manager', desc: 'Runs releases and reports without any admin access.', from: 'QA Lead', members: ['u10'], keys: ['bug.create', 'bug.edit', 'bug.sevpri', 'bug.assign', 'comment.create', 'attachment.upload', 'test.manage', 'release.manage', 'report.approve', 'report.share', 'ai.ask', 'ai.ask_read', 'ai.usage', 'member.list', 'mcp.use'] },
+  { id: 'cr2', name: 'Support triager', desc: 'Reads and triages customer reported bugs.', from: 'QA Engineer', members: [], keys: ['bug.create', 'bug.edit', 'bug.sevpri', 'comment.create', 'ai.ask_read'] },
+  { id: 'cr3', name: 'Auditor', desc: 'Reads the audit log and the members list. Changes nothing.', from: 'Viewer', members: ['u9'], keys: ['comment.create', 'ai.ask_read', 'member.list', 'audit.read', 'settings.plan.read'] },
+];
+const SET_BUILTIN_DESC = { org_admin: 'Everything, including security, roles, data and billing.', qa_lead: 'Runs the QA work: releases, workflow, fields, reports and imports.', qa_engineer: 'Reports, tests and triages bugs.', developer: 'Reports bugs and works the ones assigned to them.', viewer: 'Reads everything. Cannot change anything.' };
+
+/* ---- Security --------------------------------------------------------------------------------------------------------- */
+const SET_DOMAINS = ['lumenfreight.test', 'lumen-partners.test'];
+const SET_SESSIONS = [
+  { id: 'ss1', device: 'Chrome on Windows', place: 'Berlin, Germany', last: 'Active now', current: true },
+  { id: 'ss2', device: 'Safari on iPhone', place: 'Munich, Germany', last: '2 hours ago', current: false },
+  { id: 'ss3', device: 'Firefox on Linux', place: 'Hamburg, Germany', last: '3 days ago', current: false },
+];
+/* Obviously fake secrets: the manual code is the word DEMO repeated, the recovery codes are numbered placeholders. */
+const SET_MFA_SECRET = 'DEMO DEMO DEMO DEMO';
+const SET_RECOVERY = ['demo-0001-aaaa', 'demo-0002-bbbb', 'demo-0003-cccc', 'demo-0004-dddd', 'demo-0005-eeee', 'demo-0006-ffff', 'demo-0007-gggg', 'demo-0008-hhhh', 'demo-0009-iiii', 'demo-0010-jjjj'];
+
+/* ---- Audit log ---------------------------------------------------------------------------------------------------------- */
+/* [id, when, actor, action, entity, source, ai assisted, ip prefix, before, after]. source: ui, ai (confirmed AI proposal), mcp, api_key, system. */
+const SET_AUDIT = [
+  ['ev1', '10 minutes ago', 'u2', 'bug.status_changed', 'WEB-142', 'ui', false, '203.0.113.x', { status: 'Triaged' }, { status: 'In progress' }],
+  ['ev2', '1 hour ago', 'u1', 'invitation.created', 'nadia.haddad@lumenfreight.test', 'ui', false, '203.0.113.x', {}, { role: 'Developer', expires: '19 Nov 2026' }],
+  ['ev3', '3 hours ago', 'u2', 'bug.updated', 'WEB-142', 'ai', true, '203.0.113.x', { severity: 'High' }, { severity: 'Critical' }],
+  ['ev4', '5 hours ago', 'u3', 'bug.commented', 'API-88', 'mcp', true, '198.51.100.x', {}, { comment: 'Added reproduction steps' }],
+  ['ev5', '1 day ago', 'u1', 'member.role_changed', 'Arjun Mehta', 'ui', false, '203.0.113.x', { role: 'QA Engineer' }, { role: 'QA Lead' }],
+  ['ev6', '1 day ago', 'u4', 'bug.updated', 'API-87', 'api_key', false, '198.51.100.x', { assignee: 'None' }, { assignee: 'Diego Alvarez' }],
+  ['ev7', '2 days ago', 'u1', 'ai.limit_changed', 'AI settings', 'ui', false, '203.0.113.x', { daily_limit: 300 }, { daily_limit: 500 }],
+  ['ev8', '2 days ago', 'u1', 'member.deactivated', 'Sofia Rossi', 'ui', false, '203.0.113.x', { status: 'Active' }, { status: 'Deactivated' }],
+  ['ev9', '4 days ago', 'u2', 'release.summary_accepted', 'WEB 2.3.2', 'ai', true, '203.0.113.x', {}, { summary: 'Accepted as written' }],
+  ['ev10', '5 days ago', 'u1', 'settings.security_updated', 'Security policy', 'ui', false, '203.0.113.x', { session_days: 30, require_mfa: false }, { session_days: 14, require_mfa: false }],
+];
+const SET_AUDIT_SOURCES = [['', 'Any source'], ['ui', 'Person in the app'], ['ai', 'AI assisted'], ['mcp', 'Via MCP'], ['api_key', 'API key'], ['system', 'System']];
+const SET_SRC_LABEL = { ui: 'Person', ai: 'AI assisted', mcp: 'Via MCP', api_key: 'API key', system: 'System' };
+
+/* ---- Plan ---------------------------------------------------------------------------------------------------------------- */
+const SET_PLAN_INCLUDES = ['Up to 3 members suggested', 'Unlimited bugs and test cases', 'AI with your own key, the free provider or the daily built in allowance', 'Basic reports'];
+const SET_USAGE = { membersActive: 9, membersSuggested: 3, storageMb: 412, storageGuideMb: 2048 };
 </script>
 <script>
 /* ===== screens-core.js ===== */
@@ -2459,6 +2753,358 @@ function scrAIUsage2() {
     <section class="panel"><div class="panel-head"><h2>Recent requests</h2></div>${aiLogTable('default')}<div class="pager"><span class="grow">Showing 1 to ${AI_LOG.length} of 1,015</span><button class="btn sm" disabled>Previous</button><button class="btn sm">Next</button></div></section>`;
 }
 registerScreen({ id: 'ai-usage', route: '/o/:org/ai-usage', title: 'AI usage', nav: 'ai-usage', roles: ['org_admin', 'qa_lead'], states: ['default', 'empty', 'loading', 'error', 'fallback', 'failing'], checkRoles: ['org_admin', 'qa_lead'], render: () => scrAIUsage2() });
+</script>
+<script>
+/* ===== screens-settings.js ===== */
+/* ==========================================================================
+   Settings shell (SCR-26), General (SCR-27), Email (SCR-28), Data (SCR-29), Import wizard (SCR-30),
+   Audit log (SCR-34), Plan and usage (SCR-35), stubs for the Work, Connections and Personal areas,
+   and the mount of the part 2 AI settings screen inside the shell. Part 3a.
+   Members, roles, security and the two factor screens are in screens-members.js.
+   ========================================================================== */
+const setArea = id => SET_AREAS.find(a => a.id === id);
+const setAllowed = id => setArea(id).roles.includes(S.role);
+const setReadOnly = id => (setArea(id).ro || []).includes(S.role);
+const setCanImport = () => S.role === 'org_admin' || S.role === 'qa_lead';
+const SET_BODIES = {};
+const SET_STATES = ['default', 'loading', 'error', 'denied'];
+
+/* Left list: four groups, only the areas the role may use. A QA Lead has no General, so the import entry shows for them. */
+function setNavList(cur) {
+  const groups = SET_GROUPS.map((g, gi) => {
+    const items = SET_AREAS.filter(a => a.group === g && setAllowed(a.id));
+    if (!items.length) return '';
+    return `<div role="group" aria-labelledby="set-g${gi}"><div class="set-group-h" id="set-g${gi}">${g}</div><ul>${items.map(a => `<li><a href="${o(a.path)}" ${a.id === cur ? 'aria-current="page"' : ''}><span>${a.label}</span>${(a.ro || []).includes(S.role) ? '<span class="set-ro">Read only</span>' : ''}${ic.chevr}</a></li>`).join('')}</ul></div>`;
+  }).join('');
+  return `<nav class="set-nav" aria-label="Settings areas">${groups}</nav>`;
+}
+function setShell(cur, detailHtml, index) {
+  return `<div class="set-shell ${index ? 'set-index' : ''}"><div class="set-nav-col">${setNavList(cur)}</div><div class="set-detail">${detailHtml}</div></div>`;
+}
+const setWho = a => a.roles.includes('qa_lead') ? 'Ask Lukas Weber (QA Lead) or Amara Okafor (Org Admin).' : 'Ask Amara Okafor, an Org Admin.';
+function setDenied(a) {
+  return emptyBox(ic.lock, `You do not have access to ${a.label}`, `Only ${a.who} can open ${a.label}. Your role is ${ROLES[S.role]}. ${setWho(a)} Nothing was loaded.`, `<a class="btn" href="${o('/settings')}">Back to settings</a>`);
+}
+/* One area page: breadcrumb, mobile back link, page head, optional tabs, then the body. body is a function so a denied or loading page never renders it. */
+function settingsPage(areaId, opt = {}) {
+  const a = setArea(areaId);
+  const ok = opt.allow !== undefined ? opt.allow : setAllowed(areaId);
+  const cur = setAllowed(areaId) ? areaId : (areaId === 'general' && setCanImport() ? 'import' : areaId);
+  const crumbs = `<a href="${o('/settings')}">Settings</a> / ${a.group} / ${opt.crumb || a.label}`;
+  const denied = !ok || S.state === 'denied';
+  const head = pageHead(opt.title || a.label, opt.sub !== undefined ? opt.sub : a.what, denied ? '' : (opt.actions || ''), crumbs);
+  let inner;
+  if (denied) inner = setDenied(opt.deny || a);
+  else {
+    const g = stateGate(opt.skeleton || 'detail', a.label.toLowerCase());
+    inner = (opt.tabs || '') + (g || opt.body());
+  }
+  return setShell(cur, `<a class="set-back" href="${o('/settings')}">${ic.chevr}All settings</a>` + head + inner);
+}
+const roNote = what => `<div class="banner info set-ro-banner">${ic.info}<div><b>Read only.</b> ${what}</div></div>`;
+function stubBody(a, part, extra = '') {
+  return `<div class="banner info set-stub-note">${ic.info}<div><b>Placeholder.</b> ${a.label} is built in part ${part} of the prototype. The shell, the list and the access rules around it are final.</div></div>${slot('screen:settings-' + a.id, a.what + ' Arrives in part ' + part + '.')}${extra}`;
+}
+
+/* ---- Save bar pattern: unsaved changes, Save, Discard, saving, saved (success pulse), error ------------------------------ */
+function saveBarInner(st) {
+  const msg = { dirty: [ic.alert, 'You have unsaved changes'], saving: ['<span class="spinner" aria-hidden="true"></span>', 'Saving'], saved: [ic.check, 'Saved. Your changes are live.'], error: [ic.alert, 'Could not save. Fix the highlighted fields and try again.'] }[st];
+  if (!msg) return '';
+  const btns = st === 'saved' ? '' : `<div class="row"><button class="btn" type="button" data-action="set-discard" ${st === 'saving' ? 'disabled aria-disabled="true"' : ''}>Discard changes</button><button class="btn primary" type="button" data-action="set-save" ${st === 'saving' ? 'disabled aria-disabled="true"' : ''}>${st === 'saving' ? 'Saving' : 'Save changes'}</button></div>`;
+  return `<div class="set-save-msg">${msg[0]}<span>${msg[1]}</span></div>${btns}`;
+}
+const saveBar = st => `<div class="set-save" data-state="${st || ''}" ${st ? '' : 'hidden'} role="status" aria-live="polite">${saveBarInner(st)}</div>`;
+function setSaveBar(st) {
+  const bar = document.querySelector('.set-save'); if (!bar) return;
+  bar.dataset.state = st; bar.hidden = !st; bar.innerHTML = saveBarInner(st);
+}
+/* A dialog in the standard modal frame. Closing returns the screen to its default state. */
+function setDialog({ id, title, body, foot, cls = '' }) {
+  return `<div class="modal-back" data-action="set-close"><div class="modal ${cls}" role="dialog" aria-modal="true" aria-labelledby="${id}-h" data-stop><div class="modal-head"><h2 id="${id}-h">${title}</h2><button class="btn ghost icon-btn" data-action="set-close" aria-label="Close">${ic.x}</button></div><div class="modal-body">${body}</div><div class="modal-foot">${foot}</div></div></div>`;
+}
+const fieldErr = (id, msg) => `<div class="err" id="${id}">${ic.alert.replace('<svg', '<svg width="14" height="14"')}<span>${msg}</span></div>`;
+const jobBadge = k => `<span class="badge ${SET_EXPORT_STATUS[k][1]}">${SET_EXPORT_STATUS[k][0]}</span>`;
+
+/* ---- Index (SCR-26) ------------------------------------------------------------------------------------------------------------ */
+function scrSettingsIndex() {
+  const first = SET_AREAS.find(a => setAllowed(a.id));
+  const head = pageHead('Settings', 'Twelve areas in four groups. You see the ones your role can use.', '', `<a href="${o('/dashboard')}">Workspace</a> / Settings`);
+  let detail;
+  if (S.state === 'loading') detail = loadingWrap('detail');
+  else if (S.state === 'error') detail = errorBox('settings');
+  else if (S.state === 'denied') detail = setDenied(setArea('security'));
+  else detail = `<h2 class="set-index-h">${first.label}</h2>${SET_BODIES[first.id] ? SET_BODIES[first.id]() : ''}`;
+  return head + setShell(first.id, detail, true);
+}
+registerScreen({ id: 'settings', route: '/o/:org/settings', title: 'Settings', nav: 'settings', roles: 'all', states: SET_STATES, sample: '/o/lumen/settings', checkRoles: ['org_admin', 'qa_lead', 'viewer'], render: () => scrSettingsIndex() });
+
+/* ---- General (SCR-27) ---------------------------------------------------------------------------------------------------------- */
+const generalTabs = cur => `<nav class="tabs set-subtabs" aria-label="General sections">${[['general', 'General', '/settings/general'], ['data', 'Data', '/settings/data'], ['email', 'Email', '/settings/email']].map(([k, l, p]) => `<a class="tab" href="${o(p)}" ${k === cur ? 'aria-current="page"' : ''}>${l}</a>`).join('')}</nav>`;
+function generalBody() {
+  const g = SET_GENERAL, st = S.state;
+  const picked = st === 'logo-picked', logoErr = st === 'logo-error', inv = st === 'invalid';
+  const bar = { dirty: 'dirty', 'logo-picked': 'dirty', saving: 'saving', saved: 'saved', invalid: 'error', 'logo-error': 'dirty' }[st] || '';
+  const fileName = picked ? 'lumen-logo-2026.png' : g.logo, fileKb = picked ? 61 : g.logoKb;
+  return `<form class="set-cards" data-dirty novalidate onsubmit="return false">
+    <section class="panel ${st === 'saved' ? 'just-saved' : ''}"><div class="panel-head"><h2>Workspace</h2></div><div class="panel-body stack">
+      <div class="field ${inv ? 'invalid' : ''}"><label for="g-name">Workspace name</label><input class="input" id="g-name" value="${inv ? 'L' : g.name}" ${inv ? 'aria-invalid="true" aria-describedby="g-name-e"' : 'aria-describedby="g-name-h"'}>${inv ? fieldErr('g-name-e', 'The name needs 2 to 80 characters. You entered 1.') : '<div class="hint" id="g-name-h">2 to 80 characters. Shown in the top bar and on reports.</div>'}</div>
+      <div class="field"><label for="g-slug">Workspace address</label><input class="input mono" id="g-slug" value="${g.slug}" disabled aria-describedby="g-slug-h"><div class="hint" id="g-slug-h">The address cannot be changed after setup.</div></div>
+      <div class="field"><span class="label" id="g-logo-l">Logo</span><div class="set-logo" role="group" aria-labelledby="g-logo-l">
+        <div class="set-logo-prev ${logoErr ? '' : 'has'}" aria-hidden="true">${logoErr ? ic.img : 'LF'}</div>
+        <div class="set-logo-meta">${logoErr ? `<div class="err" role="alert">${ic.alert.replace('<svg', '<svg width="14" height="14"')}<span>logo.svg was not accepted. SVG files are refused. Use PNG, JPEG or WebP up to 512 KB.</span></div>` : `<div class="small"><b>${fileName}</b>, ${fileKb} KB${picked ? ' <span class="muted">(new, not saved yet)</span>' : ''}</div>`}
+          <div class="row"><button class="btn" type="button" data-action="set-logo-pick">${ic.cloud}${logoErr ? 'Choose another file' : 'Choose a file'}</button><button class="btn ghost" type="button" data-action="toast" data-msg="Logo removed. Save to apply.">Remove logo</button></div>
+          <div class="hint">PNG, JPEG or WebP, at most 512 KB. The file type is checked by its content, not its name. Shown in the shell and in reports.</div></div></div></div>
+    </div></section>
+    <section class="panel"><div class="panel-head"><h2>Brand accent</h2></div><div class="panel-body stack">
+      <fieldset class="set-tiles"><legend>Default accent for this workspace</legend>${SET_ACCENTS.map(([k, l, d]) => `<label class="set-tile"><input type="radio" name="g-accent" value="${k}" ${k === g.accent ? 'checked' : ''}><span class="swatch" aria-hidden="true"><i class="${k}"></i></span><span><b>${l}</b><span class="small">${d}</span></span></label>`).join('')}</fieldset>
+      <p class="hint">New members start with this accent. Each person can still choose their own under Profile, notifications and appearance.</p></div></section>
+    <section class="panel"><div class="panel-head"><h2>Region</h2></div><div class="panel-body stack"><div class="grid g3">
+      <div class="field"><label for="g-tz">Time zone</label><select class="select" id="g-tz">${SET_TZ.map(z => `<option ${z === g.tz ? 'selected' : ''}>${z}</option>`).join('')}</select></div>
+      <div class="field"><label for="g-df">Date format</label><select class="select" id="g-df">${SET_DATEFMT.map(([k, l]) => `<option value="${k}" ${k === g.dateFmt ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="g-lang">Default language</label><select class="select" id="g-lang">${SET_LANGS.map(([k, l]) => `<option value="${k}" ${k === g.lang ? 'selected' : ''}>${l}</option>`).join('')}</select></div></div>
+      <p class="hint">The time zone sets when schedules run and how times read in reports. Only English is available now. Your choice is stored for later.</p></div></section>
+    ${saveBar(bar)}</form>`;
+}
+SET_BODIES.general = generalBody;
+const GENERAL_STATES = ['default', 'dirty', 'logo-picked', 'logo-error', 'invalid', 'saving', 'saved', 'loading', 'error', 'denied'];
+registerScreen({ id: 'settings-general', route: '/o/:org/settings/general', title: 'General settings', nav: 'settings', roles: R_OA, states: GENERAL_STATES, sample: '/o/lumen/settings/general', checkRoles: ['org_admin', 'viewer'],
+  render: () => settingsPage('general', { tabs: generalTabs('general'), body: generalBody, crumb: 'General' }) });
+
+/* ---- Data: export, retention, delete workspace (SCR-29) ----------------------------------------------------------------------- */
+function exportRows(st) {
+  const jobs = st === 'empty' ? [] : st === 'export-ready' ? [{ fmt: 'JSON', when: 'Just now', status: 'ready', size: '18.6 MB', note: 'Link valid for 24 hours. Only you can download it.' }]
+    : st === 'export-queued' ? [{ fmt: 'JSON', when: 'Just now', status: 'queued', size: 'Not known yet', note: 'Waiting for a free worker. This usually takes under a minute.' }, ...SET_EXPORTS]
+      : st === 'export-running' ? [{ fmt: 'JSON', when: '1 minute ago', status: 'running', size: 'Not known yet', note: 'Writing bugs and comments, 40 percent.', pct: 40 }, ...SET_EXPORTS]
+        : st === 'export-failed' ? [{ fmt: 'CSV', when: '5 minutes ago', status: 'failed', size: 'None', note: 'The export stopped before it finished. Nothing was kept. Start it again.' }, ...SET_EXPORTS]
+          : SET_EXPORTS;
+  if (!jobs.length) return `<div class="state-box">${ic.cloud.replace('<svg', '<svg class="big"')}<h2>No exports yet</h2><p>Start an export to get every project, bug, test and report as files. The download link lasts 24 hours.</p></div>`;
+  return `<div class="table-wrap"><table class="t stackable"><thead><tr><th>Format</th><th>Requested</th><th>Status</th><th>Size</th><th>Details</th><th><span class="sr-only">Action</span></th></tr></thead><tbody>${jobs.map(j => `<tr><td class="title-cell"><b>${j.fmt} files in a zip</b></td><td data-label="Requested" class="small">${j.when}</td><td data-label="Status">${jobBadge(j.status)}</td><td data-label="Size" class="small">${j.size}</td><td data-label="Details" class="small">${j.note}${j.pct ? `<div class="set-meter" role="img" aria-label="${j.pct} percent written" style="margin-top:6px"><i style="width:${j.pct}%"></i></div>` : ''}</td><td class="no-label">${j.status === 'ready' ? `<button class="btn sm" data-action="toast" data-msg="Download started">${ic.download}Download</button>` : j.status === 'expired' || j.status === 'failed' ? `<button class="btn sm" data-action="toast" data-msg="Export queued">${ic.refresh}Export again</button>` : ''}</td></tr>`).join('')}</tbody></table></div>`;
+}
+function dwDialog(st) {
+  const bad = st === 'delete-error';
+  return setDialog({ id: 'dw', title: 'Delete this workspace?', cls: 'sheet-md', body: `<div class="banner warn">${ic.alert}<div>The workspace is hidden at once and removed for good after 30 days. Until then the owner can restore it from the link in the confirmation email. Bugs, tests, files and members all go.</div></div>
+    ${bad ? `<div class="banner error" role="alert">${ic.alert}<div>The password is not correct. Nothing was deleted.</div></div>` : ''}
+    <div class="field"><label for="dw-slug">Type the workspace address <span class="mono">lumen</span> to confirm</label><input class="input mono" id="dw-slug" autocomplete="off" data-confirm-word="lumen" value="${bad ? 'lumen' : ''}"></div>
+    <div class="field"><label for="dw-pass">Your password</label><input class="input" id="dw-pass" type="password" autocomplete="current-password" ${bad ? 'aria-invalid="true"' : ''}></div>
+    <div class="field"><label for="dw-code">Two factor code</label><input class="input mono" id="dw-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 digits"></div>`,
+  foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn danger-solid" data-confirm-btn data-action="set-delete-confirm" ${bad ? '' : 'disabled aria-disabled="true"'}>${ic.trash}Delete workspace</button>` });
+}
+function dataBody() {
+  const st = S.state, limited = st === 'export-limited', pending = st === 'delete-pending';
+  return `<div class="set-cards">
+    ${pending ? `<div class="banner error" role="alert">${ic.alert}<div><b>Deletion is scheduled.</b> This workspace is hidden now and will be removed for good on 16 Dec 2026, in 30 days. Amara Okafor, the owner, can restore it until then. <button class="btn sm" data-action="toast" data-msg="Workspace restored" style="margin-left:8px">Restore workspace</button></div></div>` : ''}
+    <section class="panel"><div class="panel-head"><h2>Import from a CSV file</h2></div><div class="panel-body row between"><p class="small" style="max-width:62ch">Bring bugs or test cases in from TestRail, Qase, Jira or any CSV file. You map the columns and see every problem row before anything is saved.</p><a class="btn primary" href="${o('/settings/data/import')}">${ic.cloud}Start an import</a></div></section>
+    <section class="panel"><div class="panel-head"><h2>Export the workspace</h2></div><div class="panel-body stack">
+      <p class="small">One file for everything: projects, bugs with comments and history, tests, runs, releases, labels, custom fields and settings. Keys, tokens and password hashes are never included.</p>
+      ${limited ? `<div class="banner warn" role="status">${ic.alert}<div><b>One export per hour.</b> The last one started 20 minutes ago. You can start another in 40 minutes.</div></div>` : ''}
+      <fieldset class="set-pick"><legend>Format</legend>
+        <label class="set-tile"><input type="radio" name="x-fmt" checked><span><b>JSON</b><span class="small">One file per entity inside a zip</span></span></label>
+        <label class="set-tile"><input type="radio" name="x-fmt"><span><b>CSV</b><span class="small">One file per table inside a zip</span></span></label></fieldset>
+      <div class="row"><button class="btn primary" data-action="set-export" ${limited ? 'disabled aria-disabled="true"' : ''}>${ic.download}Start export</button><span class="hint">Only the person who starts it can download it, for 24 hours.</span></div></div>
+      <div class="panel-head" style="border-top:1px solid var(--border)"><h2>Export history</h2></div>${exportRows(st)}</section>
+    <section class="panel"><div class="panel-head"><h2>Retention</h2></div><div class="panel-body stack"><div class="grid g2">
+      <div class="field"><label for="r-ai">Keep AI usage records for</label><div class="set-inline"><input class="input" id="r-ai" type="number" value="90" min="1" max="90" style="max-width:120px" aria-describedby="r-ai-h"><span class="small">days</span></div><div class="hint" id="r-ai-h">Up to 90 days. Only metadata is ever stored, never prompt text.</div></div>
+      <div class="field"><label for="r-au">Keep audit events for</label><div class="set-inline"><input class="input" id="r-au" type="number" value="365" min="30" max="365" style="max-width:120px" aria-describedby="r-au-h"><span class="small">days</span></div><div class="hint" id="r-au-h">30 to 365 days. 30 days is the shortest allowed, so recent history always stays.</div></div></div>
+      <div><button class="btn primary" data-action="toast" data-msg="Retention saved">Save retention</button></div></div></section>
+    <section class="panel set-danger"><div class="panel-head"><h2>Danger zone</h2></div><div class="panel-body row between"><div style="max-width:62ch"><b>Delete this workspace</b><p class="small muted">Only the owner, Amara Okafor, can do this. It needs the workspace address, the owner's password and a two factor code, and it can be undone for 30 days.</p></div><button class="btn danger" data-action="set-delete" ${pending ? 'disabled aria-disabled="true"' : ''}>${ic.trash}Delete workspace</button></div></section>
+  </div>${st === 'delete' || st === 'delete-error' ? dwDialog(st) : ''}`;
+}
+SET_BODIES.data = dataBody;
+registerScreen({ id: 'settings-data', route: '/o/:org/settings/data', title: 'Data settings', nav: 'settings', roles: R_OA, states: ['default', 'empty', 'export-queued', 'export-running', 'export-ready', 'export-failed', 'export-limited', 'delete', 'delete-error', 'delete-pending', 'loading', 'error', 'denied'], sample: '/o/lumen/settings/data', checkRoles: ['org_admin', 'viewer'],
+  render: () => settingsPage('general', { tabs: generalTabs('data'), body: dataBody, crumb: 'General / Data', title: 'Data', sub: 'Import, export, retention and deleting the workspace.' }) });
+
+/* ---- Import wizard (SCR-30) --------------------------------------------------------------------------------------------------- */
+const IMP_STEPS = ['Type', 'File', 'Mapping and preview', 'Confirm', 'Result'];
+const IMP_STATE_STEP = { default: 1, upload: 2, 'invalid-file': 2, 'empty-file': 2, expired: 2, map: 3, confirm: 4, running: 5, done: 5, failed: 5 };
+function impStepper(n) {
+  return `<ol class="set-steps" aria-label="Import steps, step ${n} of ${IMP_STEPS.length}">${IMP_STEPS.map((l, i) => `<li ${i + 1 === n ? 'aria-current="step"' : ''} class="${i + 1 < n ? 'done' : ''}"><span class="n" aria-hidden="true">${i + 1 < n ? ic.check.replace('<svg', '<svg width="12" height="12"') : i + 1}</span><span>${l}${i + 1 < n ? '<span class="sr-only"> (done)</span>' : ''}</span></li>`).join('')}</ol>`;
+}
+function impPreview() {
+  const bad = SET_IMPORT_ROWS.filter(r => r[5]).length;
+  return `<div class="table-wrap"><table class="t stackable imp-table"><thead><tr><th>Row</th><th>Title</th><th>Severity</th><th>Priority</th><th>Status</th><th>Result</th></tr></thead><tbody>${SET_IMPORT_ROWS.map(r => `<tr class="${r[5] ? 'bad' : ''}"><td class="title-cell"><b>Row ${r[0]}</b></td><td data-label="Title">${r[1] ? esc(r[1]) : '<span class="muted">Empty</span>'}</td><td data-label="Severity">${r[2]}</td><td data-label="Priority">${r[3]}</td><td data-label="Status">${r[4]}</td><td data-label="Result">${r[5] ? `<span class="imp-reason">${ic.alert.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}Will be skipped: ${r[5]}</span>` : `<span class="imp-ok">${ic.check.replace('<svg', '<svg width="14" height="14" style="vertical-align:-2px;margin-right:4px"')}Ready to import</span>`}</td></tr>`).join('')}</tbody></table></div><div class="pager"><span class="grow">Showing the first ${SET_IMPORT_ROWS.length} of 214 rows. ${bad} of these have a problem. The result lists every problem row.</span></div>`;
+}
+function importBody() {
+  const st = S.state, step = IMP_STATE_STEP[st] || 1;
+  const errPrev = st === 'invalid-file' ? `<div class="banner error" role="alert">${ic.alert}<div><b>This file cannot be imported.</b> orders-export.xlsx is not a CSV file. Save it as CSV (UTF 8) and choose it again. The limits are 5 MB and 5,000 rows.</div></div>`
+    : st === 'empty-file' ? `<div class="banner warn" role="alert">${ic.alert}<div><b>The file has a header row and no data rows.</b> There is nothing to import. Check the export and choose the file again.</div></div>`
+      : st === 'expired' ? `<div class="banner warn" role="alert">${ic.alert}<div><b>The uploaded file expired.</b> Uploads are kept for 24 hours and then deleted. Choose the file again to continue. Nothing was imported.</div></div>` : '';
+  let body = '';
+  if (step === 1) body = `<section class="panel"><div class="panel-head"><h2>What are you importing?</h2></div><div class="panel-body stack">
+      <fieldset class="set-pick"><legend>Type</legend><label class="set-tile"><input type="radio" name="i-type" checked><span><b>Bugs</b><span class="small">Title, description, severity, status</span></span></label><label class="set-tile"><input type="radio" name="i-type"><span><b>Test cases</b><span class="small">Title, steps, expected result, suite</span></span></label></fieldset>
+      <div class="grid g2"><div class="field"><label for="i-proj">Into project</label><select class="select" id="i-proj">${PROJECTS.map(p => `<option>${p.name} (${p.key})</option>`).join('')}</select></div>
+      <div class="field"><label for="i-preset">Where does the file come from?</label><select class="select" id="i-preset"><option>Jira export</option><option>TestRail export</option><option>Qase export</option><option>Any CSV file</option></select><div class="hint">The preset only picks sensible column matches. You can change every one.</div></div></div>
+      <div><a class="btn primary" href="${o('/settings/data/import?state=upload')}">Continue to the file</a></div></div></section>`;
+  if (step === 2) body = `${errPrev}<section class="panel"><div class="panel-head"><h2>Choose the file</h2></div><div class="panel-body stack">
+      <div class="drop" role="group" aria-label="File upload area"><div class="stack" style="align-items:center;text-align:center">${ic.cloud.replace('<svg', '<svg width="32" height="32"')}<div><b>${st === 'default' || st === 'upload' ? (st === 'upload' ? 'jira-bugs-nov.csv' : 'No file chosen') : 'No valid file'}</b>${st === 'upload' ? '<div class="small muted">214 rows, 86 KB, UTF 8</div>' : ''}</div><a class="btn" href="${o('/settings/data/import?state=upload')}">${st === 'upload' ? 'Choose a different file' : 'Choose a CSV file'}</a></div></div>
+      <p class="hint">CSV in UTF 8, at most 5 MB and 5,000 rows. Text that looks like a formula or a script is kept as plain text.</p>
+      <div class="row"><a class="btn" href="${o('/settings/data/import')}">Back</a>${st === 'upload' ? `<a class="btn primary" href="${o('/settings/data/import?state=map')}">Continue to mapping</a>` : '<button class="btn primary" disabled aria-disabled="true">Continue to mapping</button>'}</div></div></section>`;
+  if (step === 3) body = `<section class="panel"><div class="panel-head"><h2>Match the columns</h2></div><div class="panel-body stack"><p class="small">We matched 7 of 8 columns for you. Change any match, or choose Do not import. Nothing is saved yet.</p>
+      <div class="table-wrap"><table class="t stackable imp-map"><thead><tr><th>Column in your file</th><th>Goes into</th><th>How it was matched</th></tr></thead><tbody>${SET_IMPORT_COLS.map(([c, f, how], i) => `<tr><td class="title-cell"><span class="mono">${c}</span></td><td data-label="Goes into"><label class="sr-only" for="im-${i}">Field for column ${c}</label><select class="select" id="im-${i}">${SET_IMPORT_FIELDS.map(x => `<option ${x === f ? 'selected' : ''}>${x}</option>`).join('')}</select></td><td data-label="Matched" class="small muted">${how}</td></tr>`).join('')}</tbody></table></div></div></section>
+    <section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Preview</h2><span class="small muted">5 ready, 3 with problems in the first 8 rows</span></div>${impPreview()}</section>
+    <div class="row" style="margin-top:16px"><a class="btn" href="${o('/settings/data/import?state=upload')}">Back</a><a class="btn primary" href="${o('/settings/data/import?state=confirm')}">Continue to confirm</a></div>`;
+  if (step === 4) body = `<section class="panel"><div class="panel-head"><h2>Confirm the import</h2></div><div class="panel-body stack">
+      <div class="imp-sum"><div><div class="num">189</div><div class="cap">Rows will be created</div></div><div><div class="num">25</div><div class="cap">Rows will be skipped</div></div><div><div class="num">0</div><div class="cap">Existing bugs changed</div></div></div>
+      <p class="small">The import is one step: either all 189 rows are created or none. They are marked imported and credited to you as reporter. The 25 skipped rows are listed in an error report you can download after the import. Importing never changes or deletes an existing bug.</p>
+      <label class="checkbox"><input type="checkbox" checked>Skip the 25 problem rows and import the rest</label>
+      <div class="row"><a class="btn" href="${o('/settings/data/import?state=map')}">Back</a><a class="btn primary" href="${o('/settings/data/import?state=running')}">Import 189 bugs</a></div></div></section>`;
+  if (step === 5 && st === 'running') body = `<section class="panel"><div class="panel-head"><h2>Importing</h2></div><div class="panel-body stack" role="status" aria-live="polite"><div class="row"><span class="spinner" aria-hidden="true"></span><b>Creating bugs, 62 percent</b></div><div class="set-meter" role="img" aria-label="62 percent imported"><i style="width:62%"></i></div><p class="small muted">117 of 189 rows are created so far. You can leave this page. QA Pilot sends a notification when the import finishes.</p></div></section>`;
+  if (step === 5 && st === 'done') body = `<section class="panel just-saved"><div class="panel-head"><h2>Import finished</h2></div><div class="panel-body stack"><div class="banner ok" role="status">${ic.check}<div><b>189 bugs were created in Customer portal.</b> They carry the label imported.</div></div>
+      <div class="imp-sum"><div><div class="num">189</div><div class="cap">Created</div></div><div><div class="num">25</div><div class="cap">Skipped</div></div><div><div class="num">214</div><div class="cap">Rows in the file</div></div></div>
+      <div class="row"><button class="btn" data-action="toast" data-msg="Error report downloaded">${ic.download}Download the error report</button><a class="btn primary" href="${o('/bugs')}">See the imported bugs</a></div><p class="hint">The error report is a CSV with the row number, the field and the reason for each skipped row, so you can fix the file and import just those rows.</p></div></section>`;
+  if (step === 5 && st === 'failed') body = `<section class="panel"><div class="panel-head"><h2>Import stopped</h2></div><div class="panel-body stack"><div class="banner error" role="alert">${ic.alert}<div><b>Nothing was imported.</b> The server stopped at row 131 and rolled everything back, so your project is unchanged. The reason was: the database was busy. Try again in a minute.</div></div><div class="row"><a class="btn" href="${o('/settings/data/import?state=confirm')}">Back to confirm</a><a class="btn primary" href="${o('/settings/data/import?state=running')}">${ic.refresh}Try again</a></div></div></section>`;
+  return `<p class="small muted" style="margin-bottom:var(--sp-3)">Step ${step} of ${IMP_STEPS.length}</p>${impStepper(step)}${body}`;
+}
+SET_BODIES.import = importBody;
+registerScreen({ id: 'settings-import', route: '/o/:org/settings/data/import', title: 'Import data', nav: 'settings', roles: R_OAQL, states: ['default', 'upload', 'invalid-file', 'empty-file', 'expired', 'map', 'confirm', 'running', 'done', 'failed', 'loading', 'error', 'denied'], sample: '/o/lumen/settings/data/import', checkRoles: ['org_admin', 'qa_lead', 'viewer'],
+  render: () => settingsPage('general', { allow: setCanImport(), deny: setArea('import'), body: importBody, crumb: 'General / Data / Import', title: 'Import data', sub: 'Bring bugs or test cases in from a CSV file, in five steps.' }) });
+
+/* ---- Email (SCR-28) ------------------------------------------------------------------------------------------------------------- */
+function emailBody() {
+  const st = S.state, conf = ['configured', 'testing', 'test-ok', 'test-failed', 'invalid', 'mailpit-blocked', 'saved'].includes(st), inv = st === 'invalid', blocked = st === 'mailpit-blocked';
+  const res = st === 'testing' ? `<div class="banner info" role="status">${ic.refresh}<div>Sending a test mail to amara@lumenfreight.test. This takes up to 10 seconds.</div></div>`
+    : st === 'test-ok' ? `<div class="banner ok" role="status">${ic.check}<div><b>The test mail was sent.</b> The server accepted it at 10:42. Check the inbox of amara@lumenfreight.test.</div></div>`
+      : st === 'test-failed' ? `<div class="banner error" role="alert">${ic.alert}<div><b>The test mail failed: connection_refused.</b> QA Pilot could not reach smtp.lumenfreight.test on port 587. Check the host, the port and the encryption setting, then try again. The password is never shown in this message.</div></div>` : '';
+  return `<div class="set-cards">
+    ${conf ? '' : `<div class="banner info">${ic.info}<div><b>Email is not set up.</b> Nothing is emailed from this workspace. Notifications still appear in the app. Add an SMTP server below to also send them by email. This is optional.</div></div>`}
+    ${blocked ? `<div class="banner error" role="alert">${ic.alert}<div><b>This host is not allowed.</b> Production workspaces cannot send through Mailpit. Use your own SMTP server.</div></div>` : ''}
+    ${res}
+    <form class="set-cards" data-dirty novalidate onsubmit="return false">
+    <section class="panel ${st === 'saved' ? 'just-saved' : ''}"><div class="panel-head"><h2>SMTP server</h2>${conf ? `<span class="badge ready"><span class="dot"></span>Configured</span>` : `<span class="badge st-wont_fix">Not configured</span>`}</div><div class="panel-body stack">
+      <div class="grid g2"><div class="field ${blocked ? 'invalid' : ''}"><label for="e-host">Host</label><input class="input mono" id="e-host" value="${blocked ? 'mailpit.qapilot.test' : conf ? SET_SMTP.host : ''}" placeholder="smtp.example.test" ${blocked ? 'aria-invalid="true" aria-describedby="e-host-e"' : ''}>${blocked ? fieldErr('e-host-e', 'Mailpit hosts are refused in production.') : ''}</div>
+      <div class="field ${inv ? 'invalid' : ''}"><label for="e-port">Port</label><input class="input mono" id="e-port" value="${inv ? '99999' : conf ? SET_SMTP.port : ''}" placeholder="587" ${inv ? 'aria-invalid="true" aria-describedby="e-port-e"' : ''}>${inv ? fieldErr('e-port-e', 'The port must be a number from 1 to 65535.') : ''}</div></div>
+      <div class="grid g2"><div class="field"><label for="e-user">User name</label><input class="input" id="e-user" value="${conf ? SET_SMTP.user : ''}" autocomplete="off"></div>
+      <div class="field"><label for="e-pass">Password</label><input class="input" id="e-pass" type="password" autocomplete="new-password" placeholder="${conf ? 'Saved. Leave empty to keep it.' : ''}" aria-describedby="e-pass-h"><div class="hint" id="e-pass-h">${conf ? 'The saved password is stored encrypted and is never shown again.' : 'Stored encrypted. Never shown again after saving.'}</div></div></div>
+      <div class="grid g2"><div class="field"><label for="e-from">Sender address</label><input class="input" id="e-from" value="${conf ? esc(SET_SMTP.sender) : ''}" placeholder="QA Pilot &lt;qa-pilot@example.test&gt;"></div>
+      <div class="field"><label for="e-tls">Encryption</label><select class="select" id="e-tls"><option selected>STARTTLS</option><option>TLS</option><option>None (only for localhost)</option></select></div></div></div></section>
+    <section class="panel"><div class="panel-head"><h2>Send a test email</h2></div><div class="panel-body stack"><div class="set-inline"><div class="field"><label for="e-to">Send to</label><input class="input" id="e-to" value="amara@lumenfreight.test"></div><button class="btn" type="button" data-action="set-email-test" ${st === 'testing' ? 'disabled aria-disabled="true"' : ''}>${st === 'testing' ? '<span class="spinner" aria-hidden="true"></span>Sending' : `${ic.msg}Send test email`}</button></div><p class="hint">A failed send is tried 3 times, then logged. A failed email never blocks what you are doing in the app.</p></div></section>
+    <section class="panel"><div class="panel-head"><h2>Local development</h2></div><div class="panel-body"><div class="banner info">${ic.info}<div>On a local machine the development setup includes <b>Mailpit</b>, a mail catcher that shows every message in a web page and sends none for real. A hosted workspace refuses Mailpit as a server. No paid email service is needed or built in.</div></div></div></section>
+    ${saveBar(inv ? 'error' : st === 'saved' ? 'saved' : '')}</form></div>`;
+}
+SET_BODIES.email = emailBody;
+registerScreen({ id: 'settings-email', route: '/o/:org/settings/email', title: 'Email settings', nav: 'settings', roles: R_OA, states: ['default', 'configured', 'testing', 'test-ok', 'test-failed', 'invalid', 'mailpit-blocked', 'saved', 'loading', 'error', 'denied'], sample: '/o/lumen/settings/email', checkRoles: ['org_admin', 'viewer'],
+  render: () => settingsPage('general', { tabs: generalTabs('email'), body: emailBody, crumb: 'General / Email', title: 'Email', sub: 'Optional email delivery through your own SMTP server.' }) });
+
+/* ---- Audit log (SCR-34) ------------------------------------------------------------------------------------------------------------ */
+function auditRows(rows) {
+  if (!rows.length) return `<div class="state-box">${ic.search.replace('<svg', '<svg class="big"')}<h2>No events match these filters</h2><p>Try a wider date range, or clear the actor and action filters. Events are kept for 365 days.</p><a class="btn" href="${o('/settings/audit')}">Clear filters</a></div>`;
+  return `<div class="table-wrap"><table class="t stackable"><thead><tr><th>When</th><th>Who</th><th>Action</th><th>Entity</th><th>Source</th><th><span class="sr-only">Details</span></th></tr></thead><tbody>${rows.map(r => `<tr><td data-label="When" class="small">${r[1]}</td><td data-label="Who">${who(r[2])}</td><td data-label="Action"><span class="mono small">${r[3]}</span></td><td data-label="Entity" class="small">${esc(r[4])}</td><td data-label="Source"><span class="set-src">${SET_SRC_LABEL[r[5]]}</span>${r[6] ? ' ' + aiMark() : ''}</td><td class="no-label"><a class="btn sm" href="${o('/settings/audit?state=detail&ev=' + r[0])}" aria-label="View details of ${r[3]} on ${esc(r[4])}">View</a></td></tr>`).join('')}</tbody></table></div>`;
+}
+function auditDrawer() {
+  const ev = SET_AUDIT.find(e => e[0] === parse().params.get('ev')) || SET_AUDIT[2];
+  const fmt = j => esc(Object.keys(j).length ? JSON.stringify(j, null, 2) : 'Nothing before. This event created it.');
+  return `<div class="set-drawer-back" data-action="set-close-audit"></div><aside class="set-drawer" role="dialog" aria-modal="true" aria-labelledby="ad-h"><div class="set-drawer-head"><h2 id="ad-h">Event details</h2><a class="btn ghost icon-btn" href="${o('/settings/audit')}" aria-label="Close details">${ic.x}</a></div><div class="set-drawer-body">
+    <dl class="set-facts"><dt>Action</dt><dd class="mono">${ev[3]}</dd><dt>Entity</dt><dd>${esc(ev[4])}</dd><dt>Who</dt><dd>${who(ev[2])}</dd><dt>When</dt><dd>${ev[1]}</dd><dt>Source</dt><dd><span class="set-src">${SET_SRC_LABEL[ev[5]]}</span>${ev[6] ? ' ' + aiMark() : ''}</dd><dt>Network</dt><dd class="mono small">${ev[7]}</dd></dl>
+    ${ev[6] ? `<div class="banner info">${ic.info}<div>${ev[5] === 'mcp' ? 'Made through an MCP connection, under the key owner\'s permissions.' : 'An AI proposal that the person confirmed. Nothing changed until they did.'}</div></div>` : ''}
+    <div class="set-diff"><div><h3>Before</h3><pre>${fmt(ev[8])}</pre></div><div><h3>After</h3><pre>${fmt(ev[9])}</pre></div></div>
+    <p class="hint">Events never hold passwords, keys or tokens. Only the last network part is kept.</p></div></aside>`;
+}
+function auditBody() {
+  const st = S.state, filtered = st === 'filtered', none = st === 'empty';
+  const rows = none ? [] : filtered ? SET_AUDIT.filter(r => r[5] === 'ai') : SET_AUDIT;
+  const job = st === 'exporting' ? `<div class="banner info" role="status">${ic.refresh}<div><b>Preparing the CSV.</b> 38,200 of 41,000 rows are written. The file is ready in a moment. <span class="set-meter" role="img" aria-label="93 percent prepared" style="display:block;margin-top:8px"><i style="width:93%"></i></span></div></div>`
+    : st === 'export-ready' ? `<div class="banner ok" role="status">${ic.check}<div><b>The export is ready.</b> audit-2026-11-16.csv, 41,000 rows. The link works for 24 hours. <button class="btn sm" data-action="toast" data-msg="Download started" style="margin-left:8px">${ic.download}Download CSV</button></div></div>`
+      : st === 'truncated' ? `<div class="banner warn" role="status">${ic.alert}<div><b>The export was cut at 50,000 rows.</b> Your filters match 63,412 events. Narrow the date range and export again to get the rest. The file says so in its first line.</div></div>`
+        : st === 'export-expired' ? `<div class="banner warn" role="status">${ic.alert}<div><b>The last export expired.</b> The link works for 24 hours. Export again to get a new file.</div></div>` : '';
+  const chips = filtered ? `<ul class="set-chips" aria-label="Active filters"><li class="set-chip">Source: AI assisted<a class="btn ghost sm" href="${o('/settings/audit')}" aria-label="Remove filter Source: AI assisted">${ic.x}</a></li><li class="set-chip">Dates: last 30 days<a class="btn ghost sm" href="${o('/settings/audit')}" aria-label="Remove filter Dates: last 30 days">${ic.x}</a></li></ul>` : '';
+  return `<div class="set-cards">${job}
+    <section class="panel"><form class="filters" onsubmit="return false" aria-label="Audit filters" style="flex-wrap:wrap;align-items:flex-end">
+      <div class="field"><label for="a-actor">Actor</label><select class="select" id="a-actor"><option>Anyone</option>${USERS.slice(0, 6).map(u => `<option>${esc(u.name)}</option>`).join('')}</select></div>
+      <div class="field"><label for="a-act">Action</label><select class="select" id="a-act"><option>All actions</option><option>Bugs</option><option>Members and roles</option><option>Security</option><option>AI controls</option><option>Data</option></select></div>
+      <div class="field"><label for="a-ent">Entity</label><select class="select" id="a-ent"><option>All entities</option><option>Bug</option><option>Member</option><option>Release</option><option>Setting</option></select></div>
+      <div class="field"><label for="a-src">Source</label><select class="select" id="a-src">${SET_AUDIT_SOURCES.map(([k, l]) => `<option ${filtered && k === 'ai' ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+      <div class="field"><label for="a-from">From</label><input class="input" id="a-from" type="date" value="${filtered ? '2026-10-17' : ''}"></div>
+      <div class="field"><label for="a-to">To</label><input class="input" id="a-to" type="date" value="${filtered ? '2026-11-16' : ''}"></div>
+      <div class="row"><a class="btn primary" href="${o('/settings/audit?state=filtered')}">Apply filters</a><a class="btn" href="${o('/settings/audit')}">Clear</a></div></form>
+      ${chips ? `<div class="panel-body" style="padding-top:0">${chips}</div>` : ''}
+      ${auditRows(rows)}${rows.length ? `<div class="pager"><span class="grow">Showing 1 to ${rows.length} of ${filtered ? '312' : '41,000'}. Filters are kept in the address.</span><button class="btn sm" disabled>Previous</button><button class="btn sm">Next</button></div>` : ''}</section>
+    <div class="banner info">${ic.info}<div><b>How long events are kept.</b> 365 days, as set under General, Data. The shortest you can set is 30 days. Exports are capped at 50,000 rows and every export is itself recorded here.</div></div></div>${st === 'detail' ? auditDrawer() : ''}`;
+}
+SET_BODIES.audit = auditBody;
+const auditActions = () => `<button class="btn" data-action="set-audit-export">${ic.download}Export CSV</button>`;
+registerScreen({ id: 'settings-audit', route: '/o/:org/settings/audit', title: 'Audit log', nav: 'settings', roles: R_OA, states: ['default', 'filtered', 'empty', 'exporting', 'export-ready', 'truncated', 'export-expired', 'detail', 'loading', 'error', 'denied'], sample: '/o/lumen/settings/audit', checkRoles: ['org_admin', 'viewer'],
+  render: () => settingsPage('audit', { body: auditBody, actions: auditActions(), skeleton: 'table', sub: 'Every change in the workspace, who made it and how. Filters and the CSV export are for Org Admins.' }) });
+
+/* ---- Plan and usage (SCR-35) ------------------------------------------------------------------------------------------------------- */
+function planBody() {
+  const u = SET_USAGE, st = S.state, listed = st === 'waitlisted';
+  const meter = (pct, label, over) => `<div class="set-meter ${over ? 'over' : ''}" role="img" aria-label="${label}"><i style="width:${Math.min(100, pct)}%"></i></div>`;
+  return `<div class="set-cards">
+    <section class="panel"><div class="panel-head"><h2>Your plan</h2><span class="badge ready"><span class="dot"></span>Current plan</span></div><div class="panel-body stack">
+      <div class="row between"><div><div class="num" style="font-size:var(--fs-2xl);font-weight:var(--fw-bold)">Solo Flight</div><div class="muted small">Free. Every workspace is on this plan for now.</div></div></div>
+      <ul class="set-list">${SET_PLAN_INCLUDES.map(i => `<li>${i}</li>`).join('')}</ul>
+      <p class="hint">These are the limits we suggest. Nothing is enforced yet: no feature is hidden and nobody is blocked.</p></div></section>
+    <div class="grid g2" style="align-items:start">
+      <section class="panel"><div class="panel-head"><h2>Members</h2></div><div class="panel-body set-stat"><div class="num">${u.membersActive} <span class="small muted">of ${u.membersSuggested} suggested</span></div>${meter(100, `${u.membersActive} active members, ${u.membersSuggested} suggested`, true)}<div class="small">${u.membersActive} active members, ${u.membersActive - u.membersSuggested} more than Solo Flight suggests. Nobody is blocked. <a href="${o('/settings/members')}">See members</a></div></div></section>
+      <section class="panel"><div class="panel-head"><h2>AI usage</h2></div><div class="panel-body set-stat"><div class="num">${AIX.usedToday} <span class="small muted">of ${AIX.limit} calls today</span></div>${meter(100 * AIX.usedToday / AIX.limit, `${AIX.usedToday} of ${AIX.limit} AI calls used today`)}<div class="small">1,015 calls in the last 30 days. The daily limit resets at 00:00 UTC. <a href="${o('/ai-usage')}">Open AI usage</a></div></div></section>
+      <section class="panel"><div class="panel-head"><h2>Storage</h2></div><div class="panel-body set-stat"><div class="num">${u.storageMb} MB <span class="small muted">of a 2 GB guide</span></div>${meter(100 * u.storageMb / u.storageGuideMb, `${u.storageMb} MB of 2048 MB used`)}<div class="small">Attachments and screenshots. The 2 GB guide is not a limit.</div></div></section>
+      <section class="panel"><div class="panel-head"><h2>Invoices</h2></div><div class="panel-body"><p class="small">Invoices are not available yet. You are on a free plan, so nothing is billed.</p></div></section></div>
+    <section class="panel"><div class="panel-head"><h2>Paid plans</h2></div><div class="panel-body stack"><p class="small" style="max-width:70ch">Paid plans are on the waitlist. Co-Pilot, Flight Crew and Mission Control cannot be bought yet, and QA Pilot takes no payment. Join the waitlist to hear when they open. Nothing is charged and you can ask us to delete your entry.</p>
+      <div class="row"><button class="btn primary" data-action="set-waitlist" ${listed ? 'disabled aria-disabled="true"' : ''}>${listed ? `${ic.check}You are on the waitlist` : 'Join the waitlist'}</button><a href="${o('/pricing')}">Compare the plans</a></div></div></section></div>`;
+}
+SET_BODIES.plan = planBody;
+registerScreen({ id: 'settings-plan', route: '/o/:org/settings/plan', title: 'Plan and usage', nav: 'settings', roles: R_OA, states: ['default', 'waitlisted', 'loading', 'error', 'denied'], sample: '/o/lumen/settings/plan', checkRoles: ['org_admin', 'viewer'],
+  render: () => settingsPage('plan', { body: planBody, skeleton: 'grid' }) });
+
+/* ---- Stubs for parts 3b and 4: Work, Connections, Personal ---------------------------------------------------------------------- */
+[['workflow', 'settings-workflow', 'Workflow', '3b'], ['fields', 'settings-fields', 'Fields and templates', '3b'], ['quality', 'settings-quality', 'SLAs and quality rules', '3b'], ['integrations', 'integrations', 'Integrations', '4'], ['api-keys', 'api-keys', 'API keys', '4'], ['profile', 'settings-profile', 'Profile, notifications and appearance', '3b']].forEach(([area, id, title, part]) => {
+  const a = setArea(area);
+  const bodyFn = () => (setReadOnly(area) ? roNote('You can see the status of connections. Only an Org Admin connects, changes or removes them.') : '') + stubBody(a, part);
+  SET_BODIES[area] = bodyFn;
+  registerScreen({ id, route: '/o/:org' + a.path, title, nav: 'settings', roles: a.roles, states: SET_STATES, sample: '/o/lumen' + a.path, checkRoles: area === 'profile' ? ['viewer'] : area === 'api-keys' ? ['org_admin', 'viewer'] : ['qa_lead', 'viewer'],
+    render: () => settingsPage(area, { body: bodyFn, sub: a.what }) });
+});
+
+/* ---- AI settings, mounted in the shell without changing its content --------------------------------------------------------------- */
+function aiMounted() {
+  if (S.role === 'qa_lead') {
+    return `${roNote('You can see how AI is set up and the workspace instructions. Only an Org Admin changes the AI.')}<div class="set-cards"><section class="panel"><div class="panel-head"><h2>Setup</h2></div><div class="panel-body stack"><dl class="set-facts"><dt>Source</dt><dd>QA Pilot default AI</dd><dt>Order</dt><dd>Gemini first, Groq as backup</dd><dt>Daily limit</dt><dd>${AIX.limit} calls for the workspace, ${AIX.perPerson} for each person</dd><dt>Used today</dt><dd>${AIX.usedToday} calls</dd></dl><p class="small">The workspace instructions are in the Ask QA Pilot panel, on the Instructions tab. You can edit them there.</p><div><button class="btn" data-action="ai-panel">${ic.spark}Open Ask QA Pilot</button></div></div></section></div>`;
+  }
+  const raw = scrSettingsAI();
+  const inner = raw.replace(/^<div class="page-head">[\s\S]*?<\/p><\/div><\/div>/, '').replace(/<nav class="tabs" aria-label="Settings areas">[\s\S]*?<\/nav>/, '');
+  return `<div class="set-embed">${inner}</div>`;
+}
+SET_BODIES.ai = aiMounted;
+registerScreen({ id: 'settings-ai', route: '/o/:org/settings/ai', title: 'AI settings', nav: 'settings', roles: R_OAQL, states: AI_SET_STATES, sample: '/o/lumen/settings/ai', checkRoles: ['org_admin', 'qa_lead'],
+  render: () => settingsPage('ai', { body: aiMounted, sub: 'Which AI the workspace uses, keys, switches and limits.' }) });
+
+/* ---- Navigation: the shell list replaces the old sub entries in the left rail --------------------------------------------------------- */
+registerNav({ id: 'settings-org', group: 'Workspace', order: 41, label: 'General', icon: '', path: '/settings/general', parent: 'settings', show: () => false });
+registerNav({ id: 'settings-labels', group: 'Workspace', order: 42, label: 'Labels', icon: '', path: '/settings/fields', parent: 'settings', show: () => false });
+registerNav({ id: 'settings-audit', group: 'Workspace', order: 43, label: 'Audit log', icon: '', path: '/settings/audit', parent: 'settings', show: () => false });
+registerNav({ id: 'settings-ai', group: 'Workspace', order: 43.5, label: 'AI', icon: '', path: '/settings/ai', parent: 'settings', show: () => false });
+registerNav({ id: 'settings-profile', group: 'Workspace', order: 44, label: 'My profile', icon: '', path: '/settings/profile', parent: 'settings', show: () => false });
+
+/* ---- Actions --------------------------------------------------------------------------------------------------------------------------- */
+registerActions((el, e) => ({
+  'set-close': () => { if (el.classList.contains('modal-back') && e.target.closest('[data-stop]')) return; setState('default'); },
+  'set-close-audit': () => go(o('/settings/audit')),
+  'set-save': () => { setSaveBar('saving'); setTimeout(() => { setSaveBar('saved'); flashSaved(); toast('Saved'); }, 700); },
+  'set-discard': () => { render(); toast('Changes discarded'); },
+  'set-logo-pick': () => setState('logo-picked'),
+  'set-export': () => setState('export-queued'),
+  'set-delete': () => setState('delete'),
+  'set-delete-confirm': () => { toast('Workspace scheduled for deletion'); setState('delete-pending'); },
+  'set-email-test': () => { setState('testing'); setTimeout(() => { if (parse().params.get('state') === 'testing') setState('test-ok'); }, 900); },
+  'set-audit-export': () => setState('exporting'),
+  'set-waitlist': () => { toast('You are on the waitlist. Nothing was charged.'); setState('waitlisted'); },
+}));
+document.addEventListener('input', e => {
+  const f = e.target.closest && e.target.closest('[data-dirty]');
+  if (f) { const bar = document.querySelector('.set-save'); if (bar && bar.dataset.state !== 'saving') setSaveBar('dirty'); }
+  if (e.target.dataset && e.target.dataset.confirmWord) {
+    const btn = document.querySelector('[data-confirm-btn]');
+    if (btn && S.state !== 'delete-error') { const okv = e.target.value.trim() === e.target.dataset.confirmWord; btn.disabled = !okv; btn.setAttribute('aria-disabled', String(!okv)); }
+  }
+});
+document.addEventListener('change', e => {
+  const f = e.target.closest && e.target.closest('[data-dirty]');
+  if (f) { const bar = document.querySelector('.set-save'); if (bar && bar.dataset.state !== 'saving') setSaveBar('dirty'); }
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape') return;
+  if (document.querySelector('.set-drawer')) go(o('/settings/audit'));
+  else if (document.querySelector('.modal-back[data-action="set-close"]')) setState('default');
+});
 </script>
 <script>
 /* ===== actions-core.js ===== */
