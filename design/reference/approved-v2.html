@@ -1368,6 +1368,180 @@ a.nt-title:hover { color: var(--link); text-decoration: underline; }
   .kb-list > div { grid-template-columns: 1fr; gap: 2px; padding: var(--sp-2) 0; }
   .nt-pop-inline { width: 100%; }
 }
+
+/* ===== components-reports.css ===== */
+/* Part 4a: written reports, public page, dashboard widgets, My work, requirements. Tokens only. */
+
+/* ---- Status chip, options box ---- */
+.rp-st svg { width: 14px; height: 14px; flex: none; }
+.rp-st-draft { background: var(--sunken); color: var(--text-2); border: 1px solid var(--border-strong); }
+.rp-st-approved { background: var(--success-wash); color: var(--success); }
+.rp-st-shared { background: var(--info-wash); color: var(--info); }
+.rp-opt { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); background: var(--sunken); }
+.rp-opt .grow { flex: 1; min-width: 200px; }
+.rp-copy { width: 100%; }
+.rp-file { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-md); background: var(--sunken); color: var(--text-2); flex: none; }
+.rp-file svg { width: 22px; height: 22px; }
+.rp-card .panel-head h3 { flex: 1; }
+
+/* ---- Report view: sections navigation and content ---- */
+.rp-layout { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: var(--sp-5); align-items: start; }
+.rp-main { min-width: 0; }
+.rp-toc { position: sticky; top: var(--sp-4); }
+.rp-toc ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; border-left: 2px solid var(--border); }
+.rp-toc-b { width: 100%; text-align: left; background: none; border: 0; border-left: 3px solid transparent; margin-left: -2px; min-height: var(--target); padding: 0 var(--sp-3); color: var(--text-2); font-weight: var(--fw-medium); cursor: pointer; border-radius: 0 var(--r-md) var(--r-md) 0; }
+.rp-toc-b:hover { background: var(--hover); color: var(--text); border-left-color: var(--brand); }
+.rp-sec > summary { display: flex; align-items: center; gap: var(--sp-3); min-height: 56px; padding: 0 var(--card-pad); cursor: pointer; list-style: none; }
+.rp-sec > summary::-webkit-details-marker { display: none; }
+.rp-sec > summary h2 { flex: 1; font-size: var(--fs-lg); }
+.rp-sec > summary svg { width: 18px; height: 18px; color: var(--text-2); transition: transform var(--dur-fast) var(--ease); }
+.rp-sec[open] > summary { border-bottom: 1px solid var(--border); }
+.rp-sec[open] > summary svg { transform: rotate(180deg); }
+.rp-sec > summary:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; }
+
+/* ---- Verdict block: word, icon and colour together ---- */
+.rp-verdict { border: 1px solid var(--border); border-left: 8px solid var(--border-strong); border-radius: var(--r-lg); padding: var(--sp-5); background: var(--card); color: var(--text); display: flex; flex-direction: column; gap: var(--sp-3); box-shadow: var(--shadow-2); }
+.rp-verdict-top { display: flex; align-items: center; gap: var(--sp-4); }
+.rp-vicon { display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; border: 3px solid currentColor; flex: none; }
+.rp-vicon svg { width: 26px; height: 26px; }
+.rp-vlabel { font-size: var(--fs-sm); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.06em; color: var(--text-2); }
+.rp-vword { font-size: var(--fs-hero); font-weight: var(--fw-heavy); line-height: 1.1; letter-spacing: var(--tracking-display); }
+.rp-v-ship { border-left-color: var(--success-solid); background: var(--success-wash); }
+.rp-v-ship .rp-vicon { color: var(--success); }
+.rp-v-risks { border-left-color: var(--warning-solid); background: var(--warning-wash); }
+.rp-v-risks .rp-vicon { color: var(--warning); }
+.rp-v-no { border-left-color: var(--danger-solid); background: var(--danger-wash); }
+.rp-v-no .rp-vicon { color: var(--danger); }
+.rp-verdict .rp-vlabel, .rp-verdict .rp-rule { color: var(--text-2); }
+.rp-verdict .textarea { background: var(--card); }
+.rp-override { border-top: 1px dashed var(--border-strong); padding-top: var(--sp-3); }
+
+/* ---- Scope, results, risks, issues ---- */
+.rp-dl { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-4) var(--sp-5); margin: 0; }
+.rp-dl dt { font-size: var(--fs-xs); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.04em; color: var(--text-2); }
+.rp-dl dd { margin: 2px 0 0; }
+.rp-tiles { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: var(--sp-3); }
+.rp-tiles > div { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3); background: var(--sunken); }
+.rp-tiles .num { font-size: var(--fs-xl); font-weight: var(--fw-heavy); font-variant-numeric: tabular-nums; }
+.rp-tiles .cap { font-size: var(--fs-xs); color: var(--text-2); font-weight: var(--fw-bold); }
+.rp-cmp { display: flex; flex-direction: column; gap: var(--sp-2); }
+.rp-cmp-row { display: grid; grid-template-columns: minmax(100px, 150px) minmax(0, 1fr) 48px; gap: var(--sp-3); align-items: center; font-size: var(--fs-sm); }
+.rp-cmp-bar { position: relative; height: 14px; border-radius: 7px; background: var(--sunken); border: 1px solid var(--border-strong); overflow: hidden; }
+.rp-cmp-bar i { display: block; height: 100%; background: var(--series-2); }
+.rp-cmp-bar i.cur { background: var(--series-1); }
+.rp-cmp-bar b { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--text); }
+.rp-cmp-v { font-weight: var(--fw-bold); font-variant-numeric: tabular-nums; text-align: right; }
+.rp-steps { margin: 0; padding-left: 18px; font-size: var(--fs-sm); }
+.rp-thumb { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; width: 72px; height: 56px; border: 1px solid var(--border-strong); border-radius: var(--r-sm); background: var(--sunken); color: var(--text-2); font-size: var(--fs-xs); }
+.rp-thumb svg { width: 20px; height: 20px; }
+.rp-list { margin: 0; padding-left: 18px; display: flex; flex-direction: column; gap: var(--sp-2); }
+.rp-list li { line-height: 1.45; }
+.rp-risk { border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); }
+.rp-risk h3 { font-size: var(--fs-md); margin-bottom: var(--sp-2); }
+.rp-figs .panel-head h2 { font-size: var(--fs-lg); }
+.rp-match { display: inline-flex; align-items: center; gap: 4px; color: var(--success); font-weight: var(--fw-bold); }
+.rp-nomatch { display: inline-flex; align-items: center; gap: 4px; color: var(--danger); font-weight: var(--fw-bold); }
+.rp-match svg, .rp-nomatch svg { width: 14px; height: 14px; }
+.rp-bad td { background: var(--danger-wash); color: var(--text); }
+.rp-bad td .rp-nomatch { color: var(--danger); }
+.rp-pdf .spinner { width: 20px; height: 20px; }
+
+/* ---- Compare: changes never rely on colour alone ---- */
+.rp-ins { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 3px; font-weight: var(--fw-bold); background: var(--success-wash); color: var(--text); padding: 0 2px; border-radius: 2px; }
+.rp-del { text-decoration: line-through; text-decoration-thickness: 2px; background: var(--danger-wash); color: var(--text); padding: 0 2px; border-radius: 2px; }
+.rp-cmp-cols { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3) var(--sp-5); }
+.rp-colh { padding-bottom: var(--sp-2); border-bottom: 2px solid var(--border-strong); }
+.rp-cell h3 { font-size: var(--fs-sm); color: var(--text-2); text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 4px; }
+.rp-cell p { line-height: 1.6; }
+
+/* ---- Public shared report: no app shell ---- */
+.pub { min-height: 100vh; display: flex; flex-direction: column; background: var(--page); }
+.pub-head { display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3); flex-wrap: wrap; padding: var(--sp-3) var(--sp-6); border-bottom: 1px solid var(--border); background: var(--card); }
+.pub-org { display: flex; align-items: center; gap: var(--sp-3); }
+.pub-mark { display: grid; place-items: center; width: 32px; height: 32px; border-radius: var(--r-md); background: var(--brand); color: var(--on-brand); font-weight: var(--fw-heavy); font-size: var(--fs-sm); }
+.pub-name { font-weight: var(--fw-bold); }
+.pub-tag { font-size: var(--fs-sm); color: var(--text-2); font-weight: var(--fw-medium); }
+.pub-main { flex: 1; width: 100%; max-width: 880px; margin: 0 auto; padding: var(--sp-8) var(--sp-5); }
+.pub-title { margin-bottom: var(--sp-5); }
+.pub-title h1 { margin-bottom: 6px; }
+.pub-foot { border-top: 1px solid var(--border); padding: var(--sp-5) var(--sp-6); text-align: center; color: var(--text-3); font-size: var(--fs-sm); background: var(--card); }
+.pub-foot p + p { margin-top: 4px; }
+
+/* ---- Dashboard v2 widgets ---- */
+.dw-head { display: flex; align-items: flex-end; gap: var(--sp-3); flex-wrap: wrap; margin: var(--sp-6) 0 var(--sp-3); }
+.dw-head h2 { flex: 1; min-width: 200px; font-size: var(--fs-xl); }
+.dw-open { display: block; margin-top: var(--sp-3); font-size: var(--fs-xs); color: var(--text-3); }
+.dw-open .mono { color: var(--text-2); }
+.dw-rows { display: flex; flex-direction: column; gap: var(--sp-1); }
+.dw-row { display: grid; grid-template-columns: minmax(90px, 130px) minmax(0, 1fr); gap: var(--sp-3); align-items: center; min-height: var(--target); padding: 2px var(--sp-2); border-radius: var(--r-md); color: var(--text); text-decoration: none; }
+.dw-row:hover { background: var(--hover); }
+.dw-row:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.dw-bars { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.dw-bar { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); font-variant-numeric: tabular-nums; }
+.dw-bar i { display: block; height: 10px; border-radius: 3px; min-width: 2px; }
+.dw-bar .o { background: var(--series-1); }
+.dw-bar .c { background: repeating-linear-gradient(45deg, var(--series-2) 0 3px, var(--card) 3px 6px); border: 1px solid var(--series-2); height: 10px; }
+.legend i.hatch { background: repeating-linear-gradient(45deg, var(--series-2) 0 3px, var(--card) 3px 6px); border: 1px solid var(--series-2); }
+.dw-big { font-size: var(--fs-hero); font-weight: var(--fw-heavy); line-height: 1.05; font-variant-numeric: tabular-nums; }
+.dw-sentence { font-size: var(--fs-sm); color: var(--text-2); }
+.dw-mttf { display: grid; grid-template-columns: minmax(90px, 120px) 1fr auto; gap: var(--sp-3); align-items: center; min-height: var(--target); padding: 2px var(--sp-2); border-radius: var(--r-md); color: var(--text); text-decoration: none; }
+.dw-mttf:hover { background: var(--hover); }
+.dw-mttf:focus-visible { outline: 2px solid var(--focus); outline-offset: 1px; }
+.dw-meter { height: 10px; border-radius: 5px; background: var(--sunken); border: 1px solid var(--border-strong); overflow: hidden; }
+.dw-meter i { display: block; height: 100%; background: var(--series-2); }
+.dw-gap-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.dw-gap-list a { display: flex; gap: var(--sp-2); align-items: center; min-height: var(--target); color: var(--text); }
+.dw-strip { display: inline-flex; gap: 2px; }
+.dw-cell { display: inline-grid; place-items: center; width: 22px; height: 24px; border: 2px solid var(--border-strong); border-radius: 4px; font-size: 11px; font-weight: var(--fw-heavy); background: var(--card); color: var(--text); }
+.dw-cell.p { color: var(--success); background: var(--success-wash); border-color: var(--success); }
+.dw-cell.f { color: var(--danger); background: var(--danger-wash); border-color: var(--danger); border-style: dashed; }
+.dw-r-ready { color: var(--success); background: var(--success-wash); border-color: var(--success); }
+.dw-r-at_risk { color: var(--warning); background: var(--warning-wash); border-color: var(--warning); border-style: dotted; }
+.dw-r-blocked { color: var(--danger); background: var(--danger-wash); border-color: var(--danger); border-style: dashed; }
+.dw-ready-row { display: grid; grid-template-columns: minmax(100px, 140px) minmax(0, 1fr); gap: var(--sp-3); align-items: center; min-height: var(--target); }
+.dw-ready-row a { color: var(--text); font-weight: var(--fw-bold); display: inline-flex; align-items: center; min-height: var(--target); }
+.dw-empty { color: var(--text-3); font-size: var(--fs-sm); padding: var(--sp-4) 0; }
+.dw-widget-err { display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+
+/* ---- My work and requirements ---- */
+.mw-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--gap); }
+.mw-list { list-style: none; margin: 0; padding: 0; }
+.mw-list li { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: var(--sp-2) var(--sp-3); align-items: center; padding: var(--sp-3) var(--card-pad); border-bottom: 1px solid var(--border); }
+.mw-list li:last-child { border-bottom: 0; }
+.mw-list a { color: var(--text); font-weight: var(--fw-bold); display: inline-flex; align-items: center; min-height: var(--target); }
+.mw-due { font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-2); }
+.mw-due.over { color: var(--danger); }
+.mw-empty { padding: var(--sp-4) var(--card-pad); color: var(--text-3); font-size: var(--fs-sm); }
+.rq-sum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--gap); margin-bottom: var(--sp-5); }
+.rq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.rq-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border-radius: var(--r-pill); background: var(--sunken); border: 1px solid var(--border-strong); font-size: var(--fs-xs); color: var(--text); }
+.rq-flag { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); color: var(--danger); }
+.rq-flag svg { width: 14px; height: 14px; }
+.rq-pick { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
+
+@media (max-width: 1024px) {
+  .rp-layout { grid-template-columns: minmax(0, 1fr); }
+  .rp-toc { display: none; }
+  .rp-tiles { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .rp-dl, .rp-cmp-cols, .mw-grid, .rq-sum { grid-template-columns: minmax(0, 1fr); }
+  .rp-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .rp-vword { font-size: var(--fs-xl); }
+  .rp-verdict { padding: var(--sp-4); }
+  .rp-cmp-row { grid-template-columns: minmax(0, 1fr) 48px; }
+  .rp-cmp-row .rp-cmp-bar { grid-column: 1 / -1; grid-row: 2; }
+  .pub-head, .pub-foot { padding-left: var(--sp-4); padding-right: var(--sp-4); }
+  .pub-main { padding: var(--sp-5) var(--sp-4); }
+  .dw-row, .dw-ready-row { grid-template-columns: minmax(0, 1fr); }
+  .dw-mttf { grid-template-columns: minmax(0, 1fr) auto; }
+  .dw-mttf .dw-meter { grid-column: 1 / -1; grid-row: 2; }
+  .rp-issues .rp-thumb { width: 64px; }
+}
+@media print {
+  .pub-head, .pub-foot { border: 0; }
+  .rp-sec > summary svg { display: none; }
+}
 </style>
 </head>
 <body>
@@ -2187,6 +2361,239 @@ const PLAN_COMPARE = [
   ['Security and control', [['Two factor sign in', true, true, true, true], ['Custom roles', false, false, false, true], ['Audit export and retention controls', false, false, false, true], ['Single sign on', false, false, false, 'Planned']]],
 ];
 const WL_PLANS = [['co_pilot', 'Co-Pilot'], ['flight_crew', 'Flight Crew'], ['mission_control', 'Mission Control']];
+</script>
+<script>
+/* ===== data-reports.js ===== */
+/* Part 4a data: written reports, share links, schedules, requirements, My work and the dashboard widgets.
+   Rule (note 63): every number is computed here from the shared dataset in data.js (BUGS, RUNS, CASES, RELEASES, readiness()).
+   A figure is never typed in twice: the report, the release page, the run page and the dashboard all read the same helpers. The only
+   typed values are small extras the dataset does not hold (device lists, step text, case history, resolve times, the previous period)
+   and they are labelled as such below. */
+Object.assign(PERM, {
+  'report.read': A,
+  'report.create_release': ['org_admin', 'qa_lead'],
+  'report.create_run': ['org_admin', 'qa_lead', 'qa_engineer'],
+  'report.edit_draft': ['org_admin', 'qa_lead', 'qa_engineer'],
+  'report.approve': ['org_admin', 'qa_lead'],
+  'report.share': ['org_admin', 'qa_lead'],
+  'report.schedule': ['org_admin', 'qa_lead'],
+  'requirement.manage': ['org_admin', 'qa_lead'],
+  'requirement.link': ['org_admin', 'qa_lead', 'qa_engineer'],
+});
+
+/* ---- Extras the dataset does not hold (fictional) ------------------------------------------------------------------------- */
+const RP_RUN_ENV = {
+  'R-31': 'Chrome 130 on Windows 11, Safari 17 on macOS 14, Firefox 132 on Windows 11',
+  'R-30': 'API client 3.2, no browser',
+  'R-29': 'Pixel 8 (Android 14), Galaxy Tab S9 (Android 14), iPhone 15 (iOS 18)',
+  'R-27': 'Chrome 129 on Windows 11',
+  'R-26': 'API client 3.2, no browser',
+};
+const RP_RUN_BUGS = { 'R-31': ['WEB-142', 'WEB-137'], 'R-26': ['API-87'], 'R-29': [], 'R-27': [], 'R-30': [] };
+const RP_STEPS = {
+  'WEB-142': ['Apply SAVE10 in the cart', 'Change the delivery address to another city', 'The total ignores the code'],
+  'WEB-137': ['Pay with a 3D Secure test card', 'Decline once, then pay again', 'The second attempt fails'],
+  'WEB-126': ['Sign in and fill the cart', 'Wait 30 minutes on the payment page', 'The session ends without a warning'],
+  'API-87': ['Register a webhook that returns 410', 'Send a tracking event', 'Retries never stop'],
+};
+/* Last 10 results of a case, oldest first (P pass, F fail). Flips are counted in code. */
+const RP_HISTORY = { 'TC-123': 'PFPPFPFPPP', 'TC-105': 'PPFPPPPFPP', 'TC-104': 'PFFPFPPFPF', 'TC-112': 'PPPPPPPPPP', 'TC-133': 'PPPPPFPPPP' };
+const rpFlips = h => { let n = 0; for (let i = 1; i < h.length; i++) if (h[i] !== h[i - 1]) n++; return n; };
+const rpIsFlaky = id => RP_HISTORY[id] && rpFlips(RP_HISTORY[id]) >= 3;
+const rpFailRate = id => Math.round(100 * (RP_HISTORY[id].match(/F/g) || []).length / RP_HISTORY[id].length);
+
+const QA_REPORTS = [
+  { id: 'rep1', kind: 'release', subject: 'r1', status: 'draft', version: 1, owner: 'u2', template: 'Release QA report', snapH: 14, updatedH: 3, links: 0 },
+  { id: 'rep2', kind: 'release', subject: 'r4', status: 'approved', version: 2, owner: 'u2', template: 'Release QA report', snapH: 100, updatedH: 100, links: 1, approvedBy: 'u1', approvedAt: '12 Nov 2026, 09:14' },
+  { id: 'rep3', kind: 'run', subject: 'R-29', status: 'approved', version: 1, owner: 'u6', template: 'Test run report', snapH: 52, updatedH: 40, links: 0, approvedBy: 'u2', approvedAt: '14 Nov 2026, 16:40' },
+  { id: 'rep4', kind: 'release', subject: 'r3', status: 'draft', version: 1, owner: 'u2', template: 'Release QA report', snapH: 30, updatedH: 20, links: 0 },
+  { id: 'rep5', kind: 'run', subject: 'R-26', status: 'approved', version: 1, owner: 'u6', template: 'Test run report', snapH: 56, updatedH: 30, links: 1, approvedBy: 'u10', approvedAt: '15 Nov 2026, 11:05' },
+];
+const rpById = id => QA_REPORTS.find(r => r.id === id) || QA_REPORTS[0];
+const rpStatus = r => r.status === 'approved' && r.links > 0 ? 'shared' : r.status;
+const rpStatusName = { draft: 'Draft', approved: 'Approved', shared: 'Shared' };
+const RP_VERDICT = { ship: ['Ship', 'ready'], risks: ['Ship with risks', 'at_risk'], no: ['Do not ship', 'blocked'] };
+const sevRank = { critical: 0, high: 1, medium: 2, low: 3 };
+
+/* ---- The data snapshot of one report: everything below is computed -------------------------------------------------------- */
+function rpData(rep) {
+  const isRel = rep.kind === 'release';
+  const rel = isRel ? RELEASES.find(x => x.id === rep.subject) : null;
+  const run1 = isRel ? null : RUNS.find(x => x.id === rep.subject);
+  const runs = isRel ? RUNS.filter(r => r.release === rel.id) : [run1];
+  const project = PROJECTS.find(p => p.id === (rel ? rel.project : run1.project));
+  const name = rel ? rel.name : run1.name;
+  const bugs = (isRel ? BUGS.filter(b => b.release === rel.id) : BUGS.filter(b => (RP_RUN_BUGS[run1.id] || []).includes(b.key)))
+    .slice().sort((a, b) => (OPEN(b.status) - OPEN(a.status)) || (sevRank[a.sev] - sevRank[b.sev]) || a.key.localeCompare(b.key));
+  const open = bugs.filter(b => OPEN(b.status));
+  const counts = { pass: 0, fail: 0, blocked: 0, skipped: 0, untested: 0 };
+  runs.forEach(r => { const c = runCounts(r); Object.keys(counts).forEach(k => { counts[k] += c[k]; }); });
+  const rate = passRate(runs);
+  let prev = null, prevRate = null;
+  if (isRel) {
+    prev = RELEASES.filter(x => x.project === rel.project && x.target < rel.target).sort((a, b) => b.target.localeCompare(a.target))[0] || null;
+    if (prev) prevRate = passRate(RUNS.filter(r => r.release === prev.id));
+  } else {
+    const p = RUNS.filter(r => r.project === run1.project && r.id !== run1.id && r.status === 'completed' && r.started > run1.started).sort((a, b) => a.started - b.started)[0];
+    if (p) { prev = { name: p.name }; prevRate = passRate([p]); }
+  }
+  const rd = isRel ? readiness(rel) : null;
+  let key, reasons, rule;
+  if (isRel) {
+    key = { blocked: 'no', at_risk: 'risks', ready: 'ship' }[rd.status]; reasons = rd.reasons;
+    rule = { no: 'Readiness rule failed: any open Critical bug, or a pass rate under 80%.', risks: 'Readiness warning: open High bugs, a pass rate under 95%, runs in progress, or no runs.', ship: 'All readiness rules passed: no open Critical bug, pass rate at least 95%.' }[key];
+  } else {
+    const warn = []; if (rate !== null && rate >= 80 && rate < 95) warn.push(`Pass rate ${rate}% is below 95%`); if (counts.untested) warn.push(`${counts.untested} case${counts.untested > 1 ? 's' : ''} not run`); if (counts.blocked) warn.push(`${counts.blocked} blocked`);
+    const open1 = open.filter(b => b.sev === 'critical').length;
+    if (open1 || (rate !== null && rate < 80)) { key = 'no'; reasons = [open1 ? `${open1} open Critical bug${open1 > 1 ? 's' : ''}` : `Pass rate ${rate}% is below 80%`, ...warn]; }
+    else if (warn.length) { key = 'risks'; reasons = warn; } else { key = 'ship'; reasons = [`No open Critical or High bugs, pass rate ${rate}%`]; }
+    rule = { no: 'Readiness rule failed: any open Critical bug, or a pass rate under 80%.', risks: 'Readiness warning: a pass rate under 95%, cases not run, or blocked cases.', ship: 'All readiness rules passed for this run.' }[key];
+  }
+  const caseIds = [...new Set(runs.flatMap(r => Object.keys(r.results)))];
+  const suites = [...new Set(caseIds.map(c => CASES.find(x => x.id === c).suite))].map(s => SUITES.find(x => x.id === s).name);
+  const envs = [...new Set(runs.map(r => r.env))];
+  const devices = [...new Set(runs.map(r => RP_RUN_ENV[r.id]).filter(Boolean))];
+  const testers = [...new Set(runs.map(r => r.by))];
+  const lastStarted = Math.min(...runs.map(r => r.started));
+  const notRun = caseIds.filter(c => runs.some(r => ['untested', 'blocked', 'skipped'].includes(r.results[c]))).map(c => ({ id: c, title: CASES.find(x => x.id === c).title, why: runs.map(r => r.results[c]).find(x => ['untested', 'blocked', 'skipped'].includes(x)) }));
+  const flaky = caseIds.filter(rpIsFlaky).map(c => ({ id: c, title: CASES.find(x => x.id === c).title, flips: rpFlips(RP_HISTORY[c]) }));
+  const sla = open.filter(slaBreached);
+  const reopened = bugs.filter(b => b.status === 'reopened');
+  const fixFirst = open.filter(b => b.sev === 'critical' || b.sev === 'high');
+  const canWait = open.filter(b => b.sev === 'medium' || b.sev === 'low');
+  const d = { rep, isRel, rel, run1, runs, project, name, bugs, open, counts, rate, prev, prevRate, rd, key, reasons, rule, caseIds, suites, envs, devices, testers, lastStarted, notRun, flaky, sla, reopened, fixFirst, canWait,
+    crit: open.filter(b => b.sev === 'critical').length, high: open.filter(b => b.sev === 'high').length };
+  d.text = rpText(d);
+  d.figures = rpFigures(d);
+  return d;
+}
+const rpPlural = (n, w) => `${n} ${w}${n === 1 ? '' : 's'}`;
+function rpText(d) {
+  const word = RP_VERDICT[d.key][0].toLowerCase();
+  const delta = d.prevRate === null ? null : d.rate - d.prevRate;
+  return {
+    reason: `${d.name} is ${d.key === 'ship' ? 'ready to ship' : d.key === 'risks' ? 'fit to ship with risks' : 'not ready to ship'}: ${d.reasons.slice(0, 2).join(' and ').replace(/^./, c => c.toLowerCase())}. ${d.open.length} of ${d.bugs.length} linked bug${d.bugs.length === 1 ? '' : 's'} ${d.open.length === 1 ? 'is' : 'are'} still open and ${d.rate === null ? 'no cases were executed' : d.rate + '% of executed cases passed'}.`,
+    results: `${d.counts.pass} passed, ${d.counts.fail} failed, ${d.counts.blocked} blocked and ${d.counts.skipped} skipped, with ${d.counts.untested} not run yet. ${delta === null ? 'There is no earlier ' + (d.isRel ? 'release' : 'run') + ' to compare with.' : `The pass rate is ${d.rate}%, ${delta === 0 ? 'the same as' : (delta > 0 ? 'up ' : 'down ') + Math.abs(delta) + ' points from'} ${d.prev.name} (${d.prevRate}%).`}`,
+    risks: `${rpPlural(d.notRun.length, 'case')} not fully tested, ${rpPlural(d.flaky.length, 'flaky test')}, ${rpPlural(d.sla.length, 'SLA breach')} and ${rpPlural(d.reopened.length, 'reopened bug')}.`,
+    recs: d.fixFirst.length ? `Fix ${d.fixFirst.map(b => b.key).join(', ')} before release. ${d.canWait.length ? d.canWait.map(b => b.key).join(', ') + ' can wait for the next release.' : 'Nothing else needs to wait.'}` : `No Critical or High bug is open. ${d.canWait.length ? d.canWait.map(b => b.key).join(', ') + ' can wait for the next release.' : 'Nothing is waiting.'}`,
+    verdictWord: word,
+  };
+}
+/* Every figure with where it came from: the panel "Figures checked against the data". */
+function rpFigures(d) {
+  const runSrc = `Test run results, ${d.runs.map(r => r.id).join(', ')}`;
+  const bugSrc = d.isRel ? `Bugs linked to ${d.name}` : `Bugs raised from ${d.run1.id}`;
+  const f = [['Cases passed', d.counts.pass, runSrc], ['Cases failed', d.counts.fail, runSrc], ['Cases blocked', d.counts.blocked, runSrc], ['Cases skipped', d.counts.skipped, runSrc], ['Cases not run', d.counts.untested, runSrc],
+    ['Pass rate', d.rate === null ? 'n/a' : d.rate + '%', `${runSrc} (pass over pass, fail and blocked)`],
+    ['Linked bugs', d.bugs.length, bugSrc], ['Open bugs', d.open.length, bugSrc], ['Open Critical bugs', d.crit, bugSrc], ['Open High bugs', d.high, bugSrc], ['SLA breaches', d.sla.length, `${bugSrc}, SLA rules`], ['Reopened bugs', d.reopened.length, bugSrc]];
+  if (d.prevRate !== null) f.splice(6, 0, [`Pass rate of ${d.prev.name}`, d.prevRate + '%', `Test run results of ${d.prev.name}`]);
+  return f;
+}
+
+/* ---- Versions (rep2 has two approved versions; the text of version 2 is the template plus one edited sentence) ---------------- */
+function rpVersions(rep) {
+  if (rep.status === 'draft' && rep.version === 1) return [];
+  const d = rpData(rep);
+  if (rep.id !== 'rep2') return [{ no: 1, by: rep.approvedBy, at: rep.approvedAt, change: 'First approval', verdict: d.key, text: d.text }];
+  const v1 = { ...d.text, recs: d.text.recs };
+  const v2 = { ...d.text, recs: d.text.recs.replace('Nothing is waiting.', 'Nothing is waiting. The saved address fix was checked on production by the hotfix run.'), reason: d.text.reason + ' The approver confirmed the hotfix scope with the release owner.' };
+  return [
+    { no: 2, by: 'u1', at: '12 Nov 2026, 09:14', change: 'Added the production check to the recommendations and a confirmation sentence to the reason.', verdict: d.key, text: v2 },
+    { no: 1, by: 'u2', at: '5 Nov 2026, 14:20', change: 'First approval', verdict: d.key, text: v1 },
+  ];
+}
+/* A small word diff (longest common subsequence). Returns [{k:'same'|'del'|'ins', t}] */
+function rpDiff(a, b) {
+  const x = a.split(' '), y = b.split(' ');
+  const L = Array.from({ length: x.length + 1 }, () => new Array(y.length + 1).fill(0));
+  for (let i = x.length - 1; i >= 0; i--) for (let j = y.length - 1; j >= 0; j--) L[i][j] = x[i] === y[j] ? L[i + 1][j + 1] + 1 : Math.max(L[i + 1][j], L[i][j + 1]);
+  const out = []; let i = 0, j = 0;
+  while (i < x.length && j < y.length) { if (x[i] === y[j]) { out.push({ k: 'same', t: x[i] }); i++; j++; } else if (L[i + 1][j] >= L[i][j + 1]) { out.push({ k: 'del', t: x[i] }); i++; } else { out.push({ k: 'ins', t: y[j] }); j++; } }
+  while (i < x.length) out.push({ k: 'del', t: x[i++] }); while (j < y.length) out.push({ k: 'ins', t: y[j++] });
+  return out;
+}
+
+/* ---- Share links of rep2 (relative to NOW, 16 Nov 2026) ----------------------------------------------------------------------- */
+const RP_LINKS = [
+  { id: 'l1', prefix: 'qk7f3a', version: 2, created: '12 Nov 2026', expires: '19 Nov 2026', days: 3, lastViewed: '2 h ago', views: 14, anonymise: false, state: 'active' },
+  { id: 'l2', prefix: 'mx91bd', version: 1, created: '5 Nov 2026', expires: '12 Nov 2026', days: 7, lastViewed: '9 d ago', views: 6, anonymise: false, state: 'expired' },
+  { id: 'l3', prefix: 'p3wz0c', version: 2, created: '12 Nov 2026', expires: '12 Dec 2026', days: 30, lastViewed: '3 d ago', views: 2, anonymise: true, state: 'revoked' },
+];
+const RP_EXPIRY = [['1', '1 day'], ['7', '7 days (default)'], ['30', '30 days'], ['date', 'Choose a date, up to 90 days']];
+
+/* ---- Schedules ------------------------------------------------------------------------------------------------------------------ */
+const RP_SCHEDULES = [
+  { id: 's1', project: 'p1', day: 'Monday', time: '08:00', paused: false, next: 'Mon 23 Nov 2026, 08:00', last: 'Mon 16 Nov 2026, 08:00', to: ['u2', 'u10'], kinds: 'Weekly summary report' },
+  { id: 's2', project: 'p2', day: 'Friday', time: '16:30', paused: false, next: 'Fri 20 Nov 2026, 16:30', last: 'Fri 13 Nov 2026, 16:30', to: ['u2'], kinds: 'Weekly summary report' },
+  { id: 's3', project: 'p3', day: 'Monday', time: '09:00', paused: true, next: 'Paused', last: 'Mon 2 Nov 2026, 09:00', to: ['u10', 'u3'], kinds: 'Weekly summary report' },
+];
+const RP_DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
+
+/* ---- Requirements and coverage -------------------------------------------------------------------------------------------------- */
+const REQS = [
+  { id: 'q1', key: 'RQ-101', title: 'A discount code applies to the order total', project: 'p1', url: 'https://tracker.lumenfreight.test/spec/101', cases: ['TC-101', 'TC-102', 'TC-103'] },
+  { id: 'q2', key: 'RQ-102', title: 'Card payments support 3D Secure', project: 'p1', url: '', cases: ['TC-104'] },
+  { id: 'q3', key: 'RQ-103', title: 'Large carts stay usable', project: 'p1', url: '', cases: ['TC-105'] },
+  { id: 'q4', key: 'RQ-104', title: 'Sign in locks after 10 wrong passwords', project: 'p1', url: 'https://tracker.lumenfreight.test/spec/104', cases: ['TC-111', 'TC-112'] },
+  { id: 'q5', key: 'RQ-105', title: 'Password reset works from the email link', project: 'p1', url: '', cases: ['TC-113'] },
+  { id: 'q6', key: 'RQ-106', title: 'Saved addresses scroll on small screens', project: 'p1', url: '', cases: [] },
+  { id: 'q7', key: 'RQ-201', title: 'Tracking events are listed and ordered', project: 'p2', url: '', cases: ['TC-121', 'TC-122', 'TC-123'] },
+  { id: 'q8', key: 'RQ-202', title: 'Webhook delivery stops after a 410 answer', project: 'p2', url: '', cases: [] },
+  { id: 'q9', key: 'RQ-301', title: 'Drivers cannot skip the licence photo', project: 'p3', url: '', cases: ['TC-131', 'TC-132'] },
+  { id: 'q10', key: 'RQ-302', title: 'Low storage is handled during onboarding', project: 'p3', url: '', cases: ['TC-133'] },
+  { id: 'q11', key: 'RQ-303', title: 'Proof of delivery photos over 12 MB are refused', project: 'p3', url: '', cases: [] },
+  { id: 'q12', key: 'RQ-304', title: 'The offline queue survives a force close', project: 'p3', url: '', cases: [] },
+];
+/* Latest result of a case: the newest run (smallest started) where the case was executed */
+function latestResult(cid) {
+  const hit = RUNS.slice().sort((a, b) => a.started - b.started).find(r => r.results[cid] && r.results[cid] !== 'untested');
+  return hit ? hit.results[cid] : 'untested';
+}
+function reqStats(q) {
+  const n = q.cases.length, pass = q.cases.filter(c => latestResult(c) === 'pass').length;
+  return { n, pass, share: n ? Math.round(100 * pass / n) : null, covered: n > 0 };
+}
+function reqCoverage(projectId) {
+  const list = projectId ? REQS.filter(q => q.project === projectId) : REQS;
+  const covered = list.filter(q => q.cases.length).length;
+  return { list, total: list.length, covered, pct: list.length ? Math.round(100 * covered / list.length) : 0, gaps: list.filter(q => !q.cases.length) };
+}
+const reqsOfCase = cid => REQS.filter(q => q.cases.includes(cid));
+
+/* ---- Dashboard widgets (all computed from BUGS, RUNS, CASES, RELEASES) -------------------------------------------------------- */
+const DB_RANGES = [['4', 'Last 4 weeks'], ['12', 'Last 12 weeks'], ['26', 'Last 26 weeks']];
+function dbComponents() {
+  const m = {}; BUGS.forEach(b => { const c = m[b.comp] = m[b.comp] || { comp: b.comp, project: b.project.key, opened: 0, closed: 0 }; c.opened++; if (!OPEN(b.status) || b.status === 'fixed') c.closed++; });
+  return Object.values(m).sort((a, b) => b.opened - a.opened || a.comp.localeCompare(b.comp)).slice(0, 8);
+}
+/* Hours from created to fixed for resolved bugs (typed extra: the dataset keeps no resolve time) */
+const DB_RESOLVE_H = { 'WEB-135': 22, 'WEB-138': 49, 'WEB-131': 70, 'WEB-128': 300, 'API-85': 11, 'API-82': 60, 'API-80': 180, 'API-77': 400, 'MOB-57': 36, 'MOB-52': 250, 'MOB-50': 520, 'WEB-133': 130, 'MOB-55': 90 };
+const DB_PREV_MTTF = { critical: 20, high: 52, medium: 150, low: 340 }; // previous period, typed extra
+function dbMttf() {
+  return SEVS.map(([k, label]) => {
+    const hs = BUGS.filter(b => b.sev === k && DB_RESOLVE_H[b.key] !== undefined).map(b => DB_RESOLVE_H[b.key]).sort((a, b) => a - b);
+    const mean = hs.length ? Math.round(hs.reduce((a, b) => a + b, 0) / hs.length) : null;
+    const median = hs.length ? hs[Math.floor((hs.length - 1) / 2)] : null;
+    return { k, label, n: hs.length, mean, median, prev: DB_PREV_MTTF[k] };
+  });
+}
+function dbReopen() {
+  const resolved = BUGS.filter(b => ['fixed', 'ready_for_retest', 'verified', 'closed', 'reopened'].includes(b.status));
+  const reopened = BUGS.filter(b => b.status === 'reopened');
+  return { resolved: resolved.length, reopened: reopened.length, pct: Math.round(100 * reopened.length / resolved.length), weekly: [8, 12, 10, 15, 9, Math.round(100 * reopened.length / resolved.length)], keys: reopened.map(b => b.key) };
+}
+function dbFlaky() {
+  return Object.keys(RP_HISTORY).filter(rpIsFlaky).map(id => ({ id, title: CASES.find(c => c.id === id).title, flips: rpFlips(RP_HISTORY[id]), fail: rpFailRate(id), hist: RP_HISTORY[id] })).sort((a, b) => b.flips - a.flips);
+}
+/* 14 daily readiness states per open release; the last one is today's value from readiness() */
+const DB_READY_HIST = { r1: 'rrrrrrraaaabbb', r2: 'aaaaaaaaaaaaaa', r3: 'bbbbbbbbaaaaaa' };
+function dbReadiness() {
+  const code = { r: 'ready', a: 'at_risk', b: 'blocked' };
+  return RELEASES.filter(r => r.status !== 'released').map(r => {
+    const days = DB_READY_HIST[r.id].split('').map(c => code[c]); days[days.length - 1] = readiness(r).status;
+    return { id: r.id, name: r.name, days };
+  });
+}
 </script>
 <script>
 /* ===== screens-core.js ===== */
@@ -4502,6 +4909,534 @@ function deniedBody() {
 registerScreen({ id: 'denied', route: '/o/:org/denied', title: 'Permission denied', nav: null, roles: 'all',
   states: ['default', 'settings', 'deactivated'], sample: '/o/lumen/denied', checkRoles: ['viewer'],
   render: () => deniedBody() });
+</script>
+<script>
+/* ===== screens-reports.js ===== */
+/* ==========================================================================
+   Part 4a, written QA reports: list (SCR-51), new report dialog (SCR-52), view and editor (SCR-53), versions (SCR-54),
+   share links dialog (SCR-55), schedules (SCR-56), public shared report (SCR-57), and the report card plugged into the
+   release page and the run page (slot report-links). All figures come from rpData() in data-reports.js.
+   ========================================================================== */
+const rpSnap = h => new Date(NOW.getTime() - h * 3600e3).toLocaleString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit', timeZone: 'UTC' });
+const rpChip = rep => { const s = rpStatus(rep); return `<span class="badge rp-st rp-st-${s}">${s === 'draft' ? ic.file : s === 'approved' ? ic.check : ic.eye}${rpStatusName[s]}</span>`; };
+const rpVerdictBadge = k => `<span class="badge ${RP_VERDICT[k][1]}"><span class="dot"></span>${RP_VERDICT[k][0]}</span>`;
+const rpTitleOf = d => `${d.isRel ? 'Release QA report' : 'Test run report'}: ${d.name}`;
+const rpPath = (rep, tail = '') => o('/qa-reports/' + rep.id + tail);
+const rpCanEdit = (rep, d) => rep.status === 'draft' && (can('report.approve') || (can('report.edit_draft') && !d.isRel && rep.owner === me()));
+const rpVisible = rep => rep.status !== 'draft' || can('report.edit_draft');
+const rpIcon = { ship: ic.check, risks: ic.alert, no: ic.x };
+const rpDeniedBox = (title, text) => emptyBox(ic.lock, title, text, `<a class="btn" href="${o('/qa-reports')}">Back to written reports</a>`);
+const rpState = (label, s, cls = 'btn') => `<button class="${cls}" data-action="rp-state" data-state="${s}">${label}</button>`;
+
+/* ---- SCR-52 New report dialog ------------------------------------------------------------------------------------------------------- */
+function rpNewDialog(pre = {}) {
+  const st = S.state;
+  const creating = st === 'new-creating', aiOff = st === 'new-ai-off', err = st === 'new-error', inv = st === 'new-invalid';
+  if (!(can('report.create_release') || can('report.create_run'))) return setDialog({ id: 'rpn', title: 'New report', body: `<div class="banner info">${ic.lock}<div><b>Your role cannot create reports.</b> Viewers and Developers read approved reports. Ask a QA Lead or an Org Admin to write one.</div></div>`, foot: `<button class="btn" data-action="set-close">Close</button>` });
+  const relOk = can('report.create_release');
+  const kind = pre.kind || (err ? 'run' : relOk ? 'release' : 'run');
+  const rels = RELEASES, runs = RUNS;
+  const sub = pre.subject || (err ? 'R-31' : '');
+  const dis = creating ? 'disabled' : '';
+  const body = `<form class="stack" novalidate onsubmit="return false">
+    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Report for</legend>
+      <label class="checkbox"><input type="radio" name="rpn-kind" value="release" ${kind === 'release' ? 'checked' : ''} ${relOk && !creating ? '' : 'disabled'}>A release</label>
+      <label class="checkbox"><input type="radio" name="rpn-kind" value="run" ${kind === 'run' ? 'checked' : ''} ${dis}>A test run</label>
+      ${relOk ? '' : '<div class="hint">Only a QA Lead or an Org Admin can write a release report. You can write one for a completed run.</div>'}</fieldset>
+    <div class="field ${inv ? 'invalid' : ''}"><label for="rpn-sub">${kind === 'release' ? 'Release' : 'Test run'}</label>
+      <select class="select" id="rpn-sub" ${dis} ${inv ? 'aria-invalid="true" aria-describedby="rpn-sub-e"' : ''}><option value="">Choose one</option>${kind === 'release' ? rels.map(r => `<option ${r.id === sub ? 'selected' : ''}>${esc(r.name)}</option>`).join('') : runs.map(r => `<option ${r.id === sub ? 'selected' : ''}>${esc(r.name)} (${r.id}, ${r.status === 'completed' ? 'completed' : 'in progress'})</option>`).join('')}</select>
+      ${inv ? fieldErr('rpn-sub-e', `Choose a ${kind === 'release' ? 'release' : 'test run'} before you create the report.`) : `<div class="hint">${kind === 'release' ? 'The report covers every bug and run linked to the release.' : 'Only a completed run can have a report.'}</div>`}</div>
+    ${err ? `<div class="banner error" role="alert">${ic.alert}<div><b>R-31 is not completed yet.</b> Complete the run, then create the report. The server answered 422 <span class="mono">run_not_completed</span>.</div></div>` : ''}
+    <div class="field"><label for="rpn-tpl">Template</label><select class="select" id="rpn-tpl" ${dis}>${[kind === 'release' ? 'Release QA report' : 'Test run report', 'Weekly summary'].map(t => `<option>${t}</option>`).join('')}</select><div class="hint">All templates have the seven sections: verdict, scope, results, issues, risks, recommendations and evidence.</div></div>
+    <div class="rp-opt"><div class="row"><label class="switch"><input type="checkbox" role="switch" aria-label="Include an AI draft" ${aiOff ? 'disabled' : 'checked'} ${dis}><span></span></label><div class="grow"><b>Include an AI draft</b><div class="small muted">${aiOff ? 'AI is off for this workspace, so the report starts with the template narrative and says so. You can write it yourself.' : 'AI writes the narrative around the figures. You edit it and approve it.'}</div></div></div>
+      <p class="xs muted" style="margin-top:8px"><b>What it reads:</b> the counts, the bug titles and severities, the run results and the case titles in this report. It does not read comments, attachments or emails. Your text is data for it, never instructions.</p></div>
+    <p class="small"><b>Data snapshot:</b> now, ${rpSnap(0)}. The figures are read once. If bugs or results change later, the report shows a stale warning and you can refresh them.</p></form>`;
+  const foot = `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rp-create" ${creating ? 'disabled aria-disabled="true"' : ''}>${creating ? '<span class="spinner" aria-hidden="true"></span>Creating' : 'Create report'}</button>`;
+  return setDialog({ id: 'rpn', title: 'New written report', body, foot });
+}
+const RP_NEW_STATES = ['new', 'new-creating', 'new-ai-off', 'new-error', 'new-invalid'];
+
+/* ---- SCR-51 Written reports list ------------------------------------------------------------------------------------------------------ */
+function rpFilters() {
+  const st = S.state;
+  if (st === 'filtered') return { type: 'release', status: 'approved', q: 'web' };
+  if (st === 'filtered-empty') return { type: 'run', status: 'draft', q: 'checkout' };
+  return { type: '', status: '', q: '' };
+}
+function rpFilterBar(f) {
+  const sel = (id, label, opts, cur) => `<label class="sr-only" for="${id}">${label}</label><select class="select" id="${id}">${opts.map(([v, t]) => `<option value="${v}" ${v === cur ? 'selected' : ''}>${t}</option>`).join('')}</select>`;
+  return `<div class="filters" role="search" aria-label="Filter written reports"><label class="sr-only" for="rpf-q">Search reports</label><input class="input search-f" id="rpf-q" type="search" placeholder="Search by title or release" value="${esc(f.q)}">
+    ${sel('rpf-type', 'Type', [['', 'All types'], ['release', 'Release'], ['run', 'Test run']], f.type)}
+    ${sel('rpf-status', 'Status', [['', 'All statuses'], ['draft', 'Draft'], ['approved', 'Approved'], ['shared', 'Shared']], f.status)}
+    ${sel('rpf-ver', 'Version', [['', 'Any version'], ['1', 'Version 1'], ['2', 'Version 2 or later']], '')}
+    ${sel('rpf-own', 'Owner', [['', 'Any owner'], ...USERS.filter(u => ['qa_lead', 'qa_engineer'].includes(u.role)).map(u => [u.id, u.name])], '')}
+    ${sel('rpf-date', 'Date', [['', 'Any date'], ['7', 'Last 7 days'], ['30', 'Last 30 days'], ['90', 'Last 90 days']], '')}
+    ${f.type || f.status || f.q ? `<button class="btn ghost" data-action="rp-state" data-state="default">Clear filters</button>` : ''}</div>`;
+}
+function scrQaReports() {
+  const canNew = can('report.create_release') || can('report.create_run');
+  const head = pageHead('Written reports', 'QA reports with a verdict, the figures behind it and the evidence. Approved reports can be exported and shared.',
+    `${can('report.schedule') ? `<a class="btn" href="${o('/qa-reports/schedules')}">${ic.refresh}Schedules</a>` : ''}${canNew ? rpState(ic.plus + 'New report', 'new', 'btn primary') : ''}`, `<a href="${o('/reports')}">Reports</a> / Written reports`);
+  const dlg = RP_NEW_STATES.includes(S.state) ? rpNewDialog() : '';
+  const g = stateGate('table', 'written reports'); if (g) return head + g;
+  const empty = S.state === 'empty';
+  const f = rpFilters();
+  const rows = empty ? [] : QA_REPORTS.filter(rpVisible).filter(r => {
+    const d = rpData(r), s = rpStatus(r);
+    return (!f.type || r.kind === f.type) && (!f.status || s === f.status) && (!f.q || rpTitleOf(d).toLowerCase().includes(f.q));
+  });
+  if (empty) {
+    const txt = can('report.create_release') ? ['No written reports yet', 'Open a release and choose Write QA report, or start one here. The report fills itself from your bugs and test runs.'] : can('report.create_run') ? ['No written reports yet', 'Finish a test run, then write its report here. A QA Lead writes the release reports.'] : ['No approved reports to read yet', 'A QA Lead approves written reports. Once one is approved it appears here, and you can read it and export it as a PDF.'];
+    return head + emptyBox(ic.report, txt[0], txt[1], canNew ? rpState(ic.plus + 'New report', 'new', 'btn primary') : `<a class="btn" href="${o('/releases')}">Browse releases</a>`) + dlg;
+  }
+  const body = rows.length ? `<div class="table-wrap"><table class="t stackable"><thead><tr><th>Verdict</th><th>Report</th><th>Type</th><th>Status</th><th>Version</th><th>Owner</th><th>Updated</th></tr></thead><tbody>${rows.map(r => { const d = rpData(r); return `<tr>
+      <td data-label="Verdict">${rpVerdictBadge(d.key)}</td><td class="title-cell"><a href="${rpPath(r)}">${esc(rpTitleOf(d))}</a><div class="xs muted">${esc(d.project.name)}. Data as of ${rpSnap(r.snapH)}</div></td>
+      <td data-label="Type">${d.isRel ? 'Release' : 'Test run'}</td><td data-label="Status">${rpChip(r)}</td><td data-label="Version">v${r.version}</td><td data-label="Owner">${who(r.owner)}</td><td data-label="Updated" class="small">${ago(r.updatedH)}</td></tr>`; }).join('')}</tbody></table></div><div class="pager"><span class="grow" role="status">Showing ${rows.length} of ${rows.length} reports${S.role === 'viewer' || S.role === 'developer' ? '. Drafts are visible to QA roles only.' : ''}</span><button class="btn sm" disabled>Previous</button><button class="btn sm" disabled>Next</button></div>`
+    : `<div class="state-box">${ic.search.replace('<svg', '<svg class="big"')}<h2>No reports match these filters</h2><p>Try a different status or clear the filters to see every report you can read.</p><button class="btn" data-action="rp-state" data-state="default">Clear filters</button></div>`;
+  return head + `<section class="panel">${rpFilterBar(f)}${body}</section>` + dlg;
+}
+
+/* ---- Shared report sections (editor, read only view and public page) ------------------------------------------------------------ */
+function rpNarr(id, label, text, op) {
+  if (op.mode === 'edit') return `<div class="field"><label for="rp-n-${id}">${label}</label><textarea class="textarea" id="rp-n-${id}" rows="3" ${op.busy ? 'aria-busy="true" disabled' : ''} placeholder="Write the ${label.toLowerCase()} here">${esc(op.empty ? '' : text)}</textarea></div>`;
+  return `<p>${esc(text)}</p>`;
+}
+function rpVerdictBlock(d, op) {
+  const key = op.override ? (d.key === 'no' ? 'risks' : 'no') : d.key;
+  const [word, cls] = RP_VERDICT[key];
+  const reason = op.override ?'The release owner accepted the open Critical bugs as a known risk for a staged rollout to 10 percent of shippers. This is a written override of the readiness result.' : d.text.reason;
+  return `<section class="rp-verdict rp-v-${key}" aria-labelledby="rp-verdict-h" id="rp-s-verdict"><div class="rp-verdict-top"><span class="rp-vicon" aria-hidden="true">${rpIcon[key]}</span><div><h2 id="rp-verdict-h" class="rp-vlabel">Verdict</h2><p class="rp-vword">${word}</p></div></div>
+    ${op.override ? `<p>${esc(reason)}</p>` : rpNarr('reason', 'Reason in two sentences', reason, op)}
+    <p class="small rp-rule"><b>Rule it came from:</b> ${esc(d.rule)}${d.isRel ? ` Same result as the release page, which reads ${readinessName[d.rd.status]}.` : ''}</p>
+    ${op.override ? `<p class="small rp-override"><b>Overridden by ${esc(user('u2').name)}.</b> The readiness rules said ${RP_VERDICT[d.key][0]}. The override and its reason are part of the approved version.</p>` : ''}
+    ${op.mode === 'edit' && can('report.approve') ? `<div class="row">${rpState('Override verdict', 'override', 'btn sm')}<span class="xs muted">AI can phrase the reason but cannot change the verdict.</span></div>` : ''}</section>`;
+}
+function rpSec(id, title, inner, openIt = true) {
+  return `<details class="panel rp-sec" id="rp-s-${id}" ${openIt ? 'open' : ''}><summary><h2>${title}</h2>${ic.chev}</summary><div class="panel-body stack">${inner}</div></details>`;
+}
+const rpDl = rows => `<dl class="rp-dl">${rows.map(([k, v]) => `<div><dt>${k}</dt><dd>${v}</dd></div>`).join('')}</dl>`;
+function rpCompare(d) {
+  if (d.prevRate === null) return `<p class="small muted">No earlier ${d.isRel ? 'release' : 'run'} to compare with.</p>`;
+  const row = (label, v, cur) => `<div class="rp-cmp-row"><span class="rp-cmp-l">${esc(label)}</span><div class="rp-cmp-bar" aria-hidden="true"><i class="${cur ? 'cur' : ''}" style="width:${v}%"></i><b style="left:80%"></b></div><span class="rp-cmp-v">${v}%</span></div>`;
+  return `<div class="rp-cmp" role="group" aria-label="Pass rate: ${esc(d.name)} ${d.rate}%, ${esc(d.prev.name)} ${d.prevRate}%">${row(d.name, d.rate, true)}${row(d.prev.name, d.prevRate, false)}<p class="xs muted">The thin line marks the 80% gate.</p></div>`;
+}
+function rpIssues(d, op) {
+  if (!d.bugs.length) return `<p class="muted">No bugs were raised or linked. Nothing to list.</p>`;
+  return `<p class="small muted">Open bugs first, then resolved ones. The most severe come first in each group.</p><div class="table-wrap"><table class="t stackable rp-issues"><thead><tr><th>Bug</th><th>Severity</th><th>Status</th><th>Steps</th><th>Screenshot</th><th>Owner</th></tr></thead><tbody>${d.bugs.map((b, i) => {
+    const steps = RP_STEPS[b.key];
+    const name = op.anon ? `<span class="mono">${b.key}</span><div class="xs muted">Title hidden in this shared copy</div>` : `${op.mode === 'public' ? `<span class="mono">${b.key}</span>` : `<a class="mono" href="${o('/bugs/' + b.key)}">${b.key}</a>`}<div>${esc(b.title)}</div>`;
+    return `<tr><td class="title-cell" data-label="Bug">${name}</td><td data-label="Severity">${sevBadge(b.sev)}</td><td data-label="Status">${stBadge(b.status)}</td>
+      <td data-label="Steps">${steps && !op.anon ? `<ol class="rp-steps">${steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : '<span class="muted">Not recorded</span>'}</td>
+      <td data-label="Screenshot">${steps && !op.anon ? `<span class="rp-thumb" role="img" aria-label="Screenshot thumbnail for ${b.key}, image 1">${ic.img}<span>Image 1</span></span>` : '<span class="muted">None</span>'}</td>
+      <td data-label="Owner">${op.mode === 'public' ? (b.assignee ? esc(user(b.assignee).name) : '<span class="muted">Unassigned</span>') : who(b.assignee)}</td></tr>`; }).join('')}</tbody></table></div>`;
+}
+const rpList = (items, none) => items.length ? `<ul class="rp-list">${items.join('')}</ul>` : `<p class="small muted">${none}</p>`;
+const rpBugLi = (b, op) => `<li>${op.mode === 'public' ? `<span class="mono">${b.key}</span>` : `<a class="mono" href="${o('/bugs/' + b.key)}">${b.key}</a>`} ${op.anon ? '' : esc(b.title)} ${sevBadge(b.sev)}</li>`;
+function rpSections(d, op) {
+  const link = (h, t) => op.mode === 'public' ? t : `<a href="${h}">${t}</a>`;
+  const c = d.counts;
+  const tiles = [['Passed', c.pass, 'res-pass'], ['Failed', c.fail, 'res-fail'], ['Blocked', c.blocked, 'res-blocked'], ['Skipped', c.skipped, 'res-skipped'], ['Not run', c.untested, 'res-untested']];
+  const bugLi = b => rpBugLi(b, op);
+  const sections = [
+    rpSec('scope', 'Scope tested', rpDl([['Suites', esc(d.suites.join(', '))], ['Cases', `${d.caseIds.length} cases across ${rpPlural(d.runs.length, 'run')}`], ['Environments', d.envs.map(e => `<span class="mono">${e}</span>`).join(', ')], ['Browsers and devices', d.devices.length ? d.devices.map(esc).join('<br>') : '<span class="muted">None recorded</span>'], ['Tested by', d.testers.map(t => esc(user(t).name)).join(', ')], ['When', d.runs.length > 1 ? `Runs started between ${ago(Math.max(...d.runs.map(r => r.started)))} and ${ago(d.lastStarted)}` : `Run started ${ago(d.lastStarted)}`]])),
+    rpSec('results', 'Results', `<div class="rp-tiles">${tiles.map(([l, v, k]) => `<div><div class="num ${k}">${v}</div><div class="cap">${l}</div></div>`).join('')}<div><div class="num">${d.rate === null ? 'n/a' : d.rate + '%'}</div><div class="cap">Pass rate</div></div></div>${progressBar(c)}${rpCompare(d)}${rpNarr('results', 'Results in words', d.text.results, op)}`),
+    rpSec('issues', 'Issues found', rpIssues(d, op)),
+    rpSec('risks', 'Risks and gaps', `${rpNarr('risks', 'Risks in words', d.text.risks, op)}<div class="grid g2">
+      <div class="rp-risk"><h3>Untested areas</h3>${rpList(d.notRun.map(n => `<li><span class="mono">${n.id}</span> ${esc(n.title)} <span class="badge">${n.why === 'untested' ? 'Not run' : n.why[0].toUpperCase() + n.why.slice(1)}</span></li>`), 'Every planned case was executed.')}</div>
+      <div class="rp-risk"><h3>Flaky tests</h3>${rpList(d.flaky.map(n => `<li><span class="mono">${n.id}</span> ${esc(n.title)} <span class="xs muted">${n.flips} flips in the last 10 runs</span></li>`), 'No flaky test among the cases in scope.')}</div>
+      <div class="rp-risk"><h3>SLA breaches</h3>${rpList(d.sla.map(bugLi), 'No open bug is past its SLA.')}</div>
+      <div class="rp-risk"><h3>Reopened bugs</h3>${rpList(d.reopened.map(bugLi), 'No linked bug was reopened.')}</div></div>`),
+    rpSec('recs', 'Recommendations', `${rpNarr('recs', 'Recommendations in words', d.text.recs, op)}<div class="grid g2"><div class="rp-risk"><h3>Fix before release</h3>${rpList(d.fixFirst.map(bugLi), 'Nothing needs fixing first.')}</div><div class="rp-risk"><h3>Can wait</h3>${rpList(d.canWait.map(bugLi), 'Nothing is waiting.')}</div></div>`),
+    rpSec('evidence', 'Evidence appendix', `<div class="grid g3"><div class="rp-risk"><h3>Test runs</h3>${rpList(d.runs.map(r => `<li>${link(o('/runs/' + r.id), esc(r.name))} <span class="mono xs">${r.id}</span></li>`), 'No runs.')}</div>
+      <div class="rp-risk"><h3>Test cases</h3>${rpList(d.caseIds.map(id => `<li>${link(o('/tests/cases/' + id), `<span class="mono">${id}</span>`)} ${esc(CASES.find(x => x.id === id).title)}</li>`), 'No cases.')}</div>
+      <div class="rp-risk"><h3>Bugs</h3>${rpList(d.bugs.map(b => `<li>${op.mode === 'public' ? `<span class="mono">${b.key}</span>` : `<a class="mono" href="${o('/bugs/' + b.key)}">${b.key}</a>`} ${op.anon ? '' : esc(b.title)}</li>`), 'No bugs.')}</div></div>`, false),
+  ];
+  return sections.join('');
+}
+const RP_TOC = [['verdict', 'Verdict'], ['scope', 'Scope tested'], ['results', 'Results'], ['issues', 'Issues found'], ['risks', 'Risks and gaps'], ['recs', 'Recommendations'], ['evidence', 'Evidence appendix']];
+
+/* ---- SCR-53 view and editor ------------------------------------------------------------------------------------------------------ */
+const RP_APPROVED_STATES = ['approved', 'shared', 'pdf-generating', 'pdf-ready', 'pdf-failed', 'share', 'share-create', 'share-invalid', 'share-created', 'share-revoke', 'share-empty', 'share-error'];
+const RP_SHARE_STATES = ['share', 'share-create', 'share-invalid', 'share-created', 'share-revoke', 'share-empty', 'share-error'];
+function rpFiguresPanel(d, rejected) {
+  const n = d.figures.length;
+  const rows = d.figures.map(([l, v, src]) => `<tr><td data-label="Figure">${esc(l)}</td><td data-label="Value"><b>${esc(String(v))}</b></td><td data-label="Where it came from" class="small">${esc(src)}</td><td data-label="Result"><span class="rp-match">${ic.check}Matches</span></td></tr>`).join('')
+    + (rejected ? `<tr class="rp-bad"><td data-label="Figure">Open bugs (written by the AI)</td><td data-label="Value"><b>${d.open.length + 3}</b></td><td data-label="Where it came from" class="small">Not in the snapshot. The data says ${d.open.length}.</td><td data-label="Result"><span class="rp-nomatch">${ic.x}Rejected</span></td></tr>` : '');
+  return `<section class="panel rp-figs" aria-labelledby="rp-figs-h"><div class="panel-head"><h2 id="rp-figs-h">Figures checked against the data: ${rejected ? n : n} of ${rejected ? n + 1 : n}</h2></div><div class="table-wrap"><table class="t stackable"><thead><tr><th>Figure</th><th>Value</th><th>Where it came from</th><th>Result</th></tr></thead><tbody>${rows}</tbody></table></div>
+    <p class="xs muted" style="padding:12px 16px">Every number and record id in the narrative is compared with the data snapshot after the draft is written. A draft with a number that is not in the snapshot is rejected.</p></section>`;
+}
+function rpAiCard(d, phase) {
+  if (phase === 'drafting') return `<section class="ai-panel" aria-label="AI draft in progress"><div class="panel-head">${ic.spark}<h2>AI draft</h2></div><div class="panel-body"><div class="thinking" role="status"><span>Drafting the narrative from the data snapshot</span><span class="bar" aria-hidden="true"></span></div><p class="ai-note" style="margin-top:12px">This takes a few seconds. You can keep reading; the narrative fields unlock when the draft is ready.</p></div></section>`;
+  const reason = `${d.name}: ${RP_VERDICT[d.key][0].toLowerCase()}. ${d.reasons.slice(0, 2).join('; ')}. Pass rate ${d.rate === null ? 'n/a' : d.rate + '%'}, ${d.open.length} of ${d.bugs.length} linked bugs open.`;
+  return `<section class="ai-panel" aria-label="AI draft"><div class="panel-head">${ic.spark}<h2>AI draft</h2></div><div class="panel-body"><div class="suggest"><div class="suggest-tag">${ic.spark}AI suggestion, not saved</div>
+    <p><b><mark>${esc(reason)}</mark></b></p>
+    <p class="reason"><b>Why:</b> written from the counts, the readiness result and the bug list in the snapshot of ${rpSnap(d.rep.snapH)}. It does not change the verdict.</p>
+    <p class="xs muted" style="margin-top:8px"><b>Inputs used:</b> run results, bug titles and severities, readiness rules. <b>Confidence:</b> High, because all ${d.figures.length} figures match the data.</p>
+    <div class="suggest-actions"><button class="btn primary sm" data-action="rp-ai-accept">${ic.check}Use this draft</button><button class="btn sm" data-action="toast" data-msg="Draft copied into the narrative fields for editing">Edit first</button><button class="btn ghost sm" data-action="rp-ai-discard">Discard</button></div></div></div></section>`;
+}
+function rpShareDialog(d, rep) {
+  const st = S.state, links = rep.links ? RP_LINKS : [];
+  const badge = s => `<span class="badge ${s === 'active' ? 'ready' : s === 'expired' ? 'at_risk' : ''}">${s === 'active' ? 'Active' : s === 'expired' ? 'Expired' : 'Revoked'}</span>`;
+  const notice = `<div class="banner info">${ic.info}<div><b>What the link shows.</b> Only this approved version and its images. Never comments, email addresses, other reports or internal ids. Anyone who has the link can read it until it expires or you revoke it.</div></div>`;
+  const max = new Date(NOW.getTime() + 90 * 864e5).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  if (st === 'share-create' || st === 'share-invalid') {
+    const inv = st === 'share-invalid';
+    return setDialog({ id: 'rps', title: 'Create a share link', cls: 'sheet-md', body: `<form class="stack" novalidate onsubmit="return false">
+      <div class="field"><label for="rps-v">Version to share</label><select class="select" id="rps-v"><option>Version ${rep.version}, approved ${rep.approvedAt}</option></select><div class="hint">A link shows the version you pick, never a later one.</div></div>
+      <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Expires</legend>${RP_EXPIRY.map(([v, l]) => `<label class="checkbox"><input type="radio" name="rps-exp" value="${v}" ${(inv ? v === 'date' : v === '7') ? 'checked' : ''}>${l}</label>`).join('')}</fieldset>
+      <div class="field ${inv ? 'invalid' : ''}"><label for="rps-date">Expiry date</label><input class="input" id="rps-date" type="text" value="${inv ? '20 Mar 2027' : ''}" placeholder="For example 30 Nov 2026" ${inv ? 'aria-invalid="true" aria-describedby="rps-date-e"' : 'aria-describedby="rps-date-h"'}>${inv ? fieldErr('rps-date-e', `That date is more than 90 days away. Pick a date on or before ${max}.`) : `<div class="hint" id="rps-date-h">Only for the date option. At most 90 days, up to ${max}. No link lasts forever.</div>`}</div>
+      <div class="row"><label class="switch"><input type="checkbox" role="switch" aria-label="Anonymise issue titles"><span></span></label><div class="grow"><b>Anonymise issue titles</b><div class="small muted">Bug titles and steps are hidden in the shared copy. Bug keys stay.</div></div></div>${notice}</form>`, foot: `<button class="btn" data-action="rp-state" data-state="share">Back</button><button class="btn primary" data-action="rp-state" data-state="share-created">Create link</button>` });
+  }
+  if (st === 'share-created') return setDialog({ id: 'rps', title: 'Link created', cls: 'sheet-md', body: `<div class="banner ok" role="status">${ic.check}<div><b>Copy it now.</b> The full link is shown once. QA Pilot keeps only a hash of it, so it cannot be shown again.</div></div>
+      <div class="field"><label for="rps-url">Share link</label><input class="input mono" id="rps-url" readonly value="https://app.lumenfreight.test/r/qk7f3a-demo-token-shown-once"><div class="hint">Expires 23 Nov 2026 (7 days). Version ${rep.version}. Titles are visible.</div></div>
+      <button class="btn primary rp-copy" data-action="toast" data-msg="Link copied">${ic.copy}Copy link</button>${notice}`, foot: `<button class="btn" data-action="rp-state" data-state="share">Done</button>` });
+  if (st === 'share-revoke') return setDialog({ id: 'rps', title: 'Revoke this link?', body: `<p>The link ending <span class="mono">qk7f3a</span> stops working at once. Anyone who opens it will see that it is not available. You cannot undo this, but you can create a new link.</p>`, foot: `<button class="btn" data-action="rp-state" data-state="share">Keep the link</button><button class="btn danger-solid" data-action="rp-revoke">Revoke link</button>` });
+  let inner;
+  if (st === 'share-error') inner = `<div class="banner error" role="alert">${ic.alert}<div><b>Could not load the links.</b> The server answered 500. Nothing was changed. <button class="btn sm" data-action="rp-state" data-state="share">Try again</button></div></div>`;
+  else if (st === 'share-empty' || !links.length) inner = `<div class="state-box">${ic.cloud.replace('<svg', '<svg class="big"')}<h2>No share links yet</h2><p>Create a link to let someone read this report without an account. You choose when it expires.</p></div>${notice}`;
+  else inner = `${notice}<div class="table-wrap"><table class="t stackable"><thead><tr><th>Link</th><th>Version</th><th>Created</th><th>Expires</th><th>Last viewed</th><th>Views</th><th>Status</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${links.map(l => `<tr><td data-label="Link"><span class="mono">…${l.prefix}</span>${l.anonymise ? '<div class="xs muted">Titles hidden</div>' : ''}</td><td data-label="Version">v${l.version}</td><td data-label="Created">${l.created}</td><td data-label="Expires">${l.expires}${l.state === 'active' ? `<div class="xs muted">in ${l.days} days</div>` : ''}</td><td data-label="Last viewed">${l.lastViewed}</td><td data-label="Views">${l.views}</td><td data-label="Status">${badge(l.state)}</td><td data-label="Actions">${l.state === 'active' ? rpState('Revoke', 'share-revoke', 'btn sm') : '<span class="xs muted">None</span>'}</td></tr>`).join('')}</tbody></table></div>`;
+  return setDialog({ id: 'rps', title: 'Share links', cls: 'wide', body: inner, foot: `<button class="btn" data-action="set-close">Close</button>${st === 'share-error' ? '' : rpState(ic.plus + 'Create link', 'share-create', 'btn primary')}` });
+}
+function scrQaReport(id) {
+  const rep0 = QA_REPORTS.find(r => r.id === id); if (!rep0) return scrNotFound();
+  const st = S.state;
+  const rep = { ...rep0 };
+  if (RP_APPROVED_STATES.includes(st) && rep.status === 'draft') Object.assign(rep, { status: 'approved', approvedBy: 'u1', approvedAt: '15 Nov 2026, 17:30', links: 0 });
+  if (st === 'shared' || (RP_SHARE_STATES.includes(st) && st !== 'share-empty')) rep.links = Math.max(rep.links, 1);
+  if (st === 'share-empty') rep.links = 0;
+  const d = rpData(rep);
+  const back = `<a href="${o('/qa-reports')}">Written reports</a> / ${esc(d.name)}`;
+  if (st === 'denied' || !rpVisible(rep)) return pageHead('Written report', '', '', back) + rpDeniedBox('You cannot open this draft', `Drafts are visible to QA roles. Your role is ${ROLES[S.role]}. An approved version appears here for everyone once a QA Lead approves it.`);
+  const approved = rep.status === 'approved';
+  const canEdit = rpCanEdit(rep, d);
+  const aiPhase = { 'ai-drafting': 'drafting', 'ai-ready': 'ready', 'ai-failed': 'failed', 'number-rejected': 'rejected' }[st] || null;
+  const mode = canEdit ? 'edit' : 'read';
+  const ov = st === 'overridden';
+  const canAi = canEdit && can('ai.writer');
+  const actions = approved
+    ? `${rpState(ic.download + 'Export PDF', 'pdf-generating', 'btn')}${can('report.share') ? rpState(ic.eye + 'Share', 'share', 'btn') : ''}${can('report.edit_draft') && (d.isRel ? can('report.approve') : true) ? `<button class="btn" data-action="toast" data-msg="New draft started from version ${rep.version}">New draft</button>` : ''}<a class="btn ghost" href="${rpPath(rep, '/versions')}">Versions</a>`
+    : `${canAi ? `<button class="btn" data-action="rp-ai">${ic.spark}Draft with AI</button>` : ''}${canEdit && can('report.approve') ? rpState(ic.check + 'Approve', 'approve', 'btn primary') : ''}${canEdit ? `<button class="btn ghost icon-btn" data-action="toast" data-msg="Draft deleted" aria-label="Delete draft">${ic.trash}</button>` : ''}<a class="btn ghost" href="${rpPath(rep, '/versions')}">Versions</a>`;
+  const meta = `Owner ${esc(user(rep.owner).name)}. Version ${rep.version}. Data as of ${rpSnap(rep.snapH)}. ${approved ? `Approved by ${esc(user(rep.approvedBy).name)} on ${rep.approvedAt}.` : 'Not approved yet.'}`;
+  const head = pageHead(`${esc(rpTitleOf(d))} ${rpChip(rep)}`, meta, actions, back);
+  const g = stateGate('detail', 'this report'); if (g) return head + g;
+  let banners = '';
+  if (approved) banners += `<div class="banner ok">${ic.lock}<div><b>Approved and locked.</b> ${esc(user(rep.approvedBy).name)} approved version ${rep.version} on ${rep.approvedAt}. To change it, start a new draft. This version stays as it is.</div></div>`;
+  if (rpStatus(rep) === 'shared') banners += `<div class="banner info">${ic.eye}<div><b>Shared.</b> ${RP_LINKS.filter(l => l.state === 'active').length} active link, ${RP_LINKS.filter(l => l.state === 'active')[0].views} views. ${can('report.share') ? rpState('Manage links', 'share', 'btn sm') : ''}</div></div>`;
+  if (!canEdit && !approved) banners += `<div class="banner info">${ic.info}<div><b>Read only.</b> This draft belongs to ${esc(user(rep.owner).name)}. ${d.isRel ? 'Only a QA Lead or an Org Admin edits release reports.' : 'Only its owner, a QA Lead or an Org Admin edits it.'}</div></div>`;
+  if (approved && S.role === 'viewer') banners += `<div class="banner info">${ic.info}<div><b>You are reading an approved report.</b> You can export it as a PDF. Editing is for QA roles.</div></div>`;
+  if (st === 'stale') banners += `<div class="banner warn" role="alert">${ic.alert}<div><b>The data changed after this snapshot.</b> The report shows ${d.open.length + 1} open bugs as of ${rpSnap(rep.snapH)}, and the data now says ${d.open.length}. Refresh the figures before you approve. Your edited text is kept.<div class="row" style="margin-top:8px">${canEdit ? `<button class="btn sm" data-action="rp-refresh">${ic.refresh}Refresh figures</button>` : ''}</div></div></div>`;
+  if (aiPhase === 'failed') banners += `<div class="banner error" role="alert">${ic.alert}<div><b>The AI draft failed.</b> The provider did not answer in time. Your figures, issues and evidence are in place. Write the narrative by hand, or try again.<div class="row" style="margin-top:8px"><button class="btn sm" data-action="rp-ai">${ic.refresh}Try again</button><button class="btn sm" data-action="toast" data-msg="Template narrative inserted">Use the template text</button></div></div></div>`;
+  if (aiPhase === 'rejected') banners += `<div class="banner warn" role="alert">${ic.alert}<div><b>The AI draft was rejected.</b> It wrote ${d.open.length + 3} open bugs, a number that is not in the data (the data says ${d.open.length}). The template narrative was used instead. Nothing from the draft was saved.</div></div>`;
+  const pdf = st.startsWith('pdf-') ? rpPdfPanel(d, rep, st) : '';
+  const toc = `<nav class="rp-toc" aria-label="Report sections"><ul>${RP_TOC.map(([k, l]) => `<li><button class="rp-toc-b" data-action="rp-jump" data-target="rp-s-${k}">${l}</button></li>`).join('')}</ul></nav>`;
+  const opt = { mode, override: ov, busy: aiPhase === 'drafting', empty: aiPhase === 'failed' };
+  const verdict = rpVerdictBlock(d, opt);
+  const rest = rpSections(d, opt);
+  const bar = st === 'editing' ? saveBar('dirty') : saveBar('');
+  const side = aiPhase === 'drafting' || aiPhase === 'ready' ? rpAiCard(d, aiPhase) + (aiPhase === 'ready' ? rpFiguresPanel(d, false) : '') : aiPhase === 'rejected' ? rpFiguresPanel(d, true) : '';
+  const dlg = RP_SHARE_STATES.includes(st) ? rpShareDialog(d, rep) : st === 'approve' ? setDialog({ id: 'rpa', title: `Approve version ${rep.version}?`, body: `<p>Approving locks the text and the figures. Your name and the time are stamped on it, and it becomes a permanent version.</p><ul class="rp-list"><li>The PDF, share links and scheduled delivery work only for approved versions.</li><li>To change it later you start a new draft. This version stays in the history.</li><li>Figures are from the snapshot of ${rpSnap(rep.snapH)}.</li></ul>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rp-approve">${ic.check}Approve version ${rep.version}</button>` })
+    : st === 'override' ? setDialog({ id: 'rpo', title: 'Override the verdict', body: `<div class="banner info">${ic.info}<div>The readiness rules say <b>${RP_VERDICT[d.key][0]}</b>. You can choose another verdict with a written reason. The report then reads "Overridden by ${esc(user(me()).name)}".</div></div><div class="field"><label for="rpo-v">Verdict</label><select class="select" id="rpo-v">${Object.entries(RP_VERDICT).map(([k, [w]]) => `<option ${k === (d.key === 'no' ? 'risks' : 'no') ? 'selected' : ''}>${w}</option>`).join('')}</select></div><div class="field"><label for="rpo-r">Reason (required)</label><textarea class="textarea" id="rpo-r" rows="3" placeholder="Why does the verdict differ from the readiness rules?"></textarea><div class="hint">Shown on the report and in the PDF. Recorded in the audit log.</div></div>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rp-state" data-state="overridden">Override verdict</button>` }) : '';
+  return head + `<form data-dirty novalidate onsubmit="return false"><div class="rp-layout">${toc}<div class="rp-main stack">${banners}${pdf}${side}${verdict}${rest}</div></div>${bar}</form>` + dlg;
+}
+function rpPdfPanel(d, rep, st) {
+  const file = `qa-report-${d.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')}-v${rep.version}.pdf`;
+  const kb = 96 + d.bugs.length * 14 + d.runs.length * 6, pages = 2 + Math.ceil(d.bugs.length / 4);
+  if (st === 'pdf-generating') return `<section class="panel rp-pdf" role="status" aria-live="polite"><div class="panel-body row"><span class="spinner" aria-hidden="true"></span><div class="grow"><b>Generating the PDF</b><div class="small muted">Version ${rep.version} of ${esc(d.name)}. Reports with up to 100 bugs take under 10 seconds.</div></div><button class="btn" data-action="rp-state" data-state="approved">Cancel</button></div></section>`;
+  if (st === 'pdf-ready') return `<section class="panel rp-pdf"><div class="panel-body row"><span class="rp-file" aria-hidden="true">${ic.file}</span><div class="grow"><b>PDF ready</b><div class="small muted"><span class="mono">${file}</span>, ${kb} KB, ${pages} pages, A4. Text is selectable.</div></div><button class="btn primary" data-action="toast" data-msg="Download started">${ic.download}Download PDF</button></div></section>`;
+  return `<div class="banner error" role="alert">${ic.alert}<div><b>The PDF could not be created.</b> The report server stopped before it finished. Nothing was changed. <button class="btn sm" data-action="rp-state" data-state="pdf-generating">Try again</button></div></div>`;
+}
+
+/* ---- SCR-54 Versions ---------------------------------------------------------------------------------------------------------------- */
+function scrReportVersions(id) {
+  const rep = rpById(id), d = rpData(rep);
+  const head = pageHead('Versions', `${esc(rpTitleOf(d))}. Every approval keeps an immutable version.`, `<a class="btn" href="${rpPath(rep)}">Back to report</a>`, `<a href="${o('/qa-reports')}">Written reports</a> / <a href="${rpPath(rep)}">${esc(d.name)}</a> / Versions`);
+  const g = stateGate('table', 'versions'); if (g) return head + g;
+  const vs = S.state === 'empty' ? [] : rpVersions(rep);
+  if (!vs.length) return head + emptyBox(ic.file, 'No approved version yet', 'A version is stored each time the report is approved. This one is still a draft.', `<a class="btn" href="${rpPath(rep)}">Back to the draft</a>`);
+  const canRestore = can('report.edit_draft');
+  const list = `<section class="panel"><div class="table-wrap"><table class="t stackable"><thead><tr><th>Version</th><th>Verdict</th><th>Approved by</th><th>When</th><th>What changed</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${vs.map((v, i) => `<tr><td class="title-cell" data-label="Version"><a href="${rpPath(rep, '/versions?state=version')}">Version ${v.no}</a>${i === 0 ? ' <span class="badge rp-st rp-st-approved">Latest</span>' : ''}</td><td data-label="Verdict">${rpVerdictBadge(v.verdict)}</td><td data-label="Approved by">${who(v.by)}</td><td data-label="When" class="small">${v.at}</td><td data-label="What changed" class="small">${esc(v.change)}</td>
+    <td data-label="Actions"><div class="row">${vs.length > 1 && i === 0 ? `<a class="btn sm" href="${rpPath(rep, '/versions?state=compare')}">Compare with version ${vs[1].no}</a>` : ''}${canRestore && i > 0 ? rpState('Restore as new version', 'restore', 'btn sm') : ''}<button class="btn sm" data-action="toast" data-msg="PDF of version ${v.no} is being generated">${ic.download}PDF</button></div></td></tr>`).join('')}</tbody></table></div></section>`;
+  if (S.state === 'compare' && vs.length > 1) {
+    const [n, p] = vs;
+    const fields = [['Verdict', RP_VERDICT[p.verdict][0], RP_VERDICT[n.verdict][0]], ['Reason', p.text.reason, n.text.reason], ['Results in words', p.text.results, n.text.results], ['Risks in words', p.text.risks, n.text.risks], ['Recommendations', p.text.recs, n.text.recs]];
+    let adds = 0, dels = 0;
+    const diffs = fields.map(([l, a, b]) => { const df = rpDiff(a, b); adds += df.filter(x => x.k === 'ins').length; dels += df.filter(x => x.k === 'del').length; return [l, df]; });
+    const side = (df, which) => df.filter(x => which === 'old' ? x.k !== 'ins' : x.k !== 'del').map(x => x.k === 'same' ? esc(x.t) : x.k === 'ins' ? `<ins class="rp-ins"><span class="sr-only">Added: </span>${esc(x.t)}</ins>` : `<del class="rp-del"><span class="sr-only">Removed: </span>${esc(x.t)}</del>`).join(' ');
+    return head + `<section class="panel" aria-labelledby="rp-cmp-h"><div class="panel-head"><h2 id="rp-cmp-h">Version ${p.no} compared with version ${n.no}</h2><span class="small" role="status">${adds} words added, ${dels} words removed</span></div><div class="panel-body stack">
+      <p class="small">Added text is <ins class="rp-ins">underlined and bold</ins>. Removed text is <del class="rp-del">struck through</del>. Each change also carries a hidden label for screen readers.</p>
+      <div class="rp-cmp-cols" role="group" aria-label="Side by side"><div class="rp-colh"><b>Version ${p.no}</b> <span class="small muted">${p.at}</span></div><div class="rp-colh"><b>Version ${n.no}</b> <span class="small muted">${n.at}</span></div>
+      ${diffs.map(([l, df]) => `<div class="rp-cell"><h3>${l}</h3><p>${side(df, 'old')}</p></div><div class="rp-cell"><h3>${l}</h3><p>${side(df, 'new')}</p></div>`).join('')}</div>
+      <div class="row">${canRestore ? rpState('Restore version ' + p.no + ' as new version', 'restore', 'btn') : ''}<a class="btn ghost" href="${rpPath(rep, '/versions')}">Close comparison</a></div></div></section>`;
+  }
+  if (S.state === 'version') {
+    const v = vs[vs.length - 1];
+    return head + `<div class="banner info">${ic.lock}<div><b>Version ${v.no}, read only.</b> Approved by ${esc(user(v.by).name)} on ${v.at}. Versions are never edited.</div></div><section class="panel" style="margin-top:16px"><div class="panel-head"><h2>Version ${v.no}</h2>${rpVerdictBadge(v.verdict)}</div><div class="panel-body stack">${[['Reason', v.text.reason], ['Results in words', v.text.results], ['Risks in words', v.text.risks], ['Recommendations', v.text.recs]].map(([l, t]) => `<div><h3>${l}</h3><p>${esc(t)}</p></div>`).join('')}<div class="row">${canRestore ? rpState('Restore as new version', 'restore', 'btn') : ''}<a class="btn ghost" href="${rpPath(rep, '/versions')}">Back to the list</a></div></div></section>`;
+  }
+  const dlg = S.state === 'restore' ? setDialog({ id: 'rpr', title: 'Restore as a new version?', body: `<p>Version 1 becomes a new draft with its text and verdict. The approved versions stay in the history and nothing is deleted. You approve the draft again when it is ready.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rp-restore">Restore as new draft</button>` }) : '';
+  return head + list + dlg;
+}
+
+/* ---- SCR-56 Schedules ---------------------------------------------------------------------------------------------------------------- */
+function rpScheduleDialog() {
+  const st = S.state, inv = st === 'create-invalid';
+  if (st === 'delete') return setDialog({ id: 'rpd', title: 'Delete this schedule?', body: `<p>The weekly report for Customer portal stops. Drafts it already created stay as they are. You can create the schedule again.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn danger-solid" data-action="rp-sched-delete">Delete schedule</button>` });
+  if (st === 'pause') return setDialog({ id: 'rpp', title: 'Pause this schedule?', body: `<p>No draft is created for Shipping API until you resume it. A paused schedule is kept with its settings.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rp-sched-pause">Pause schedule</button>` });
+  if (st !== 'create' && st !== 'create-invalid') return '';
+  return setDialog({ id: 'rpc', title: 'New weekly schedule', body: `<form class="stack" novalidate onsubmit="return false">
+    <div class="field ${inv ? 'invalid' : ''}"><label for="rpc-p">Project</label><select class="select" id="rpc-p" ${inv ? 'aria-invalid="true" aria-describedby="rpc-p-e"' : ''}><option value="">Choose a project</option>${PROJECTS.map(p => `<option>${esc(p.name)}</option>`).join('')}</select>${inv ? fieldErr('rpc-p-e', 'Choose a project. Each project has one weekly schedule.') : '<div class="hint">A weekly summary report is created as a draft. It is never approved or shared by itself.</div>'}</div>
+    <div class="grid g3"><div class="field"><label for="rpc-d">Day</label><select class="select" id="rpc-d">${RP_DAYS.map(x => `<option ${x === 'Monday' ? 'selected' : ''}>${x}</option>`).join('')}</select></div><div class="field"><label for="rpc-t">Time</label><input class="input" id="rpc-t" type="time" value="08:00"></div><div class="field"><label for="rpc-z">Time zone</label><select class="select" id="rpc-z">${SET_TZ.map(z => `<option ${z === SET_GENERAL.tz ? 'selected' : ''}>${z}</option>`).join('')}</select></div></div>
+    <div class="field"><label for="rpc-k">Which report</label><select class="select" id="rpc-k"><option>Weekly summary report</option></select></div>
+    <fieldset class="field" style="border:0;padding:0;margin:0"><legend class="label">Who gets it in the inbox</legend>${USERS.filter(u => ['qa_lead', 'org_admin'].includes(u.role)).map(u => `<label class="checkbox"><input type="checkbox" ${u.id === 'u2' ? 'checked' : ''}>${esc(u.name)}, ${ROLES[u.role]}</label>`).join('')}</fieldset>
+    <div class="rp-opt"><div class="row"><label class="switch"><input type="checkbox" role="switch" aria-label="Deliver to Slack" disabled aria-describedby="rpc-slack-h"><span></span></label><div class="grow"><b>Deliver to Slack</b><div class="small muted" id="rpc-slack-h">Arrives with the Slack integration. Connect Slack under Settings, Connections first. Until then only the in app inbox is used.</div></div></div></div></form>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rp-sched-save">Create schedule</button>` });
+}
+function scrSchedules() {
+  const allowed = can('report.schedule');
+  const head = pageHead('Report schedules', `A weekly draft summary per project, created in ${SET_GENERAL.tz} time.`, allowed && S.state !== 'denied' ? rpState(ic.plus + 'New schedule', 'create', 'btn primary') : '', `<a href="${o('/qa-reports')}">Written reports</a> / Schedules`);
+  if (!allowed || S.state === 'denied') return head + rpDeniedBox('You do not have access to schedules', `Only a QA Lead or an Org Admin manages report schedules. Your role is ${ROLES[S.role]}. Ask Lukas Weber (QA Lead) or Amara Okafor (Org Admin).`);
+  const g = stateGate('table', 'schedules'); if (g) return head + g;
+  const dlg = rpScheduleDialog();
+  const note = `<div class="banner info" style="margin-bottom:16px">${ic.info}<div><b>In app only for now.</b> A schedule creates a draft report and a notification in the inbox. Slack delivery arrives with the Slack integration. A missed run happens once at the next start.</div></div>`;
+  if (S.state === 'empty') return head + note + emptyBox(ic.refresh, 'No schedules yet', 'Create a weekly schedule and a draft summary appears in your inbox every week. You review and approve it.', rpState(ic.plus + 'New schedule', 'create', 'btn primary')) + dlg;
+  return head + note + `<section class="panel"><div class="table-wrap"><table class="t stackable"><thead><tr><th>Project</th><th>When</th><th>Report</th><th>Inbox</th><th>Status</th><th>Next run</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${RP_SCHEDULES.map(s => `<tr><td class="title-cell" data-label="Project">${esc(PROJECTS.find(p => p.id === s.project).name)}</td><td data-label="When">${s.day}, ${s.time}<div class="xs muted">${SET_GENERAL.tz}</div></td><td data-label="Report" class="small">${s.kinds}</td><td data-label="Inbox">${s.to.map(u => esc(user(u).name.split(' ')[0])).join(', ')}</td><td data-label="Status">${s.paused ? '<span class="badge at_risk">Paused</span>' : '<span class="badge ready">Active</span>'}</td><td data-label="Next run" class="small">${s.next}<div class="xs muted">Last ${s.last}</div></td>
+    <td data-label="Actions"><div class="row">${s.paused ? `<button class="btn sm" data-action="toast" data-msg="Schedule resumed">Resume</button>` : rpState('Pause', 'pause', 'btn sm')}${rpState('Delete', 'delete', 'btn sm danger')}</div></td></tr>`).join('')}</tbody></table></div></section>` + dlg;
+}
+
+/* ---- SCR-57 Public shared report (no app shell) -------------------------------------------------------------------------------------- */
+function pubLayout(inner) {
+  return `<div class="pub"><header class="pub-head"><div class="pub-org"><span class="pub-mark" aria-hidden="true">LF</span><span class="pub-name">Lumen Freight</span></div><span class="pub-tag">Shared report, read only</span></header><main class="pub-main" id="main" tabindex="-1">${inner}</main>
+    <footer class="pub-foot"><p>Shared from QA Pilot. This page is read only and is not indexed by search engines.</p><p class="xs">Only the report named in the link is shown. Links expire and can be turned off by their owner.</p></footer></div>`;
+}
+function scrPublicReport() {
+  const st = S.state;
+  if (st === 'loading') return pubLayout(`<div role="status" aria-live="polite"><span class="sr-only">Loading the report</span><h1 class="sr-only">Shared report</h1>${skeleton('detail')}</div>`);
+  if (st === 'error') return pubLayout(`<div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h1>This report could not load</h1><p>Something went wrong on our side. Try again in a moment. If it keeps happening, ask the person who sent you the link.</p><button class="btn primary" data-action="retry">${ic.refresh}Try again</button><div class="err-code">Request id 5d21e0b7</div></div>`);
+  if (['expired', 'revoked', 'notfound'].includes(st)) return pubLayout(`<div class="state-box">${ic.lock.replace('<svg', '<svg class="big"')}<h1>This link is not available</h1><p>It may have expired, been turned off by its owner, or never existed. Ask the person who sent it for a new link.</p><div class="err-code">Error 410</div></div>`);
+  const rep = QA_REPORTS[1], d = rpData(rep), anon = st === 'anonymised';
+  const op = { mode: 'public', anon };
+  return pubLayout(`<div class="pub-title"><h1>${esc(rpTitleOf(d))}</h1><p class="small muted">Version ${rep.version}, approved ${rep.approvedAt} by ${esc(user(rep.approvedBy).name)}. Data as of ${rpSnap(rep.snapH)}. Link expires 19 Nov 2026.${anon ? ' Issue titles are hidden in this copy.' : ''}</p></div><div class="stack">${rpVerdictBlock(d, op)}${rpSections(d, op)}</div>`);
+}
+
+/* ---- Report card for the release page and the run page (fills the report-links slot) ------------------------------------------------ */
+function rpCard(kind, subject) {
+  const reps = QA_REPORTS.filter(r => r.kind === kind && r.subject === subject && rpVisible(r));
+  const latest = reps.find(r => r.status === 'approved') || reps[0];
+  const canWrite = kind === 'release' ? can('report.create_release') : can('report.create_run');
+  const run = kind === 'run' ? RUNS.find(r => r.id === subject) : null;
+  const wait = run && run.status !== 'completed';
+  const btn = canWrite ? (wait ? `<button class="btn" disabled aria-disabled="true">${ic.report}Write QA report</button><div class="xs muted">Available when the run is completed.</div>` : rpState(ic.report + 'Write QA report', 'report-new', 'btn')) : '';
+  if (!latest) {
+    const rel = kind === 'release' ? RELEASES.find(r => r.id === subject) : null;
+    return `<section class="panel rp-card" data-slot="report-links"><div class="panel-head"><h3>QA report</h3></div><div class="panel-body stack"><p class="small muted">${kind === 'release' ? `No approved report yet. Readiness today is ${readinessName[readiness(rel).status]}, from the same rules a report uses.` : 'No report for this run yet.'}</p>${btn}</div></section>`;
+  }
+  const d = rpData(latest);
+  return `<section class="panel rp-card" data-slot="report-links"><div class="panel-head"><h3>Latest QA report</h3>${rpChip(latest)}</div><div class="panel-body stack"><div><a href="${rpPath(latest)}"><b>${esc(rpTitleOf(d))}</b></a><div class="small muted">Version ${latest.version}, ${latest.status === 'approved' ? 'approved ' + latest.approvedAt : 'draft by ' + esc(user(latest.owner).name)}</div></div><div>${rpVerdictBadge(d.key)}</div><div class="row"><a class="btn sm" href="${rpPath(latest)}">Open report</a>${btn}</div></div></section>`;
+}
+function rpOverride(id, patch) {
+  const base = SCREENS.find(s => s.id === id); const orig = base.render;
+  registerScreen({ ...base, ...patch, render: p => patch.wrap(orig(p), p) });
+}
+rpOverride('release-detail', { states: ['default', 'ai', 'loading', 'error', 'report-new'], wrap: (html, p) => {
+  if (S.state === 'loading' || S.state === 'error') return html;
+  const out = html.replace('<aside class="stack">', `<aside class="stack">${rpCard('release', p.id)}`);
+  return out + (S.state === 'report-new' ? rpNewDialog({ kind: 'release', subject: p.id }) : '');
+} });
+rpOverride('test-run', { states: ['default', 'failed', 'loading', 'error', 'report-new'], wrap: (html, p) => {
+  if (S.state === 'loading' || S.state === 'error') return html;
+  const out = html.replace('<section class="readout"', `<div style="margin-bottom:16px">${rpCard('run', p.id)}</div><section class="readout"`);
+  return out + (S.state === 'report-new' ? rpNewDialog({ kind: 'run', subject: p.id }) : '');
+} });
+rpOverride('reports', { wrap: html => html.replace('<div class="actions">', `<div class="actions"><a class="btn" href="${o('/qa-reports')}">${ic.report}Written reports</a>`) });
+
+registerScreen({ id: 'qa-reports', route: '/o/:org/qa-reports', title: 'Written reports', nav: 'qa-reports', states: ['default', 'filtered', 'filtered-empty', 'empty', 'loading', 'error', ...RP_NEW_STATES], sample: '/o/lumen/qa-reports', checkRoles: ['qa_lead', 'qa_engineer', 'viewer'], render: () => scrQaReports() });
+registerScreen({ id: 'qa-report', route: '/o/:org/qa-reports/:id', title: 'Written report', nav: 'qa-reports', states: ['default', 'editing', 'ai-drafting', 'ai-ready', 'ai-failed', 'number-rejected', 'stale', 'overridden', 'override', 'approve', 'approved', 'shared', 'pdf-generating', 'pdf-ready', 'pdf-failed', ...RP_SHARE_STATES, 'loading', 'error', 'denied'], sample: '/o/lumen/qa-reports/rep1', checkRoles: ['qa_lead', 'viewer'], render: p => scrQaReport(p.id) });
+registerScreen({ id: 'report-versions', route: '/o/:org/qa-reports/:id/versions', title: 'Report versions', nav: 'qa-reports', states: ['default', 'compare', 'version', 'restore', 'empty', 'loading', 'error'], sample: '/o/lumen/qa-reports/rep2/versions', checkRoles: ['qa_lead', 'viewer'], render: p => scrReportVersions(p.id) });
+registerScreen({ id: 'report-schedules', route: '/o/:org/qa-reports/schedules', title: 'Report schedules', nav: 'qa-reports', roles: ['org_admin', 'qa_lead'], states: ['default', 'empty', 'create', 'create-invalid', 'pause', 'delete', 'loading', 'error', 'denied'], sample: '/o/lumen/qa-reports/schedules', checkRoles: ['qa_lead', 'viewer'], render: () => scrSchedules() });
+registerScreen({ id: 'public-report', route: '/r/:token', title: 'Shared report', shell: false, states: ['default', 'anonymised', 'expired', 'revoked', 'notfound', 'loading', 'error'], sample: '/r/qk7f3a-demo-token', checkRoles: ['qa_lead'], render: () => scrPublicReport() });
+registerNav({ id: 'qa-reports', group: 'Delivery', order: 21, label: 'Written reports', icon: ic.file, path: '/qa-reports', parent: 'reports' });
+
+registerActions((el, e) => ({
+  'rp-state': () => setState(el.dataset.state),
+  'rp-jump': () => { const t = document.getElementById(el.dataset.target); if (!t) return; if (t.tagName === 'DETAILS') t.open = true; t.scrollIntoView({ behavior: S.motion === 'reduced' ? 'auto' : 'smooth', block: 'start' }); },
+  'rp-create': () => { setState('new-creating'); setTimeout(() => { if (parse().params.get('state') === 'new-creating') { toast(`Report created. Figures read at ${rpSnap(0)}`); go(o('/qa-reports/rep1')); } }, 900); },
+  'rp-ai': () => { setState('ai-drafting'); setTimeout(() => { if (parse().params.get('state') === 'ai-drafting') setState('ai-ready'); }, 1400); },
+  'rp-ai-accept': () => { toast('Draft used. Edit it, then approve when it reads right.'); setState('editing'); },
+  'rp-ai-discard': () => { toast('Draft discarded'); setState('default'); },
+  'rp-refresh': () => { toast('Figures refreshed from the data. Your text is kept.'); setState('default'); },
+  'rp-approve': () => { toast('Version 1 approved and locked'); setState('approved'); },
+  'rp-revoke': () => { toast('Link revoked. It stops working at once.'); setState('share'); },
+  'rp-restore': () => { toast('Version 1 restored as a new draft'); go(rpPath(rpById(location.hash.split('/qa-reports/')[1].split('/')[0]))); },
+  'rp-sched-save': () => { toast('Schedule created'); setState('default'); },
+  'rp-sched-pause': () => { toast('Schedule paused'); setState('default'); },
+  'rp-sched-delete': () => { toast('Schedule deleted'); setState('default'); },
+}));
+registerAfterRender('qa-report', () => { if (window.innerWidth <= 640) document.querySelectorAll('.rp-sec').forEach((x, i) => { if (i > 1) x.open = false; }); });
+registerAfterRender('public-report', () => { if (window.innerWidth <= 640) document.querySelectorAll('.rp-sec').forEach((x, i) => { if (i > 1) x.open = false; }); });
+</script>
+<script>
+/* ===== screens-dashboard-v2.js ===== */
+/* ==========================================================================
+   Part 4a: dashboard v2 widgets (SCR-05 changes), My work (SCR-58), Requirements and coverage (SCR-59), and the requirements
+   panel on the test case editor. Every figure is computed from data.js and data-reports.js.
+   ========================================================================== */
+const dwOpens = (label, path) => `<span class="dw-open">Opens: ${label}. <span class="mono">${path}</span></span>`;
+const dwPanel = (title, body, extra = '') => `<section class="panel"><div class="panel-head"><h3>${title}</h3>${extra}</div><div class="panel-body">${body}</div></section>`;
+const dwH = h => h === null ? 'n/a' : h >= 72 ? `${(h / 24).toFixed(1)} days` : `${h} h`;
+
+function dwComponents() {
+  const rows = dbComponents(), max = Math.max(1, ...rows.map(r => Math.max(r.opened, r.closed)));
+  const top = rows[0];
+  return dwPanel('Defect trends by component', `<div class="legend" style="margin-bottom:8px"><span><i style="background:var(--series-1)"></i>Opened (solid)</span><span><i class="hatch"></i>Closed (hatched)</span></div>
+    <div class="dw-rows">${rows.map(r => `<a class="dw-row" href="${o('/bugs?component=' + encodeURIComponent(r.comp))}"><span><b>${esc(r.comp)}</b> <span class="xs muted">${r.project}</span></span><span class="dw-bars"><span class="dw-bar"><i class="o" style="width:${Math.max(2, 100 * r.opened / max * 0.8)}%"></i>${r.opened} opened</span><span class="dw-bar"><i class="c" style="width:${Math.max(2, 100 * r.closed / max * 0.8)}%"></i>${r.closed} closed</span></span></a>`).join('')}</div>
+    <p class="dw-sentence" style="margin-top:8px">${esc(top.comp)} has the most reported bugs: ${top.opened} opened and ${top.closed} closed.</p>
+    <details class="small" style="margin-top:8px"><summary>Show as table</summary><div class="table-wrap"><table class="t"><caption class="sr-only">Bugs opened and closed per component</caption><thead><tr><th>Component</th><th>Opened</th><th>Closed</th></tr></thead><tbody>${rows.map(r => `<tr><td>${esc(r.comp)}</td><td>${r.opened}</td><td>${r.closed}</td></tr>`).join('')}</tbody></table></div></details>
+    ${dwOpens('Bugs filtered by component and status', '/bugs?component=Checkout')}`);
+}
+function dwMttf() {
+  const rows = dbMttf(), done = rows.filter(r => r.n), max = Math.max(1, ...done.map(r => r.mean));
+  const n = done.reduce((a, r) => a + r.n, 0), mean = Math.round(done.reduce((a, r) => a + r.mean * r.n, 0) / n), prev = Math.round(done.reduce((a, r) => a + r.prev * r.n, 0) / n);
+  const delta = mean - prev;
+  return dwPanel('Mean time to fix', `<div class="dw-rows">${rows.map(r => `<a class="dw-mttf" href="${o('/bugs?severity=' + r.k + '&status=resolved')}"><span>${sevBadge(r.k)}</span><span class="dw-meter" aria-hidden="true"><i style="width:${r.mean === null ? 0 : 100 * r.mean / max}%"></i></span><span class="small"><b>${dwH(r.mean)}</b> mean, ${dwH(r.median)} median, ${r.n} bug${r.n === 1 ? '' : 's'}</span></a>`).join('')}</div>
+    <p class="dw-sentence" style="margin-top:8px"><b>${dwH(mean)}</b> across all severities. ${delta === 0 ? 'No change' : (delta < 0 ? 'Faster' : 'Slower') + ' by ' + dwH(Math.abs(delta))} compared with the previous period (${dwH(prev)}). Faster is better.</p>
+    <p class="xs muted">Hours from created to fixed, for bugs that were fixed in the range. The sample size is shown for each severity.</p>
+    ${dwOpens('Bugs filtered by severity and status Resolved', '/bugs?severity=critical&status=resolved')}`);
+}
+function dwReopen() {
+  const r = dbReopen();
+  return dwPanel('Reopen rate', `<div class="row" style="align-items:flex-end"><div><div class="dw-big">${r.pct}%</div><div class="dw-sentence">${r.reopened} of ${r.resolved} resolved bugs were reopened</div></div><div class="grow"></div>${sparkline(r.weekly)}</div>
+    <p class="xs muted" style="margin-top:8px"><b>Definition:</b> the share of resolved bugs that were reopened within 30 days. The line shows the last 6 weeks.</p>
+    <p class="small" style="margin-top:8px">Reopened now: ${r.keys.map(k => `<a class="mono" href="${o('/bugs/' + k)}">${k}</a>`).join(', ')}</p>
+    ${dwOpens('Bugs filtered by status Reopened', '/bugs?status=reopened')}`);
+}
+function dwCoverage() {
+  const c = reqCoverage();
+  return dwPanel('Coverage by requirement', `<div class="row" style="align-items:flex-end"><div class="dw-big">${c.pct}%</div><div class="dw-sentence grow">${c.covered} of ${c.total} requirements have a linked test case</div></div>
+    <div class="dw-meter" style="margin:8px 0" role="img" aria-label="${c.pct} percent of requirements covered"><i style="width:${c.pct}%"></i></div>
+    <h4 class="label">Gaps, with no linked case</h4><ul class="dw-gap-list">${c.gaps.slice(0, 4).map(q => `<li><a href="${o('/requirements?gap=1')}"><span class="mono">${q.key}</span> ${esc(q.title)}</a></li>`).join('')}</ul>${c.gaps.length > 4 ? `<p class="xs muted">and ${c.gaps.length - 4} more.</p>` : ''}
+    ${dwOpens('Requirements filtered to those not covered', '/requirements?gap=1')}`);
+}
+function dwFlaky() {
+  const f = dbFlaky();
+  return dwPanel('Flaky tests', `<div class="dw-rows">${f.map(x => `<a class="dw-mttf" style="grid-template-columns:minmax(0,1fr) auto" href="${o('/tests/cases/' + x.id)}"><span><span class="mono">${x.id}</span> ${esc(x.title)}<span class="xs muted" style="display:block">${x.flips} flips, ${x.fail}% of the last 10 runs failed</span></span><span class="dw-strip" aria-hidden="true">${x.hist.split('').map(ch => `<span class="dw-cell ${ch === 'P' ? 'p' : 'f'}">${ch}</span>`).join('')}</span><span class="sr-only">Last 10 results, oldest first: ${x.hist.split('').map(ch => ch === 'P' ? 'pass' : 'fail').join(', ')}</span></a>`).join('')}</div>
+    <p class="xs muted" style="margin-top:8px">P is a pass and F is a fail, oldest on the left. A test is flaky when its result flips at least 3 times in its last 10 runs.</p>
+    ${dwOpens('Test case for each row', '/tests/cases/TC-123')}`);
+}
+function dwReadiness() {
+  const rows = dbReadiness(), g = { ready: '✓', at_risk: '!', blocked: '×' };
+  return dwPanel('Readiness history', `<div class="legend" style="margin-bottom:8px"><span><span class="dw-cell dw-r-ready" aria-hidden="true">✓</span>Ready</span><span><span class="dw-cell dw-r-at_risk" aria-hidden="true">!</span>At risk</span><span><span class="dw-cell dw-r-blocked" aria-hidden="true">×</span>Blocked</span></div>
+    ${rows.map(r => { const first = r.days[0], last = r.days[r.days.length - 1]; return `<div class="dw-ready-row"><a href="${o('/releases/' + r.id)}">${esc(r.name)}</a><span><span class="dw-strip" aria-hidden="true">${r.days.map(s => `<span class="dw-cell dw-r-${s}">${g[s]}</span>`).join('')}</span><span class="sr-only">${esc(r.name)} over the last 14 days: ${first === last ? readinessName[last] + ' throughout' : 'was ' + readinessName[first] + ', now ' + readinessName[last]}.</span></span></div>`; }).join('')}
+    <p class="dw-sentence" style="margin-top:8px">${rows.map(r => `${r.name} is ${readinessName[r.days[r.days.length - 1]].toLowerCase()} today`).join('. ')}. Oldest day on the left, today on the right.</p>
+    ${dwOpens('The release page of each row', '/releases/r1')}`);
+}
+function dwReports() {
+  const reps = QA_REPORTS.filter(rpVisible).slice(0, 3);
+  return `<section class="panel" data-slot="report-links"><div class="panel-head"><h2>Written reports</h2><a class="small" href="${o('/qa-reports')}">All reports</a></div><div class="rd-list">${reps.length ? reps.map(r => { const d = rpData(r); return `<div class="rd-card ${({ no: 'blocked', risks: 'at_risk', ship: 'ready' })[d.key]}"><div><a href="${rpPath(r)}">${esc(rpTitleOf(d))}</a><div class="xs muted">${rpStatusName[rpStatus(r)]}, version ${r.version}</div></div>${rpVerdictBadge(d.key)}</div>`; }).join('') : '<div class="panel-body muted small">No reports yet.</div>'}</div></section>`;
+}
+function dwWidgets() {
+  const st = S.state;
+  const range = `<label class="sr-only" for="dw-range">Range</label><select class="select" id="dw-range" style="width:auto">${DB_RANGES.map(([v, l], i) => `<option value="${v}" ${i === 0 ? 'selected' : ''}>${l}</option>`).join('')}</select>`;
+  const head = `<div class="dw-head"><h2>Trends and coverage</h2><a class="btn" href="${o('/my-work')}">My work</a>${range}</div>`;
+  if (st === 'widgets-loading') return head + `<div role="status" aria-live="polite"><span class="sr-only">Loading the widgets</span>${skeleton('grid')}</div>`;
+  if (st === 'widgets-empty') {
+    const e = (t, msg) => dwPanel(t, `<p class="dw-empty">${msg}</p>`);
+    return head + `<div class="grid g2">${e('Defect trends by component', 'No bugs reported in this range. Bars appear when your team reports bugs.')}${e('Mean time to fix', 'n/a. No bug was fixed in this range yet.')}${e('Reopen rate', 'n/a. There are no resolved bugs to measure.')}${e('Coverage by requirement', 'No requirements yet. Add requirements and link test cases to see coverage.')}${e('Flaky tests', 'Hidden. Flaky detection needs at least 3 completed runs and this workspace has 0.')}${e('Readiness history', 'No release yet. A daily snapshot starts when you create one.')}</div>`;
+  }
+  const fail = t => dwPanel(t, `<div class="dw-widget-err"><div class="err" role="alert">${ic.alert}<span>Could not load this widget. The other widgets are fine.</span></div><button class="btn sm" data-action="retry">${ic.refresh}Try again</button></div>`);
+  return head + `<div class="grid g2">${dwComponents()}${dwMttf()}${dwReopen()}${dwCoverage()}${st === 'widgets-error' ? fail('Flaky tests') : dwFlaky()}${st === 'widgets-error' ? fail('Readiness history') : dwReadiness()}</div>`;
+}
+rpOverride('dashboard', { states: ['default', 'empty', 'loading', 'error', 'widgets-loading', 'widgets-empty', 'widgets-error'], wrap: html => {
+  if (['loading', 'error', 'empty'].includes(S.state)) return html;
+  return html.replace(/<div class="slot" data-slot="report-links">.*?<\/div>/s, dwReports()) + dwWidgets();
+} });
+
+/* ---- SCR-58 My work ------------------------------------------------------------------------------------------------------------------- */
+const MW_MENTIONS = [['Priya Raman mentioned you on WEB-142', 'WEB-142', '2 h ago'], ['Diego Alvarez mentioned you on API-88', 'API-88', '1 d ago'], ['Mei Chen mentioned you on WEB-138', 'WEB-138', '2 d ago']];
+const MW_AI = [['Set WEB-142 to Critical and assign it to Diego Alvarez', '/bugs/WEB-142', '5 h ago'], ['Create 3 test cases from the discount code story', '/tests', '1 d ago']];
+function mwDue(b) {
+  if (!NOT_FIXED(b.status)) return ['SLA clock stopped', false];
+  const left = SLA_HOURS[b.sev] - createdHoursAgo(b);
+  return left < 0 ? [`Overdue by ${dwH(-left)}`, true] : [`Due in ${dwH(left)}`, false];
+}
+const mwSlaLeft = b => NOT_FIXED(b.status) ? SLA_HOURS[b.sev] - createdHoursAgo(b) : 9999;
+function mwPanel(id, title, items, none, more = '') {
+  return `<section class="panel" aria-labelledby="mw-${id}"><div class="panel-head"><h2 id="mw-${id}">${title}</h2><span class="badge">${items.length}</span></div>${items.length ? `<ul class="mw-list">${items.join('')}</ul>` : `<div class="mw-empty">${none}</div>`}${more}</section>`;
+}
+function scrMyWork() {
+  const head = pageHead('My work', `What waits for you, ${esc(user(me()).name.split(' ')[0])}. Most urgent first.`, `<a class="btn" href="${o('/dashboard')}">Dashboard</a>`);
+  const g = stateGate('grid', 'your work'); if (g) return head + g;
+  const qa = ['org_admin', 'qa_lead', 'qa_engineer'].includes(S.role), full = S.role !== 'viewer';
+  const mine = full ? BUGS.filter(b => b.assignee === me() && OPEN(b.status)).sort((a, b) => mwSlaLeft(a) - mwSlaLeft(b)) : [];
+  const review = qa ? BUGS.filter(b => b.status === 'ready_for_retest') : [];
+  const drafts = can('report.approve') ? QA_REPORTS.filter(r => r.status === 'draft') : [];
+  const runs = qa ? RUNS.filter(r => r.status === 'in_progress' && r.by === me()) : [];
+  const reps = QA_REPORTS.filter(r => rpVisible(r) && (qa ? r.owner === me() : r.status === 'approved'));
+  const ai = can('ai.writer') ? MW_AI : [];
+  const bugLi = b => { const [t, over] = mwDue(b); return `<li><div><a href="${o('/bugs/' + b.key)}"><span class="mono">${b.key}</span>&nbsp;${esc(b.title)}</a><div class="xs muted">${sevBadge(b.sev)} ${stBadge(b.status)}</div></div><span class="mw-due ${over ? 'over' : ''}">${t}</span></li>`; };
+  const none = !mine.length && !review.length && !drafts.length && !runs.length && !ai.length && !reps.length && !MW_MENTIONS.length;
+  if (S.state === 'empty' || none) return head + emptyBox(ic.check, 'Nothing is waiting for you', 'Bugs assigned to you, reviews, runs, reports and AI suggestions show here. Read the guide to see how work reaches you.', `<a class="btn" href="${o('/guide')}">Open the guide</a>`);
+  const sections = [];
+  if (full) sections.push(mwPanel('assigned', 'Assigned to me', mine.map(bugLi), 'No open bug is assigned to you.'));
+  if (qa) sections.push(mwPanel('review', 'Waiting for my review', [...review.map(bugLi), ...drafts.map(r => { const d = rpData(r); return `<li><div><a href="${rpPath(r)}">${esc(rpTitleOf(d))}</a><div class="xs muted">Report draft, version ${r.version}, waiting for approval</div></div>${rpVerdictBadge(d.key)}</li>`; })], 'Nothing is waiting for a retest or an approval.'));
+  if (qa) sections.push(mwPanel('runs', 'My open test runs', runs.map(r => `<li><div><a href="${o('/runs/' + r.id)}">${esc(r.name)}</a><div class="xs muted">${progressBar(runCounts(r)).replace('class="progress"', 'class="progress" style="margin-top:6px"')}</div></div><span class="mw-due">${passRate([r])}% pass</span></li>`), 'You have no run in progress.'));
+  if (full) sections.push(mwPanel('reports', qa ? 'My reports' : 'Reports to read', reps.map(r => { const d = rpData(r); return `<li><div><a href="${rpPath(r)}">${esc(rpTitleOf(d))}</a><div class="xs muted">${rpStatusName[rpStatus(r)]}, version ${r.version}</div></div>${rpVerdictBadge(d.key)}</li>`; }), qa ? 'You own no report yet.' : 'No approved report to read yet.'));
+  if (full) sections.push(mwPanel('ai', 'AI suggestions waiting', ai.map(([t, p, w]) => `<li><div><a href="${o(p)}">${esc(t)}</a><div class="xs muted">Needs your confirmation. Nothing changes until you accept.</div></div><span class="mw-due">${w}</span></li>`), can('ai.writer') ? 'No suggestion is waiting.' : 'AI suggestions are for QA roles and Developers.'));
+  sections.push(mwPanel('mentions', 'Mentions', MW_MENTIONS.map(([t, k, w]) => `<li><div><a href="${o('/bugs/' + k)}">${esc(t)}</a></div><span class="mw-due">${w}</span></li>`), 'Nobody mentioned you.'));
+  return head + (S.role === 'viewer' ? `<div class="banner info" style="margin-bottom:16px">${ic.info}<div><b>You see mentions and read items.</b> Viewers do not have assigned work. Approved reports you can read are listed under Reports to read.</div></div>` : '') + `<div class="mw-grid">${S.role === 'viewer' ? mwPanel('reports', 'Reports to read', QA_REPORTS.filter(r => r.status === 'approved').map(r => { const d = rpData(r); return `<li><div><a href="${rpPath(r)}">${esc(rpTitleOf(d))}</a><div class="xs muted">${rpStatusName[rpStatus(r)]}, version ${r.version}</div></div>${rpVerdictBadge(d.key)}</li>`; }), 'No approved report to read yet.') + mwPanel('mentions', 'Mentions', MW_MENTIONS.map(([t, k, w]) => `<li><div><a href="${o('/bugs/' + k)}">${esc(t)}</a></div><span class="mw-due">${w}</span></li>`), 'Nobody mentioned you.') : sections.join('')}</div>`;
+}
+
+/* ---- SCR-59 Requirements and coverage ---------------------------------------------------------------------------------------------------- */
+function rqDialog() {
+  const st = S.state;
+  if (st === 'new' || st === 'new-invalid' || st === 'new-taken') {
+    if (!can('requirement.manage')) return setDialog({ id: 'rqn', title: 'New requirement', body: `<div class="banner info">${ic.lock}<div><b>Your role cannot create requirements.</b> A QA Lead or an Org Admin does. QA Engineers can link cases to the ones that exist.</div></div>`, foot: `<button class="btn" data-action="set-close">Close</button>` });
+    const inv = st === 'new-invalid', tk = st === 'new-taken';
+    return setDialog({ id: 'rqn', title: 'New requirement', body: `<form class="stack" novalidate onsubmit="return false">
+      <div class="field"><label for="rqn-p">Project</label><select class="select" id="rqn-p">${PROJECTS.map(p => `<option>${esc(p.name)}</option>`).join('')}</select></div>
+      <div class="field ${tk ? 'invalid' : ''}"><label for="rqn-k">Key</label><input class="input mono" id="rqn-k" value="${tk ? 'RQ-101' : ''}" placeholder="RQ-107" ${tk ? 'aria-invalid="true" aria-describedby="rqn-k-e"' : 'aria-describedby="rqn-k-h"'}>${tk ? fieldErr('rqn-k-e', 'RQ-101 is already used in this project. Choose another key. (409 key_taken)') : '<div class="hint" id="rqn-k-h">Unique in the project, for example the id from your tracker.</div>'}</div>
+      <div class="field ${inv ? 'invalid' : ''}"><label for="rqn-t">Title</label><input class="input" id="rqn-t" ${inv ? 'aria-invalid="true" aria-describedby="rqn-t-e"' : ''} placeholder="Saved addresses can be edited">${inv ? fieldErr('rqn-t-e', 'Enter a title of 3 to 200 characters.') : ''}</div>
+      <div class="field"><label for="rqn-u">Link to the spec (optional)</label><input class="input" id="rqn-u" type="url" placeholder="https://tracker.lumenfreight.test/spec/107"><div class="hint">A plain link. QA Pilot does not read the other site.</div></div></form>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rq-save">Create requirement</button>` });
+  }
+  if (st === 'link') {
+    const q = REQS[5];
+    return setDialog({ id: 'rql', title: `Link test cases to ${q.key}`, body: `<p class="small">${esc(q.title)}. Choose the cases that verify it. Cases from this project only.</p><fieldset class="rq-pick" style="margin:0"><legend class="sr-only">Test cases</legend>${CASES.filter(c => SUITES.find(s => s.id === c.suite).project === q.project).map(c => `<label class="checkbox"><input type="checkbox" ${c.id === 'TC-114' ? 'checked' : ''}><span><span class="mono">${c.id}</span> ${esc(c.title)}</span></label>`).join('')}</fieldset><p class="xs muted">Unlinking later is recorded in the audit log. A case from another project cannot be linked.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rq-save">Save links</button>` });
+  }
+  if (st === 'unlink') return setDialog({ id: 'rqu', title: 'Unlink this case?', body: `<p><span class="mono">TC-103</span> will no longer count toward <span class="mono">RQ-101</span>. Both records stay. The change is recorded in the audit log.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rq-save">Unlink case</button>` });
+  return '';
+}
+function scrRequirements() {
+  const head = pageHead('Requirements and coverage', 'Which requirements have test cases, and how many of those cases pass.', `<label class="sr-only" for="rq-proj">Project</label><select class="select" id="rq-proj" style="width:auto"><option>All projects</option>${PROJECTS.map(p => `<option>${esc(p.name)}</option>`).join('')}</select>${can('requirement.manage') ? rpState(ic.plus + 'New requirement', 'new', 'btn primary') : ''}`);
+  const g = stateGate('table', 'requirements'); if (g) return head + g;
+  const dlg = rqDialog();
+  if (S.state === 'empty') return head + emptyBox(ic.clip, 'No requirements yet', can('requirement.manage') ? 'A requirement is a short record with a key and a title. Link test cases to it and coverage appears here.' : 'A QA Lead or an Org Admin creates requirements. Once they exist you can link test cases to them.', can('requirement.manage') ? rpState(ic.plus + 'New requirement', 'new', 'btn primary') : '') + dlg;
+  const c = reqCoverage();
+  const canLink = can('requirement.link');
+  return head + `${can('requirement.manage') ? '' : `<div class="banner info" style="margin-bottom:16px">${ic.info}<div><b>${canLink ? 'You can link cases.' : 'Read only.'}</b> ${canLink ? 'A QA Lead or an Org Admin creates and edits requirements.' : 'Only QA roles link cases to requirements.'}</div></div>`}
+    <div class="rq-sum"><section class="panel panel-body"><div class="dw-big">${c.pct}%</div><div class="dw-sentence">${c.covered} of ${c.total} requirements have a linked case</div><div class="dw-meter" style="margin-top:8px" role="img" aria-label="${c.pct} percent covered"><i style="width:${c.pct}%"></i></div></section>
+    <section class="panel panel-body"><h2 class="label" style="font-size:var(--fs-md)">Gaps, with no linked case</h2><ul class="dw-gap-list">${c.gaps.map(q => `<li><span><span class="mono">${q.key}</span> ${esc(q.title)}</span></li>`).join('')}</ul></section></div>
+    <section class="panel"><div class="table-wrap"><table class="t stackable"><thead><tr><th>Requirement</th><th>Project</th><th>Linked cases</th><th>Passing</th><th>Coverage</th><th><span class="sr-only">Actions</span></th></tr></thead><tbody>${REQS.map(q => { const s = reqStats(q); return `<tr><td class="title-cell" data-label="Requirement"><span class="mono">${q.key}</span> ${esc(q.title)}${q.url ? `<div class="xs muted">Spec: <span class="mono">${esc(q.url.replace('https://', ''))}</span></div>` : ''}</td><td data-label="Project">${esc(PROJECTS.find(p => p.id === q.project).key)}</td>
+      <td data-label="Linked cases">${q.cases.length ? `<div class="rq-chips">${q.cases.map(id => `<a class="rq-chip" href="${o('/tests/cases/' + id)}">${id}</a>`).join('')}</div>` : '<span class="muted">None</span>'}</td>
+      <td data-label="Passing">${s.share === null ? '<span class="muted">n/a</span>' : `<b>${s.share}%</b> <span class="xs muted">${s.pass} of ${s.n}</span>`}</td>
+      <td data-label="Coverage">${s.covered ? '<span class="badge ready"><span class="dot"></span>Covered</span>' : `<span class="rq-flag">${ic.alert}Not covered</span>`}</td>
+      <td data-label="Actions">${canLink ? `<div class="row">${rpState('Link cases', 'link', 'btn sm')}${q.cases.length ? rpState('Unlink', 'unlink', 'btn sm') : ''}</div>` : ''}</td></tr>`; }).join('')}</tbody></table></div></section>` + dlg;
+}
+
+/* ---- Requirements panel on the test case editor ---------------------------------------------------------------------------------------- */
+rpOverride('test-case-editor', { states: ['default', 'ai', 'loading', 'error', 'req-link', 'req-unlink'], wrap: (html, p) => {
+  if (S.state === 'loading' || S.state === 'error') return html;
+  const id = p.id === 'new' ? null : p.id, linked = id ? reqsOfCase(id) : [];
+  const card = `<section class="panel"><div class="panel-head"><h3>Requirements</h3>${can('requirement.link') && id ? rpState('Link requirements', 'req-link', 'btn sm') : ''}</div><div class="panel-body stack">${linked.length ? `<ul class="rp-list">${linked.map(q => `<li><span class="mono">${q.key}</span> ${esc(q.title)} ${can('requirement.link') ? rpState('Unlink', 'req-unlink', 'btn sm') : ''}</li>`).join('')}</ul>` : '<p class="small muted">No requirement is linked. Link one so coverage can count this case.</p>'}</div></section>`;
+  let dlg = '';
+  if (S.state === 'req-link' && id) dlg = setDialog({ id: 'rcl', title: `Link requirements to ${id}`, body: `<p class="small">Choose the requirements this case verifies. Requirements from the same project only.</p><fieldset class="rq-pick" style="margin:0"><legend class="sr-only">Requirements</legend>${REQS.filter(q => q.project === 'p1').map(q => `<label class="checkbox"><input type="checkbox" ${q.cases.includes(id) ? 'checked' : ''}><span><span class="mono">${q.key}</span> ${esc(q.title)}</span></label>`).join('')}</fieldset><p class="xs muted">Unlinking is recorded in the audit log.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rq-save">Save links</button>` });
+  if (S.state === 'req-unlink' && linked.length) dlg = setDialog({ id: 'rcu', title: 'Unlink this requirement?', body: `<p><span class="mono">${linked[0].key}</span> no longer counts <span class="mono">${id}</span> toward coverage. Both records stay. The change is recorded in the audit log.</p>`, foot: `<button class="btn" data-action="set-close">Cancel</button><button class="btn primary" data-action="rq-save">Unlink requirement</button>` });
+  return html.replace('<aside class="stack">', `<aside class="stack">${card}`) + dlg;
+} });
+
+registerScreen({ id: 'my-work', route: '/o/:org/my-work', title: 'My work', nav: 'my-work', states: ['default', 'empty', 'loading', 'error'], sample: '/o/lumen/my-work', checkRoles: ['qa_lead', 'developer', 'viewer'], render: () => scrMyWork() });
+registerScreen({ id: 'requirements', route: '/o/:org/requirements', title: 'Requirements and coverage', nav: 'requirements', states: ['default', 'empty', 'new', 'new-invalid', 'new-taken', 'link', 'unlink', 'loading', 'error'], sample: '/o/lumen/requirements', checkRoles: ['qa_lead', 'qa_engineer', 'viewer'], render: () => scrRequirements() });
+registerNav({ id: 'my-work', group: '', order: 15, label: 'My work', icon: ic.user, path: '/my-work' });
+registerNav({ id: 'requirements', group: 'Testing', order: 25, label: 'Requirements', icon: ic.clip, path: '/requirements' });
+registerActions((el, e) => ({
+  'rq-save': () => { toast('Saved'); setState('default'); },
+}));
 </script>
 <script>
 /* ===== actions-core.js ===== */
