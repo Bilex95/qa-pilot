@@ -59,6 +59,10 @@
     { "id": "set-success-on-card", "label": "Settings saved, import ready and yes marks: success text on the save bar wash and cards", "fg": ["--success"], "bg": ["--success-wash", "--card", "--sunken"], "min": 4.5 },
     { "id": "wk-state-edge", "label": "Release readiness sample card edge (ready, at risk, blocked) against the card (non text)", "fg": ["--success", "--warning", "--danger"], "bg": ["--card"], "min": 3 },
     { "id": "wk-flag-on-wash", "label": "Workflow problem flag: danger text and primary text on the flagged matrix row", "fg": ["--danger", "--text"], "bg": ["--danger-wash"], "min": 4.5 },
-    { "id": "wk-dashed-chip", "label": "Switched off visibility chip: muted text on the card and the sunken surface", "fg": ["--text-3"], "bg": ["--card", "--sunken"], "min": 4.5 }
+    { "id": "wk-dashed-chip", "label": "Switched off visibility chip: muted text on the card and the sunken surface", "fg": ["--text-3"], "bg": ["--card", "--sunken"], "min": 4.5 },
+    { "id": "rp-series-on-sunken", "label": "Report and dashboard bars: series colours on the sunken track", "fg": ["--series-1", "--series-2"], "bg": ["--sunken"], "min": 3 },
+    { "id": "rp-meter-border", "label": "Meter and comparison track border on the card and the sunken surface", "fg": ["--border-strong"], "bg": ["--sunken", "--card"], "min": 3 },
+    { "id": "rp-status-text", "label": "Match, not covered, overdue and shared text on the card and the sunken surface", "fg": ["--success", "--danger", "--info"], "bg": ["--card", "--sunken"], "min": 4.5 },
+    { "id": "rp-verdict-text", "label": "Verdict block: primary and secondary text on the three feedback washes", "fg": ["--text", "--text-2"], "bg": ["--success-wash", "--warning-wash", "--danger-wash"], "min": 4.5 }
   ]
 }

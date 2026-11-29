@@ -7,12 +7,12 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 
 | Theme | Mode | Pairs passed | Tightest pair (margin above its minimum) |
 | --- | --- | --- | --- |
-| indigo | light | 182 of 182 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| indigo | dark | 182 of 182 | on-danger --on-danger on --danger-solid 4.83 |
-| teal | light | 182 of 182 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| teal | dark | 182 of 182 | on-danger --on-danger on --danger-solid 4.83 |
-| coral | light | 182 of 182 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| coral | dark | 182 of 182 | on-danger --on-danger on --danger-solid 4.83 |
+| indigo | light | 198 of 198 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| indigo | dark | 198 of 198 | on-danger --on-danger on --danger-solid 4.83 |
+| teal | light | 198 of 198 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| teal | dark | 198 of 198 | on-danger --on-danger on --danger-solid 4.83 |
+| coral | light | 198 of 198 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| coral | dark | 198 of 198 | on-danger --on-danger on --danger-solid 4.83 |
 
 ### indigo light
 
@@ -200,6 +200,22 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | wk-flag-on-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 4.5 | pass |
+| rp-series-on-sunken | `--series-1` #C2410C | `--sunken` #ECEEF3 | 4.46 | 3 | pass |
+| rp-series-on-sunken | `--series-2` #1D4ED8 | `--sunken` #ECEEF3 | 5.77 | 3 | pass |
+| rp-meter-border | `--border-strong` #6F7A8C | `--sunken` #ECEEF3 | 3.74 | 3 | pass |
+| rp-meter-border | `--border-strong` #6F7A8C | `--card` #FFFFFF | 4.34 | 3 | pass |
+| rp-status-text | `--success` #166534 | `--card` #FFFFFF | 7.13 | 4.5 | pass |
+| rp-status-text | `--success` #166534 | `--sunken` #ECEEF3 | 6.14 | 4.5 | pass |
+| rp-status-text | `--danger` #B91C1C | `--card` #FFFFFF | 6.47 | 4.5 | pass |
+| rp-status-text | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 4.5 | pass |
+| rp-status-text | `--info` #1D4ED8 | `--card` #FFFFFF | 6.70 | 4.5 | pass |
+| rp-status-text | `--info` #1D4ED8 | `--sunken` #ECEEF3 | 5.77 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--success-wash` #DCFCE7 | 16.78 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--warning-wash` #FEF3C7 | 16.55 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
 
 ### indigo dark
 
@@ -387,6 +403,22 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | wk-flag-on-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 4.5 | pass |
+| rp-series-on-sunken | `--series-1` #FB923C | `--sunken` #090B10 | 8.70 | 3 | pass |
+| rp-series-on-sunken | `--series-2` #60A5FA | `--sunken` #090B10 | 7.74 | 3 | pass |
+| rp-meter-border | `--border-strong` #7A869B | `--sunken` #090B10 | 5.35 | 3 | pass |
+| rp-meter-border | `--border-strong` #7A869B | `--card` #151922 | 4.78 | 3 | pass |
+| rp-status-text | `--success` #4ADE80 | `--card` #151922 | 10.09 | 4.5 | pass |
+| rp-status-text | `--success` #4ADE80 | `--sunken` #090B10 | 11.29 | 4.5 | pass |
+| rp-status-text | `--danger` #F87171 | `--card` #151922 | 6.36 | 4.5 | pass |
+| rp-status-text | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 4.5 | pass |
+| rp-status-text | `--info` #60A5FA | `--card` #151922 | 6.92 | 4.5 | pass |
+| rp-status-text | `--info` #60A5FA | `--sunken` #090B10 | 7.74 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--success-wash` #0F2A1C | 13.32 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--warning-wash` #33260A | 12.82 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
 
 ### teal light
 
@@ -574,6 +606,22 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | wk-flag-on-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 4.5 | pass |
+| rp-series-on-sunken | `--series-1` #C2410C | `--sunken` #ECEEF3 | 4.46 | 3 | pass |
+| rp-series-on-sunken | `--series-2` #1D4ED8 | `--sunken` #ECEEF3 | 5.77 | 3 | pass |
+| rp-meter-border | `--border-strong` #6F7A8C | `--sunken` #ECEEF3 | 3.74 | 3 | pass |
+| rp-meter-border | `--border-strong` #6F7A8C | `--card` #FFFFFF | 4.34 | 3 | pass |
+| rp-status-text | `--success` #166534 | `--card` #FFFFFF | 7.13 | 4.5 | pass |
+| rp-status-text | `--success` #166534 | `--sunken` #ECEEF3 | 6.14 | 4.5 | pass |
+| rp-status-text | `--danger` #B91C1C | `--card` #FFFFFF | 6.47 | 4.5 | pass |
+| rp-status-text | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 4.5 | pass |
+| rp-status-text | `--info` #1D4ED8 | `--card` #FFFFFF | 6.70 | 4.5 | pass |
+| rp-status-text | `--info` #1D4ED8 | `--sunken` #ECEEF3 | 5.77 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--success-wash` #DCFCE7 | 16.78 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--warning-wash` #FEF3C7 | 16.55 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
 
 ### teal dark
 
@@ -761,6 +809,22 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | wk-flag-on-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 4.5 | pass |
+| rp-series-on-sunken | `--series-1` #FB923C | `--sunken` #090B10 | 8.70 | 3 | pass |
+| rp-series-on-sunken | `--series-2` #60A5FA | `--sunken` #090B10 | 7.74 | 3 | pass |
+| rp-meter-border | `--border-strong` #7A869B | `--sunken` #090B10 | 5.35 | 3 | pass |
+| rp-meter-border | `--border-strong` #7A869B | `--card` #151922 | 4.78 | 3 | pass |
+| rp-status-text | `--success` #4ADE80 | `--card` #151922 | 10.09 | 4.5 | pass |
+| rp-status-text | `--success` #4ADE80 | `--sunken` #090B10 | 11.29 | 4.5 | pass |
+| rp-status-text | `--danger` #F87171 | `--card` #151922 | 6.36 | 4.5 | pass |
+| rp-status-text | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 4.5 | pass |
+| rp-status-text | `--info` #60A5FA | `--card` #151922 | 6.92 | 4.5 | pass |
+| rp-status-text | `--info` #60A5FA | `--sunken` #090B10 | 7.74 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--success-wash` #0F2A1C | 13.32 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--warning-wash` #33260A | 12.82 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
 
 ### coral light
 
@@ -948,6 +1012,22 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | wk-flag-on-wash | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 4.5 | pass |
+| rp-series-on-sunken | `--series-1` #C2410C | `--sunken` #ECEEF3 | 4.46 | 3 | pass |
+| rp-series-on-sunken | `--series-2` #1D4ED8 | `--sunken` #ECEEF3 | 5.77 | 3 | pass |
+| rp-meter-border | `--border-strong` #6F7A8C | `--sunken` #ECEEF3 | 3.74 | 3 | pass |
+| rp-meter-border | `--border-strong` #6F7A8C | `--card` #FFFFFF | 4.34 | 3 | pass |
+| rp-status-text | `--success` #166534 | `--card` #FFFFFF | 7.13 | 4.5 | pass |
+| rp-status-text | `--success` #166534 | `--sunken` #ECEEF3 | 6.14 | 4.5 | pass |
+| rp-status-text | `--danger` #B91C1C | `--card` #FFFFFF | 6.47 | 4.5 | pass |
+| rp-status-text | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 4.5 | pass |
+| rp-status-text | `--info` #1D4ED8 | `--card` #FFFFFF | 6.70 | 4.5 | pass |
+| rp-status-text | `--info` #1D4ED8 | `--sunken` #ECEEF3 | 5.77 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--success-wash` #DCFCE7 | 16.78 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--warning-wash` #FEF3C7 | 16.55 | 4.5 | pass |
+| rp-verdict-text | `--text` #11141B | `--danger-wash` #FEE2E2 | 15.08 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--success-wash` #DCFCE7 | 8.94 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--warning-wash` #FEF3C7 | 8.82 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #3B4453 | `--danger-wash` #FEE2E2 | 8.04 | 4.5 | pass |
 
 ### coral dark
 
@@ -1135,3 +1215,19 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | wk-flag-on-wash | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 4.5 | pass |
 | wk-dashed-chip | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 4.5 | pass |
+| rp-series-on-sunken | `--series-1` #FB923C | `--sunken` #090B10 | 8.70 | 3 | pass |
+| rp-series-on-sunken | `--series-2` #60A5FA | `--sunken` #090B10 | 7.74 | 3 | pass |
+| rp-meter-border | `--border-strong` #7A869B | `--sunken` #090B10 | 5.35 | 3 | pass |
+| rp-meter-border | `--border-strong` #7A869B | `--card` #151922 | 4.78 | 3 | pass |
+| rp-status-text | `--success` #4ADE80 | `--card` #151922 | 10.09 | 4.5 | pass |
+| rp-status-text | `--success` #4ADE80 | `--sunken` #090B10 | 11.29 | 4.5 | pass |
+| rp-status-text | `--danger` #F87171 | `--card` #151922 | 6.36 | 4.5 | pass |
+| rp-status-text | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 4.5 | pass |
+| rp-status-text | `--info` #60A5FA | `--card` #151922 | 6.92 | 4.5 | pass |
+| rp-status-text | `--info` #60A5FA | `--sunken` #090B10 | 7.74 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--success-wash` #0F2A1C | 13.32 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--warning-wash` #33260A | 12.82 | 4.5 | pass |
+| rp-verdict-text | `--text` #ECEFF5 | `--danger-wash` #3A1517 | 14.03 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--success-wash` #0F2A1C | 8.93 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--warning-wash` #33260A | 8.59 | 4.5 | pass |
+| rp-verdict-text | `--text-2` #BEC6D4 | `--danger-wash` #3A1517 | 9.40 | 4.5 | pass |
