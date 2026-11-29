@@ -1,0 +1,1 @@
+SECTIONS: list[str] = []
