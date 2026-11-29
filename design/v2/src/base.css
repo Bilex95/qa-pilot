@@ -1,0 +1,48 @@
+/* ==========================================================================
+   Base: reset, typography, focus, motion switches. Uses tokens only.
+   The @font-face for Inter is injected by scripts/build_prototype_v2.py (marker below).
+   ========================================================================== */
+/*__FONT_FACE__*/
+
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: var(--font-ui); font-size: var(--fs-md); line-height: var(--lh-body);
+  color: var(--text); background: var(--page);
+  font-optical-sizing: auto; -webkit-font-smoothing: antialiased;
+  transition: background-color var(--dur) var(--ease), color var(--dur) var(--ease);
+}
+h1, h2, h3, h4 { margin: 0; line-height: var(--lh-tight); font-weight: var(--fw-bold); }
+h1 { font-size: var(--fs-2xl); letter-spacing: var(--tracking-display); font-weight: var(--fw-heavy); }
+h2 { font-size: var(--fs-xl); letter-spacing: -0.01em; }
+h3 { font-size: var(--fs-lg); }
+p { margin: 0; }
+a { color: var(--link); text-decoration-thickness: 1px; text-underline-offset: 3px; }
+a:hover { color: var(--brand-hover); }
+button, input, select, textarea { font: inherit; color: inherit; }
+b, strong { font-weight: var(--fw-bold); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; border-radius: var(--r-sm); }
+main:focus-visible { outline: none; }
+::placeholder { color: var(--placeholder); opacity: 1; }
+::selection { background: var(--brand-wash); color: var(--brand-wash-text); }
+
+/* Numbers: every metric uses tabular figures */
+.num, .tnum, table, .score, .count, .n, .v, kbd, .mono { font-variant-numeric: tabular-nums; }
+.mono { font-family: var(--font-mono); font-size: 0.92em; font-weight: var(--fw-medium); letter-spacing: 0; white-space: nowrap; }
+.muted { color: var(--text-3); }
+.small { font-size: var(--fs-sm); }
+.xs { font-size: var(--fs-xs); }
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip { position: absolute; left: -999px; top: 8px; background: var(--text); color: var(--card); padding: 10px 14px; border-radius: var(--r-sm); z-index: var(--z-tip); }
+.skip:focus { left: 8px; }
+
+/* Motion: everything animated is switched off by the OS setting and by the preview switch */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+}
+:root[data-motion="reduced"] *, :root[data-motion="reduced"] *::before, :root[data-motion="reduced"] *::after {
+  animation: none !important; transition: none !important; scroll-behavior: auto !important;
+}
+
+/* Scrollbars stay quiet */
+* { scrollbar-width: thin; scrollbar-color: var(--border-strong) transparent; }

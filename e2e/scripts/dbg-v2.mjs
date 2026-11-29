@@ -1,0 +1,11 @@
+import { chromium } from 'playwright';
+import { resolve, dirname } from 'node:path';
+import { fileURLToPath, pathToFileURL } from 'node:url';
+const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
+const url = pathToFileURL(resolve(root, 'design/reference/approved-v2.html')).href + (process.argv[2] || '#/o/lumen/dashboard?clean=1');
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: Number(process.argv[3] || 1440), height: 900 } });
+p.on('pageerror', e => console.log('PAGEERROR', e.message)); p.on('console', m => console.log('CONSOLE', m.type(), m.text().slice(0, 300)));
+await p.goto(url); await p.waitForTimeout(500);
+console.log((await p.locator('#app').innerText()).slice(0, 300));
+if (process.argv[4]) await p.screenshot({ path: process.argv[4] });
+await b.close();

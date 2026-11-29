@@ -1,0 +1,6 @@
+{
+  "output": "design/reference/approved-v2.html",
+  "font": "fonts/inter-latin-wght-normal.woff2",
+  "css": ["tokens.css", "base.css", "components.css"],
+  "js": ["registry.js", "icons.js", "data.js", "components.js", "screens-core.js", "screens-stubs.js", "actions-core.js", "app.js"]
+}
