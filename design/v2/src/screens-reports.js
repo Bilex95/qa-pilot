@@ -290,11 +290,11 @@ function scrSchedules() {
 /* ---- SCR-57 Public shared report (no app shell) -------------------------------------------------------------------------------------- */
 function pubLayout(inner) {
   return `<div class="pub"><header class="pub-head"><div class="pub-org"><span class="pub-mark" aria-hidden="true">LF</span><span class="pub-name">Lumen Freight</span></div><span class="pub-tag">Shared report, read only</span></header><main class="pub-main" id="main" tabindex="-1">${inner}</main>
-    <footer class="pub-foot"><p>Shared from QA Pilot. This page is read only and is not indexed by search engines.</p><p class="xs">Only the report named in the link is shown. Links expire and can be turned off by their owner.</p></footer></div>`;
+    <footer class="pub-foot"><p>Shared from QA Pilot. This page is read only and is not indexed by search engines.</p><p class="xs">Only the report named in the link is shown. Links expire and can be turned off by their owner.</p><p class="row" style="justify-content:center;margin-top:8px"><a class="btn ghost" href="#/login">Sign in to QA Pilot</a><a class="btn ghost" href="#/pricing">What is QA Pilot?</a></p></footer></div>`;
 }
 function scrPublicReport() {
   const st = S.state;
-  if (st === 'loading') return pubLayout(`<div role="status" aria-live="polite"><span class="sr-only">Loading the report</span><h1 class="sr-only">Shared report</h1>${skeleton('detail')}</div>`);
+  if (st === 'loading') return pubLayout(`<div role="status" aria-live="polite"><h1>Loading the report</h1>${skeleton('detail')}</div>`);
   if (st === 'error') return pubLayout(`<div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h1>This report could not load</h1><p>Something went wrong on our side. Try again in a moment. If it keeps happening, ask the person who sent you the link.</p><button class="btn primary" data-action="retry">${ic.refresh}Try again</button><div class="err-code">Request id 5d21e0b7</div></div>`);
   if (['expired', 'revoked', 'notfound'].includes(st)) return pubLayout(`<div class="state-box">${ic.lock.replace('<svg', '<svg class="big"')}<h1>This link is not available</h1><p>It may have expired, been turned off by its owner, or never existed. Ask the person who sent it for a new link.</p><div class="err-code">Error 410</div></div>`);
   const rep = QA_REPORTS[1], d = rpData(rep), anon = st === 'anonymised';

@@ -142,7 +142,7 @@
 .mw-empty { padding: var(--sp-4) var(--card-pad); color: var(--text-3); font-size: var(--fs-sm); }
 .rq-sum { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: var(--gap); margin-bottom: var(--sp-5); }
 .rq-chips { display: flex; flex-wrap: wrap; gap: 6px; }
-.rq-chip { display: inline-flex; align-items: center; gap: 4px; min-height: 24px; padding: 0 8px; border-radius: var(--r-pill); background: var(--sunken); border: 1px solid var(--border-strong); font-size: var(--fs-xs); color: var(--text); }
+.rq-chip { display: inline-flex; align-items: center; gap: 4px; min-height: var(--target); min-width: var(--target); justify-content: center; padding: 0 10px; text-decoration: none; border-radius: var(--r-pill); background: var(--sunken); border: 1px solid var(--border-strong); font-size: var(--fs-xs); color: var(--text); }
 .rq-flag { display: inline-flex; align-items: center; gap: 4px; font-weight: var(--fw-bold); color: var(--danger); }
 .rq-flag svg { width: 14px; height: 14px; }
 .rq-pick { max-height: 260px; overflow: auto; border: 1px solid var(--border); border-radius: var(--r-md); padding: var(--sp-2) var(--sp-3); }
