@@ -337,6 +337,8 @@ def critical_path(issues: dict[int, Issue], stage: str) -> list[int]:
         return best[n]
 
     nodes = [n for n in issues if issues[n].stage == stage]
+    if not nodes:
+        return []
     return max((go(n) for n in nodes), key=lambda t: t[0])[1]
 
 
