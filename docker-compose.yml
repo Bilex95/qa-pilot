@@ -1,6 +1,8 @@
 # QA Pilot local development stack (Docker Compose v2, no top level version key).
 # Start: docker compose up -d   (on the build machine: scripts/dc.ps1 up -d, see D-001)
-name: qa-pilot
+# The project name decides the volume names (pgdata, uploads). A second checkout of this repository must set its own
+# COMPOSE_PROJECT_NAME in its .env, otherwise it shares and can wipe this stack's data (BL-046, README).
+name: ${COMPOSE_PROJECT_NAME:-qa-pilot}
 
 services:
   db:

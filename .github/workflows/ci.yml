@@ -27,6 +27,8 @@ jobs:
           if git log --all --name-only --pretty=format: | sort -u | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
             echo "An env file is committed"; exit 1
           fi
+      - name: Free only, no paid service SDK (REQ-215)
+        run: sh scripts/check-free-only.sh
       - name: No secret patterns in history
         run: |
           PATTERN='sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abpr]-[A-Za-z0-9-]{10,}'
@@ -144,6 +146,8 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
+      - name: Backup and restore into an empty database, counts equal (REQ-217)
+        run: sh scripts/backup-restore-test.sh
       - name: Newman
         run: npx --yes newman@6.2.3 run postman/qa-pilot.postman_collection.json -e postman/local.postman_environment.json --working-dir postman --env-var "password=${SEED_PW}"
       - name: Backend logs on failure

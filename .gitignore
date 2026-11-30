@@ -65,4 +65,5 @@ Thumbs.db
 
 # local gate scratch files
 .gate/
+backups/
 e2e/ci-layout-shots/
