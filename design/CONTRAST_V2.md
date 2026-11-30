@@ -7,12 +7,12 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 
 | Theme | Mode | Pairs passed | Tightest pair (margin above its minimum) |
 | --- | --- | --- | --- |
-| indigo | light | 206 of 206 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| indigo | dark | 206 of 206 | on-danger --on-danger on --danger-solid 4.83 |
-| teal | light | 206 of 206 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| teal | dark | 206 of 206 | on-danger --on-danger on --danger-solid 4.83 |
-| coral | light | 206 of 206 | ai-gradient-text --ai-text-to on --sunken 4.62 |
-| coral | dark | 206 of 206 | on-danger --on-danger on --danger-solid 4.83 |
+| indigo | light | 208 of 208 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| indigo | dark | 208 of 208 | on-danger --on-danger on --danger-solid 4.83 |
+| teal | light | 208 of 208 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| teal | dark | 208 of 208 | on-danger --on-danger on --danger-solid 4.83 |
+| coral | light | 208 of 208 | ai-gradient-text --ai-text-to on --sunken 4.62 |
+| coral | dark | 208 of 208 | on-danger --on-danger on --danger-solid 4.83 |
 
 ### indigo light
 
@@ -224,6 +224,8 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | tt-timebox-fill | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 3 | pass |
 | tt-blur-fill | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 3 | pass |
 | tt-blur-fill | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 3 | pass |
+| lc-done-check | `--card` #FFFFFF | `--success` #166534 | 7.13 | 3 | pass |
+| lc-hero-text | `--text-2` #3B4453 | `--brand-wash` #EEF0FF | 8.67 | 4.5 | pass |
 
 ### indigo dark
 
@@ -435,6 +437,8 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | tt-timebox-fill | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 3 | pass |
 | tt-blur-fill | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 3 | pass |
 | tt-blur-fill | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 3 | pass |
+| lc-done-check | `--card` #151922 | `--success` #4ADE80 | 10.09 | 3 | pass |
+| lc-hero-text | `--text-2` #BEC6D4 | `--brand-wash` #1E2147 | 8.96 | 4.5 | pass |
 
 ### teal light
 
@@ -646,6 +650,8 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | tt-timebox-fill | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 3 | pass |
 | tt-blur-fill | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 3 | pass |
 | tt-blur-fill | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 3 | pass |
+| lc-done-check | `--card` #FFFFFF | `--success` #166534 | 7.13 | 3 | pass |
+| lc-hero-text | `--text-2` #3B4453 | `--brand-wash` #E0F4F1 | 8.60 | 4.5 | pass |
 
 ### teal dark
 
@@ -857,6 +863,8 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | tt-timebox-fill | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 3 | pass |
 | tt-blur-fill | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 3 | pass |
 | tt-blur-fill | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 3 | pass |
+| lc-done-check | `--card` #151922 | `--success` #4ADE80 | 10.09 | 3 | pass |
+| lc-hero-text | `--text-2` #BEC6D4 | `--brand-wash` #0F2E2C | 8.44 | 4.5 | pass |
 
 ### coral light
 
@@ -1068,6 +1076,8 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | tt-timebox-fill | `--danger` #B91C1C | `--sunken` #ECEEF3 | 5.57 | 3 | pass |
 | tt-blur-fill | `--text-3` #566073 | `--card` #FFFFFF | 6.33 | 3 | pass |
 | tt-blur-fill | `--text-3` #566073 | `--sunken` #ECEEF3 | 5.45 | 3 | pass |
+| lc-done-check | `--card` #FFFFFF | `--success` #166534 | 7.13 | 3 | pass |
+| lc-hero-text | `--text-2` #3B4453 | `--brand-wash` #FDEDE8 | 8.63 | 4.5 | pass |
 
 ### coral dark
 
@@ -1279,3 +1289,5 @@ Minimum ratios: 4.5 to 1 for text, 3 to 1 for large text and non text UI (WCAG 2
 | tt-timebox-fill | `--danger` #F87171 | `--sunken` #090B10 | 7.12 | 3 | pass |
 | tt-blur-fill | `--text-3` #98A3B6 | `--card` #151922 | 6.91 | 3 | pass |
 | tt-blur-fill | `--text-3` #98A3B6 | `--sunken` #090B10 | 7.73 | 3 | pass |
+| lc-done-check | `--card` #151922 | `--success` #4ADE80 | 10.09 | 3 | pass |
+| lc-hero-text | `--text-2` #BEC6D4 | `--brand-wash` #3A1A12 | 9.14 | 4.5 | pass |

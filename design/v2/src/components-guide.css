@@ -67,7 +67,7 @@
 .tour-layer { position: fixed; inset: 0; z-index: var(--z-modal); }
 .tour-scrim { position: absolute; inset: 0; background: var(--scrim); }
 .tour-layer:not(.no-spot) .tour-scrim { display: none; }
-.tour-spot { position: fixed; border-radius: var(--r-md); box-shadow: 0 0 0 9999px var(--scrim); outline: 3px solid var(--brand-nav, var(--brand)); outline-offset: 2px; pointer-events: none; transition: top var(--dur) var(--ease), left var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease); }
+.tour-spot { position: fixed; border-radius: var(--r-md); box-shadow: 0 0 0 2px var(--card), 0 0 0 9999px var(--scrim); outline: 3px solid var(--brand-nav, var(--brand)); outline-offset: 2px; pointer-events: none; transition: top var(--dur) var(--ease), left var(--dur) var(--ease), width var(--dur) var(--ease), height var(--dur) var(--ease); }
 .tour-pop { position: fixed; width: min(360px, calc(100vw - 32px)); background: var(--overlay); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-lg); box-shadow: var(--shadow-4); padding: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); animation: pop-in var(--dur) var(--ease); }
 .tour-pop h2 { font-size: var(--fs-lg); }
 .tour-pop p { margin: 0; color: var(--text-2); }
@@ -102,7 +102,7 @@
 .smp.complete .smp-track i { background: var(--success); }
 .smp-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
 .smp-list li { display: flex; gap: var(--sp-3); align-items: flex-start; padding: var(--sp-3) 0; border-top: 1px solid var(--border); }
-.smp-mark { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; flex: none; margin-top: 2px; color: var(--on-brand); }
+.smp-mark { width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-strong); display: grid; place-items: center; flex: none; margin-top: 2px; color: var(--card); }
 .smp-mark svg { width: 14px; height: 14px; }
 .smp-list li.done .smp-mark { background: var(--success); border-color: var(--success); }
 .smp-list li.done h3 { color: var(--text-2); }

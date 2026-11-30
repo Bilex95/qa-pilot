@@ -124,8 +124,15 @@ def main() -> int:
                 problems.append(f"{scr}: screen {sid} does not list the states {', '.join(missing)}")
         covered.append(scr)
 
+    extras = json.loads(MAP.read_text(encoding="utf-8")).get("extras", {})
     mapped = {e.get("screen") for e in raw.values()} | {e.get("stub") for e in raw.values()}
-    unmapped = sorted(i for i in reg if i not in mapped)
+    # A registered screen that is not an SCR of its own (the in app pricing variant, the extension popup) is listed under
+    # "extras" in the map with the reason. Only the screen id (the first word of the key) counts.
+    explained = {k.split(" ")[0] for k in extras}
+    unmapped = sorted(i for i in reg if i not in mapped and i not in explained)
+    for k in explained:
+        if k not in reg:
+            problems.append(f"extras names {k}, which is not a registered screen")
 
     total = len(inv)
     print(f"SCR coverage (registry from {source})")
@@ -147,8 +154,13 @@ def main() -> int:
     if problems:
         print("SCR COVERAGE FAILED")
         return 1
+    if explained:
+        print(f"  explained in the map (not an SCR of their own): {', '.join(sorted(explained))}")
     if final and npend:
         print(f"SCR COVERAGE FAILED (--final): {npend} screens are still null")
+        return 1
+    if final and unmapped:
+        print(f"SCR COVERAGE FAILED (--final): registered screens with no SCR and no explanation: {', '.join(unmapped)}")
         return 1
     print("SCR COVERAGE OK" + ("" if final else " (not final: pending screens are expected until part 4 is done)"))
     return 0
