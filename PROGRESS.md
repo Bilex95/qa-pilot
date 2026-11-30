@@ -6,7 +6,7 @@
 
 ## Resume here (updated 2026-11-30, token rules in CLAUDE.md)
 
-**Stage 8 progress:** I-25 built (D-115): `app.core.crypto` (AES 256 GCM, key id, rotation, env `SECRETS_ENCRYPTION_KEY`), canary helper `app/core/canary.py`, `docs/FREE_SERVICES.md` with CI guard `scripts/check-free-only.sh`, backup and restore scripts and proof test (`docs/BACKUP_AND_RESTORE.md`), compose name `${COMPOSE_PROJECT_NAME:-qa-pilot}` (BL-046 done). CI for it not yet checked. **Next: I-26, then I-27** (DAG_V2 order).
+**Stage 8 progress:** I-25 built (D-115): `app.core.crypto` (AES 256 GCM, key id, rotation, env `SECRETS_ENCRYPTION_KEY`), canary helper `app/core/canary.py`, `docs/FREE_SERVICES.md` with CI guard `scripts/check-free-only.sh`, backup and restore scripts and proof test (`docs/BACKUP_AND_RESTORE.md`), compose name `${COMPOSE_PROJECT_NAME:-qa-pilot}` (BL-046 done). I-26 built (D-116 to D-119): injection corpus (42 strings, 7 categories) and harness in `backend/app/modules/ai/tests/injection/` (add a `Surface` per new AI feature, a test fails until you do); `app.core.logging` redaction and `log_event`; API-366 `system/health` (`system.health.read`, module `system`); `e2e/scripts/measure-api-latency.mjs` target table (`--only`, `--list`, unbuilt targets SKIPPED); `scripts/check_conventions.py` (CI contract job). `py-checks.sh` now writes `.gate/pytest-full.txt`. CI for I-25 and I-26 not yet checked. **Next: I-27** (DAG_V2 order, then I-28, I-31, I-33).
 
 **State:** Prompt 0 is merged to `main` (PR #25). Stages 4 to 6 are merged. Decisions up to D-115 are in `docs/DECISIONS.md`. Older detail: `docs/progress-archive.md`.
 
