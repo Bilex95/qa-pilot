@@ -120,6 +120,8 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run api:types
       - name: Committed contract matches the code
         run: git diff --exit-code -- frontend/openapi.json frontend/src/lib/api/schema.d.ts
+      - name: Version 2 endpoints follow the API conventions (contract, error envelope, Postman requests)
+        run: python scripts/check_conventions.py
 
   newman:
     name: Newman smoke (compose, migrate, seed)
