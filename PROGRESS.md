@@ -4,9 +4,11 @@
 **Branch:** `stage/8-design-and-ai` (from main at 24166e6). Stages 4 to 7 are merged (tags `stage-4-approved`, `stage-7-approved`)
 **Remote:** origin = github.com/Bilex95/qa-pilot (PUBLIC since 2026-11-25, keep it free of secrets and personal data). Push only with `bash scripts/safe-push.sh` (branch or `--tag`). Gate flow per D-034, D-036.
 
-## Resume here (updated 2026-11-28, token rules in CLAUDE.md)
+## Resume here (updated 2026-11-30, token rules in CLAUDE.md)
 
-**State:** Prompt 0 is merged to `main` (PR #25). Stages 4 to 6 are merged. Decisions up to D-113 are in `docs/DECISIONS.md`. Older detail: `docs/progress-archive.md`.
+**Stage 8 progress:** I-25 built (D-115): `app.core.crypto` (AES 256 GCM, key id, rotation, env `SECRETS_ENCRYPTION_KEY`), canary helper `app/core/canary.py`, `docs/FREE_SERVICES.md` with CI guard `scripts/check-free-only.sh`, backup and restore scripts and proof test (`docs/BACKUP_AND_RESTORE.md`), compose name `${COMPOSE_PROJECT_NAME:-qa-pilot}` (BL-046 done). CI for it not yet checked. **Next: I-26, then I-27** (DAG_V2 order).
+
+**State:** Prompt 0 is merged to `main` (PR #25). Stages 4 to 6 are merged. Decisions up to D-115 are in `docs/DECISIONS.md`. Older detail: `docs/progress-archive.md`.
 
 **Current work: Stage 7 is MERGED (PR #28, `24166e6`, 30 Nov 2026) and tagged `stage-7-approved`; the design is locked to indigo (D-114). Stage 8 starts on branch `stage/8-design-and-ai` with I-25.** Stage 7 built: 155 requirements (REQ-064 to REQ-218; REQ-175 and REQ-176 Jira are Deferred, BL-066), domain model, 212 endpoints, 55 screens, 71 issues I-25 to I-97 without I-81 and I-82 (298 planning hours, about 5 weeks, demo about mid January), DAG, the prototype `design/reference/approved-v2.html` (70 screens, 77 of 77 SCR), about 13,000 pages checked with 0 problems before the D-113 changes (`design/V2_CHECK_RESULTS.md`), contrast 208 of 208 in 6 sets, screenshots in `design/screenshots-v2/` (script `e2e/scripts/capture-prototype-v2.mjs`). The ten decisions are recorded in `docs/reviews/STAGE_7_REVIEW.md` and D-113: indigo brand (lock into the prototype after the merge), Jira deferred, D-090 and D-098 confirmed (server side SVG charts), members route with a 308 redirect, 03:00 UTC reset, webhook retries 7 attempts, dismissible sample panel on the empty dashboard, QA Engineer marks flaky and QA Lead clears, non modal Ask panel plus a measured webhook drawer focus test (I-84). **Next:** run Stage 8 (I-25 onward, 13 issues) through the `issue-builder` subagent in DAG order. Indigo is the default theme in `approved-v2.html`; teal and coral stay only as Preview comparison options (D-114), not product themes.
 
