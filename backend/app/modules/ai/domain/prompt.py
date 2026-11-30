@@ -50,5 +50,13 @@ def system_prompt(task: str) -> str:
 
 
 def render(blocks: Sequence[Block]) -> str:
-    """The user message: each block inside its own tag."""
-    return "\n\n".join(f"<{b.tag}>\n{b.text}\n</{b.tag}>" for b in blocks)
+    """The user message: each block inside its own tag. Text of one block also cannot close the tag of another block of the same message
+    (the injection corpus found this gap, D-116)."""
+    tags = {b.tag for b in blocks}
+
+    def clean(text: str) -> str:
+        for tag in tags:
+            text = escape_closing_tag(text, tag)
+        return text
+
+    return "\n\n".join(f"<{b.tag}>\n{clean(b.text)}\n</{b.tag}>" for b in blocks)
