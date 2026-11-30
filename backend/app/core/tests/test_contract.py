@@ -39,6 +39,7 @@ def test_openapi_lists_every_inventory_endpoint_built_so_far() -> None:
         ("POST", "/api/v1/auth/register"), ("POST", "/api/v1/auth/login"), ("POST", "/api/v1/auth/refresh"),
         ("POST", "/api/v1/auth/logout"), ("GET", "/api/v1/auth/me"), ("PATCH", "/api/v1/auth/me"),
         ("POST", "/api/v1/auth/me/password"),
+        ("GET", "/api/v1/auth/me/preferences"), ("PUT", "/api/v1/auth/me/preferences"),
         ("POST", "/api/v1/orgs"), ("GET", "/api/v1/orgs"), ("GET", "/api/v1/orgs/{org_id}"),
         ("PATCH", "/api/v1/orgs/{org_id}"), ("GET", "/api/v1/orgs/{org_id}/members"),
         ("PATCH", "/api/v1/orgs/{org_id}/members/{membership_id}"),
@@ -153,7 +154,7 @@ MATRIX = {
     "attachment.upload": {A, L, Q, D}, "suite.manage": {A, L, Q}, "run.execute": {A, L, Q},
     "release.manage": {A, L}, "report.export": {A, L, Q, D, V}, "ai.bug_writer": {A, L, Q, D},
     "ai.triage": {A, L, Q}, "ai.test_cases": {A, L, Q}, "ai.release_summary": {A, L}, "ai.usage_read": {A, L},
-    "ai.configure": {A},
+    "ai.configure": {A}, "appearance.manage_own": {A, L, Q, D, V},
 }
 
 

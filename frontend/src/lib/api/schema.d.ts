@@ -107,6 +107,30 @@ export interface paths {
         patch: operations["update_me_api_v1_auth_me_patch"];
         trace?: never;
     };
+    "/api/v1/auth/me/preferences": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Preferences
+         * @description Appearance choices of the signed in person: theme (null is the workspace default), colour mode and density (API-234).
+         */
+        get: operations["get_preferences_api_v1_auth_me_preferences_get"];
+        /**
+         * Put Preferences
+         * @description Change only the fields sent; the others keep their value (API-235). Always the caller's own row, never another person's.
+         */
+        put: operations["put_preferences_api_v1_auth_me_preferences_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/auth/me/password": {
         parameters: {
             query?: never;
@@ -2870,6 +2894,42 @@ export interface components {
              */
             expires_at: string;
         };
+        /**
+         * PreferencesIn
+         * @description Only the fields sent change. `theme: null` goes back to the workspace default.
+         */
+        PreferencesIn: {
+            /** Theme */
+            theme?: ("indigo" | "teal" | "coral") | null;
+            /**
+             * Color Mode
+             * @description Omit to keep; null is not a mode
+             */
+            color_mode?: ("light" | "dark" | "system") | null;
+            /**
+             * Density
+             * @description Omit to keep; null is not a density
+             */
+            density?: ("comfortable" | "compact") | null;
+        };
+        /** PreferencesOut */
+        PreferencesOut: {
+            /**
+             * Theme
+             * @description null means the workspace default (indigo)
+             */
+            theme: ("indigo" | "teal" | "coral") | null;
+            /**
+             * Color Mode
+             * @enum {string}
+             */
+            color_mode: "light" | "dark" | "system";
+            /**
+             * Density
+             * @enum {string}
+             */
+            density: "comfortable" | "compact";
+        };
         /** ProfileIn */
         ProfileIn: {
             /** Full Name */
@@ -4199,6 +4259,77 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UserOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_preferences_api_v1_auth_me_preferences_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferencesOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_preferences_api_v1_auth_me_preferences_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PreferencesIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PreferencesOut"];
                 };
             };
             /** @description Not signed in */

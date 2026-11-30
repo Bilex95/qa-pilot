@@ -17,6 +17,7 @@ REVIEWED = {
     "auth/infrastructure/repository.py": {
         "get_user", "get_user_by_email", "get_users", "get_refresh_token", "get_refresh_token_by_id", "get_reset_by_hash",
         "revoke_pending_resets", "claim_reset", "revoke_all_for_user",
+        "get_preferences",  # platform data, keyed by the caller's own user id (I-27, D-121): a person's appearance has no workspace
     },
     # the workspace is resolved by slug and the caller then checks membership; invitations by the hash of a secret
     "orgs/infrastructure/repository.py": {"get_org_by_slug", "get_invitation_by_hash"},

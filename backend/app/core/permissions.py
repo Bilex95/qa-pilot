@@ -84,6 +84,8 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     "ai.configure": ADMIN_ONLY,
     # 3.7 System (REQ-212, D-105): provider health, scheduler and queue state
     "system.health.read": ADMIN_ONLY,
+    # 3.8 Personal (every role; the endpoints act on the caller's own row only, REQ-123)
+    "appearance.manage_own": ALL,
 }
 
 

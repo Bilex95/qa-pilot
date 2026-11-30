@@ -24,7 +24,7 @@ from app.core.security import (
 )
 from app.modules.audit.application import service as audit
 from app.modules.auth.infrastructure import repository as repo
-from app.modules.auth.infrastructure.models import PasswordReset, RefreshToken, User
+from app.modules.auth.infrastructure.models import PasswordReset, RefreshToken, User, UserPreference
 from app.modules.orgs.domain.rules import mask_email
 
 REUSE_GRACE_SECONDS = 30
@@ -176,6 +176,36 @@ def update_profile(db: Session, user: User, *, full_name: str, org_ids: list[uui
     user.full_name = new_name
     db.commit()
     return user
+
+
+DEFAULT_PREFERENCES = {"theme": None, "color_mode": "system", "density": "comfortable"}
+
+
+def get_preferences(db: Session, user: User) -> dict[str, str | None]:
+    """The person's own appearance choices; defaults when they never saved any (API-234)."""
+    row = repo.get_preferences(db, user.id)
+    if row is None:
+        return dict(DEFAULT_PREFERENCES)
+    return {"theme": row.theme, "color_mode": row.color_mode, "density": row.density}
+
+
+def update_preferences(db: Session, user: User, changes: dict[str, str | None],
+                       org_ids: list[uuid.UUID] | None = None) -> dict[str, str | None]:
+    """Save only the fields in `changes` (API-235). The audit event lists what changed and never anything else."""
+    row = repo.get_preferences(db, user.id)
+    if row is None:
+        row = UserPreference(user_id=user.id, **DEFAULT_PREFERENCES)
+        db.add(row)
+    diff: dict[str, Any] = {}
+    for key, value in changes.items():
+        old = getattr(row, key)
+        if old != value:
+            diff[key] = {"from": old, "to": value}
+            setattr(row, key, value)
+    if diff:
+        _record_for_workspaces(db, "auth.preferences_updated", user, org_ids or [], diff)
+    db.commit()
+    return {"theme": row.theme, "color_mode": row.color_mode, "density": row.density}
 
 
 def change_password(db: Session, user: User, *, current_password: str, new_password: str,
