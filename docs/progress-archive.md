@@ -2,6 +2,10 @@
 
 Older PROGRESS.md entries, moved verbatim on 2026-11-25 (token rules).
 
+## "Resume here" state of Stage 7 steps 1 to 5a (28 to 30 Nov 2026), moved on 30 Nov 2026
+* Prompt 0 merged (PR #25, merge 9ac4e56): free live AI (Gemini primary, Groq fallback; D-083, D-085 to D-088), clean clone check, BL-037, BL-039. Dependabot PRs all merged or closed (D-084). Final QA report: 63 requirements Verified.
+* Stage 7 step 1 requirements (155, D-089 to D-101); step 2 domain model, 212 endpoints, 55 screens (D-102 to D-106); step 3 issue plan, 73 issues (D-107); step 4 prototype in parts 1 to 4c (D-108 to D-111); step 5a full verification pass, about 13,000 pages, 0 problems (D-112). Run the render check in the foreground, one width and mode per call, with a timeout on every call.
+
 ## "Resume here" items of 26 to 27 Nov 2026 (Prompt 0 in progress), moved on 28 Nov 2026
 * **BL-041 (CI on `main`, 27 Nov):** run 46010951819 (merge of PR 21, docs only) failed in Newman on API-077 "newest first". Cause: pydantic drops the fraction on a whole second timestamp and `Z` sorts after `.` as text. Fixed in PR 22 (D-082): one fixed width timestamp format in `ApiModel`, a backend test, and the Newman and pytest assertions compare parsed moments. Main CI green afterwards (run 46036168124).
 * **Prompt 0 part A (D-083):** Gemini and OpenAI compatible providers behind `AI_PROVIDER`, tested on a fake HTTP server; BL-039 fixed.
