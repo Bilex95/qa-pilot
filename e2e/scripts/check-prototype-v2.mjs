@@ -18,6 +18,7 @@ const html = pathToFileURL(resolve(root, 'design/reference/approved-v2.html')).h
 const arg = (name, dflt) => { const a = process.argv.find(x => x.startsWith(`--${name}=`)); return a ? a.split('=')[1].split(',') : dflt; };
 const ONLY = arg('only', null), WIDTHS = arg('widths', ['1440', '390']).map(Number), MODES = arg('modes', ['light', 'dark']), THEMES = arg('themes', ['indigo']);
 const SKIP_EXTRAS = process.argv.includes('--skip-extras');
+const DENSITY = arg('density', [null])[0]; // --density=compact runs every screen in compact density (labels carry no density)
 const failures = [];
 let pages = 0, axeRuns = 0;
 
@@ -129,7 +130,8 @@ for (const sc of screens) {
   for (const state of sc.states) for (const role of roles) for (const mode of MODES) for (const theme of THEMES) for (const width of WIDTHS) {
     totalStates++;
     const o = { role, mode, theme }; if (state !== 'default') o.state = state;
-    await run(`${sc.id}/${state}/${role}/${theme}-${mode}/${width}`, q(sc.sample, o), { width });
+    if (DENSITY) o.density = DENSITY;
+    await run(`${sc.id}/${state}/${role}/${theme}-${mode}${DENSITY ? '-' + DENSITY : ''}/${width}`, q(sc.sample, o), { width });
   }
 }
 if (!process.argv.includes('--extras-only')) console.log(`screens ${screens.length}, screen states ${totalStates / (MODES.length * THEMES.length * WIDTHS.length)} (roles counted), pages rendered ${pages}, axe scans ${axeRuns}`);

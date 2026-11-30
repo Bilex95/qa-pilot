@@ -31,5 +31,17 @@ if ($Quick) { node scripts/check-prototype-v2.mjs --skip-extras --widths=390 --m
 if ($LASTEXITCODE -ne 0) { $failed = $true }
 Pop-Location
 
+Write-Host '== Keyboard walk and overlays (focus order, traps, Escape, focus return)'
+Push-Location e2e
+node scripts/check-keyboard-v2.mjs
+if ($LASTEXITCODE -ne 0) { $failed = $true }
+Pop-Location
+
+Write-Host '== Reduced motion (no animation or transition over 1 ms)'
+Push-Location e2e
+node scripts/check-reduced-motion-v2.mjs
+if ($LASTEXITCODE -ne 0) { $failed = $true }
+Pop-Location
+
 if ($failed) { Write-Host 'DESIGN V2 VALIDATION FAILED'; exit 1 }
 Write-Host 'DESIGN V2 VALIDATION PASSED'
