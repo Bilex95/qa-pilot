@@ -6,15 +6,24 @@ function toast(msg, kind = '') {
 }
 function setState(s) { const { path, params } = parse(); params.set('state', s); if (s === 'default') params.delete('state'); const q = params.toString(); location.hash = path + (q ? '?' + q : ''); }
 /* role 'menu' for lists of items; 'dialog' for popovers that hold controls (preview settings, notifications) */
+/* focus return (step 5a): a menu or dialog remembers the control that opened it and gives focus back when it closes */
+let menuOpener = null, modalOpener = null, navOpener = null;
+function closeNav() { if (!document.body.classList.contains('nav-open')) return; document.body.classList.remove('nav-open'); const o = navOpener; navOpener = null; if (o && document.contains(o)) o.focus(); }
+const restoreFocus = o => {
+  const a = document.activeElement; if (a && a !== document.body && document.contains(a)) return;
+  let t = o && o.el && document.contains(o.el) ? o.el : (o && o.action ? document.querySelector(`[data-action="${o.action}"]`) : null);
+  if (t && typeof t.focus === 'function') t.focus();
+};
+const openerOf = el => (el && el !== document.body ? { el, action: el.dataset ? el.dataset.action : '' } : null);
 function openMenu(anchor, html, role = 'menu', label = '') {
-  closeMenus(); const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', role); if (label) m.setAttribute('aria-label', label); m.innerHTML = html; document.body.appendChild(m);
+  closeMenus(); menuOpener = openerOf(anchor); const m = document.createElement('div'); m.className = 'menu'; m.setAttribute('role', role); if (label) m.setAttribute('aria-label', label); m.innerHTML = html; document.body.appendChild(m);
   const r = anchor.getBoundingClientRect(); m.style.top = `${r.bottom + window.scrollY + 4}px`; m.style.left = `${Math.max(8, Math.min(r.left + window.scrollX, window.innerWidth - m.offsetWidth - 8))}px`;
   const first = m.querySelector('button:not([disabled]), a, select'); if (first) first.focus();
   return m;
 }
-function closeMenus() { document.querySelectorAll('.menu').forEach(m => m.remove()); }
-function openModal(html) { const d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d.firstElementChild); const f = document.querySelector('.modal input, .modal select'); if (f) f.focus(); }
-function closeModal() { document.querySelectorAll('.modal-back').forEach(m => m.remove()); if (S.state === 'invite') setState('default'); }
+function closeMenus() { const ms = document.querySelectorAll('.menu'); if (!ms.length) return; ms.forEach(m => m.remove()); const o = menuOpener; menuOpener = null; restoreFocus(o); }
+function openModal(html) { modalOpener = openerOf(document.activeElement); const d = document.createElement('div'); d.innerHTML = html; document.body.appendChild(d.firstElementChild); const f = document.querySelector('.modal input:not([disabled]), .modal select, .modal textarea') || document.querySelector('.modal .btn:not(.icon-btn)') || document.querySelector('.modal button'); if (f) f.focus(); }
+function closeModal() { const had = document.querySelectorAll('.modal-back').length; document.querySelectorAll('.modal-back').forEach(m => m.remove()); if (S.state === 'invite') setState('default'); if (had) { const o = modalOpener; modalOpener = null; restoreFocus(o); } }
 function moveBug(key, to) {
   const b = BUGS.find(x => x.key === key);
   if (!allowedTargets(b).includes(to)) {
@@ -27,8 +36,8 @@ function moveBug(key, to) {
 }
 
 registerActions((el, e) => ({
-    'open-nav': () => document.body.classList.add('nav-open'),
-    'close-nav': () => document.body.classList.remove('nav-open'),
+    'open-nav': () => { navOpener = el; document.body.classList.add('nav-open'); setTimeout(() => { const f = document.querySelector('.sidebar a, .sidebar button'); if (f) f.focus(); }, 20); },
+    'close-nav': () => closeNav(),
     retry: () => setState('default'),
     toast: () => toast(el.dataset.msg),
     'ai-run': () => { setState('loading'); setTimeout(() => setState(el.dataset.state || 'ai'), 900); },
@@ -89,7 +98,17 @@ document.addEventListener('change', e => {
   if (el.dataset.action === 'role-change') toast('Role updated');
 });
 document.addEventListener('keydown', e => {
-  if (e.key === 'Escape') { closeMenus(); closeModal(); document.body.classList.remove('nav-open'); if (S.aiOpen) setAiPanel(false); }
+  if (e.key === 'Escape') { closeMenus(); closeModal(); closeNav(); if (S.aiOpen) setAiPanel(false); }
+  /* below 1024 px the navigation drawer and the AI panel cover the page, so they trap focus like a dialog */
+  if (e.key === 'Tab' && window.innerWidth <= 1023 && !document.querySelector('.modal')) {
+    const box = document.body.classList.contains('nav-open') ? document.querySelector('.sidebar') : (S.aiOpen ? document.getElementById('ai-drawer') : null);
+    if (box) {
+      const f = [...box.querySelectorAll('a[href], button, input, select, textarea, [tabindex="0"]')].filter(x => !x.disabled && x.getClientRects().length);
+      if (f.length) { const first = f[0], last = f[f.length - 1], a = document.activeElement;
+        if (!box.contains(a)) { e.preventDefault(); first.focus(); }
+        else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); } }
+    }
+  }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setAiPanel(!S.aiOpen); }
   if (e.key === 'Enter' && e.target.id === 'gsearch') { F.q = e.target.value; F.view = 'all'; go(o('/bugs')); }
   if (e.key === 'Tab' && document.querySelector('.modal')) {

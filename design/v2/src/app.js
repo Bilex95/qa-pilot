@@ -43,7 +43,32 @@ if (window.matchMedia) {
 }
 
 /* ---- Router -------------------------------------------------------------- */
+/* focus management for dialogs that are states of a screen (step 5a): focus moves into the dialog when it opens, and back to the
+   control that opened it when it closes. Menus and dialogs opened by an action do the same in actions-core.js. */
+let dlgOpener = null;
+const ctlKey = el => {
+  if (!el || el === document.body) return null;
+  const label = (el.getAttribute('aria-label') || el.textContent || '').trim();
+  if (el.dataset && el.dataset.action) return { action: el.dataset.action, label };
+  if (el.tagName === 'A' && el.getAttribute('href')) return { href: el.getAttribute('href'), label };
+  return null;
+};
+const ctlFind = k => { if (!k) return null; if (k.href) return [...document.querySelectorAll('#app a[href]')].find(x => x.getAttribute('href') === k.href && (x.getAttribute('aria-label') || x.textContent || '').trim() === k.label) || null; const all = [...document.querySelectorAll(`[data-action="${k.action}"]`)].filter(x => !x.disabled); return all.find(x => (x.getAttribute('aria-label') || x.textContent.trim()) === k.label) || all[0] || null; };
+function manageDialogFocus(prevEl) {
+  const dlg = document.querySelector('#app .modal-back .modal');
+  if (dlg) {
+    const here = location.hash.split('?')[0];
+    if (dlgOpener && dlgOpener.path !== here) dlgOpener = null;
+    if (!dlg.closest('.modal-back').contains(prevEl) && !dlgOpener) { dlgOpener = ctlKey(prevEl); if (dlgOpener) dlgOpener.path = here; }
+    if (dlg.contains(document.activeElement)) return;
+    let t = null; const again = dlg.closest('.modal-back').contains(prevEl) ? ctlKey(prevEl) : null;
+    if (again) t = [...dlg.querySelectorAll(`[data-action="${again.action}"]`)].find(x => !x.disabled) || null;
+    t = t || dlg.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])') || dlg.querySelector('.btn:not(.icon-btn):not([disabled])') || dlg.querySelector('button:not([disabled]), a[href]');
+    if (t) t.focus();
+  } else if (dlgOpener) { const t = dlgOpener.path === location.hash.split('?')[0] ? ctlFind(dlgOpener) : null; dlgOpener = null; if (t) t.focus(); }
+}
 function render() {
+  const prevEl = document.activeElement;
   const { path, params } = parse();
   readParams(params);
   S.state = params.get('state') || 'default';
@@ -66,6 +91,7 @@ function render() {
   (AFTER_RENDER[slug] || []).forEach(fn => fn());
   setAiPanel(S.aiOpen, true);
   window.scrollTo(0, 0);
+  manageDialogFocus(prevEl);
 }
 
 /* ---- Shell --------------------------------------------------------------- */
