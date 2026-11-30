@@ -55,13 +55,14 @@ const ctlKey = el => {
 };
 const ctlFind = k => { if (!k) return null; if (k.href) return [...document.querySelectorAll('#app a[href]')].find(x => x.getAttribute('href') === k.href && (x.getAttribute('aria-label') || x.textContent || '').trim() === k.label) || null; const all = [...document.querySelectorAll(`[data-action="${k.action}"]`)].filter(x => !x.disabled); return all.find(x => (x.getAttribute('aria-label') || x.textContent.trim()) === k.label) || all[0] || null; };
 function manageDialogFocus(prevEl) {
-  const dlg = document.querySelector('#app .modal-back .modal');
+  const dlg = document.querySelector('#app .modal-back .modal, #app .set-drawer');
   if (dlg) {
     const here = location.hash.split('?')[0];
+    const wrap = dlg.closest('.modal-back') || dlg;
     if (dlgOpener && dlgOpener.path !== here) dlgOpener = null;
-    if (!dlg.closest('.modal-back').contains(prevEl) && !dlgOpener) { dlgOpener = ctlKey(prevEl); if (dlgOpener) dlgOpener.path = here; }
+    if (!wrap.contains(prevEl) && !dlgOpener) { dlgOpener = ctlKey(prevEl); if (dlgOpener) dlgOpener.path = here; }
     if (dlg.contains(document.activeElement)) return;
-    let t = null; const again = dlg.closest('.modal-back').contains(prevEl) ? ctlKey(prevEl) : null;
+    let t = null; const again = wrap.contains(prevEl) ? ctlKey(prevEl) : null;
     if (again) t = [...dlg.querySelectorAll(`[data-action="${again.action}"]`)].find(x => !x.disabled) || null;
     t = t || dlg.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])') || dlg.querySelector('.btn:not(.icon-btn):not([disabled])') || dlg.querySelector('button:not([disabled]), a[href]');
     if (t) t.focus();

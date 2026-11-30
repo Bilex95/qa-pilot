@@ -148,15 +148,23 @@ if (!SKIP_EXTRAS && !ONLY) {
     await run(`extra/nav-drawer/${mode}/${width}`, base, { width, skipFocus: true, extra: async p => { if (width <= 1023) { await p.click('[data-action="open-nav"]'); await p.waitForTimeout(80); } } });
     await run(`extra/delete-dialog/${mode}/${width}`, q('/o/lumen/bugs/WEB-142', { mode, role: 'qa_lead' }), { width, skipFocus: true, extra: async p => { await p.click('[data-action="confirm-delete"]'); await p.waitForSelector('.modal'); } });
     await run(`extra/new-project-dialog/${mode}/${width}`, q('/o/lumen/projects', { mode, role: 'qa_lead' }), { width, skipFocus: true, extra: async p => { await p.click('[data-action="new-project"]'); await p.waitForSelector('.modal'); } });
+    // step 5a: toasts, dialogs opened by shortcut, drawers and the tour
+    await run(`extra/toast-success/${mode}/${width}`, base, { width, skipFocus: true, extra: async p => { await p.evaluate(() => toast('Saved changes')); await p.waitForSelector('.toast'); } });
+    await run(`extra/toast-error/${mode}/${width}`, base, { width, skipFocus: true, extra: async p => { await p.evaluate(() => toast('Could not save, try again', 'error')); await p.waitForSelector('.toast.error'); } });
+    await run(`extra/shortcuts-dialog/${mode}/${width}`, base, { width, skipFocus: true, extra: async p => { await p.keyboard.press('Shift+?'); await p.waitForSelector('.modal-back[data-kb]'); } });
+    await run(`extra/audit-drawer/${mode}/${width}`, q('/o/lumen/settings/audit', { mode, role: 'org_admin' }), { width, skipFocus: true, extra: async p => { await p.locator('a[aria-label^="View details"]').first().click(); await p.waitForSelector('.set-drawer'); } });
+    await run(`extra/webhook-drawer/${mode}/${width}`, q('/o/lumen/settings/integrations/webhooks/wh1', { mode, role: 'org_admin', state: 'detail' }), { width, skipFocus: true });
+    await run(`extra/tour-step/${mode}/${width}`, q('/o/lumen/tour', { mode, role: 'qa_lead', state: 'step-3' }), { width, skipFocus: true });
+    await run(`extra/notification-popover/${mode}/${width}`, base, { width, skipFocus: true, extra: async p => { await p.click('[data-action="notif-menu"]'); await p.waitForSelector('.menu'); } });
     await run(`extra/settings-subnav/${mode}/${width}`, q('/o/lumen/settings', { mode, role: 'org_admin', tab: 'labels' }), { width });
   }
-  for (const theme of ['teal', 'coral']) for (const mode of MODES) for (const width of WIDTHS) {
+  if (!process.argv.includes('--overlays-only')) for (const theme of ['teal', 'coral']) for (const mode of MODES) for (const width of WIDTHS) {
     for (const id of ['dashboard', 'bug-list', 'bug-detail', 'board', 'login']) {
       const sc = screens.find(s => s.id === id);
       await run(`theme/${id}/${theme}-${mode}/${width}`, q(sc.sample, { theme, mode, role: 'qa_lead' }), { width });
     }
   }
-  for (const width of [1440, 390]) for (const id of ['dashboard', 'bug-list', 'bug-detail', 'board', 'test-run']) {
+  if (!process.argv.includes('--overlays-only')) for (const width of [1440, 390]) for (const id of ['dashboard', 'bug-list', 'bug-detail', 'board', 'test-run']) {
     const sc = screens.find(s => s.id === id);
     await run(`compact/${id}/${width}`, q(sc.sample, { density: 'compact', role: 'qa_lead' }), { width });
   }

@@ -7710,6 +7710,11 @@ document.addEventListener('keydown', e => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setAiPanel(!S.aiOpen); }
   if (e.key === 'Enter' && e.target.id === 'gsearch') { F.q = e.target.value; F.view = 'all'; go(o('/bugs')); }
+  if (e.key === 'Tab' && document.querySelector('.set-drawer')) { /* audit details drawer (aria-modal): wrap at both ends */
+    const f = [...document.querySelectorAll('.set-drawer a[href], .set-drawer button, .set-drawer input, .set-drawer select, .set-drawer textarea')].filter(x => !x.disabled);
+    if (f.length) { const first = f[0], last = f[f.length - 1], a = document.activeElement, inside = a && a.closest('.set-drawer');
+      if (!inside) { e.preventDefault(); first.focus(); } else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); } }
+  }
   if (e.key === 'Tab' && document.querySelector('.modal')) {
     const f = [...document.querySelectorAll('.modal button, .modal input, .modal select, .modal textarea, .modal a')].filter(x => !x.disabled);
     if (!f.length) return; const first = f[0], last = f[f.length - 1];
@@ -7802,13 +7807,14 @@ const ctlKey = el => {
 };
 const ctlFind = k => { if (!k) return null; if (k.href) return [...document.querySelectorAll('#app a[href]')].find(x => x.getAttribute('href') === k.href && (x.getAttribute('aria-label') || x.textContent || '').trim() === k.label) || null; const all = [...document.querySelectorAll(`[data-action="${k.action}"]`)].filter(x => !x.disabled); return all.find(x => (x.getAttribute('aria-label') || x.textContent.trim()) === k.label) || all[0] || null; };
 function manageDialogFocus(prevEl) {
-  const dlg = document.querySelector('#app .modal-back .modal');
+  const dlg = document.querySelector('#app .modal-back .modal, #app .set-drawer');
   if (dlg) {
     const here = location.hash.split('?')[0];
+    const wrap = dlg.closest('.modal-back') || dlg;
     if (dlgOpener && dlgOpener.path !== here) dlgOpener = null;
-    if (!dlg.closest('.modal-back').contains(prevEl) && !dlgOpener) { dlgOpener = ctlKey(prevEl); if (dlgOpener) dlgOpener.path = here; }
+    if (!wrap.contains(prevEl) && !dlgOpener) { dlgOpener = ctlKey(prevEl); if (dlgOpener) dlgOpener.path = here; }
     if (dlg.contains(document.activeElement)) return;
-    let t = null; const again = dlg.closest('.modal-back').contains(prevEl) ? ctlKey(prevEl) : null;
+    let t = null; const again = wrap.contains(prevEl) ? ctlKey(prevEl) : null;
     if (again) t = [...dlg.querySelectorAll(`[data-action="${again.action}"]`)].find(x => !x.disabled) || null;
     t = t || dlg.querySelector('input:not([disabled]):not([type=hidden]), select:not([disabled]), textarea:not([disabled])') || dlg.querySelector('.btn:not(.icon-btn):not([disabled])') || dlg.querySelector('button:not([disabled]), a[href]');
     if (t) t.focus();

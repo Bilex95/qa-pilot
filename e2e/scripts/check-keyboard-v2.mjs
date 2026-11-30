@@ -133,6 +133,7 @@ for (const width of WIDTHS) {
     await overlay('overlay/shortcuts-dialog', width, q('/o/lumen/dashboard'), p => p.keyboard.press('Shift+?'), { sel: '.modal-back[data-kb]', trap: true, noReturn: true });
     await overlay('overlay/waitlist-dialog', width, q('/pricing', { role: 'viewer' }), async p => { await p.click('[data-action="pr-waitlist"] >> nth=0'); }, { sel: '.modal', trap: true, openerSel: '[data-action="pr-waitlist"]' });
     await overlay('overlay/roles-new-dialog', width, q('/o/lumen/settings/roles', { role: 'org_admin' }), async p => { await p.locator('text=/New role/').first().click(); }, { sel: '.modal', trap: true, openerSel: 'a, button' });
+    await overlay('overlay/audit-drawer', width, q('/o/lumen/settings/audit', { role: 'org_admin' }), p => p.locator('a[aria-label^="View details"]').first().click(), { sel: '.set-drawer', trap: true, openerSel: 'a[aria-label^="View details"]' });
     await overlay('overlay/webhook-drawer', width, q('/o/lumen/settings/integrations/webhooks/wh1', { role: 'org_admin', state: 'detail' }), async () => {}, { sel: '[role=dialog]', trap: true, noReturn: true });
   }
 }

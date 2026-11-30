@@ -111,6 +111,11 @@ document.addEventListener('keydown', e => {
   }
   if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setAiPanel(!S.aiOpen); }
   if (e.key === 'Enter' && e.target.id === 'gsearch') { F.q = e.target.value; F.view = 'all'; go(o('/bugs')); }
+  if (e.key === 'Tab' && document.querySelector('.set-drawer')) { /* audit details drawer (aria-modal): wrap at both ends */
+    const f = [...document.querySelectorAll('.set-drawer a[href], .set-drawer button, .set-drawer input, .set-drawer select, .set-drawer textarea')].filter(x => !x.disabled);
+    if (f.length) { const first = f[0], last = f[f.length - 1], a = document.activeElement, inside = a && a.closest('.set-drawer');
+      if (!inside) { e.preventDefault(); first.focus(); } else if (e.shiftKey && a === first) { e.preventDefault(); last.focus(); } else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); } }
+  }
   if (e.key === 'Tab' && document.querySelector('.modal')) {
     const f = [...document.querySelectorAll('.modal button, .modal input, .modal select, .modal textarea, .modal a')].filter(x => !x.disabled);
     if (!f.length) return; const first = f[0], last = f[f.length - 1];
