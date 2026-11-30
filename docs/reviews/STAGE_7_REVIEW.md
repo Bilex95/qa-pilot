@@ -5,7 +5,7 @@ Branch `stage/7-product-uplift`. Stage 7 has no product code. It produces the re
 ## What was built
 
 ### Requirements (`docs/requirements/REQUIREMENTS_V2.md`)
-155 requirements, REQ-064 to REQ-218: 93 Must, 56 Should, 6 Could. By stage:
+155 requirements, REQ-064 to REQ-218: 93 Must, 56 Should, 6 Could. REQ-175 and REQ-176 (Jira) are Deferred after the owner's decision (D-113), so Stage 11A builds 29. By stage as first written:
 
 | Stage | Requirements |
 | --- | --- |
@@ -22,7 +22,7 @@ It also holds personas, the permission matrix, and risks RISK-12 to RISK-26. `do
 66 tables, 212 endpoints (API-155 to API-366), 55 new screens (SCR-23 to SCR-77).
 
 ### Issue plan (`docs/issues/`)
-73 issues, I-25 to I-97: Stage 8 has 13, Stage 9 has 19, Stage 10 has 16, Stage 11A has 18, Stage 11B has 7. The order and dependencies are in `docs/issues/DAG_V2.md`; `python scripts/build_issues_v2.py --check` proves there is no orphan requirement. About 308 planning hours (S 2, M 3, L 5).
+71 issues, I-25 to I-97 without I-81 and I-82 (Jira, deferred, D-113): Stage 8 has 13, Stage 9 has 19, Stage 10 has 16, Stage 11A has 16, Stage 11B has 7. The order and dependencies are in `docs/issues/DAG_V2.md`; `python scripts/build_issues_v2.py --check` proves there is no orphan requirement (REQ-175, REQ-176, API-336 and API-342 are listed as deferred). About 298 planning hours (S 2, M 3, L 5).
 
 ### Prototype (`design/reference/approved-v2.html`)
 One file of about 1 MB, no network, built by `scripts/build_prototype_v2.py` from `design/v2/src`. 70 registered screens and 77 of 77 SCR ids covered (`python scripts/check_scr_coverage_v2.py --final`). Three switchable brand themes (indigo, deep teal, warm coral), light and dark, comfortable and compact density, five roles. Notes: `design/V2_DESIGN_NOTES.md`.
@@ -73,27 +73,30 @@ Capture script: `e2e/scripts/capture-prototype-v2.mjs`.
 * D-110 Prototype parts 3b and 4a: Work and Personal settings, notifications, pricing, reports, dashboard.
 * D-111 Prototype parts 4b and 4c: testing depth, guidance, integrations, launch screens.
 * D-112 Step 5a: first full verification pass and the focus rules for later builders.
+* D-113 Owner approval: the ten decisions of this gate (below).
 
 ## Known gaps
 
 * `scripts/validate-design-v2.ps1` was not run as one command (over an hour); each part ran on its own and passed.
 * Compact density ran in light mode only; the overlay extras for other themes were run once before the last extras were added.
-* The webhook delivery drawer's focus return is not measured.
+* The webhook delivery drawer's focus return is not measured (now an acceptance item of I-84, D-113).
 * Not in the prototype by design: live list filtering, saving narrative text, a print view, the Slack schedule variant, drag and drop of workflow statuses, typed confirmation on API key revoke, a live proposal countdown.
 * Screenshots are the default state of each screen only; other states are in the prototype itself.
 * Manual NVDA pass (REQ-057) is still pending.
 
-## What you must decide
+## Decisions of the owner (all decided, recorded as D-113)
 
-1. **Brand theme: indigo, teal or coral.** Side by side images: `design/screenshots-v2/themes/dashboard-side-by-side.png`, `bug-list-side-by-side.png`, `bug-detail-side-by-side.png`, `ai-home-side-by-side.png`, `qa-report-side-by-side.png`, `members-side-by-side.png`. Indigo is the current default. All three pass contrast in light and dark.
-2. **Issue plan size and schedule.** 73 issues, about 308 planning hours, about 5 weeks. The demo date of 28 December moves to about mid January. Options in `docs/issues/STAGE_PLAN_NOTES.md` section 3: accept 73, merge pairs (I-25 with I-26, I-29 with I-30, I-46 with I-47, I-48 with I-49, I-42 with I-43, I-83 with I-84, I-86 with I-87, I-89 with I-90, I-91 with I-92, saving nine runs but longer ones), or defer the Jira integration.
-3. **D-090: Ask QA Pilot is read only for Viewers.** Confirm, or allow Viewers to propose changes.
-4. **D-098: WeasyPrint for PDF reports.** Confirm, or choose a browser based renderer.
-5. **D-109: Members move to `/settings/members`.** The version 1 address goes away; confirm that, or ask for a redirect.
-6. **Demo reset time 03:00 UTC.** A prototype value; confirm or change.
-7. **Webhook retry count 7** (shown as "n of 7" in the log).
-8. **Sample project panel placement.** Shown on the Customer portal overview only in the prototype; confirm where it should show.
-9. **QA Engineer and known flaky (D-111).** The prototype lets a QA Engineer mark a test known flaky (API-323) while the SCR-71 line in the inventory names fewer roles. Choose which is right.
-10. **Two readings from D-112.** The Ask QA Pilot panel stays a non modal side panel on desktop (it traps focus only below 1024 px); the webhook drawer's focus return is not measured. Confirm both, or ask for a modal desktop panel.
+1. **Brand theme: indigo (decided).** Recorded only; the lock into `design/reference/approved-v2.html` happens after the PR is merged.
+2. **Issue plan size and schedule: decided.** Jira (I-81, I-82) is deferred to a later stage after the demo (BL-066); no pairs are merged. 71 issues, 298 planning hours, about 5 weeks; about one half day to one day earlier than the earlier estimate of about mid January, so still about mid January on its early side (reasoning in `docs/issues/STAGE_PLAN_NOTES.md` section 3). REQ-175, REQ-176, API-336 and API-342 are listed as deferred, not dropped.
+3. **D-090: decided.** Ask QA Pilot is read only for Viewers.
+4. **D-098: decided.** WeasyPrint; report charts are rendered server side as SVG (added to I-66).
+5. **D-109: decided.** Members at `/settings/members`, with a permanent redirect (308) from the version 1 address (added to I-41).
+6. **Demo reset time 03:00 UTC: decided.**
+7. **Webhook retries: decided.** 7 attempts in all, with the schedule 1 min, 5 min, 30 min, 2 h, 6 h, 12 h after each failure, up to 10 percent jitter, then abandoned (D-099, REQ-178, I-84).
+8. **Sample project panel: decided.** On the project overview and on the dashboard of a workspace with no real project, dismissible (prototype, SCR-69, I-70 updated; checks below).
+9. **QA Engineer and known flaky (D-111): decided.** QA Engineers may mark and record who did; QA Leads and Org Admins clear (API-323, SCR-71, permission matrix, I-80 and the prototype updated).
+10. **Two readings from D-112: decided.** The Ask QA Pilot panel stays non modal on desktop; a measured focus return test for the webhook delivery drawer is an acceptance item of I-84.
 
-After your "APPROVED, continue" and the theme choice, Stage 8 starts.
+Changed prototype screens after the decisions: the dashboard empty state (sample project panel with Dismiss), the sample project offer on the project overview (Dismiss), and Flaky tests (SCR-71). Contrast (208 of 208 in six sets), SCR coverage (77 of 77) and the render and axe check of the changed screens were rerun; see PROGRESS.md for the numbers.
+
+Stage 7 is approved with these decisions. Next: merge the PR, tag `stage-7-approved`, lock indigo into the prototype, and start Stage 8 (I-25).
