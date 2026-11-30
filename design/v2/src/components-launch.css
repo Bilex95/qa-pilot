@@ -1,0 +1,42 @@
+/* ==========================================================================
+   Part 4c: integration detail, webhooks and delivery log, demo sign in, restore, public API docs,
+   the browser extension popup and the capture draft. Tokens only.
+   ========================================================================== */
+
+/* ---- Integration detail (SCR-41) and webhooks (SCR-42, SCR-43) ---- */
+.ixd-head { padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--sp-3); margin-bottom: var(--sp-4); }
+.ixd-head .int-head h2 { font-size: var(--fs-lg); }
+.ixd-acts { margin-top: var(--sp-1); }
+.ixd-secs { display: flex; flex-direction: column; gap: var(--sp-4); }
+.ixd-sec > summary { list-style: none; display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-3) var(--card-pad); min-height: var(--target); cursor: pointer; }
+.ixd-sec > summary::-webkit-details-marker { display: none; }
+.ixd-sec > summary h2 { flex: 1; font-size: var(--fs-lg); }
+.ixd-sec[open] > summary { border-bottom: 1px solid var(--border); }
+.ixd-sec[open] .smp-chev { transform: rotate(180deg); }
+.ixd-sec-body { padding: var(--card-pad); display: flex; flex-direction: column; gap: var(--sp-3); }
+.ixd-sec-body > p { margin: 0; }
+.ixd-sec-body .table-wrap { margin: 0 calc(var(--card-pad) * -1); }
+.ixd-sw { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.ixd-sw > div { flex: 1; min-width: 0; }
+.ixd-sw > div > label { font-weight: var(--fw-bold); }
+.ixd-sw p { margin: 0; }
+.ixd-card { border: 1px solid var(--border); background: var(--sunken); border-radius: var(--r-md); padding: var(--sp-3) var(--sp-4); }
+.ixd-card p { margin: 4px 0 0; }
+.ixd-codewrap { position: relative; display: flex; flex-direction: column; gap: var(--sp-2); align-items: flex-start; }
+.ixd-codewrap .lc-code { width: 100%; }
+.ixd-radios { border: 0; padding: 0; margin: 0; display: flex; flex-direction: column; }
+.ixd-rules { margin: 0; padding-left: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-3); }
+.ixd-ex { background: var(--sunken); border: 1px solid var(--border-strong); border-radius: var(--r-md); padding: var(--sp-4); }
+.ixd-ex h3 { font-size: var(--fs-md); margin-bottom: var(--sp-2); }
+.ixd-tl { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: var(--sp-2); }
+.ixd-tl li { display: flex; gap: var(--sp-3); align-items: flex-start; }
+.ixd-tl .mono { flex: none; min-width: 44px; color: var(--text-2); }
+.whk-h3 { font-size: var(--fs-md); margin-bottom: var(--sp-2); }
+.whd-filters { display: flex; gap: var(--sp-3); align-items: flex-end; flex-wrap: wrap; padding: var(--sp-3) var(--card-pad); border-bottom: 1px solid var(--border); }
+.whd-filters .field { min-width: 180px; }
+.whk-drawer-back { position: fixed; inset: 0; background: var(--scrim); z-index: var(--z-modal); animation: fade-in var(--dur) var(--ease); }
+.whk-drawer { position: fixed; top: 0; right: 0; bottom: 0; width: min(560px, 100vw); background: var(--overlay); border-left: 1px solid var(--border); box-shadow: var(--shadow-4); z-index: calc(var(--z-modal) + 1); display: flex; flex-direction: column; }
+.whk-drawer-head { display: flex; align-items: center; gap: var(--sp-2); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border); }
+.whk-drawer-head h2 { flex: 1; font-size: var(--fs-lg); }
+.whk-drawer-body { padding: var(--sp-5); overflow-y: auto; display: flex; flex-direction: column; gap: var(--sp-4); flex: 1; }
+@media (max-width: 640px) { .whk-drawer { width: 100vw; } .ixd-sec-body .table-wrap { margin: 0 calc(var(--card-pad) * -1); } }

@@ -1,6 +1,6 @@
 {
   "output": "design/reference/approved-v2.html",
   "font": "fonts/inter-latin-wght-normal.woff2",
-  "css": ["tokens.css", "base.css", "components.css", "components-ai.css", "components-settings.css", "components-work.css", "components-reports.css", "components-testing.css", "components-guide.css"],
-  "js": ["registry.js", "icons.js", "data.js", "components.js", "data-ai.js", "data-settings.js", "data-work.js", "data-reports.js", "data-testing.js", "data-guide.js", "screens-core.js", "screens-stubs.js", "screens-ai.js", "screens-settings.js", "screens-members.js", "screens-work.js", "screens-connect.js", "screens-personal.js", "screens-pricing.js", "screens-reports.js", "screens-dashboard-v2.js", "screens-testing.js", "screens-automated.js", "screens-annotate.js", "screens-guide.js", "actions-core.js", "app.js"]
+  "css": ["tokens.css", "base.css", "components.css", "components-ai.css", "components-settings.css", "components-work.css", "components-reports.css", "components-testing.css", "components-guide.css", "components-launch.css"],
+  "js": ["registry.js", "icons.js", "data.js", "components.js", "data-ai.js", "data-settings.js", "data-work.js", "data-reports.js", "data-testing.js", "data-guide.js", "screens-core.js", "screens-stubs.js", "screens-ai.js", "screens-settings.js", "screens-members.js", "screens-work.js", "screens-connect.js", "screens-personal.js", "screens-pricing.js", "screens-reports.js", "screens-dashboard-v2.js", "screens-testing.js", "screens-automated.js", "screens-annotate.js", "screens-guide.js", "screens-integrations.js", "actions-core.js", "app.js"]
 }
