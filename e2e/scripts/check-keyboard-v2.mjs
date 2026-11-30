@@ -112,6 +112,24 @@ const want = n => !ONLY || ONLY.includes(n);
 for (const width of WIDTHS) {
   const nav390 = width <= 1023;
   if (want('dashboard')) await walk('walk/dashboard', width, q('/o/lumen/dashboard'));
+  if (want('dashboard')) await walk('walk/dashboard-empty-sample-panel', width, q('/o/lumen/dashboard', { state: 'empty', role: 'org_admin' }));
+  if (want('dashboard')) {
+    // D-113: the sample project panel on the empty dashboard is dismissed by keyboard and focus lands on the next action, not on the page top.
+    const { ctx, page } = await open(width, q('/o/lumen/dashboard', { state: 'empty', role: 'org_admin' }));
+    overlays++;
+    const btn = page.locator('[data-action="smp-dismiss"]');
+    if (await btn.count() !== 1) failures.push(`dismiss-sample/${width}: the Dismiss button is missing on the empty dashboard`);
+    else {
+      const box = await btn.boundingBox();
+      if (!box || box.height < 44 || box.width < 44) failures.push(`dismiss-sample/${width}: Dismiss target is ${box ? Math.round(box.width) + 'x' + Math.round(box.height) : 'unmeasured'}, needs 44 px`);
+      await btn.focus(); await page.keyboard.press('Enter'); await page.waitForTimeout(80);
+      if (await page.locator('.smp').count()) failures.push(`dismiss-sample/${width}: the panel is still there after Enter on Dismiss`);
+      const where = await page.evaluate(() => { const e = document.activeElement; return e && e !== document.body ? { inMain: !!e.closest('#main'), tag: e.tagName } : null; });
+      if (!where || !where.inMain) failures.push(`dismiss-sample/${width}: focus was lost after Dismiss (${JSON.stringify(where)})`);
+      else notes.push(`dismiss-sample/${width}: focus is on ${where.tag} inside the main area`);
+    }
+    await ctx.close();
+  }
   if (want('bug-detail')) await walk('walk/bug-detail', width, q('/o/lumen/bugs/WEB-142'));
   if (want('ask-panel')) await walk('walk/ask-panel-screen', width, q('/o/lumen/ai/ask', { state: 'answer' }));
   if (want('roles')) await walk('walk/roles-grid', width, q('/o/lumen/settings/roles', { role: 'org_admin' }));

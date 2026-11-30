@@ -149,7 +149,7 @@ function smpPanel(v) {
     return `<section class="panel smp" aria-labelledby="smp-h"><div class="panel-body stack"><div class="row"><h2 id="smp-h" style="flex:1;font-size:var(--fs-lg)">Learn by doing with a sample project</h2><span class="smp-badge">${ic.flag}Sample data</span></div>
       <p style="margin:0;max-width:70ch">This adds one project with example bugs, a test suite, test cases, a run and a release. A short checklist then teaches the main loop, and each step ticks off as you do it. The sample is tagged Sample, it never counts toward your plan limits and you can remove it in one step.</p>
       ${v === 'exists' ? `<div class="banner error" role="alert">${ic.alert}<div><b>A sample project already exists.</b> There can be only one (409 <span class="mono">sample_exists</span>). Open the one you have instead.</div></div>` : ''}
-      <div class="row">${smpCan() ? (v === 'exists' ? `<a class="btn primary" href="${o('/projects/WEB')}">Open the sample project</a>` : `<a class="btn primary" href="${o('/projects/WEB?state=sample-start')}">${ic.plus}Create sample project</a>`) : `<span class="small muted">An Org Admin or a QA Lead can create the sample project. You can read the guide while you wait.</span>`}<a class="btn" href="${o('/guide/test-a-web-app')}">How to test a web app</a></div></div></section>`;
+      <div class="row">${smpCan() ? (v === 'exists' ? `<a class="btn primary" href="${o('/projects/WEB')}">Open the sample project</a>` : `<a class="btn primary" href="${o('/projects/WEB?state=sample-start')}">${ic.plus}Create sample project</a>`) : `<span class="small muted">An Org Admin or a QA Lead can create the sample project. You can read the guide while you wait.</span>`}<a class="btn" href="${o('/guide/test-a-web-app')}">How to test a web app</a>${v === 'none' ? `<button class="btn ghost" type="button" data-action="smp-dismiss" aria-describedby="smp-h">Dismiss</button>` : ''}</div></div></section>`;
   }
   const done = SMP_STATE_DONE[v] || [], n = SMP_STEPS.length, complete = done.length === n;
   const items = SMP_STEPS.map(s => { const d = done.includes(s.key); return `<li class="${d ? 'done' : ''}"><span class="smp-mark" aria-hidden="true">${d ? ic.check : ''}</span><div class="grow"><h3>${s.title} <span class="smp-state">${d ? 'Done' : 'To do'}</span></h3><p>${s.text}</p></div>${d ? '' : `<a class="btn sm" href="${o(s.path)}">${s.cta}</a>`}</li>`; }).join('');
@@ -161,15 +161,24 @@ function smpPanel(v) {
     <ol class="smp-list" aria-label="Checklist steps">${items}</ol>
     <div class="smp-foot"><span class="grow small muted">Steps tick off by themselves when you do them. <button class="btn ghost sm" type="button" data-action="smp-tick">Design preview: tick the next step</button></span>${smpCan() ? `<a class="btn danger" href="${o('/projects/WEB?state=sample-remove')}">Remove sample project</a>` : ''}</div></div></details>${dlg}`;
 }
+/* D-113: the offer is dismissible; the dashboard of a workspace with no project (state "empty") shows it too. The choice lives for the page only in the prototype. */
+let SMP_DISMISSED = false;
 const smpWrap = (html, withDialog = true) => {
   const v = smpVariant(); if (!v || ['loading', 'error'].includes(S.state)) return html;
+  if (v === 'none' && SMP_DISMISSED) return html;
   const i = html.indexOf('<section'); const panel = smpPanel(v);
   return i < 0 ? panel + html : html.slice(0, i) + panel + html.slice(i);
 };
 rpOverride('project-overview', { states: ['default', 'empty', 'loading', 'error', 'sample-none', 'sample-start', 'sample-progress', 'sample-done', 'sample-remove', 'sample-exists', 'sample-loading', 'sample-error'], wrap: smpWrap });
 {
   const dashBase = SCREENS.find(x => x.id === 'dashboard');
-  rpOverride('dashboard', { states: [...dashBase.states, 'sample-none', 'sample-progress', 'sample-done', 'sample-remove'], wrap: html => (['sample-none', 'sample-progress', 'sample-done', 'sample-remove'].includes(S.state) ? smpWrap(html) : html) });
+  rpOverride('dashboard', { states: [...dashBase.states, 'sample-none', 'sample-progress', 'sample-done', 'sample-remove'], wrap: html => {
+    if (S.state === 'empty') {
+      const at = html.indexOf('<div class="panel"><div class="state-box">');
+      return SMP_DISMISSED || at < 0 ? html : html.slice(0, at) + `<div class="smp-slot" style="margin-bottom:var(--sp-4)">${smpPanel('none')}</div>` + html.slice(at);
+    }
+    return ['sample-none', 'sample-progress', 'sample-done', 'sample-remove'].includes(S.state) ? smpWrap(html) : html;
+  } });
 }
 registerActions((el, e) => ({
   'gd-clear': () => { const q = document.getElementById('gd-q'); if (q) { q.value = ''; } if (S.state === 'results' || S.state === 'no-results') setState('default'); else { document.getElementById('gd-results').innerHTML = gdHome(); if (q) q.focus(); } },
@@ -178,6 +187,14 @@ registerActions((el, e) => ({
   'tour-next': () => { const n = tourSteps().length, i = tourIdx(); setState(i >= n - 1 ? 'completed' : tourState(i + 1)); },
   'tour-back': () => setState(tourState(Math.max(0, tourIdx() - 1))),
   'tour-skip': () => setState('skipped'),
+  'smp-dismiss': () => {
+    SMP_DISMISSED = true;
+    const panel = el.closest('.smp'), slot = el.closest('.smp-slot');
+    (slot || panel).remove();
+    toast('Sample project hidden. You can add it again from the Guide.');
+    const next = document.querySelector('#main .state-box .btn, #main .state-box a') || document.getElementById('main');
+    if (next) next.focus();
+  },
   'smp-tick': () => {
     const li = document.querySelector('.smp-list li:not(.done)'); if (!li) { toast('Every step is done'); return; }
     li.classList.add('done'); li.querySelector('.smp-mark').innerHTML = ic.check; li.querySelector('.smp-state').textContent = 'Done'; const b = li.querySelector('.btn'); if (b) b.remove();

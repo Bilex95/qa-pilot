@@ -70,9 +70,20 @@ Faults of the new check script itself, fixed in the script (not weakened): the c
 * Keyboard: 20 walks (10 screens at 2 widths): every interactive element reached by Tab, at most 4 backward jumps in the order, focus visible at every stop; 23 overlay tests (focus in, trap for modal ones, Escape closes, focus returns) all pass.
 * Reduced motion: 0 animations or transitions over 1 ms, 0 running animations, on 26 screens and states in 3 variants at 2 widths; the page still works (AI panel, menu, dialog, nav drawer open and close).
 
+## Rerun after the owner's decisions (D-113, 30 Nov 2026)
+
+Changed prototype screens: dashboard (the empty state shows the sample project panel with a Dismiss button), project overview (the offer has Dismiss), Flaky tests (SCR-71, "Marked flaky by <name>" and a Clear button for QA Lead and Org Admin only).
+
+* Build check: up to date. Contrast: 208 of 208 in each of 6 sets, unchanged. SCR coverage: 77 of 77 (`--final`).
+* Render and axe: 640 pages, 640 axe scans, 0 problems (`check-prototype-v2.mjs --only=dashboard,flaky,project-overview --skip-extras --roles=all`; the script scanned all roles for the changed screens).
+* Keyboard (`check-keyboard-v2.mjs --only=dashboard`): the empty dashboard walk reaches every control (33 of 33 at 1440, 11 of 11 at 390), and a new test dismisses the panel with Enter on the 44 px button, confirms the panel is gone and focus is on the first action of the empty dashboard inside the main area, at both widths.
+* Empty states audit on the three screens: 4 boxes, 4 with a sentence and a next step, 0 failing.
+* Screenshot regenerated for the changed default state: `design/screenshots-v2/all-1440-light/flaky.png`. The dashboard empty state is not part of the screenshot set.
+* Nothing was weakened: no rule, pair list, threshold or target size changed.
+
 ## Open conflicts for the owner
 
-None with a rule. Two readings to confirm (recorded as decisions 115 and 116 in `V2_DESIGN_NOTES.md`):
+None with a rule. Both readings below were confirmed by the owner (D-113); the second is now an acceptance item of I-84. Two readings to confirm (recorded as decisions 115 and 116 in `V2_DESIGN_NOTES.md`):
 
 1. The Ask QA Pilot panel is a non modal side panel at desktop widths (`aria-modal="false"`, the page stays usable beside it), so Tab can leave it. Below 1024 px it covers the page and traps focus. If the owner wants a trap at every width, the desktop panel would also have to hide or inert the page behind it, which changes its design.
 2. The webhook delivery drawer's own focus return is not part of the generic return and is not measured; decision 113 already lists it as left for later.

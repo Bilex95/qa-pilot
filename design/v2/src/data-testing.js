@@ -10,6 +10,7 @@ Object.assign(PERM, {
   'attachment.annotate': ['org_admin', 'qa_lead', 'qa_engineer', 'developer'],
   'data.import': ['org_admin', 'qa_lead'],
   'case.flaky': ['org_admin', 'qa_lead', 'qa_engineer'],
+  'case.flaky.clear': ['org_admin', 'qa_lead'],
 });
 /* Icons for this part (same style as icons.js; that file stays untouched) */
 const tic = {
