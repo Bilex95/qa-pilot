@@ -20,7 +20,8 @@ Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that li
 
 ## Scope and exclusions
 
-* API-322 (flag, flip count, last 10 results as text, known flaky) and API-323 (known flaky with a reason, audited).
+* API-322 (flag, flip count, last 10 results as text, known flaky) and API-323 (known flaky with a reason of at least 10 characters, audited, recording who marked it and when). QA Engineers, QA Leads and Org Admins may mark a case known flaky; only QA Leads and Org Admins may clear the mark (403 for a QA Engineer), D-111 and D-113.
+* SCR-71 shows "Marked flaky by <name>" with the reason and a Clear button visible to QA Leads and Org Admins only.
 * Readiness (I-50 rules) ignores known flaky failures; the report risks (I-64) list them.
 * Screen SCR-71: hidden state under 3 completed runs with the reason, mark dialog, empty state.
 
@@ -39,7 +40,7 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 | ID | Method | Path | Permission (roles) | Test obligations |
 |---|---|---|---|---|
 | API-322 | GET | `{O}/test-cases/{case_id}/flaky` | `test.read` (all) | T, fixtures of both flaky patterns |
-| API-323 | PUT | `{O}/test-cases/{case_id}/known-flaky` | `case.manage` (OA, QL, QE) | T, excluded from readiness failures, listed in report risks |
+| API-323 | PUT | `{O}/test-cases/{case_id}/known-flaky` | `case.manage` (OA, QL, QE); clearing the mark (`known_flaky: false`) needs OA or QL (403 for QE) | T (QE can mark and cannot clear; QL and OA can both; marker recorded), excluded from readiness failures, listed in report risks |
 
 `T` is the standard set: happy path, invalid input 422, unauthorized 401, forbidden 403 for every built in role without the key (and a custom role with no keys), cross tenant 404, a Postman request for the happy, forbidden and cross tenant cases, OpenAPI and generated types current, the audit event asserted for writes, no secret in any response or log.
 
@@ -49,7 +50,7 @@ Design reference: `design/reference/approved-v2.html` (locked at the Stage 7 gat
 
 | ID | Screen | Route | Who sees it | States to build and check | Slug |
 |---|---|---|---|---|---|
-| SCR-71 | Flaky tests | `/o/{org}/tests/flaky` | all (`dashboard.read`) | default (case, flip count, last 10 results as text and marks, known flaky), hidden (fewer than 3 completed runs, with the reason), empty, mark known flaky dialog (reason), loading, error | ``flaky`` |
+| SCR-71 | Flaky tests | `/o/{org}/tests/flaky` | all (`dashboard.read`) | default (case, flip count, last 10 results as text and marks, known flaky), hidden (fewer than 3 completed runs, with the reason), empty, mark known flaky dialog (reason; OA, QL and QE can mark, API-323), "Marked flaky by <name>" with the reason and a Clear button for QL and OA only (D-111, D-113), loading, error | ``flaky`` |
 
 Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared with the prototype and listed in the stage review): for each slug `<slug>-default-desktop` and `<slug>-default-mobile` in light, the same two with `-dark`, and one desktop file per extra state: ``flaky``.
 
@@ -68,7 +69,7 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 * Playwright: a flow script for the screens (`e2e/scripts/check-<area>-flow.mjs`) that signs in as the roles that may and may not use them, and is added to the CI flow jobs.
 * Layout: every screen, popup and state above is added to `e2e/scripts/check-app-layout.mjs` (nine widths, light and dark, default theme; popups opened by an explicit step with focus trap and Esc asserted).
 * axe: zero serious or critical findings on every new screen in `check-app-axe.mjs`; the accessibility tree check (`check-a11y-tree.mjs`) lists the new screens.
-* Fixtures of both patterns (same commit pass and fail, alternating); known flaky excluded from the readiness failure count and present in the report risk list.
+* Fixtures of both patterns (same commit pass and fail, alternating); known flaky excluded from the readiness failure count and present in the report risk list; a QA Engineer marks (200) and cannot clear (403), a QA Lead and an Org Admin can clear, a Developer and a Viewer cannot mark; the marker name and time are returned and audited; cross tenant 404.
 * Local checks before every push: `scripts/gate.ps1` for the changed areas; CI is the judge (no full browser suites locally).
 
 ## Seed data

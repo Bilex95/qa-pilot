@@ -26,7 +26,7 @@ Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that li
 
 * Encryption module: AES GCM (or Fernet) with a server secret `APP_ENCRYPTION_KEY` from the environment, a key id stored with every ciphertext so the secret can rotate, `encrypt(plaintext) -> bytes` and `decrypt(bytes) -> str`; production refuses to start without the key; the test environment generates one; `.env.example` has an empty value and a generation hint.
 * A canary test helper (`assert_no_canary(response, logs, audit)`) that later issues reuse to prove a secret never leaves the server (REQ-208).
-* `docs/FREE_SERVICES.md`: every external service (Gemini free tier, Groq, OpenRouter, GitHub App, Slack app, Jira developer instance, hosting candidates, Mailpit) with its free limits, the card free fact and a free alternative (REQ-215); a CI step greps the code for paid SDK names (stripe, sendgrid, twilio) and fails.
+* `docs/FREE_SERVICES.md`: every external service (Gemini free tier, Groq, OpenRouter, GitHub App, Slack app, hosting candidates, Mailpit) with its free limits, the card free fact and a free alternative (REQ-215); a CI step greps the code for paid SDK names (stripe, sendgrid, twilio) and fails.
 * Backup and restore scripts for the database and the upload volume, a test that restores into an empty database and compares counts, and a documented note that the encryption secret must be restored too (REQ-217).
 * `docker-compose.yml` uses `name: ${COMPOSE_PROJECT_NAME:-qa-pilot}`; README warns against two checkouts side by side; `scripts/dc.*` preflight keeps working (BL-046).
 

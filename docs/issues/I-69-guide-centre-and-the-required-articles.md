@@ -22,7 +22,7 @@ Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that li
 
 ## Scope and exclusions
 
-* Articles: what QA Pilot is; first hour for each of the five roles; how to test a web app with QA Pilot from plan to report; how AI works and what data it sees (generated from the AI data sent constants so it cannot drift); how to use your own AI (key and MCP, marked as arriving where it is not built yet); how to connect GitHub, Slack, CI and Jira (marked as arriving until Stage 11A; I-88 and the 11A issues update them).
+* Articles: what QA Pilot is; first hour for each of the five roles; how to test a web app with QA Pilot from plan to report; how AI works and what data it sees (generated from the AI data sent constants so it cannot drift); how to use your own AI (key and MCP, marked as arriving where it is not built yet); how to connect GitHub, Slack and CI (marked as arriving until Stage 11A; I-88 and the 11A issues update them); the Jira section is marked as arriving later, after the demo (D-113).
 * Search over titles and headings, a contents list, next article, contextual Learn more links wired to the matching article from the main screens.
 * Each article has an owner and a last reviewed date; a test checks every article exists, internal links resolve, headings are in order and no secret pattern appears.
 * Rendering: a small markdown renderer that refuses raw HTML.

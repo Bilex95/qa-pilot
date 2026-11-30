@@ -24,7 +24,7 @@ Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that li
 
 * API-314, API-315 progress (completed or skipped per user), tours highlight only controls the role has, skippable with Esc, replay from the Guide, never trap keyboard users, reduced motion respected; custom roles use the tour of the role they were copied from or the Viewer tour.
 * API-316 to API-318 sample project: one demo project with bugs, a suite, cases, a run and a release inside the caller's org tagged `sample`, never counted toward plan limits, deleted in one action, a second create returns 409 `sample_exists`; API-043 keeps `is_sample` read only.
-* Sample checklist (SCR-69): file your first bug, run a test, with step completion detected from real data.
+* Sample checklist (SCR-69): file your first bug, run a test, with step completion detected from real data. The panel shows on the project overview and on the dashboard of a workspace that has no real project yet (D-113); every person can dismiss it with a Dismiss button (44 px target, reachable by keyboard, focus moves to the dashboard heading afterwards), the choice is remembered per person, and the panel can be brought back from the Guide.
 
 ## Module ownership and dependencies
 
@@ -55,7 +55,7 @@ Design reference: `design/reference/approved-v2.html` (locked at the Stage 7 gat
 | ID | Screen | Route | Who sees it | States to build and check | Slug |
 |---|---|---|---|---|---|
 | SCR-68 | First run tour | overlay on the first screen after sign in (per built in role) | all (tour of their role, custom roles inherit) | step N of N (highlight only controls the role has), skipped, completed, replay from Guide, reduced motion (no animation), keyboard (Esc skips, never blocks) | ``tour`` |
-| SCR-69 | Sample project checklist | panel on the project overview and the dashboard | OA, QL create (`sample.create`); all see the checklist | not created (offer, role aware), created (steps file your first bug, run a test), step done, delete confirm, exists (409 message), loading, error | ``sample-project`` |
+| SCR-69 | Sample project checklist | panel on the project overview and on the dashboard of a workspace with no real project yet (D-113); every person can dismiss it (Dismiss button, remembered per person) | OA, QL create (`sample.create`); all see the checklist | not created (offer, role aware), created (steps file your first bug, run a test), step done, delete confirm, exists (409 message), dismissed, loading, error | ``sample-project`` |
 
 Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared with the prototype and listed in the stage review): for each slug `<slug>-default-desktop` and `<slug>-default-mobile` in light, the same two with `-dark`, and one desktop file per extra state: ``tour``, ``sample-project``.
 

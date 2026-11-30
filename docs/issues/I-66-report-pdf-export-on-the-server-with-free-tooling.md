@@ -21,6 +21,7 @@ Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that li
 ## Scope and exclusions
 
 * API-267 returns `application/pdf` for the latest approved version or a chosen one; 409 `report_not_approved` otherwise.
+* Report charts are rendered on the server as SVG inside the HTML template and printed by WeasyPrint (D-098, D-113), never as images from a browser or an external service; the SVG text stays selectable and a test asserts that the PDF holds the chart's labels as text.
 * Generation under 10 seconds for a report with 100 bugs (REQ-211); no network request during rendering (assert); images are the flattened copies only.
 * CI test: render a report, check page count, extract the verdict text and assert no external requests.
 * Backend image gets the chosen dependency; document its licence in `docs/FREE_SERVICES.md`.

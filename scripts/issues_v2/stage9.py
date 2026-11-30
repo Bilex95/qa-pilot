@@ -69,7 +69,7 @@ ISSUES = [
       scope=[
           "API-183, API-184: deactivate sets the membership inactive, revokes the member's refresh tokens (their API keys are revoked once keys exist, I-55), and every org route then answers 403 `member_deactivated`; history keeps their name; they are not offered as assignee; the last active Org Admin cannot be deactivated (409 `last_admin`); reactivation restores the same role.",
           "API-188 ownership transfer: owner only, target an active Org Admin, needs the owner's password (and a TOTP code when enabled, wired in I-43), previous owner stays Org Admin; the owner cannot be demoted, deactivated or removed except by transfer (403 `owner_required`; API-025 and API-026 changes).",
-          "Members screen (SCR-19) in the shell at `/o/{org}/settings/members`; greyed rows for deactivated people; transfer dialog.",
+          "Members screen (SCR-19) in the shell at `/o/{org}/settings/members`; greyed rows for deactivated people; transfer dialog. The version 1 address `/o/{org}/members` stays as a permanent redirect (HTTP 308, kept for query strings and deep links) to the new one (D-109, D-113); a flow check asserts the 308 and the final address.",
           "Deactivated member screen variant of SCR-77 (sign out only).",
       ],
       tests=["Deactivated user: the next call is 403 `member_deactivated`, refresh fails, history still shows the name, last admin guard, reactivation restores the role.",

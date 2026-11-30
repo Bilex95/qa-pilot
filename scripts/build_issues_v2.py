@@ -431,8 +431,21 @@ def coverage_md(issues, reqs, api, scr, process) -> tuple[str, list[str]]:
         for kind, ids in (("REQ", i.req_ids), ("API", i.api_ids), ("SCR", i.scr_ids)):
             for x in ids:
                 owner.setdefault(x, []).append(i.id)
+    from issues_v2.deferred import DEFERRED_APIS, DEFERRED_BACKLOG, DEFERRED_DECISION, DEFERRED_ISSUES, DEFERRED_REQS
+    deferred = set(DEFERRED_REQS) | set(DEFERRED_APIS)
+    for x in sorted(deferred):
+        if x in owner:
+            problems.append(f"{x} is deferred ({DEFERRED_DECISION}) but closed by {owner[x]}")
+    for n in DEFERRED_ISSUES:
+        if n in issues:
+            problems.append(f"I-{n} is deferred ({DEFERRED_DECISION}) but still in the plan")
+    for r in DEFERRED_REQS:
+        if r not in reqs or reqs[r][-1] != "Deferred":
+            problems.append(f"{r} is deferred but its Stage column in the register is not 'Deferred'")
     for kind, src in (("REQ", reqs), ("API", api), ("SCR", scr)):
         for x in src:
+            if x in deferred:
+                continue
             if x not in owner:
                 problems.append(f"orphan {x}")
             elif len(owner[x]) != 1:
@@ -454,8 +467,9 @@ def coverage_md(issues, reqs, api, scr, process) -> tuple[str, list[str]]:
     a("")
     a("Verified by `python scripts/build_issues_v2.py --check`, which parses the three registers and fails on any id that no issue closes, any id closed twice, any unknown id and any requirement whose Stage column differs from its issue's stage.")
     a("")
-    a(f"* Requirements: {len(reqs)} in the register (REQ-064 to REQ-218), {sum(1 for x in reqs if x in owner)} mapped, each to exactly one issue. Of these {len([x for x in reqs if x in process])} are process or design requirements (a script, test, document or design rule) checked by the named issue.")
-    a(f"* Endpoints: {len(api)} in the inventory (API-155 to API-366), {sum(1 for x in api if x in owner)} mapped, each to exactly one issue.")
+    a(f"* Deferred ({DEFERRED_DECISION}, {DEFERRED_BACKLOG}): requirements {', '.join(DEFERRED_REQS)}, endpoints {', '.join(DEFERRED_APIS)} and the retired issues " + ", ".join(f"I-{n} ({t})" for n, t in DEFERRED_ISSUES.items()) + ". They are listed here, closed by no issue, and the check fails if one of them is closed after all.")
+    a(f"* Requirements: {len(reqs)} in the register (REQ-064 to REQ-218), {sum(1 for x in reqs if x in owner)} mapped, each to exactly one issue, and {len([x for x in reqs if x in deferred])} deferred. Of these {len([x for x in reqs if x in process])} are process or design requirements (a script, test, document or design rule) checked by the named issue.")
+    a(f"* Endpoints: {len(api)} in the inventory (API-155 to API-366), {sum(1 for x in api if x in owner)} mapped, each to exactly one issue, and {len([x for x in api if x in deferred])} deferred.")
     a(f"* Screens, panels and dialogs: {len(scr)} in the inventory (SCR-23 to SCR-77), {sum(1 for x in scr if x in owner)} mapped, each to exactly one building issue (a later issue may extend a screen; it is named in the extending issue's scope).")
     a(f"* Result: **{'nothing is orphaned' if not problems else 'PROBLEMS: ' + '; '.join(problems)}.**")
     a("")
@@ -464,6 +478,9 @@ def coverage_md(issues, reqs, api, scr, process) -> tuple[str, list[str]]:
     a("| Requirement | Issue | Stage | Kind |")
     a("|---|---|---|---|")
     for r in sorted(reqs):
+        if r in deferred:
+            a(f"| {r} | deferred ({DEFERRED_BACKLOG}) | Deferred | feature |")
+            continue
         a(f"| {r} | {owner.get(r, ['NONE'])[0]} | {reqs[r][-1]} | {'process or design' if r in process else 'feature'} |")
     a("")
     a("### Endpoint to issue")
@@ -475,7 +492,7 @@ def coverage_md(issues, reqs, api, scr, process) -> tuple[str, list[str]]:
         chunk = keys[k:k + 3]
         cells = []
         for x in chunk:
-            cells += [x, owner.get(x, ["NONE"])[0]]
+            cells += [x, "deferred" if x in deferred else owner.get(x, ["NONE"])[0]]
         cells += [""] * (6 - len(cells))
         a("| " + " | ".join(cells) + " |")
     a("")

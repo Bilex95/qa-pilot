@@ -24,7 +24,7 @@ Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that li
 
 ## Module ownership and dependencies
 
-* Backend: `backend/app/modules/integrations/webhooks` (delivery worker on the scheduler, backoff 1, 5, 30 minutes then 3 more up to 24 hours, auto disable after 7 days of failures with a notification, purge at 30 days registered in the I-54 command)
+* Backend: `backend/app/modules/integrations/webhooks` (delivery worker on the scheduler, at most 7 attempts in all (the first send and 6 retries after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours and 12 hours, each delay measured from the previous failure and given up to 10 percent random jitter, last retry about 20.6 hours after the first failure), then the delivery is marked abandoned (D-099); auto disable after 7 days of failures with a notification, purge at 30 days registered in the I-54 command)
 * Frontend: Delivery log (SCR-43): attempts with time, status, duration and a 200 character response snippet, redeliver confirm, retrying and abandoned states
 * E2E and scripts: `e2e/scripts/check-webhooks-flow.mjs`
 * Depends on: [I-83](I-83-outgoing-webhooks-endpoints-signing-secret-rotatio.md) Outgoing webhooks: endpoints, signing, secret rotation and the event catalogue
@@ -78,6 +78,10 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 ## Risks
 
 * A flood of failing endpoints must not starve the scheduler: cap concurrent deliveries and per endpoint rate.
+
+## Notes and assumptions
+
+* Acceptance (D-112, D-113): a measured focus return test for the webhook delivery drawer. A keyboard script opens the drawer from each row's Details button, checks that focus moves into the drawer, that Escape closes it, and that focus returns to the same Details button (measured by `document.activeElement`, in the layout run at 1440 and 390). This closes the known gap of the prototype, where the drawer's focus return was not measured.
 
 ## Definition of done
 

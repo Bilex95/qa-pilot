@@ -22,7 +22,7 @@ Decisions to read first (Grep `docs/DECISIONS.md` for each id, then read that li
 
 ## Scope and exclusions
 
-* API-326 connect (github and slack return an install URL with a signed state; jira takes site, email and token, https checked with the SSRF guard; ci links to API keys), API-327 callback (signed state, expires in 10 minutes, single use, bound to org and user, 400 `state_invalid`), API-328 test, API-329 disconnect (deletes stored tokens, no recovery; later calls 409 `integration_not_connected`), API-330 and API-331 mappings, API-333 log.
+* API-326 connect (github and slack return an install URL with a signed state; ci links to API keys; jira is deferred to a later stage after the demo, D-113, so the provider is rejected with 422 for now), API-327 callback (signed state, expires in 10 minutes, single use, bound to org and user, 400 `state_invalid`), API-328 test, API-329 disconnect (deletes stored tokens, no recovery; later calls 409 `integration_not_connected`), API-330 and API-331 mappings, API-333 log.
 * Only `integration.manage` (Org Admin) changes anything; QL reads (`integration.read`); secrets are encrypted and never returned; audited.
 * Integration detail screen (SCR-41) states: connecting, connected with mappings, rule toggles, disconnect confirm, test ok and failed, conflict and error log, CI setup (key link and workflow snippet with copy button, filled in I-79). Provider sections that are not built yet stay Coming soon.
 
@@ -58,7 +58,7 @@ Design reference: `design/reference/approved-v2.html` (locked at the Stage 7 gat
 
 | ID | Screen | Route | Who sees it | States to build and check | Slug |
 |---|---|---|---|---|---|
-| SCR-41 | Integration detail (GitHub, Slack, CI, Jira) | `/o/{org}/settings/integrations/{provider}` | OA; QL read only | default (status, last check, Test, Disconnect), connecting, connected with mappings (repository to project, event to channel, Jira statuses), rule toggles (merged PR moves the bug), disconnect confirm, test ok, test failed, conflict and error log (Jira, Slack), CI setup (key link and the workflow snippet with copy button), loading, error, denied | ``integration-detail`` |
+| SCR-41 | Integration detail (GitHub, Slack, CI; the Jira parts are deferred, D-113) | `/o/{org}/settings/integrations/{provider}` | OA; QL read only | default (status, last check, Test, Disconnect), connecting, connected with mappings (repository to project, event to channel; Jira statuses deferred), rule toggles (merged PR moves the bug), disconnect confirm, test ok, test failed, error log (Slack; the Jira conflict log is deferred), CI setup (key link and the workflow snippet with copy button), loading, error, denied | ``integration-detail`` |
 
 Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared with the prototype and listed in the stage review): for each slug `<slug>-default-desktop` and `<slug>-default-mobile` in light, the same two with `-dark`, and one desktop file per extra state: ``integration-detail``.
 

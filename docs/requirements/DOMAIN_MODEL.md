@@ -494,7 +494,7 @@ stateDiagram-v2
     pending --> succeeded: 2xx
     pending --> retrying: non 2xx or timeout, next attempt scheduled
     retrying --> succeeded: 2xx
-    retrying --> retrying: failed again, backoff 1, 5, 30 minutes then 3 more attempts up to 24 hours
+    retrying --> retrying: failed again, backoff after 1 minute, 5 minutes, 30 minutes, 2 hours, 6 hours and 12 hours (7 attempts in all, up to 10 percent jitter)
     retrying --> abandoned: attempts used up
     abandoned --> pending: manual redeliver
     succeeded --> pending: manual redeliver

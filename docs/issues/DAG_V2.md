@@ -205,8 +205,6 @@ flowchart LR
     I78["I-78 Slack: create a bug from a message shortcut"]
     I79["I-79 CI results import: JUnit XML and Playwright JSON, automated runs, unmatched tests, GitHub Actions step and CI skip for docs"]
     I80["I-80 Flaky test detection and the known flaky mark"]
-    I81["I-81 Jira Cloud: connect and link bugs to Jira issues"]
-    I82["I-82 Jira: two way sync of status and comments with conflict rules"]
     I83["I-83 Outgoing webhooks: endpoints, signing, secret rotation and the event catalogue"]
     I84["I-84 Webhook deliveries: log, retries with backoff, redeliver and auto disable"]
     I85["I-85 Public API docs page generated from OpenAPI"]
@@ -221,8 +219,6 @@ flowchart LR
     I77 --> I78
     I73 --> I79
     I79 --> I80
-    I74 --> I81
-    I81 --> I82
     I74 --> I83
     I83 --> I84
     I73 --> I85
@@ -239,8 +235,8 @@ flowchart LR
 | Batch | Issues (parallel) | Depends on |
 |---|---|---|
 | 11A.1 | [I-73](I-73-scoped-api-keys-create-rotate-revoke-scope-enforce.md) Scoped API keys: create, rotate, revoke, scope enforcement and last used, [I-74](I-74-integration-framework-connect-test-disconnect-mapp.md) Integration framework: connect, test, disconnect, mappings, log and the integration detail screen | Stage 10 review |
-| 11A.2 | [I-75](I-75-github-connect-through-the-github-app-signed-webho.md) GitHub: connect through the GitHub App, signed webhooks, commits and pull requests linked to bugs, [I-77](I-77-slack-post-chosen-events-to-channels-and-deliver-s.md) Slack: post chosen events to channels and deliver scheduled reports and verdicts, [I-79](I-79-ci-results-import-junit-xml-and-playwright-json-au.md) CI results import: JUnit XML and Playwright JSON, automated runs, unmatched tests, GitHub Actions step and CI skip for docs, [I-81](I-81-jira-cloud-connect-and-link-bugs-to-jira-issues.md) Jira Cloud: connect and link bugs to Jira issues, [I-83](I-83-outgoing-webhooks-endpoints-signing-secret-rotatio.md) Outgoing webhooks: endpoints, signing, secret rotation and the event catalogue, [I-85](I-85-public-api-docs-page-generated-from-openapi.md) Public API docs page generated from OpenAPI, [I-86](I-86-mcp-server-core-streamable-http-key-auth-audit-and.md) MCP server core: streamable HTTP, key auth, audit and the read tools, [I-89](I-89-bug-capture-api-and-draft-landing-in-new-bug.md) Bug capture API and draft landing in New bug | I-59, I-73, I-74 |
-| 11A.3 | [I-76](I-76-github-create-an-issue-from-a-bug-merged-pull-requ.md) GitHub: create an issue from a bug, merged pull request moves the bug to Ready for Retest, [I-78](I-78-slack-create-a-bug-from-a-message-shortcut.md) Slack: create a bug from a message shortcut, [I-80](I-80-flaky-test-detection-and-the-known-flaky-mark.md) Flaky test detection and the known flaky mark, [I-82](I-82-jira-two-way-sync-of-status-and-comments-with-conf.md) Jira: two way sync of status and comments with conflict rules, [I-84](I-84-webhook-deliveries-log-retries-with-backoff-redeli.md) Webhook deliveries: log, retries with backoff, redeliver and auto disable, [I-87](I-87-mcp-write-tools-confirmation-marks-and-the-safety.md) MCP write tools, confirmation marks and the safety and injection tests, [I-90](I-90-chrome-capture-extension-manifest-v3-masking-previ.md) Chrome capture extension (Manifest V3): masking, preview of what is sent, install docs | I-75, I-77, I-79, I-81, I-83, I-86, I-89 |
+| 11A.2 | [I-75](I-75-github-connect-through-the-github-app-signed-webho.md) GitHub: connect through the GitHub App, signed webhooks, commits and pull requests linked to bugs, [I-77](I-77-slack-post-chosen-events-to-channels-and-deliver-s.md) Slack: post chosen events to channels and deliver scheduled reports and verdicts, [I-79](I-79-ci-results-import-junit-xml-and-playwright-json-au.md) CI results import: JUnit XML and Playwright JSON, automated runs, unmatched tests, GitHub Actions step and CI skip for docs, [I-83](I-83-outgoing-webhooks-endpoints-signing-secret-rotatio.md) Outgoing webhooks: endpoints, signing, secret rotation and the event catalogue, [I-85](I-85-public-api-docs-page-generated-from-openapi.md) Public API docs page generated from OpenAPI, [I-86](I-86-mcp-server-core-streamable-http-key-auth-audit-and.md) MCP server core: streamable HTTP, key auth, audit and the read tools, [I-89](I-89-bug-capture-api-and-draft-landing-in-new-bug.md) Bug capture API and draft landing in New bug | I-59, I-73, I-74 |
+| 11A.3 | [I-76](I-76-github-create-an-issue-from-a-bug-merged-pull-requ.md) GitHub: create an issue from a bug, merged pull request moves the bug to Ready for Retest, [I-78](I-78-slack-create-a-bug-from-a-message-shortcut.md) Slack: create a bug from a message shortcut, [I-80](I-80-flaky-test-detection-and-the-known-flaky-mark.md) Flaky test detection and the known flaky mark, [I-84](I-84-webhook-deliveries-log-retries-with-backoff-redeli.md) Webhook deliveries: log, retries with backoff, redeliver and auto disable, [I-87](I-87-mcp-write-tools-confirmation-marks-and-the-safety.md) MCP write tools, confirmation marks and the safety and injection tests, [I-90](I-90-chrome-capture-extension-manifest-v3-masking-previ.md) Chrome capture extension (Manifest V3): masking, preview of what is sent, install docs | I-75, I-77, I-79, I-83, I-86, I-89 |
 | 11A.4 | [I-88](I-88-mcp-stdio-bridge-end-to-end-client-tests-settings.md) MCP stdio bridge, end to end client tests, Settings card and docs | I-74, I-87 |
 
 ## Stage 11B: stage/11b-launch
@@ -331,8 +327,6 @@ flowchart LR
 | [I-78](I-78-slack-create-a-bug-from-a-message-shortcut.md) | 11A | M | I-77 | 1 | 2 | 0 | Slack: create a bug from a message shortcut |
 | [I-79](I-79-ci-results-import-junit-xml-and-playwright-json-au.md) | 11A | L | I-73 | 4 | 3 | 1 | CI results import: JUnit XML and Playwright JSON, automated runs, unmatched tests, GitHub Actions step and CI skip for docs |
 | [I-80](I-80-flaky-test-detection-and-the-known-flaky-mark.md) | 11A | M | I-79 | 1 | 2 | 1 | Flaky test detection and the known flaky mark |
-| [I-81](I-81-jira-cloud-connect-and-link-bugs-to-jira-issues.md) | 11A | L | I-74 | 1 | 1 | 0 | Jira Cloud: connect and link bugs to Jira issues |
-| [I-82](I-82-jira-two-way-sync-of-status-and-comments-with-conf.md) | 11A | L | I-81 | 1 | 1 | 0 | Jira: two way sync of status and comments with conflict rules |
 | [I-83](I-83-outgoing-webhooks-endpoints-signing-secret-rotatio.md) | 11A | L | I-74 | 1 | 7 | 1 | Outgoing webhooks: endpoints, signing, secret rotation and the event catalogue |
 | [I-84](I-84-webhook-deliveries-log-retries-with-backoff-redeli.md) | 11A | M | I-83 | 1 | 3 | 1 | Webhook deliveries: log, retries with backoff, redeliver and auto disable |
 | [I-85](I-85-public-api-docs-page-generated-from-openapi.md) | 11A | M | I-73 | 1 | 1 | 1 | Public API docs page generated from OpenAPI |
@@ -356,9 +350,9 @@ Totals per stage:
 | 8 | 13 | 0 | 3 | 10 | 59 | 40 | 23 | 4 |
 | 9 | 19 | 0 | 8 | 11 | 79 | 37 | 82 | 23 |
 | 10 | 16 | 0 | 6 | 10 | 68 | 34 | 63 | 19 |
-| 11A | 18 | 0 | 8 | 10 | 74 | 31 | 40 | 6 |
+| 11A | 16 | 0 | 8 | 8 | 64 | 29 | 38 | 6 |
 | 11B | 7 | 1 | 2 | 4 | 28 | 13 | 4 | 3 |
-| Total | 73 | 1 | 27 | 45 | 308 | 155 | 212 | 55 |
+| Total | 71 | 1 | 27 | 43 | 298 | 153 | 210 | 55 |
 
 ## Suggested order, lanes and what can run in parallel
 
@@ -369,7 +363,7 @@ The order below respects every dependency. A lane is a chain that can be built o
 | 8 | I-25, I-26, I-27, I-28, I-31, I-33, I-32, I-34, I-29, I-35, I-30, I-36, I-37 | A design: I-27, I-28, I-29, I-30. B AI backend: I-31, I-32 and I-33, I-34. C foundations: I-25, I-26 (first, independent of each other) | I-35 needs I-28, I-31, I-32. I-36 needs I-28, I-31, I-32, I-34, I-35. I-37 needs I-33, I-34, I-36 |
 | 9 | I-38, I-39, I-40, I-41, I-42, I-43, I-44, I-45, I-46, I-47, I-48, I-49, I-50, I-51, I-52, I-53, I-54, I-55, I-56 | A roles: I-40. B members and security: I-41, I-42, I-43, I-44. C workflow: I-46, I-47, I-50. D fields and data: I-48, I-49, I-53. E audit: I-45. F notifications: I-51, I-52. G data lifecycle and shells: I-54, I-55 | I-38 and I-39 are a shared root: nothing else starts before them. I-52 needs I-42, I-43, I-51. I-56 needs everything |
 | 10 | I-57, I-58, I-59, I-60, I-61, I-62, I-63, I-64, I-65, I-66, I-67, I-68, I-69, I-70, I-71, I-72 | A testing depth: I-57, I-58, I-59 then I-60. B dashboard: I-61, I-62 then I-63. C reports: I-64, I-65 then I-66, I-67, I-68. D guidance: I-69, I-70 | I-63 needs I-57, I-58. I-64 needs I-57, I-58, I-60. I-67 needs I-59. I-71 and I-72 close the stage |
-| 11A | I-73, I-74, I-75, I-76, I-77, I-78, I-79, I-80, I-81, I-82, I-83, I-84, I-85, I-86, I-87, I-88, I-89, I-90 | A GitHub: I-75, I-76. B Slack: I-77, I-78. C CI: I-79, I-80. D Jira: I-81, I-82. E webhooks: I-83, I-84. F MCP: I-86, I-87, I-88. G capture: I-89, I-90 | I-73 (API keys) and I-74 (framework) are the two roots; every other issue needs one of them. I-88 needs I-87 and I-74 |
+| 11A | I-73, I-74, I-75, I-76, I-77, I-78, I-79, I-80, I-83, I-84, I-85, I-86, I-87, I-88, I-89, I-90 (I-81 and I-82, Jira, are deferred to a later stage after the demo, D-113) | A GitHub: I-75, I-76. B Slack: I-77, I-78. C CI: I-79, I-80. E webhooks: I-83, I-84. F MCP: I-86, I-87, I-88. G capture: I-89, I-90 | I-73 (API keys) and I-74 (framework) are the two roots; every other issue needs one of them. I-88 needs I-87 and I-74 |
 | 11B | I-94 first (it ends in an owner decision), I-91, I-92, I-93, I-95, I-96, I-97 | A product: I-91. B platform: I-92, I-93. C hosting: I-94 then I-95, I-96 | I-95 needs I-92, I-93 and the owner's approval of I-94. I-97 needs I-96 and I-91 |
 
 **Parallel in practice.** On the build machine one Docker stack runs at a time (host ports are owned by this project, D-048, and WSL memory is limited). Two worktrees can build in parallel only when one of them is docs, design or frontend only work that does not need the stack, or when each worktree uses its own `COMPOSE_PROJECT_NAME` and host ports (enabled by I-25, BL-046). The plan therefore gives one suggested serial order per stage and shows the lanes so the main session can use them when memory allows.
@@ -402,7 +396,8 @@ These are recorded in `docs/BACKLOG.md`; an issue builder who meets one of them 
 | BL-048, BL-065 | Plan enforcement of member and feature limits | needs a billing decision; `Organization.plan` is display only (D-092) |
 | BL-049 | Real time updates and presence | notifications and refresh cover v2 (D-025) |
 | BL-050 | AI auto apply rules | AI output stays a suggestion a person confirms (D-097) |
-| BL-051 | GitLab and Microsoft Teams connectors | GitHub, Slack, CI and Jira first, same connector interface (D-099) |
+| BL-051 | GitLab and Microsoft Teams connectors | GitHub, Slack and CI first, same connector interface (D-099) |
+| BL-066 | Jira Cloud integration: connect and link bugs (REQ-175, API-336, formerly I-81) and two way sync with conflict rules (REQ-176, API-342, formerly I-82) | deferred to a later stage after the demo (D-113); the ids I-81 and I-82 are retired |
 | BL-052 | Direct TestRail, Qase and Jira API import | v2 imports their CSV exports with header presets (REQ-124) |
 | BL-053 | Scheduled reports by email | needs a mail service beyond the customer's own SMTP |
 | BL-054 | Regional pricing | needs real billing first |
@@ -487,8 +482,6 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 | I-78 | Planned |
 | I-79 | Planned |
 | I-80 | Planned |
-| I-81 | Planned |
-| I-82 | Planned |
 | I-83 | Planned |
 | I-84 | Planned |
 | I-85 | Planned |
@@ -509,8 +502,9 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 
 Verified by `python scripts/build_issues_v2.py --check`, which parses the three registers and fails on any id that no issue closes, any id closed twice, any unknown id and any requirement whose Stage column differs from its issue's stage.
 
-* Requirements: 155 in the register (REQ-064 to REQ-218), 155 mapped, each to exactly one issue. Of these 32 are process or design requirements (a script, test, document or design rule) checked by the named issue.
-* Endpoints: 212 in the inventory (API-155 to API-366), 212 mapped, each to exactly one issue.
+* Deferred (D-113, BL-066): requirements REQ-175, REQ-176, endpoints API-336, API-342 and the retired issues I-81 (Jira Cloud: connect and link bugs to Jira issues (REQ-175, API-336)), I-82 (Jira: two way sync of status and comments with conflict rules (REQ-176, API-342)). They are listed here, closed by no issue, and the check fails if one of them is closed after all.
+* Requirements: 155 in the register (REQ-064 to REQ-218), 153 mapped, each to exactly one issue, and 2 deferred. Of these 32 are process or design requirements (a script, test, document or design rule) checked by the named issue.
+* Endpoints: 212 in the inventory (API-155 to API-366), 210 mapped, each to exactly one issue, and 2 deferred.
 * Screens, panels and dialogs: 55 in the inventory (SCR-23 to SCR-77), 55 mapped, each to exactly one building issue (a later issue may extend a screen; it is named in the extending issue's scope).
 * Result: **nothing is orphaned.**
 
@@ -629,8 +623,8 @@ Verified by `python scripts/build_issues_v2.py --check`, which parses the three 
 | REQ-172 | I-79 | 11A | feature |
 | REQ-173 | I-80 | 11A | feature |
 | REQ-174 | I-79 | 11A | process or design |
-| REQ-175 | I-81 | 11A | feature |
-| REQ-176 | I-82 | 11A | feature |
+| REQ-175 | deferred (BL-066) | Deferred | feature |
+| REQ-176 | deferred (BL-066) | Deferred | feature |
 | REQ-177 | I-83 | 11A | feature |
 | REQ-178 | I-84 | 11A | feature |
 | REQ-179 | I-73 | 11A | feature |
@@ -738,9 +732,9 @@ Verified by `python scripts/build_issues_v2.py --check`, which parses the three 
 | API-326 | I-74 | API-327 | I-74 | API-328 | I-74 |
 | API-329 | I-74 | API-330 | I-74 | API-331 | I-74 |
 | API-332 | I-77 | API-333 | I-74 | API-334 | I-75 |
-| API-335 | I-76 | API-336 | I-81 | API-337 | I-76 |
+| API-335 | I-76 | API-336 | deferred | API-337 | I-76 |
 | API-338 | I-76 | API-339 | I-75 | API-340 | I-78 |
-| API-341 | I-78 | API-342 | I-82 | API-343 | I-83 |
+| API-341 | I-78 | API-342 | deferred | API-343 | I-83 |
 | API-344 | I-83 | API-345 | I-83 | API-346 | I-83 |
 | API-347 | I-83 | API-348 | I-83 | API-349 | I-83 |
 | API-350 | I-84 | API-351 | I-84 | API-352 | I-84 |
@@ -772,7 +766,7 @@ Verified by `python scripts/build_issues_v2.py --check`, which parses the three 
 | SCR-38 | SLAs and quality rules | I-50 |
 | SCR-39 | AI settings | I-37 |
 | SCR-40 | Integrations | I-55 |
-| SCR-41 | Integration detail (GitHub, Slack, CI, Jira) | I-74 |
+| SCR-41 | Integration detail (GitHub, Slack, CI; the Jira parts are deferred, D-113) | I-74 |
 | SCR-42 | Webhooks (list and create dialog) | I-83 |
 | SCR-43 | Webhook delivery log | I-84 |
 | SCR-44 | API keys (list, create dialog) | I-55 |

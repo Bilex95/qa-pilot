@@ -115,8 +115,8 @@ Stage 7 step 2, 2026-11-28. Covers REQ-064 to REQ-218 of `REQUIREMENTS_V2.md`. E
 | REQ-172 | TestRun.run_type, TestRunResult, AutomatedRunMeta, CiUnmatchedTest | API-319, API-320, API-321, API-101 (chg), API-103 (chg) | SCR-14, SCR-15, SCR-70 |
 | REQ-173 | CaseFlakyState | API-322, API-323, API-282 | SCR-71, SCR-13 |
 | REQ-174 | None, process or design requirement (repository snippet and guide article) | API-319 | SCR-41, SCR-67 |
-| REQ-175 | IntegrationConnection, ExternalLink | API-326, API-334, API-336 | SCR-41, SCR-10 |
-| REQ-176 | IntegrationLog, ExternalLink, IntegrationMapping (jira_status) | API-331, API-333, API-336, API-342 | SCR-41 |
+| REQ-175 | Deferred (D-113, BL-066): IntegrationConnection, ExternalLink | API-336 (deferred; API-326 and API-334 are built for the other providers) | SCR-41 and SCR-10 Jira parts (deferred) |
+| REQ-176 | Deferred (D-113, BL-066): IntegrationLog, ExternalLink, IntegrationMapping (jira_status) | API-336 and API-342 (deferred) | SCR-41 Jira part (deferred) |
 | REQ-177 | WebhookEndpoint | API-343 to API-349 | SCR-42 |
 | REQ-178 | WebhookDelivery, WebhookAttempt | API-349, API-350, API-351, API-352 | SCR-43 |
 | REQ-179 | ApiKey | API-353 to API-356 | SCR-44 |

@@ -477,7 +477,7 @@ Guide articles are content files in the repository rendered by the frontend (REQ
 | API-320 | GET | `{O}/test-runs/{run_id}/unmatched` | `test.read` (all) | none | `[CiUnmatchedTest]` | 404 | REQ-172 | T |
 | API-321 | POST | `{O}/test-runs/{run_id}/unmatched/create-cases` | `data.import` (OA, QL) | `{ids?, suite_id}` | `{created:[case]}` | 422 | REQ-172 | T |
 | API-322 | GET | `{O}/test-cases/{case_id}/flaky` | `test.read` (all) | none | `{is_flaky, flip_count, history:[last 10 results], known_flaky, reason}` | 404 | REQ-146, REQ-173 | T, fixtures of both flaky patterns |
-| API-323 | PUT | `{O}/test-cases/{case_id}/known-flaky` | `case.manage` (OA, QL, QE) | `{known_flaky, reason?}` | state | 422 | REQ-173 | T, excluded from readiness failures, listed in report risks |
+| API-323 | PUT | `{O}/test-cases/{case_id}/known-flaky` | `case.manage` (OA, QL, QE); clearing the mark (`known_flaky: false`) needs OA or QL (403 for QE) | `{known_flaky, reason?}` (a reason of at least 10 characters is required to mark); the state records who marked it and when | state (`known_flaky`, `marked_by`, `marked_at`, `reason`) | 422, 403 (QE clearing) | REQ-173 | T (QE can mark and cannot clear; QL and OA can both; marker recorded), excluded from readiness failures, listed in report risks |
 
 ### 6.14 Integrations, webhooks, API keys, MCP and capture (tables in Stage 9, behaviour in Stage 11A)
 
@@ -497,13 +497,13 @@ Guide articles are content files in the repository rendered by the frontend (REQ
 | API-333 | GET | `{O}/integrations/{provider}/log` | `integration.read` (OA, QL) | `?kind&page` | page of IntegrationLog (conflicts, errors) | none | REQ-169, REQ-176 | T |
 | API-334 | GET | `{O}/bugs/{bug_id}/links` | `bug.read` (all) | none | `[ExternalLink]` | 404 | REQ-166, REQ-175 | T |
 | API-335 | POST | `{O}/bugs/{bug_id}/github-issue` | `bug.update_fields` (OA, QL, QE, DEV) | none | 201 ExternalLink | 409 `integration_not_connected`, 409 `issue_exists`, 502 `integration_error` (retryable) | REQ-167 | T, fixtures, no comments or attachments sent |
-| API-336 | POST | `{O}/bugs/{bug_id}/jira-issue` | `bug.update_fields` (OA, QL, QE, DEV) | `{mode: create|link, jira_key?}` | 201 ExternalLink | 409 `integration_not_connected`, 502 `integration_error`, 422 | REQ-175, REQ-176 | T, fixtures |
+| API-336 | POST | `{O}/bugs/{bug_id}/jira-issue` | `bug.update_fields` (OA, QL, QE, DEV) | `{mode: create|link, jira_key?}` | 201 ExternalLink | 409 `integration_not_connected`, 502 `integration_error`, 422 | REQ-175, REQ-176 | DEFERRED to a later stage after the demo (D-113, BL-066); not built in Stage 11A |
 | API-337 | GET | `{O}/projects/{project_id}/integration-rules` | `integration.read` (OA, QL) | none | `{github_merge_moves_to_ready_for_retest}` | 404 | REQ-168 | T |
 | API-338 | PUT | `{O}/projects/{project_id}/integration-rules` | `integration.manage` (OA) | `{github_merge_moves_to_ready_for_retest: bool}` | rules | 404 | REQ-168 | T |
 | API-339 | POST | `/public/integrations/github/webhook` | Public (GitHub signature `X-Hub-Signature-256`) | GitHub event | 202 | 401 `webhook_signature_invalid` | REQ-165, REQ-166, REQ-168 | +sig, replay (same delivery id ignored), cross org (installation id only), +rate |
 | API-340 | POST | `/public/integrations/slack/events` | Public (Slack signing secret and timestamp) | Slack event or URL check | 200 | 401 `webhook_signature_invalid` | REQ-170 | +sig, +rate |
 | API-341 | POST | `/public/integrations/slack/interactive` | Public (Slack signing secret) | message shortcut payload | 200 (modal or safe message) | 401 `webhook_signature_invalid` | REQ-170 | +sig, unmapped user creates no bug, +rate |
-| API-342 | POST | `/public/integrations/jira/webhook` | Public (shared secret in the URL path token and a header secret) | Jira event | 202 | 401 `webhook_signature_invalid` | REQ-176 | +sig, conflict replay fixtures, loop prevention, +rate |
+| API-342 | POST | `/public/integrations/jira/webhook` | Public (shared secret in the URL path token and a header secret) | Jira event | 202 | 401 `webhook_signature_invalid` | REQ-176 | DEFERRED to a later stage after the demo (D-113, BL-066); not built in Stage 11A |
 | API-343 | GET | `{O}/webhooks` | `integration.manage` (OA) | none | `[{id, url, events, status, last_delivery_at}]` | none | REQ-177 | T |
 | API-344 | POST | `{O}/webhooks` | `integration.manage` (OA) | `{url (https), events:[bug.created|bug.updated|bug.status_changed|run.completed|release.status_changed]}` | 201 `{webhook, secret}` (secret shown once) | 422 (blocked address, bad event) | REQ-177 | T, +ssrf, +canary |
 | API-345 | GET | `{O}/webhooks/{webhook_id}` | `integration.manage` (OA) | none | webhook (no secret) | 404 | REQ-177 | T, +canary |
