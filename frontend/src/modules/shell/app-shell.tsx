@@ -13,6 +13,7 @@ import { can, ROLE_NAMES } from "@/lib/permissions";
 import { useSession } from "@/lib/session/session-provider";
 import { initials } from "@/lib/utils";
 
+import { AppearanceMenu } from "./appearance-menu";
 import { NAV } from "./nav";
 import { useOrg } from "./org-context";
 
@@ -141,6 +142,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     My profile
                   </Link>
                 </DropdownMenuItem>
+                <AppearanceMenu />
                 <DropdownMenuItem onSelect={() => void signOut()}>
                   <IconLogout />
                   Sign out

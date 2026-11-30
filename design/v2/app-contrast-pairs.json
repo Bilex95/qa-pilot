@@ -1,0 +1,9 @@
+{
+  "_comment": "App only pairs (design/v2/app-tokens.css and the solid result fills that carry white text). Same format as contrast-pairs.json; checked with scripts/check_contrast_v2.py --app.",
+  "surfaces": [],
+  "pairs": [
+    { "id": "on-solid-avatar", "label": "White initials on every avatar fill", "fg": ["--on-solid"], "bg": ["--av-1", "--av-2", "--av-3", "--av-4", "--av-5", "--av-6", "--av-7", "--av-8", "--av-9", "--av-10"], "min": 4.5 },
+    { "id": "on-solid-result", "label": "White text on a pressed result button (pass, fail, blocked, skipped)", "fg": ["--on-solid"], "bg": ["--res-pass", "--res-fail", "--res-blocked", "--res-skipped"], "min": 4.5 },
+    { "id": "on-solid-track", "label": "White switch knob against the switch track (UI boundary)", "fg": ["--on-solid"], "bg": ["--border-strong"], "min": 3 }
+  ]
+}

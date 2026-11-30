@@ -1,5 +1,6 @@
-/* App only additions on top of globals.css (which is generated from the locked prototype).
-   Keep this small: it only adapts library markup to the locked styles. */
+/* App only additions on top of globals.css (which is generated from the locked prototype) and tokens.css (the token file).
+   Keep this small: it only adapts library markup to the locked styles and applies the I-27 foundations. No hex colours here
+   (scripts/check_no_hex.py): every colour is a token. */
 @layer components {
   /* Radix positions menus through a wrapper; the prototype's absolute .menu would collapse that wrapper to zero
      width and push the menu past the screen edge (Stage 3 gate, bug 1). Let the wrapper place it. */
@@ -10,5 +11,40 @@
   .menu .menu-item[data-highlighted] { background: var(--surface-sunk); }
   .menu .menu-item[data-disabled] { color: var(--ink-3); cursor: not-allowed; }
   .menu .menu-item svg { width: 14px; height: 14px; }
+  /* Appearance quick switch in the user menu (REQ-064 to REQ-066): a radio group per setting */
+  .menu .menu-item[role="menuitemradio"] { position: relative; padding-left: 30px; }
+  .menu .menu-item[role="menuitemradio"] .menu-check { position: absolute; left: 10px; top: 50%; margin-top: -7px; color: var(--primary); }
+  .menu .menu-item[role="menuitemradio"][data-state="checked"] { font-weight: var(--fw-bold); }
+  .menu .menu-sep { height: 1px; background: var(--line); margin: 4px 0; }
   @media (max-width: 1024px) { .menu .menu-item { min-height: 44px; } }
+
+  /* Tabular numerals on every metric, count and table (REQ-074) */
+  .num, .tnum, table, .score, .count, .n, .v, kbd, .mono, .badge, .pager { font-variant-numeric: tabular-nums; }
+  /* Layered surfaces: cards and panels carry the shared 1 px border and the elevation token (REQ-074) */
+  .panel, .readout, .card { box-shadow: var(--shadow-1); }
+  .card:hover { box-shadow: var(--shadow-2); }
+  .card.dragging { box-shadow: var(--shadow-drag); }
+
+  /* Motion: the three durations come from one token set (150, 200 and 250 ms in tokens.css); reduced motion is switched off
+     in globals.css (OS setting) and by data-motion="reduced". The page and popups ease in with the same tokens. */
+  .modal-back { animation: fade-in var(--dur) var(--ease); }
+  .modal { animation: pop-in var(--dur) var(--ease); }
+  .toast { animation: pop-in var(--dur) var(--ease); }
+  .menu { animation: pop-in var(--dur-fast) var(--ease); }
+  .btn, .input, .select, .textarea, .nav a, .t tbody tr { transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+  @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
+
+  /* Density (REQ-066): row height and padding tokens only, and only on wide screens. Below 1025 px every target stays 44 px
+     whatever the setting (the rules of globals.css for touch widths are untouched). */
+  @media (min-width: 1025px) {
+    :root[data-density="compact"] .btn { height: var(--control-h); }
+    :root[data-density="compact"] .btn.sm { height: calc(var(--control-h) - 2px); }
+    :root[data-density="compact"] .icon-btn { width: var(--control-h); }
+    :root[data-density="compact"] .input, :root[data-density="compact"] .select, :root[data-density="compact"] .textarea { min-height: var(--control-h); padding-block: 4px; }
+    :root[data-density="compact"] .nav a { height: var(--nav-h); }
+    :root[data-density="compact"] .t td { padding-block: var(--row-py); }
+    :root[data-density="compact"] .t th { padding-block: calc(var(--row-py) - 1px); }
+    :root[data-density="compact"] .panel-body { padding: var(--card-pad); }
+  }
 }
