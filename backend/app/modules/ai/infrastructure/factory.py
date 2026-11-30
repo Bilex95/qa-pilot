@@ -50,6 +50,17 @@ def _build(name: str, s: Settings) -> AIProvider | None:
     return None
 
 
+def describe(name: str, s: Settings) -> tuple[bool, str]:
+    """(is it configured, its model name) for the health view. Reads settings only: no network, no key in the answer."""
+    if name == "mock":
+        return True, MockProvider.model
+    built = _build(name, s)
+    if built is not None:
+        return True, built.model
+    return False, {"anthropic": s.anthropic_model, "gemini": s.gemini_model or DEFAULT_GEMINI_MODEL,
+                   "openai_compatible": s.openai_compat_model}.get(name, "")
+
+
 def get_provider(settings: Settings | None = None) -> AIProvider:
     s = settings or get_settings()
     if s.ai_provider == "mock":

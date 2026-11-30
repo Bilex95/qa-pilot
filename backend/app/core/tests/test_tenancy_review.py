@@ -35,6 +35,8 @@ REVIEWED = {
     "ai/infrastructure/chain.py": {"complete_json", "_warn_permanent", "may_warn"},
     "ai/infrastructure/http_json.py": {"_retry_after"},
     "ai/infrastructure/mock_features.py": {"bug_writer", "explain_log", "triage", "test_cases"},
+    # reads the settings only (a dict of model names), no database (I-26, health view)
+    "ai/infrastructure/factory.py": {"describe"},
 }
 
 

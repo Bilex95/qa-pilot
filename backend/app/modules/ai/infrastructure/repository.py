@@ -53,6 +53,29 @@ def calls_since(db: Session, org_id: uuid.UUID, since: datetime) -> int:
         AIUsage.feature != "duplicates")) or 0)  # the duplicate detector costs nothing (D-070)
 
 
+@dataclass(frozen=True)
+class ProviderActivity:
+    provider: str
+    calls: int
+    errors: int
+    last_call_at: datetime
+    last_status: str
+    recent_errors: int  # errors among the last three calls
+
+
+def provider_activity(db: Session, org_id: uuid.UUID, since: datetime) -> dict[str, ProviderActivity]:
+    """Per provider, what this workspace's calls since `since` say about its health. Only calls that reached a provider count (not
+    refused, fallback or local ones). Newest first, capped, so the query stays cheap."""
+    rows = db.execute(select(AIUsage.provider, AIUsage.status, AIUsage.created_at).where(
+        AIUsage.org_id == org_id, AIUsage.created_at >= since, AIUsage.status.in_(("ok", "error", "invalid_output")),
+        AIUsage.provider != "local").order_by(AIUsage.created_at.desc()).limit(2000)).all()
+    grouped: dict[str, list[tuple[str, datetime]]] = {}
+    for provider, status, created in rows:
+        grouped.setdefault(provider, []).append((status, created))
+    return {p: ProviderActivity(p, len(items), sum(1 for s, _ in items if s == "error"), items[0][1], items[0][0],
+                                sum(1 for s, _ in items[:3] if s == "error")) for p, items in grouped.items()}
+
+
 def usage_query(org_id: uuid.UUID, *, feature: str | None, user_id: uuid.UUID | None, since: datetime | None,
                 until: datetime | None) -> Select[Any]:
     stmt = select(AIUsage).where(AIUsage.org_id == org_id)

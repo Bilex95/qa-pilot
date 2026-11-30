@@ -1501,6 +1501,24 @@ folders = [
         req("Archive the Newman project (cleanup: it stays out of the Projects list)", "PATCH", f"{O}/projects/{{{{projectId}}}}",
             token="adminToken", body={"archived": True}, tests=[status(200)]),
     ]},
+    {"name": "System", "item": [
+        req("System health as Org Admin (API-366)", "GET", O + "/system/health", token="adminToken",
+            tests=[status(200), 'pm.test("providers, empty scheduler and queue", () => { const b = pm.response.json(); '
+                   'pm.expect(b).to.have.keys("checked_at","providers","scheduler","queue_depth","webhook_backlog"); '
+                   'pm.expect(b.providers).to.be.an("array").that.is.not.empty; pm.expect(b.providers[0].role).to.eql("primary"); '
+                   'pm.expect(b.providers[0]).to.have.keys("name","role","model","configured","status","last_call_at","calls_24h","errors_24h"); '
+                   'pm.expect(b.scheduler).to.eql(null); pm.expect(b.queue_depth).to.eql(null); });',
+                   'pm.test("no key in the answer", () => pm.expect(pm.response.text()).to.not.match(/api[_-]?key|sk-/i));']),
+        req("System health as QA Lead (API-366 forbidden)", "GET", O + "/system/health", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("System health as QA Engineer (API-366 forbidden)", "GET", O + "/system/health", token="qaToken", tests=[status(403), err("forbidden")]),
+        req("System health as Developer (API-366 forbidden)", "GET", O + "/system/health", token="devToken", tests=[status(403), err("forbidden")]),
+        req("System health as Viewer (API-366 forbidden)", "GET", O + "/system/health", token="viewerToken", tests=[status(403), err("forbidden")]),
+        req("System health without token (API-366 unauthorized)", "GET", O + "/system/health", tests=[status(401)]),
+        req("System health of another workspace (API-366 cross tenant)", "GET", O + "/system/health", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("System health with a malformed org id (API-366 invalid)", "GET", "/api/v1/orgs/not-a-uuid/system/health", token="adminToken",
+            tests=[status(422), err("validation_error")]),
+    ]},
     {"name": "Sign out", "item": [
         req("Logout (API-013)", "POST", "/api/v1/auth/logout", token="adminToken", body={"refresh_token": "{{adminRefresh}}"},
             tests=[status(204)]),
