@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { useEffect, useRef, useState, type FormEvent, type ReactNode, type RefObject } from "react";
 
 import { Brand } from "@/components/brand";
 import { IconChevron, IconLogout, IconMenu, IconPlus, IconSearch, IconUser } from "@/components/icons";
@@ -11,11 +11,19 @@ import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { can, ROLE_NAMES } from "@/lib/permissions";
 import { useSession } from "@/lib/session/session-provider";
+import { useFocusTrap } from "@/lib/use-focus-trap";
 import { initials } from "@/lib/utils";
 
 import { AppearanceMenu } from "./appearance-menu";
+import { AiSlot, DemoBanner, NotificationsBell, OrgLogo } from "./header-slots";
 import { NAV } from "./nav";
 import { useOrg } from "./org-context";
+
+/** Below 1024 px the navigation drawer is a panel: it traps focus, Escape closes it and focus returns to the menu button (D-112, REQ-071). */
+function DrawerTrap({ target, onClose }: { target: RefObject<HTMLElement | null>; onClose: () => void }) {
+  useFocusTrap(target, { onEscape: onClose });
+  return null;
+}
 
 /** App shell from the locked prototype (sidebar, header, org switcher, user menu). Role aware (REQ-007). */
 export function AppShell({ children }: { children: ReactNode }) {
@@ -42,11 +50,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     const a = document.activeElement;
     if (!a || a === document.body || !document.body.contains(a)) document.getElementById("main")?.focus({ preventScroll: true });
   }, [pathname]);
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setNavOpen(false);
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  const sidebar = useRef<HTMLElement>(null);
 
   async function signOut() {
     // RequireAuth sends a signed out user to /login exactly once; a second replace here would mount the
@@ -63,9 +67,9 @@ export function AppShell({ children }: { children: ReactNode }) {
   const user = me?.user;
   return (
     <div className="shell">
-      <aside className="sidebar" aria-label="Main navigation">
+      <aside className="sidebar" aria-label="Main navigation" ref={sidebar}>
         <Brand href={`${base}/dashboard`} />
-        <nav className="nav">
+        <nav className="nav" aria-label="Sections">
           {NAV.map(({ group, items }) => (
             <div key={group ?? "main"} style={{ display: "contents" }}>
               {group ? <div className="nav-group">{group}</div> : null}
@@ -81,8 +85,10 @@ export function AppShell({ children }: { children: ReactNode }) {
           ))}
         </nav>
       </aside>
+      {navOpen ? <DrawerTrap target={sidebar} onClose={() => setNavOpen(false)} /> : null}
       <div className="scrim" onClick={() => setNavOpen(false)} aria-hidden="true" />
       <div className="main">
+        <DemoBanner />
         <header className="header">
           <Button variant="ghost" size="icon" className="menu-toggle" aria-label="Open navigation" aria-expanded={navOpen}
             onClick={() => setNavOpen(true)}>
@@ -92,7 +98,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* WCAG 2.5.3 Label in Name (BL-042): the accessible name starts with the visible text (the initials, then the name).
                 The space node keeps the two spans apart as text, the way the name reads. */}
             <DropdownMenuTrigger className="org-switch" aria-label={`${initials(org.name)} ${org.name}, switch organization`}>
-              <span className="org-badge">{initials(org.name)}</span>{" "}
+              <OrgLogo name={org.name} />{" "}
               <span className="hide-sm org-name" title={org.name}>{org.name}</span>
               <IconChevron width={14} height={14} />
             </DropdownMenuTrigger>
@@ -120,12 +126,16 @@ export function AppShell({ children }: { children: ReactNode }) {
             <input id="gsearch" name="q" className="input" placeholder="Search bugs by key or title" />
           </form>
           <div className="header-spacer" />
-          {can(org.role, "bug.create") ? (
-            <Link className="btn primary hide-sm" href={`${base}/bugs/new`}>
-              <IconPlus />
-              Report bug
-            </Link>
-          ) : null}
+          <div className="header-actions">
+            {can(org.role, "bug.create") ? (
+              <Link className="btn primary hide-sm" href={`${base}/bugs/new`}>
+                <IconPlus />
+                Report bug
+              </Link>
+            ) : null}
+            <AiSlot />
+            <NotificationsBell />
+          </div>
           {user ? (
             <DropdownMenu>
               {/* Label in Name (BL-042): the visible text is the avatar initials, so the name starts with them */}

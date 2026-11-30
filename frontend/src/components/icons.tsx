@@ -28,7 +28,8 @@ export const IconGear = make(<><circle cx="12" cy="12" r="3" /><path d="M19.4 15
 export const IconSpark = make(<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6" />, "IconSpark");
 export const IconSearch = make(<><circle cx="11" cy="11" r="7" /><path d="M20 20l-3.5-3.5" /></>, "IconSearch");
 export const IconPlus = make(<path d="M12 5v14M5 12h14" />, "IconPlus");
-export const IconMenu = make(<path d="M4 6h16M4 12h16M4 18h16" />, "IconMenu");
+export const IconBell = make(<><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z" /><path d="M10 21a2 2 0 0 0 4 0" /></>, "IconBell");
+export const IconMenu =make(<path d="M4 6h16M4 12h16M4 18h16" />, "IconMenu");
 export const IconChevron = make(<path d="M6 9l6 6 6-6" />, "IconChevron");
 export const IconAlert = make(<><path d="M12 3l10 18H2z" /><path d="M12 10v5M12 18h.01" /></>, "IconAlert");
 export const IconInfo = make(<><circle cx="12" cy="12" r="9" /><path d="M12 11v6M12 7h.01" /></>, "IconInfo");

@@ -35,6 +35,74 @@
   @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
   @keyframes pop-in { from { opacity: 0; transform: translateY(4px) scale(0.98); } to { opacity: 1; transform: none; } }
 
+  /* ---- I-28: shell and shared components in the v2 style (REQ-067, REQ-068, REQ-071) ---------------------------------------
+     Sizes come from the density tokens (comfortable is 44 px), borders are the 1 px border tokens, elevation is the shadow tokens.
+     Geometry of the version 1 touch rules in globals.css is unchanged: at 1024 px and below every target stays 44 px. */
+  .btn { height: var(--control-h); border-radius: var(--r-md); }
+  .btn.sm { height: calc(var(--control-h) - 8px); }
+  .btn.icon-btn { width: var(--control-h); padding: 0; }
+  .btn:active:not([disabled]) { background: var(--hover); }
+  .btn.primary:active:not([disabled]) { background: var(--brand-pressed); border-color: var(--brand-pressed); }
+  .input, .select, .textarea { min-height: var(--control-h); border-radius: var(--r-md); border-color: var(--border-strong); }
+  .panel { border-radius: var(--r-lg); }
+  .modal { border-radius: var(--r-xl); border: 1px solid var(--border); box-shadow: var(--shadow-3); }
+  .menu { border-color: var(--border); box-shadow: var(--shadow-3); }
+  .banner { border: 1px solid transparent; border-radius: var(--r-md); }
+  .banner.error { border-color: var(--danger-solid); }
+  .banner.info { border-color: var(--info-solid); }
+  .banner.warn { border-color: var(--warning-solid); }
+  .banner.ok { border-color: var(--success-solid); }
+  .t td { padding-block: var(--row-py); }
+  .t th { padding-block: calc(var(--row-py) - 1px); }
+  .tab { min-height: var(--target); }
+
+  /* Top bar and sidebar */
+  .sidebar { border-right: 1px solid var(--nav-border); }
+  .nav a { position: relative; height: auto; min-height: var(--nav-h); border-radius: var(--r-md); }
+  .nav a[aria-current="page"] { background: var(--nav-active-bg); box-shadow: none; font-weight: var(--fw-bold); }
+  .nav a[aria-current="page"]::before { content: ""; position: absolute; left: calc(var(--sp-3) * -1); top: 8px; bottom: 8px; width: 4px; border-radius: 0 4px 4px 0; background: var(--brand-nav); }
+  .nav a:focus-visible, .brand:focus-visible { outline-color: var(--brand-nav); }
+  .header { height: auto; min-height: var(--header-h); padding-block: var(--sp-2); }
+  .header-actions { display: flex; align-items: center; gap: var(--sp-2); }
+  .org-switch { height: auto; min-height: var(--target); border-color: var(--border-strong); border-radius: var(--r-md); }
+  .org-switch:hover { background: var(--hover); }
+  .org-switch .org-badge { width: 26px; height: 26px; }
+  .user-btn { min-height: var(--target); min-width: var(--target); justify-content: center; border-radius: var(--r-md); }
+  .search svg { top: 50%; transform: translateY(-50%); }
+  .bell { position: relative; }
+  .badge-count { position: absolute; top: 2px; right: 2px; min-width: 20px; height: 20px; padding: 0 5px; border-radius: var(--r-pill); background: var(--danger-solid); color: var(--on-danger); font-size: var(--fs-xs); font-weight: var(--fw-heavy); display: grid; place-items: center; }
+  .demo-banner { padding: var(--sp-2) var(--sp-6) 0; }
+  @media (max-width: 767px) { .demo-banner { padding: var(--sp-2) var(--sp-3) 0; } }
+
+  /* The AI gradient lives only in selectors that start with .ai (scripts/check_ai_gradient.py, REQ-067) */
+  .ai-slot { display: inline-grid; place-items: center; width: 36px; height: 36px; flex: none; border-radius: 50%; background: var(--ai-gradient-strong); color: var(--on-solid); box-shadow: var(--shadow-1); }
+  .ai-slot svg { width: 18px; height: 18px; }
+
+  /* Severity and priority (REQ-068): the word is always shown; text 4.5:1 on the wash and a 3:1 border in every theme and mode */
+  .badge { border: 1px solid transparent; height: 24px; padding: 0 10px; }
+  .badge .dot { width: 8px; height: 8px; }
+  .badge.sev-badge { border-color: currentColor; }
+  .sev-critical .dot { background: var(--sev-critical-solid); box-shadow: 0 0 0 2px var(--sev-critical-wash); }
+  .sev-high .dot { background: var(--sev-high-solid); }
+  .sev-medium .dot { background: var(--sev-medium-solid); }
+  .sev-low .dot { background: var(--sev-low-solid); }
+  .pri { border-width: 1px; }
+  .pri.pri-critical { border-color: var(--sev-critical); color: var(--sev-critical); background: var(--sev-critical-wash); }
+  .pri.pri-high { border-color: var(--sev-high); color: var(--sev-high); background: var(--sev-high-wash); }
+  .pri.pri-medium { border-color: var(--sev-medium); color: var(--sev-medium); background: var(--sev-medium-wash); }
+  .pri.pri-low { border-color: var(--sev-low); color: var(--sev-low); background: var(--sev-low-wash); }
+
+  /* Side sheet (notifications now, the Ask QA Pilot panel in I-36) */
+  .sheet-back { position: fixed; inset: 0; z-index: var(--z-modal); display: flex; justify-content: flex-end; background: var(--scrim); animation: fade-in var(--dur) var(--ease); }
+  .sheet-back.left { justify-content: flex-start; }
+  .sheet { display: flex; flex-direction: column; width: min(var(--panel-w), 100vw); height: 100%; background: var(--overlay); border-left: 1px solid var(--border); box-shadow: var(--shadow-3); animation: sheet-in var(--dur) var(--ease); }
+  .sheet-back.left .sheet { border-left: 0; border-right: 1px solid var(--border); }
+  .sheet-head { display: flex; align-items: center; gap: var(--sp-3); padding: var(--sp-4) var(--sp-5); border-bottom: 1px solid var(--border); }
+  .sheet-head h2 { flex: 1; font-size: var(--fs-xl); }
+  .sheet-body { flex: 1; overflow-y: auto; padding: var(--sp-5); }
+  @media (max-width: 1024px) { .sheet { width: 100vw; } }
+  @keyframes sheet-in { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+
   /* Density (REQ-066): row height and padding tokens only, and only on wide screens. Below 1025 px every target stays 44 px
      whatever the setting (the rules of globals.css for touch widths are untouched). */
   @media (min-width: 1025px) {
