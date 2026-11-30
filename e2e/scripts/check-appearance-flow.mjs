@@ -36,6 +36,8 @@ const attrs = (page) => page.evaluate(() => {
 });
 const token = (page, name) => page.evaluate((n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim().toUpperCase(), name);
 const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+/** One CSS time ("150ms", ".15s", "0.15s", "0s") in whole milliseconds; NaN when it is not a time. */
+const toMs = (v) => { const t = String(v).trim(); const n = parseFloat(t); return Number.isNaN(n) ? NaN : Math.round(t.endsWith('ms') ? n : n * 1000); };
 
 const browser = await chromium.launch();
 async function signedIn(options) {
@@ -159,7 +161,7 @@ try {
       await page.waitForSelector('table.t td');
       await page.waitForFunction(() => document.documentElement.dataset.density === 'comfortable');
       const comfortable = await metrics();
-      expect(comfortable.tdPad === 10 && comfortable.btn >= 36, `comfortable at 1440 is taller (${JSON.stringify(comfortable)})`);
+      expect(comfortable.tdPad === 12 && comfortable.btn >= 44 && comfortable.nav >= 44, `comfortable at 1440 is the v2 size (control 44, row padding 12, nav 44) and taller (${JSON.stringify(comfortable)})`);
       await page.setViewportSize({ width: 390, height: 844 });
       await put('compact');
       await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ theme: 'teal', color_mode: 'dark', density: 'compact' })), STORAGE_KEY);
@@ -207,7 +209,8 @@ try {
         expect(m.btnTransitionMs.every((v) => v === 0), `reduced motion: button transition is 0 ms (${m.btnTransitionMs})`);
         expect(m.skAnimation === 'none' && m.skMs.every((v) => v === 0), `reduced motion: no shimmer loop (${m.skAnimation})`);
       } else {
-        expect(m.tokens.join(' ') === '150ms 200ms 250ms', `motion tokens are 150, 200 and 250 ms (${m.tokens})`);
+        // The production build minifies "150ms" to ".15s": compare the parsed milliseconds, never the serialised text
+        expect(same(m.tokens.map(toMs), [150, 200, 250]), `motion tokens are 150, 200 and 250 ms (${m.tokens})`);
         expect(m.btnTransitionMs.every((v) => v >= 150 && v <= 250), `button transition is within 150 to 250 ms (${m.btnTransitionMs})`);
         expect(m.skAnimation === 'shimmer', 'the skeleton shimmers when motion is allowed');
       }
@@ -219,7 +222,7 @@ try {
       if (!reduce) {
         await page.evaluate(() => { document.documentElement.dataset.motion = 'reduced'; });
         const off = await page.evaluate(() => getComputedStyle(document.querySelector('.btn')).transitionDuration);
-        expect(off === '0s', `data-motion="reduced" switches transitions off (${off})`);
+        expect(off.split(',').every((v) => toMs(v) === 0), `data-motion="reduced" switches transitions off (${off})`);
       }
     } finally {
       await resetAccount(page, accessToken);
