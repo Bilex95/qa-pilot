@@ -2,6 +2,7 @@
 itself (the feature gives it a task and tagged blocks), asks the provider, validates the answer with Pydantic, retries once, falls back,
 and writes one usage row per call. AI only suggests (REQ-049): nothing here saves anything for the caller."""
 
+import logging
 import time
 import uuid
 from collections.abc import Callable, Sequence
@@ -15,10 +16,12 @@ from sqlalchemy.orm import Session
 from app.core.config import Settings, get_settings
 from app.core.db import utcnow
 from app.core.errors import Conflict, Forbidden, NotFound, RateLimited
+from app.core.logging import log_event
 from app.core.pagination import PageParams, paginate
 from app.modules.ai.domain.prompt import Block, system_prompt
 from app.modules.ai.domain.provider import AIProvider, ProviderError, ProviderResult
 from app.modules.ai.domain.rules import FEATURES, OUTCOMES, SlidingWindow, acceptance_rate
+from app.modules.ai.infrastructure import factory
 from app.modules.ai.infrastructure import repository as repo
 from app.modules.ai.infrastructure.factory import get_provider
 from app.modules.ai.infrastructure.models import AIUsage
@@ -32,6 +35,7 @@ class Organization(Protocol):
     ai_enabled: bool
     ai_daily_limit: int
 
+log = logging.getLogger("app.ai")
 _limiter: SlidingWindow | None = None
 
 
@@ -60,6 +64,7 @@ def _refuse(db: Session, org: Organization, user_id: uuid.UUID, feature: str, pr
     repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=provider.name, model=provider.model, status="rate_limited",
              input_tokens=0, output_tokens=0, latency_ms=0)
     db.commit()
+    log_event(log, "ai_call", feature=feature, provider=provider.name, model=provider.model, status="rate_limited", reason=code)
     return RateLimited(message, retry_after=retry_after, code=code)
 
 
@@ -124,6 +129,8 @@ def run[T: BaseModel](db: Session, org: Organization, user_id: uuid.UUID, *, fea
                    input_tokens=input_tokens, output_tokens=output_tokens, latency_ms=int((time.perf_counter() - started) * 1000),
                    attempts=max(attempts, 1), fallback_reason=fallback_reason)
     db.commit()
+    log_event(log, "ai_call", feature=feature, provider=answered, model=model, status=status, attempts=max(attempts, 1),
+              input_tokens=input_tokens, output_tokens=output_tokens, latency_ms=row.latency_ms)
     return AIResult(value=fallback if value is None else value, fallback=used_fallback, usage_id=row.id, status=status)
 
 
@@ -150,6 +157,48 @@ def log_local(db: Session, org: Organization, user_id: uuid.UUID, feature: str) 
                    output_tokens=0, latency_ms=0)
     db.commit()
     return row.id
+
+
+@dataclass(frozen=True)
+class ProviderHealth:
+    name: str
+    role: str  # "primary" or "fallback"
+    model: str
+    configured: bool
+    status: str  # ok, degraded, down, unknown, not_configured
+    last_call_at: datetime | None
+    calls_24h: int
+    errors_24h: int
+
+
+def _health_status(configured: bool, act: repo.ProviderActivity | None) -> str:
+    if not configured:
+        return "not_configured"
+    if act is None:
+        return "unknown"  # nothing was asked of it in the last day: we do not call a provider just to check (free only, REQ-215)
+    if act.recent_errors >= 3:
+        return "down"
+    if act.last_status == "error" or act.errors * 4 > act.calls:  # more than a quarter failed
+        return "degraded"
+    return "ok"
+
+
+def provider_health(db: Session, org_id: uuid.UUID, settings: Settings | None = None) -> list[ProviderHealth]:
+    """Public contract for the system health view (API-366, REQ-094, REQ-212): the primary provider and the fallback, if any, with their
+    state from this workspace's calls of the last 24 hours. It never calls a provider and never returns a key."""
+    s = settings or get_settings()
+    activity = repo.provider_activity(db, org_id, utcnow() - timedelta(hours=24))
+    names = [("primary", s.ai_provider)]
+    if s.ai_fallback_provider and s.ai_fallback_provider != s.ai_provider:
+        names.append(("fallback", s.ai_fallback_provider))
+    out = []
+    for role, name in names:
+        configured, model = factory.describe(name, s)
+        act = activity.get(name)
+        out.append(ProviderHealth(name=name, role=role, model=model, configured=configured, status=_health_status(configured, act),
+                                  last_call_at=act.last_call_at if act else None, calls_24h=act.calls if act else 0,
+                                  errors_24h=act.errors if act else 0))
+    return out
 
 
 # Usage log and outcome (API-146 to API-148) ---------------------------------------------------------------------------------------------
