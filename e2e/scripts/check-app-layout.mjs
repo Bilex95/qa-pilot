@@ -582,6 +582,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.click('.user-btn');
   await check('user menu', { popup: '.menu', shot: 'user-menu' });
   await page.keyboard.press('Escape');
+  // I-28: the notifications sheet (the bell slot of the top bar); it sits flush with the right edge like the drawer on the left
+  step = 'open the notifications sheet';
+  await page.click('button[data-slot="notifications"]');
+  await page.waitForSelector('.sheet');
+  await check('notifications sheet', { popup: '.sheet', shot: 'notifications-sheet', margin: 0 });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.sheet', { state: 'detached' });
   if (await page.isVisible('.menu-toggle')) {
     step = 'open the navigation drawer';
     await page.click('.menu-toggle');

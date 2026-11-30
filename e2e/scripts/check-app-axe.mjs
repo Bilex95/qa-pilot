@@ -59,37 +59,78 @@ const savePrefs = (changes) => fetch(`${API}/auth/me/preferences`, { method: 'PU
   headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(changes) });
 if (THEME) await savePrefs({ theme: THEME });
 
+// I-28 (REQ-072): the three themes are checked on the dashboard and the bug detail in both modes at 1440 (the other screens run in
+// the default theme); `--themes none` skips this part. Popups: the notifications sheet, and at 390 the navigation drawer.
+const THEME_SCREENS = new Set(['dashboard', 'bug detail']);
+const EXTRA_THEMES = arg('--themes', 'teal,coral').split(',').filter((t) => t && t !== 'none' && t !== THEME);
+
 const browser = await chromium.launch();
 let violations = 0;
+let scans = 0;
+async function scan(page, label, name) {
+  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('nextjs-portal').analyze();
+  scans += 1;
+  if (!result.violations.length) { console.log(`ok   [${label}] ${name}`); return; }
+  for (const v of result.violations) {
+    violations += 1;
+    console.log(`FAIL [${label}] ${name}: ${v.id} (${v.impact}) ${v.help}`);
+    for (const n of v.nodes.slice(0, 3)) console.log(`       ${n.target.join(' ')}  ${(n.failureSummary ?? '').split('\n')[1] ?? ''}`);
+  }
+}
+async function signedInPage(size, mode) {
+  const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce', colorScheme: mode });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(90_000);
+  await page.goto(`${BASE}/login`);
+  await page.waitForSelector('#l-email');
+  await page.waitForLoadState('networkidle');
+  for (let i = 0; i < 4; i++) { await page.fill('#l-email', email); await page.waitForTimeout(150); if ((await page.inputValue('#l-email')) === email) break; }
+  for (let i = 0; i < 4; i++) { await page.fill('#l-pass', PW); await page.waitForTimeout(150); if ((await page.inputValue('#l-pass')) === PW) break; }
+  await page.click('button[type=submit]');
+  await page.waitForURL('**/o/*/dashboard');
+  return { ctx, page };
+}
+async function visit(page, path, ready) {
+  await page.goto(`${BASE}${path}`);
+  await page.waitForSelector(ready);
+  await page.waitForLoadState('networkidle');
+}
 try {
   for (const [mode, [vp, size]] of MODES.flatMap((m) => [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844 }]].map((v) => [m, v]))) {
-    const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce', colorScheme: mode });
-    const page = await ctx.newPage();
-    page.setDefaultTimeout(90_000);
-    await page.goto(`${BASE}/login`);
-    await page.waitForSelector('#l-email');
-    await page.waitForLoadState('networkidle');
-    for (let i = 0; i < 4; i++) { await page.fill('#l-email', email); await page.waitForTimeout(150); if ((await page.inputValue('#l-email')) === email) break; }
-    for (let i = 0; i < 4; i++) { await page.fill('#l-pass', PW); await page.waitForTimeout(150); if ((await page.inputValue('#l-pass')) === PW) break; }
-    await page.click('button[type=submit]');
-    await page.waitForURL('**/o/*/dashboard');
+    const { ctx, page } = await signedInPage(size, mode);
     for (const [name, path, ready] of screens) {
-      await page.goto(`${BASE}${path}`);
-      await page.waitForSelector(ready);
-      await page.waitForLoadState('networkidle');
-      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('nextjs-portal').analyze();
-      if (!result.violations.length) { console.log(`ok   [${mode} ${vp}] ${name}`); continue; }
-      for (const v of result.violations) {
-        violations += 1;
-        console.log(`FAIL [${mode} ${vp}] ${name}: ${v.id} (${v.impact}) ${v.help}`);
-        for (const n of v.nodes.slice(0, 3)) console.log(`       ${n.target.join(' ')}  ${(n.failureSummary ?? '').split('\n')[1] ?? ''}`);
-      }
+      await visit(page, path, ready);
+      await scan(page, `${mode} ${vp}`, name);
+    }
+    // Popups of the shell: the notifications sheet, and the navigation drawer on a phone
+    await visit(page, '/o/lumen/dashboard', 'h1');
+    await page.click('button[data-slot="notifications"]');
+    await page.waitForSelector('.sheet');
+    await scan(page, `${mode} ${vp}`, 'notifications sheet');
+    await page.keyboard.press('Escape');
+    if (vp === '390') {
+      await page.click('.menu-toggle');
+      await page.waitForSelector('body.nav-open .sidebar');
+      await page.waitForTimeout(300);
+      await scan(page, `${mode} ${vp}`, 'navigation drawer');
+      await page.keyboard.press('Escape');
     }
     await ctx.close();
   }
+  for (const theme of EXTRA_THEMES) {
+    await savePrefs({ theme });
+    for (const mode of MODES) {
+      const { ctx, page } = await signedInPage({ width: 1440, height: 900 }, mode);
+      for (const [name, path, ready] of screens.filter(([n]) => THEME_SCREENS.has(n))) {
+        await visit(page, path, ready);
+        await scan(page, `${theme} ${mode} 1440`, name);
+      }
+      await ctx.close();
+    }
+  }
 } finally {
   await browser.close();
-  if (THEME) await savePrefs({ theme: null });
+  if (THEME || EXTRA_THEMES.length) await savePrefs({ theme: null });
 }
-console.log(violations ? `FAIL: ${violations} violation(s)` : `PASS: no axe violations (WCAG 2.0 and 2.1 A and AA) on any screen at 1440 and 390 px in ${MODES.join(' and ')} mode${THEME ? `, theme ${THEME}` : ''}`);
+console.log(violations ? `FAIL: ${violations} violation(s) in ${scans} scans` : `PASS: no axe violations (WCAG 2.0 and 2.1 A and AA) in ${scans} scans: every screen at 1440 and 390 px in ${MODES.join(' and ')} mode${THEME ? `, theme ${THEME}` : ''}, the shell popups, and the dashboard and bug detail in ${EXTRA_THEMES.join(' and ') || 'no other'} theme`);
 process.exit(violations ? 1 : 0);

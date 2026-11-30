@@ -93,6 +93,7 @@ jobs:
         run: |
           python3 scripts/build_tokens_css.py --check
           python3 scripts/check_no_hex.py
+          python3 scripts/check_ai_gradient.py
           python3 scripts/check_contrast_v2.py --no-report
           python3 scripts/check_contrast_v2.py --app --no-report
           python3 -m unittest discover scripts/tests
@@ -226,7 +227,7 @@ jobs:
           - name: dashboard, settings, members, reset, axe
             scripts: check-dashboard-flow check-settings-flow check-members-flow check-reset-flow check-app-axe
           - name: critical journeys and keyboard
-            scripts: check-journeys check-keyboard check-a11y-tree check-link-encoding check-appearance-flow
+            scripts: check-journeys check-keyboard check-a11y-tree check-link-encoding check-appearance-flow check-shell-flow
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-stack

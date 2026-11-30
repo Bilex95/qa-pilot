@@ -131,7 +131,8 @@ async function audit(page, screen) {
 const browser = await chromium.launch();
 let crashed = false;
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  // `--mode dark` runs the same review with a dark system (the account choice stays system), REQ-072
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: arg('--mode', 'light') });
   const page = await ctx.newPage();
   page.setDefaultTimeout(60_000);
 
@@ -159,6 +160,11 @@ try {
   let f = await page.evaluate(focusState);
   if (f.lost) found('After sign in (dashboard)', 'focus', 'focus is lost on the body after the page change');
   await audit(page, 'Dashboard');
+  // The shell landmarks (REQ-072): banner, the named sidebar, the Sections navigation, search and main
+  const shellTree = await page.locator('body').ariaSnapshot();
+  for (const need of [/^\s*- banner/m, /^\s*- complementary "Main navigation"/m, /^\s*- navigation "Sections"/m, /^\s*- search/m, /^\s*- main/m, /^\s*- img "AI assistant/m, /^\s*- button "Notifications, none unread"/m]) {
+    if (!need.test(shellTree)) found('Dashboard', 'landmarks', `the accessibility tree has no ${need.source.replace(/\\s\*- |\^|\/m/g, '')}`);
+  }
 
   // 2. Bug list and opening a bug (client side navigation by link)
   await page.getByRole('link', { name: 'All bugs', exact: true }).first().click();
@@ -207,6 +213,21 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('[role=dialog]').waitFor({ state: 'detached' });
   if (!(await opener.evaluate((el) => el === document.activeElement))) found('New test run dialog', 'focus', 'closing the dialog did not return focus to the button that opened it');
+
+  // 4b. The notifications sheet of the top bar (I-28): named dialog, focus in, returned on close
+  await page.goto(`${BASE}/o/lumen/dashboard`);
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  await page.waitForLoadState('networkidle');
+  const bell = page.locator('button[data-slot="notifications"]');
+  await bell.click();
+  await page.locator('[role=dialog]').waitFor();
+  await page.waitForTimeout(300);
+  f = await page.evaluate(focusState);
+  if (!f.inDialog) found('Notifications sheet', 'focus', `opening the sheet did not move focus into it (on ${f.where})`);
+  await audit(page, 'Notifications sheet');
+  await page.keyboard.press('Escape');
+  await page.locator('[role=dialog]').waitFor({ state: 'detached' });
+  if (!(await bell.evaluate((el) => el === document.activeElement))) found('Notifications sheet', 'focus', 'closing the sheet did not return focus to the bell');
 
   // 5. A release page
   await page.goto(`${BASE}/o/lumen/releases`);
