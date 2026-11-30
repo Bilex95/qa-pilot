@@ -19,6 +19,11 @@ const SHOTS = arg('--shots', null);
 const ONLY = arg('--only', null)?.split(',') ?? null; // run only these viewport labels (comma separated), for debugging and for the CI shards
 const wanted = (v) => !ONLY || ONLY.includes(v.label);
 const TRACE = process.argv.includes('--trace');
+// Colour mode, theme and density (I-27). The mode is the emulated prefers-color-scheme (the account choice stays `system`, so this also
+// exercises system mode); theme and density are saved on the Org Admin account for the run and put back at the end.
+const MODE = arg('--mode', 'light');
+const THEME = arg('--theme', null);
+const DENSITY = arg('--density', null);
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
   || (existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(/^SEED_USER_PASSWORD=(.*)$/m)?.[1] ?? '').trim() : '');
@@ -474,9 +479,20 @@ async function cleanupAll() { // runs once, at the end and also when the run sto
   await removeBugFixture().catch((e) => console.log(`note: could not remove the bug fixture: ${e.message}`));
   await removeLabelFixture().catch((e) => console.log(`note: could not remove the label fixture: ${e.message}`));
   await removeInviteFixture().catch((e) => console.log(`note: could not revoke the invitation fixture: ${e.message}`));
+  if (THEME || DENSITY) await setAdminAppearance({ theme: null, density: 'comfortable' }).catch((e) => console.log(`note: could not restore the appearance choice: ${e.message}`));
+}
+async function setAdminAppearance(changes) {
+  const login = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'amara@lumenfreight.test', password: PW }) });
+  if (!login.ok) throw new Error(`appearance sign in failed with ${login.status}`);
+  const { access_token: token } = await login.json();
+  const res = await fetch(`${API}/api/v1/auth/me/preferences`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(changes) });
+  if (!res.ok) throw new Error(`appearance save failed with ${res.status}`);
 }
 process.on('uncaughtException', async (e) => { console.log(`FAIL: ${String(e.message || e).split(/\r?\n/)[0]}`); await cleanupAll(); process.exit(1); });
 process.on('SIGINT', async () => { await cleanupAll(); process.exit(130); });
+if (THEME || DENSITY) await setAdminAppearance({ ...(THEME ? { theme: THEME } : {}), ...(DENSITY ? { density: DENSITY } : {}) });
 let browser = await chromium.launch();
 { // warm up every route once so first compiles do not disturb the checks
   const warm = await browser.newPage();
@@ -497,7 +513,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   if (started % BATCH === 0) { if (browser) await browser.close(); browser = await chromium.launch(); }
   started++;
   const touch = vp.width <= TOUCH_MAX;
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale, reducedMotion: 'reduce', colorScheme: MODE });
   const page = await ctx.newPage();
   page.setDefaultTimeout(120_000);
   if (process.env.QA_LAYOUT_INJECT_WIPE === '1') {
@@ -1718,6 +1734,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
 if (browser) await browser.close();
 await cleanupAll();
 
+console.log(`Mode ${MODE}, theme ${THEME ?? 'default'}, density ${DENSITY ?? 'default'}`);
 console.log(`Checked ${screens} screen and popup states at ${VIEWPORTS.filter(wanted).map((v) => v.label).join(', ')}`);
 if (problems.size) {
   console.log(`FAIL: ${problems.size} problem(s)`);

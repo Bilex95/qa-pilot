@@ -88,6 +88,14 @@ jobs:
       - name: globals.css matches the locked prototype
         working-directory: .
         run: python3 scripts/build_globals_css.py --check
+      - name: tokens.css matches the token source, no hex colour outside it, contrast of every token pair (REQ-064, REQ-070)
+        working-directory: .
+        run: |
+          python3 scripts/build_tokens_css.py --check
+          python3 scripts/check_no_hex.py
+          python3 scripts/check_contrast_v2.py --no-report
+          python3 scripts/check_contrast_v2.py --app --no-report
+          python3 -m unittest discover scripts/tests
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
@@ -176,12 +184,15 @@ jobs:
           - { name: "1280 and 1440 px", widths: "1280,1440" }
           - { name: "1920 and 2560 px", widths: "1920,2560" }
           - { name: "200% zoom", widths: "1280-zoom200,1920-zoom200" }
+          # Colour mode, theme and density (I-27): dark follows an emulated prefers-color-scheme; theme and density are saved on the account
+          - { name: "dark mode, 390 and 1440 px", widths: "390,1440", extra: "--mode dark" }
+          - { name: "teal compact, 390 and 1440 px", widths: "390,1440", extra: "--theme teal --density compact" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-stack
       - name: Layout check of these widths
         working-directory: e2e
-        run: node scripts/check-app-layout.mjs --shots ci-layout-shots --batch 2 --only "${{ matrix.widths }}" 2>&1 | tee layout-result.txt; exit "${PIPESTATUS[0]}"
+        run: node scripts/check-app-layout.mjs --shots ci-layout-shots --batch 2 --only "${{ matrix.widths }}" ${{ matrix.extra }} 2>&1 | tee layout-result.txt; exit "${PIPESTATUS[0]}"
         shell: bash
       - name: Layout screenshots and result
         if: always()
@@ -213,7 +224,7 @@ jobs:
           - name: dashboard, settings, members, reset, axe
             scripts: check-dashboard-flow check-settings-flow check-members-flow check-reset-flow check-app-axe
           - name: critical journeys and keyboard
-            scripts: check-journeys check-keyboard check-a11y-tree check-link-encoding
+            scripts: check-journeys check-keyboard check-a11y-tree check-link-encoding check-appearance-flow
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-stack

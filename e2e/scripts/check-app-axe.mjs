@@ -51,11 +51,19 @@ const screens = [
   ['not found', '/o/lumen/nothing-here', 'text=Page not found'],
 ];
 
+// Light and dark mode (REQ-065, I-27): the mode is an emulated prefers-color-scheme with the account choice on `system`.
+// `--theme teal|coral` saves that theme on the Org Admin account for the run and puts it back at the end; `--modes light` runs one mode.
+const MODES = arg('--modes', 'light,dark').split(',');
+const THEME = arg('--theme', null);
+const savePrefs = (changes) => fetch(`${API}/auth/me/preferences`, { method: 'PUT',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(changes) });
+if (THEME) await savePrefs({ theme: THEME });
+
 const browser = await chromium.launch();
 let violations = 0;
 try {
-  for (const [vp, size] of [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844 }]]) {
-    const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce' });
+  for (const [mode, [vp, size]] of MODES.flatMap((m) => [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844 }]].map((v) => [m, v]))) {
+    const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce', colorScheme: mode });
     const page = await ctx.newPage();
     page.setDefaultTimeout(90_000);
     await page.goto(`${BASE}/login`);
@@ -70,10 +78,10 @@ try {
       await page.waitForSelector(ready);
       await page.waitForLoadState('networkidle');
       const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('nextjs-portal').analyze();
-      if (!result.violations.length) { console.log(`ok   [${vp}] ${name}`); continue; }
+      if (!result.violations.length) { console.log(`ok   [${mode} ${vp}] ${name}`); continue; }
       for (const v of result.violations) {
         violations += 1;
-        console.log(`FAIL [${vp}] ${name}: ${v.id} (${v.impact}) ${v.help}`);
+        console.log(`FAIL [${mode} ${vp}] ${name}: ${v.id} (${v.impact}) ${v.help}`);
         for (const n of v.nodes.slice(0, 3)) console.log(`       ${n.target.join(' ')}  ${(n.failureSummary ?? '').split('\n')[1] ?? ''}`);
       }
     }
@@ -81,6 +89,7 @@ try {
   }
 } finally {
   await browser.close();
+  if (THEME) await savePrefs({ theme: null });
 }
-console.log(violations ? `FAIL: ${violations} violation(s)` : 'PASS: no axe violations (WCAG 2.0 and 2.1 A and AA) on any screen at 1440 and 390 px');
+console.log(violations ? `FAIL: ${violations} violation(s)` : `PASS: no axe violations (WCAG 2.0 and 2.1 A and AA) on any screen at 1440 and 390 px in ${MODES.join(' and ')} mode${THEME ? `, theme ${THEME}` : ''}`);
 process.exit(violations ? 1 : 0);
