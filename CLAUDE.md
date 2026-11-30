@@ -33,7 +33,7 @@ Superseded by the CI decision (2026-11-25): no full browser suites locally, only
 
 ## Source of truth
 * Requirements: `docs/requirements/`
-* Locked design: `design/reference/approved.html` and `design/screenshots/`. After Stage 2 approval, do not redesign; match layout, tokens and interactions.
+* Locked design: `design/reference/approved-v2.html` (version 2, indigo, locked 30 Nov 2026, D-114) and `design/screenshots-v2/`; for screens v2 does not change, `design/reference/approved.html` and `design/screenshots/`. Do not redesign; match layout, tokens and interactions.
 
 ## Stack (approved)
 Frontend: Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, Zod, TanStack Query, in `frontend/src/modules/<domain>`.
