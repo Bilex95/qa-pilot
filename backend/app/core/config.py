@@ -44,6 +44,11 @@ class Settings(BaseSettings):
     ai_user_rate_per_minute: int = 20
     ai_org_daily_limit_default: int = 500
 
+    # Stored secrets (D-095): base64 of 32 random bytes, a key id, and older keys kept readable for a rotation
+    secrets_encryption_key: str = Field(default="", repr=False)
+    secrets_encryption_key_id: str = "k1"
+    secrets_encryption_old_keys: str = Field(default="", repr=False)  # "id:base64,id:base64"
+
     seed_user_password: str = Field(default="", repr=False)
 
     # Login throttle (D-020)
@@ -74,4 +79,7 @@ def get_settings() -> Settings:
         raise RuntimeError("JWT_SECRET is not set. Copy .env.example to .env and fill it in.")
     if settings.is_production and settings.database_url == DEV_DATABASE_URL:
         raise RuntimeError("DATABASE_URL is the development default. Set your own database credentials in production.")
+    from app.core.crypto import validate_settings  # local import: the crypto module reads settings
+
+    validate_settings(settings)
     return settings

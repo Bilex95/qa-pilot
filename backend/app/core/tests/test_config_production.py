@@ -3,6 +3,7 @@
 import pytest
 
 from app.core.config import DEV_DATABASE_URL, get_settings
+from app.core.crypto import generate_key
 
 
 @pytest.fixture(autouse=True)
@@ -26,6 +27,7 @@ def test_docs_and_schema_are_off_in_production_and_on_in_development(monkeypatch
 
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://app:not-the-default@db:5432/app")
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("SECRETS_ENCRYPTION_KEY", generate_key())
     get_settings.cache_clear()
     prod = TestClient(create_app())
     assert prod.get("/api/v1/docs").status_code == 404
@@ -40,5 +42,6 @@ def test_docs_and_schema_are_off_in_production_and_on_in_development(monkeypatch
 
 def test_production_accepts_its_own_database_url(monkeypatch):
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("SECRETS_ENCRYPTION_KEY", generate_key())
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://app:not-the-default@db:5432/app")
     assert get_settings().database_url.startswith("postgresql+psycopg://app:")

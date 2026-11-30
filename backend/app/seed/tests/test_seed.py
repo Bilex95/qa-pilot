@@ -4,6 +4,7 @@ import pytest
 from sqlalchemy import func, select
 
 from app.core.config import Settings
+from app.core.crypto import generate_key
 from app.modules.auth.infrastructure.models import User
 from app.seed.__main__ import SeedError, _guard, counts, main, manifest, reset, seed
 from app.seed.scenarios import SCENARIOS, expected_counts
@@ -26,6 +27,7 @@ def test_refuses_without_or_with_weak_password() -> None:
 
 def test_cli_refuses_production_with_exit_code(monkeypatch, capsys) -> None:
     monkeypatch.setenv("APP_ENV", "production")
+    monkeypatch.setenv("SECRETS_ENCRYPTION_KEY", generate_key())
     monkeypatch.setenv("SEED_USER_PASSWORD", PW)
     assert main(["--scenario", "baseline"]) == 2
     assert "production" in capsys.readouterr().err
