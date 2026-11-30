@@ -6,7 +6,9 @@ path exists in the backend code, must have:
   * an entry in the committed frontend/openapi.json and in frontend/src/lib/api/schema.d.ts (the contract is not stale);
   * the error envelope on every declared error response, including 429 and 410 (no bare FastAPI error shape);
   * Postman requests named with its id: a happy one, a forbidden one (unless every member may call it) and a cross tenant one.
-An endpoint that is not built yet is skipped and counted in the printed summary, never passed silently.
+An endpoint is skipped ONLY while its route does not exist in the app (owner rule, 30 Nov 2026, D-125). "Exists" is read from the
+real FastAPI routes (`app.routes`), not from a list or a text scan, so a newly built endpoint is checked automatically.
+The summary prints "checked N, skipped M of 212". Tests: scripts/tests/test_check_conventions.py.
 """
 
 import json
@@ -17,7 +19,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 V2_FIRST, V2_LAST = 155, 366
 METHODS = ("get", "post", "put", "patch", "delete")
-ROUTE_RE = re.compile(r'@router\.(get|post|put|patch|delete)\(\s*"([^"]+)"')
 
 
 def norm(path: str) -> str:
@@ -46,24 +47,50 @@ def request_names(items: list[dict]) -> list[str]:
     return names
 
 
-def check() -> tuple[list[str], dict[str, int]]:
-    """(problems, counts)."""
+def code_routes() -> set[tuple[str, str]]:
+    """The (method, normalised path) of every route the FastAPI app really serves. Read from the live app, never from a
+    hand kept list or a text scan, so an endpoint counts as built the moment it is mounted. Fails closed: if the app cannot be
+    imported (the backend requirements are missing) the guard stops with exit 2 instead of skipping everything."""
+    sys.path.insert(0, str(ROOT / "backend"))
+    try:
+        from fastapi.routing import APIRoute
+
+        from app.main import app
+    except Exception as exc:  # noqa: BLE001  (any import failure must stop the guard, not pass it)
+        print(f"FAIL: cannot import the backend app to list its routes ({type(exc).__name__}: {exc}); "
+              "install backend/requirements.txt or run inside the backend container", file=sys.stderr)
+        raise SystemExit(2) from exc
+    # `app.routes` holds lazy included router objects in current FastAPI, so the schema generated live from the app (not the committed
+    # file) is the public way to list every mounted route; routes the schema hides are added from the plain route list.
+    found = {(m, norm(p)) for p, ops in app.openapi()["paths"].items() for m in ops if m in METHODS}
+    found |= {(m.lower(), norm(r.path)) for r in app.routes if isinstance(r, APIRoute) for m in r.methods if m.lower() in METHODS}
+    return found
+
+
+def check(routes: set[tuple[str, str]] | None = None, rows: list[list[str]] | None = None, openapi: dict | None = None,
+          types_text: str | None = None, names: list[str] | None = None) -> tuple[list[str], dict[str, int]]:
+    """(problems, counts). Rule (owner, 30 Nov 2026): an endpoint is skipped ONLY while its route does not exist in the app;
+    once the route exists it is always checked. The arguments let the tests plant data; the real run reads everything itself."""
     problems: list[str] = []
-    rows = inventory_rows()
+    rows = inventory_rows() if rows is None else rows
     ids = {r[0] for r in rows}
     expected = {f"API-{n:03d}" for n in range(V2_FIRST, V2_LAST + 1)}
     if ids != expected:
         problems.append(f"the v2 inventory has {len(ids)} endpoints, expected {len(expected)}; differs by {sorted(ids ^ expected)[:10]}")
 
-    built_routes = {(m, norm(p)) for src in (ROOT / "backend" / "app").rglob("routes*.py")
-                    for m, p in ROUTE_RE.findall(src.read_text(encoding="utf-8"))}
-    openapi = json.loads((ROOT / "frontend" / "openapi.json").read_text(encoding="utf-8"))
+    built_routes = code_routes() if routes is None else routes
+    if openapi is None:
+        openapi = json.loads((ROOT / "frontend" / "openapi.json").read_text(encoding="utf-8"))
     spec = {(m, norm(p)): (p, op) for p, ops in openapi["paths"].items() for m, op in ops.items() if m in METHODS}
-    types_text = (ROOT / "frontend" / "src" / "lib" / "api" / "schema.d.ts").read_text(encoding="utf-8")
-    collection = json.loads((ROOT / "postman" / "qa-pilot.postman_collection.json").read_text(encoding="utf-8"))
-    names = request_names(collection["item"])
+    if types_text is None:
+        types_text = (ROOT / "frontend" / "src" / "lib" / "api" / "schema.d.ts").read_text(encoding="utf-8")
+    if names is None:
+        collection = json.loads((ROOT / "postman" / "qa-pilot.postman_collection.json").read_text(encoding="utf-8"))
+        names = request_names(collection["item"])
 
     built = [r for r in rows if (r[1].lower(), norm(r[2])) in built_routes]
+    skipped_ids = [r[0] for r in rows if (r[1].lower(), norm(r[2])) not in built_routes]
+    assert not {r[0] for r in built} & set(skipped_ids)  # an implemented endpoint is never counted as skipped
     for r in built:
         api_id, method, path, permission = r[0], r[1].lower(), norm(r[2]), r[3].lower()
         if (method, path) not in spec:
@@ -84,13 +111,13 @@ def check() -> tuple[list[str], dict[str, int]]:
             problems.append(f"{api_id} has no Postman cross tenant request")
         if not public and not any(w in permission for w in ("all", "any", "member")) and not any("forbidden" in n for n in named):
             problems.append(f"{api_id} has no Postman forbidden request")
-    return problems, {"inventory": len(ids), "built": len(built), "skipped": len(ids) - len(built)}
+    return problems, {"inventory": len(ids), "built": len(built), "skipped": len(skipped_ids)}
 
 
 def run() -> int:
     problems, n = check()
-    print(f"Version 2 endpoints: {n['inventory']} in the inventory, {n['built']} built and checked (OpenAPI, error envelope, Postman), "
-          f"{n['skipped']} not built yet (skipped, not passed)")
+    print(f"checked {n['built']}, skipped {n['skipped']} of {n['inventory']} (checked: route exists in the app, so contract, error envelope "
+          f"and Postman are verified; skipped: route not in the code yet, never passed silently)")
     if problems:
         print(f"FAIL: {len(problems)} convention problem(s)")
         for p in problems:

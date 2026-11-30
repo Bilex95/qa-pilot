@@ -130,6 +130,8 @@ jobs:
         run: git diff --exit-code -- frontend/openapi.json frontend/src/lib/api/schema.d.ts
       - name: Version 2 endpoints follow the API conventions (contract, error envelope, Postman requests)
         run: python scripts/check_conventions.py
+      - name: The guard's own tests (skipped only while the route does not exist)
+        run: python -m unittest discover scripts/tests -p test_check_conventions.py
 
   newman:
     name: Newman smoke (compose, migrate, seed)

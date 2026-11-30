@@ -56,6 +56,7 @@ Written with the plan of Stage 7 step 3. The plan itself is [DAG_V2.md](DAG_V2.m
 2. API-366 is built in Stage 8 (I-26) and SCR-76 in Stage 11A (I-85); the inventory counts by stage change accordingly.
 3. In Stage 11A API keys (I-73) and the integration framework (I-74) are the two roots; every other issue depends on one of them.
 4. Stage 8 maps the `ai.*` permission keys from role names in code until I-38 makes permissions data.
+5. Conventions guard rule (owner, 30 Nov 2026, D-125): an endpoint may be skipped by `scripts/check_conventions.py` only while its route does not exist in the FastAPI app. Built endpoints are found from the live routes and always checked; every issue reports "checked N, skipped M of 212". Run it with `scripts/conventions.ps1` inside `with-wsl.ps1 -Up`.
 5. Each requirement has exactly one closing issue; whole stage properties are closed by the two closing passes I-56 and I-72.
 6. Issue size labels S, M, L (about 2, 3 and 5 hours) and the 71 issue count (Jira deferred, D-113), without merging pairs, as the planning basis. Decided.
 7. The deployment (I-95) cannot start before the owner approves the hosting note of I-94 (D-100); the builder of I-94 stops after the note.
