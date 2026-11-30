@@ -117,7 +117,7 @@ function aipThread(v) {
 function aipChat(v) {
   const viewer = S.role === 'viewer';
   if (v === 'off') {
-    return `<div class="ai-scroll" role="region" aria-label="Conversation" tabindex="0"><div class="state-box" style="padding:var(--sp-6) var(--sp-2)">${ic.spark.replace('<svg', '<svg class="big"')}<h2>AI is switched off for this workspace</h2><p>${S.role === 'org_admin' ? 'Switch it on in Settings, AI. Until then the AI buttons stay quiet and nothing is sent to any model.' : 'Ask Amara Okafor (Org Admin) to switch it on in Settings, AI. Nothing is sent to any model until then.'}</p>${S.role === 'org_admin' ? `<a class="btn primary" href="${o('/settings/ai')}">Open Settings, AI</a>` : ''}</div></div>`;
+    return `<div class="ai-scroll" role="region" aria-label="Conversation" tabindex="0"><div class="state-box" style="padding:var(--sp-6) var(--sp-2)">${ic.spark.replace('<svg', '<svg class="big"')}<h2>AI is switched off for this workspace</h2><p>${S.role === 'org_admin' ? 'Switch it on in Settings, AI. Until then the AI buttons stay quiet and nothing is sent to any model.' : 'Ask Amara Okafor (Org Admin) to switch it on in Settings, AI. Nothing is sent to any model until then.'}</p>${S.role === 'org_admin' ? `<a class="btn primary" href="${o('/settings/ai')}">Open Settings, AI</a>` : `<a class="btn" href="${o('/guide/how-ai-works')}">How AI works</a>`}</div></div>`;
   }
   const blocked = v === 'rate' || v === 'limit';
   const starters = [Q_CRIT, ...(viewer ? [] : ['Write tests for this story']), Q_REL, Q_RUN];
@@ -334,7 +334,7 @@ function aiMcp(live) {
 function aiLogTable(st) {
   if (st === 'log-loading') return `<div role="status" aria-live="polite"><span class="sr-only">Loading</span>${skeleton('table')}</div>`;
   if (st === 'log-error') return `<div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h2>Could not load the usage log</h2><p>The server did not respond. Try again.</p><button class="btn primary" data-action="retry">${ic.refresh}Try again</button></div>`;
-  if (st === 'log-empty') return `<div class="state-box">${ic.meter.replace('<svg', '<svg class="big"')}<h2>No AI requests yet</h2><p>Each request appears here with the provider that answered, the number of attempts and why a fallback was used.</p></div>`;
+  if (st === 'log-empty') return `<div class="state-box">${ic.meter.replace('<svg', '<svg class="big"')}<h2>No AI requests yet</h2><p>Each request appears here with the provider that answered, the number of attempts and why a fallback was used.</p><a class="btn" href="${o('/bugs/new')}">${ic.spark}Try the Bug Writer</a></div>`;
   return `<div class="table-wrap"><table class="t stackable"><thead><tr><th>When</th><th>Person</th><th>Feature</th><th>Provider</th><th>Model</th><th>Attempts</th><th>Fallback reason</th><th>Result</th></tr></thead><tbody>${AI_LOG.map(r => `<tr><td data-label="When" class="small">${r.t}</td><td data-label="Person">${who(r.u)}</td><td data-label="Feature">${r.f}</td><td data-label="Provider" class="small">${r.prov}</td><td data-label="Model" class="mono small">${r.model}</td><td data-label="Attempts">${r.tries}</td><td data-label="Fallback reason" class="small">${r.why || '<span class="muted">None</span>'}</td><td data-label="Result"><span class="badge ${r.ok ? 'ready' : 'blocked'}">${r.ok ? 'OK' : 'Manual fallback'}</span></td></tr>`).join('')}</tbody></table></div>`;
 }
 function scrSettingsAI() {

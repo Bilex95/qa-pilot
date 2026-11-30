@@ -53,7 +53,7 @@ function dwReadiness() {
 }
 function dwReports() {
   const reps = QA_REPORTS.filter(rpVisible).slice(0, 3);
-  return `<section class="panel" data-slot="report-links"><div class="panel-head"><h2>Written reports</h2><a class="small" href="${o('/qa-reports')}">All reports</a></div><div class="rd-list">${reps.length ? reps.map(r => { const d = rpData(r); return `<div class="rd-card ${({ no: 'blocked', risks: 'at_risk', ship: 'ready' })[d.key]}"><div><a href="${rpPath(r)}">${esc(rpTitleOf(d))}</a><div class="xs muted">${rpStatusName[rpStatus(r)]}, version ${r.version}</div></div>${rpVerdictBadge(d.key)}</div>`; }).join('') : '<div class="panel-body muted small">No reports yet.</div>'}</div></section>`;
+  return `<section class="panel" data-slot="report-links"><div class="panel-head"><h2>Written reports</h2><a class="small" href="${o('/qa-reports')}">All reports</a></div><div class="rd-list">${reps.length ? reps.map(r => { const d = rpData(r); return `<div class="rd-card ${({ no: 'blocked', risks: 'at_risk', ship: 'ready' })[d.key]}"><div><a href="${rpPath(r)}">${esc(rpTitleOf(d))}</a><div class="xs muted">${rpStatusName[rpStatus(r)]}, version ${r.version}</div></div>${rpVerdictBadge(d.key)}</div>`; }).join('') : `<div class="panel-body muted small">No reports yet. A written report states the verdict for a release. <a href="${o('/qa-reports')}">Open written reports</a></div>`}</div></section>`;
 }
 function dwWidgets() {
   const st = S.state;

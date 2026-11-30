@@ -174,7 +174,7 @@ function inboxBody() {
   let main;
   if (empty) {
     const [t, d] = NT_EMPTY[tab];
-    main = `<section class="panel">${filters}<div class="state-box">${(tab === 'unread' ? ic.check : ic.inbox).replace('<svg', '<svg class="big"')}<h2>${t}</h2><p>${d}</p>${tab === 'all' ? '' : `<a class="btn" href="${o('/notifications')}">Show all notifications</a>`}</div></section>`;
+    main = `<section class="panel">${filters}<div class="state-box">${(tab === 'unread' ? ic.check : ic.inbox).replace('<svg', '<svg class="big"')}<h2>${t}</h2><p>${d}</p>${tab === 'all' ? `<a class="btn" href="${o('/settings/profile?state=notifications')}">Choose what you are told about</a>` : `<a class="btn" href="${o('/notifications')}">Show all notifications</a>`}</div></section>`;
   }
   else {
     const selAll = `<div class="nt-head"><label class="checkbox"><input type="checkbox" ${st === 'bulk' ? 'checked' : ''}><span>Select all on this page</span></label></div>`;

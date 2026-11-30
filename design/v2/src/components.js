@@ -10,8 +10,11 @@ const loadingWrap = (kind) => `<div role="status" aria-live="polite"><span class
 function errorBox(what) {
   return `<div class="panel"><div class="state-box error" role="alert">${ic.alert.replace('<svg', '<svg class="big"')}<h2>Could not load ${what}</h2><p>The server did not respond. Check your connection and try again. If it keeps happening, share the request id with your admin.</p><button class="btn primary" data-action="retry">${ic.refresh}Try again</button><div class="err-code">Request id 7f3c9a12</div></div></div>`;
 }
+/* Empty state (REQ-163): what the screen is for, one next step, and always a way on. A role that gets no create button
+   (a Viewer) still gets the guide link, so no empty state is a dead end. */
 function emptyBox(icon, title, text, action = '') {
-  return `<div class="panel"><div class="state-box">${icon.replace('<svg', '<svg class="big"')}<h2>${title}</h2><p>${text}</p>${action}</div></div>`;
+  const next = action || `<a class="btn" href="${o('/guide')}">Learn more in the Guide</a>`;
+  return `<div class="panel"><div class="state-box">${icon.replace('<svg', '<svg class="big"')}<h2>${title}</h2><p>${text}</p>${next}</div></div>`;
 }
 function pageHead(title, sub = '', actions = '', crumbs = '') {
   return `${crumbs ? `<div class="crumbs">${crumbs}</div>` : ''}<div class="page-head"><div class="grow"><h1>${title}</h1>${sub ? `<p>${sub}</p>` : ''}</div>${actions ? `<div class="actions">${actions}</div>` : ''}</div>`;
