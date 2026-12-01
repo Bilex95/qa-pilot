@@ -13779,6 +13779,28 @@
       },
       "BugWriterOut": {
         "properties": {
+          "why": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Why"
+          },
+          "inputs_used": {
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
           "title": {
             "type": "string",
             "title": "Title"
@@ -13878,6 +13900,9 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "why",
+          "inputs_used",
+          "confidence",
           "title",
           "description",
           "steps_to_reproduce",
@@ -14872,6 +14897,28 @@
       },
       "DuplicatesOut": {
         "properties": {
+          "why": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Why"
+          },
+          "inputs_used": {
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
           "candidates": {
             "items": {
               "$ref": "#/components/schemas/DuplicateCandidateOut"
@@ -14888,6 +14935,9 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "why",
+          "inputs_used",
+          "confidence",
           "candidates",
           "usage_id"
         ],
@@ -15202,6 +15252,28 @@
       },
       "GenerateCasesOut": {
         "properties": {
+          "why": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Why"
+          },
+          "inputs_used": {
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
           "cases": {
             "items": {
               "$ref": "#/components/schemas/GeneratedCaseOut"
@@ -15226,6 +15298,9 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "why",
+          "inputs_used",
+          "confidence",
           "cases",
           "coverage_notes",
           "fallback",
@@ -15883,6 +15958,28 @@
       },
       "LogExplanationOut": {
         "properties": {
+          "why": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Why"
+          },
+          "inputs_used": {
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
           "summary": {
             "type": "string",
             "title": "Summary"
@@ -15922,6 +16019,9 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "why",
+          "inputs_used",
+          "confidence",
           "summary",
           "likely_cause",
           "key_lines",
@@ -18300,6 +18400,28 @@
       },
       "ReleaseSummarySuggestion": {
         "properties": {
+          "why": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Why"
+          },
+          "inputs_used": {
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
           "headline": {
             "type": "string",
             "title": "Headline"
@@ -18346,6 +18468,9 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "why",
+          "inputs_used",
+          "confidence",
           "headline",
           "summary",
           "top_risks",
@@ -20415,6 +20540,28 @@
       },
       "TriageOut": {
         "properties": {
+          "why": {
+            "type": "string",
+            "maxLength": 240,
+            "title": "Why"
+          },
+          "inputs_used": {
+            "items": {
+              "type": "string",
+              "maxLength": 60
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
           "severity": {
             "anyOf": [
               {
@@ -20476,22 +20623,6 @@
             "type": "string",
             "title": "Reason"
           },
-          "confidence": {
-            "anyOf": [
-              {
-                "type": "string",
-                "enum": [
-                  "low",
-                  "medium",
-                  "high"
-                ]
-              },
-              {
-                "type": "null"
-              }
-            ],
-            "title": "Confidence"
-          },
           "fallback": {
             "type": "boolean",
             "title": "Fallback"
@@ -20505,12 +20636,14 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
+          "why",
+          "inputs_used",
+          "confidence",
           "severity",
           "priority",
           "component",
           "component_id",
           "reason",
-          "confidence",
           "fallback",
           "usage_id"
         ],

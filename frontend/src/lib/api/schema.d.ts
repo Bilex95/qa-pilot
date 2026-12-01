@@ -2207,6 +2207,15 @@ export interface components {
         };
         /** BugWriterOut */
         BugWriterOut: {
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
             /** Title */
             title: string;
             /** Description */
@@ -2603,6 +2612,15 @@ export interface components {
         };
         /** DuplicatesOut */
         DuplicatesOut: {
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
             /** Candidates */
             candidates: components["schemas"]["DuplicateCandidateOut"][];
             /**
@@ -2719,6 +2737,15 @@ export interface components {
         };
         /** GenerateCasesOut */
         GenerateCasesOut: {
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
             /** Cases */
             cases: components["schemas"]["GeneratedCaseOut"][];
             /** Coverage Notes */
@@ -2980,6 +3007,15 @@ export interface components {
         };
         /** LogExplanationOut */
         LogExplanationOut: {
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
             /** Summary */
             summary: string;
             /** Likely Cause */
@@ -3880,6 +3916,15 @@ export interface components {
         };
         /** ReleaseSummarySuggestion */
         ReleaseSummarySuggestion: {
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
             /** Headline */
             headline: string;
             /** Summary */
@@ -4573,6 +4618,15 @@ export interface components {
         };
         /** TriageOut */
         TriageOut: {
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
             /** Severity */
             severity: ("critical" | "high" | "medium" | "low") | null;
             /** Priority */
@@ -4583,8 +4637,6 @@ export interface components {
             component_id: string | null;
             /** Reason */
             reason: string;
-            /** Confidence */
-            confidence: ("low" | "medium" | "high") | null;
             /** Fallback */
             fallback: boolean;
             /**

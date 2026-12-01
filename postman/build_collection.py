@@ -20,6 +20,12 @@ def status(code: int) -> str:
     return f'pm.test("status {code}", () => pm.response.to.have.status({code}));'
 
 
+# REQ-085 (I-35): every AI suggestion says why, what it looked at (names and keys, never text) and how sure it is
+EXPLAINED = ('pm.test("why, inputs used and confidence (REQ-085)", () => { const x = pm.response.json(); '
+             'pm.expect(x.why).to.be.a("string").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an("array").that.is.not.empty; '
+             'x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf(["low", "medium", "high"]); });')
+
+
 def err(code: str) -> str:
     return (f'pm.test("error envelope {code}", () => {{ const e = pm.response.json().error; '
             f'pm.expect(e.code).to.eql("{code}"); pm.expect(e).to.have.keys("code","message","details"); }});')
@@ -1183,7 +1189,7 @@ folders = [
             tests=[status(200), 'const d = pm.response.json(); pm.environment.set("summaryUsageId", d.usage_id);',
                    'pm.test("blocked cannot ship, the risks name the bugs", () => { pm.expect(d.readiness).to.eql("blocked"); '
                    'pm.expect(d.recommendation).to.eql("do_not_ship"); pm.expect(d.fallback).to.eql(false); '
-                   'pm.expect(d.top_risks.length).to.be.within(1, 5); pm.expect(d.headline.length).to.be.at.most(160); });']),
+                   'pm.expect(d.top_risks.length).to.be.within(1, 5); pm.expect(d.headline.length).to.be.at.most(160); });', EXPLAINED]),
         req("AI release summary as QA Engineer (API-145 forbidden)", "POST", O + "/ai/release-summary", token="qaToken",
             body={"release_id": "{{releaseId}}"}, tests=[status(403), err("forbidden")]),
         req("AI release summary without token (API-145 unauthorized)", "POST", O + "/ai/release-summary", body={"release_id": "{{releaseId}}"},
@@ -1365,7 +1371,7 @@ folders = [
                    'pm.test("a draft with the severity and the steps", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.title).to.include("Checkout crashes"); pm.expect(b.suggested_severity).to.eql("critical"); '
                    'pm.expect(b.steps_to_reproduce).to.eql(["Open the cart", "Press Pay"]); pm.expect(b.environment).to.eql("prod"); '
-                   'pm.expect(b.environment_id).to.be.a("string"); });']),
+                   'pm.expect(b.environment_id).to.be.a("string"); });', EXPLAINED]),
         req("Bug writer saved nothing (API-140)", "GET", f"{O}/bugs?project_id={{{{projectId}}}}&q=Checkout%20crashes", token="leadToken",
             tests=[status(200), 'pm.test("no bug was created", () => pm.expect(pm.response.json().total).to.eql(0));']),
         req("Bug writer as Viewer (API-140 forbidden)", "POST", O + "/ai/bug-writer", token="viewerToken",
@@ -1382,7 +1388,7 @@ folders = [
             body={"log": "INFO start\nKeyError: 'order_id'\nERROR request failed"},
             tests=[status(200), 'pm.test("the error and its lines", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.error_type).to.eql("KeyError"); pm.expect(b.key_lines).to.eql(["KeyError: \'order_id\'", "ERROR request failed"]); '
-                   'pm.expect(b.usage_id).to.be.a("string"); });']),
+                   'pm.expect(b.usage_id).to.be.a("string"); });', EXPLAINED]),
         req("Explain this log as Viewer (API-141 forbidden)", "POST", O + "/ai/explain-log", token="viewerToken", body={"log": "x"},
             tests=[status(403), err("forbidden")]),
         req("Explain this log without token (API-141 unauthorized)", "POST", O + "/ai/explain-log", body={"log": "x"}, tests=[status(401)]),
@@ -1394,7 +1400,7 @@ folders = [
             body={"project_id": "{{projectId}}", "title": "Newman: checkout button is dead"},
             tests=[status(200), 'pm.test("candidates with a bug and a score", () => { const b = pm.response.json(); pm.expect(b.candidates).to.be.an("array"); '
                    'pm.expect(b.usage_id).to.be.a("string"); b.candidates.forEach(c => { pm.expect(c.score).to.be.within(0.25, 1); '
-                   'pm.expect(c.bug.key).to.be.a("string"); }); });']),
+                   'pm.expect(c.bug.key).to.be.a("string"); }); });', EXPLAINED]),
         req("Duplicates as Viewer (API-143 forbidden)", "POST", O + "/ai/duplicates", token="viewerToken",
             body={"project_id": "{{projectId}}", "title": "x"}, tests=[status(403), err("forbidden")]),
         req("Duplicates without token (API-143 unauthorized)", "POST", O + "/ai/duplicates", body={"project_id": "{{projectId}}", "title": "x"},
@@ -1407,13 +1413,13 @@ folders = [
             body={"project_id": "{{projectId}}", "title": "Checkout crashes on Pay", "actual_result": "The page goes blank"},
             tests=[status(200), 'pm.test("a suggestion with a reason", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.severity).to.eql("critical"); pm.expect(b.priority).to.eql("p1"); pm.expect(b.reason).to.be.a("string"); '
-                   'pm.expect(b.confidence).to.be.oneOf(["low", "medium", "high"]); pm.expect(b.usage_id).to.be.a("string"); });']),
+                   'pm.expect(b.confidence).to.be.oneOf(["low", "medium", "high"]); pm.expect(b.usage_id).to.be.a("string"); });', EXPLAINED]),
         req("Create a bug to triage (setup)", "POST", O + "/bugs", token="qaToken",
             body={"project_id": "{{projectId}}", "title": "Newman: payment error on the checkout page", "severity": "low", "priority": "p4"},
             tests=[status(201), 'pm.environment.set("aiBugId", pm.response.json().id);']),
         req("Triage of a bug by id (API-142)", "POST", O + "/ai/triage", token="leadToken", body={"bug_id": "{{aiBugId}}"},
             tests=[status(200), 'pm.test("a suggestion and nothing changed", () => { const b = pm.response.json(); pm.expect(b.severity).to.be.a("string"); '
-                   'pm.expect(b.priority).to.match(/^p[1-4]$/); pm.expect(b.severity).to.eql("critical"); });']),
+                   'pm.expect(b.priority).to.match(/^p[1-4]$/); pm.expect(b.severity).to.eql("critical"); });', EXPLAINED]),
         req("Triage as Developer (API-142 forbidden)", "POST", O + "/ai/triage", token="devToken", body={"bug_id": "{{aiBugId}}"},
             tests=[status(403), err("forbidden")]),
         req("Triage without token (API-142 unauthorized)", "POST", O + "/ai/triage", body={"bug_id": "{{aiBugId}}"}, tests=[status(401)]),
@@ -1431,7 +1437,7 @@ folders = [
                   "story": "As a shopper I can pay\n- A valid card completes the payment\n- An expired card shows an error"},
             tests=[status(200), 'pm.test("cases of every type with steps", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.cases.length).to.eql(6); pm.expect(new Set(b.cases.map(c => c.case_type))).to.eql(new Set(["positive", "negative", "edge"])); '
-                   'b.cases.forEach(c => pm.expect(c.steps.length).to.be.at.least(1)); pm.expect(b.usage_id).to.be.a("string"); });']),
+                   'b.cases.forEach(c => pm.expect(c.steps.length).to.be.at.least(1)); pm.expect(b.usage_id).to.be.a("string"); });', EXPLAINED]),
         req("Test case generator as Developer (API-144 forbidden)", "POST", O + "/ai/test-cases", token="devToken",
             body={"project_id": "{{projectId}}", "story": "A story that is long enough"}, tests=[status(403), err("forbidden")]),
         req("Test case generator without token (API-144 unauthorized)", "POST", O + "/ai/test-cases",

@@ -24214,7 +24214,8 @@
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
                   "const d = pm.response.json(); pm.environment.set(\"summaryUsageId\", d.usage_id);",
-                  "pm.test(\"blocked cannot ship, the risks name the bugs\", () => { pm.expect(d.readiness).to.eql(\"blocked\"); pm.expect(d.recommendation).to.eql(\"do_not_ship\"); pm.expect(d.fallback).to.eql(false); pm.expect(d.top_risks.length).to.be.within(1, 5); pm.expect(d.headline.length).to.be.at.most(160); });"
+                  "pm.test(\"blocked cannot ship, the risks name the bugs\", () => { pm.expect(d.readiness).to.eql(\"blocked\"); pm.expect(d.recommendation).to.eql(\"do_not_ship\"); pm.expect(d.fallback).to.eql(false); pm.expect(d.top_risks.length).to.be.within(1, 5); pm.expect(d.headline.length).to.be.at.most(160); });",
+                  "pm.test(\"why, inputs used and confidence (REQ-085)\", () => { const x = pm.response.json(); pm.expect(x.why).to.be.a(\"string\").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an(\"array\").that.is.not.empty; x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); });"
                 ]
               }
             }
@@ -28368,7 +28369,8 @@
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
                   "const b = pm.response.json(); pm.environment.set(\"aiUsageId\", b.usage_id);",
-                  "pm.test(\"a draft with the severity and the steps\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.title).to.include(\"Checkout crashes\"); pm.expect(b.suggested_severity).to.eql(\"critical\"); pm.expect(b.steps_to_reproduce).to.eql([\"Open the cart\", \"Press Pay\"]); pm.expect(b.environment).to.eql(\"prod\"); pm.expect(b.environment_id).to.be.a(\"string\"); });"
+                  "pm.test(\"a draft with the severity and the steps\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.title).to.include(\"Checkout crashes\"); pm.expect(b.suggested_severity).to.eql(\"critical\"); pm.expect(b.steps_to_reproduce).to.eql([\"Open the cart\", \"Press Pay\"]); pm.expect(b.environment).to.eql(\"prod\"); pm.expect(b.environment_id).to.be.a(\"string\"); });",
+                  "pm.test(\"why, inputs used and confidence (REQ-085)\", () => { const x = pm.response.json(); pm.expect(x.why).to.be.a(\"string\").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an(\"array\").that.is.not.empty; x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); });"
                 ]
               }
             }
@@ -28761,7 +28763,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"the error and its lines\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.error_type).to.eql(\"KeyError\"); pm.expect(b.key_lines).to.eql([\"KeyError: 'order_id'\", \"ERROR request failed\"]); pm.expect(b.usage_id).to.be.a(\"string\"); });"
+                  "pm.test(\"the error and its lines\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.error_type).to.eql(\"KeyError\"); pm.expect(b.key_lines).to.eql([\"KeyError: 'order_id'\", \"ERROR request failed\"]); pm.expect(b.usage_id).to.be.a(\"string\"); });",
+                  "pm.test(\"why, inputs used and confidence (REQ-085)\", () => { const x = pm.response.json(); pm.expect(x.why).to.be.a(\"string\").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an(\"array\").that.is.not.empty; x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); });"
                 ]
               }
             }
@@ -29043,7 +29046,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"candidates with a bug and a score\", () => { const b = pm.response.json(); pm.expect(b.candidates).to.be.an(\"array\"); pm.expect(b.usage_id).to.be.a(\"string\"); b.candidates.forEach(c => { pm.expect(c.score).to.be.within(0.25, 1); pm.expect(c.bug.key).to.be.a(\"string\"); }); });"
+                  "pm.test(\"candidates with a bug and a score\", () => { const b = pm.response.json(); pm.expect(b.candidates).to.be.an(\"array\"); pm.expect(b.usage_id).to.be.a(\"string\"); b.candidates.forEach(c => { pm.expect(c.score).to.be.within(0.25, 1); pm.expect(c.bug.key).to.be.a(\"string\"); }); });",
+                  "pm.test(\"why, inputs used and confidence (REQ-085)\", () => { const x = pm.response.json(); pm.expect(x.why).to.be.a(\"string\").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an(\"array\").that.is.not.empty; x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); });"
                 ]
               }
             }
@@ -29325,7 +29329,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"a suggestion with a reason\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.severity).to.eql(\"critical\"); pm.expect(b.priority).to.eql(\"p1\"); pm.expect(b.reason).to.be.a(\"string\"); pm.expect(b.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); pm.expect(b.usage_id).to.be.a(\"string\"); });"
+                  "pm.test(\"a suggestion with a reason\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.severity).to.eql(\"critical\"); pm.expect(b.priority).to.eql(\"p1\"); pm.expect(b.reason).to.be.a(\"string\"); pm.expect(b.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); pm.expect(b.usage_id).to.be.a(\"string\"); });",
+                  "pm.test(\"why, inputs used and confidence (REQ-085)\", () => { const x = pm.response.json(); pm.expect(x.why).to.be.a(\"string\").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an(\"array\").that.is.not.empty; x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); });"
                 ]
               }
             }
@@ -29440,7 +29445,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"a suggestion and nothing changed\", () => { const b = pm.response.json(); pm.expect(b.severity).to.be.a(\"string\"); pm.expect(b.priority).to.match(/^p[1-4]$/); pm.expect(b.severity).to.eql(\"critical\"); });"
+                  "pm.test(\"a suggestion and nothing changed\", () => { const b = pm.response.json(); pm.expect(b.severity).to.be.a(\"string\"); pm.expect(b.priority).to.match(/^p[1-4]$/); pm.expect(b.severity).to.eql(\"critical\"); });",
+                  "pm.test(\"why, inputs used and confidence (REQ-085)\", () => { const x = pm.response.json(); pm.expect(x.why).to.be.a(\"string\").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an(\"array\").that.is.not.empty; x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); });"
                 ]
               }
             }
@@ -29881,7 +29887,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"cases of every type with steps\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.cases.length).to.eql(6); pm.expect(new Set(b.cases.map(c => c.case_type))).to.eql(new Set([\"positive\", \"negative\", \"edge\"])); b.cases.forEach(c => pm.expect(c.steps.length).to.be.at.least(1)); pm.expect(b.usage_id).to.be.a(\"string\"); });"
+                  "pm.test(\"cases of every type with steps\", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); pm.expect(b.cases.length).to.eql(6); pm.expect(new Set(b.cases.map(c => c.case_type))).to.eql(new Set([\"positive\", \"negative\", \"edge\"])); b.cases.forEach(c => pm.expect(c.steps.length).to.be.at.least(1)); pm.expect(b.usage_id).to.be.a(\"string\"); });",
+                  "pm.test(\"why, inputs used and confidence (REQ-085)\", () => { const x = pm.response.json(); pm.expect(x.why).to.be.a(\"string\").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an(\"array\").that.is.not.empty; x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf([\"low\", \"medium\", \"high\"]); });"
                 ]
               }
             }
