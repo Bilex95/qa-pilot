@@ -9,6 +9,7 @@ import { Field, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
+import { AiExplanation } from "@/modules/ai/components/ai-explanation";
 import { useAiOutcome } from "@/modules/ai/hooks";
 import { useOrg } from "@/modules/shell/org-context";
 
@@ -141,6 +142,7 @@ export function ReleaseSummaryPanel({ releaseId, hasSummary }: { releaseId: stri
                 {textError ? <p className="small" role="alert" style={{ color: "var(--danger-text)" }}>{textError}</p> : null}
               </>
             )}
+            <AiExplanation why={shown.why} inputs_used={shown.inputs_used} confidence={shown.confidence} />
             <div className="suggest-actions">
               <Button variant="primary" size="sm" disabled={publish.isPending} onClick={accept}>
                 {publish.isPending ? <Spinner /> : <IconCheck />}Accept and publish

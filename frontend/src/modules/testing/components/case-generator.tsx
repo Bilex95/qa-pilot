@@ -9,6 +9,7 @@ import { Field, Select, Textarea } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
+import { AiExplanation } from "@/modules/ai/components/ai-explanation";
 import { useAiOutcome, useGenerateCases, type GeneratedCase, type GeneratedCases } from "@/modules/ai/hooks";
 import { useOrg } from "@/modules/shell/org-context";
 
@@ -150,6 +151,7 @@ export function CaseGenerator({ projectId, suiteId, suiteName, onEditFirst }: Pr
               </label>
             ))}
             {result.coverage_notes ? <p className="xs muted" style={{ overflowWrap: "anywhere" }}>{result.coverage_notes}</p> : null}
+            <AiExplanation why={result.why} inputs_used={result.inputs_used} confidence={result.confidence} />
             <div className="suggest-actions">
               <Button variant="primary" size="sm" disabled={chosen.length === 0 || add.isPending || !suiteId} onClick={() => add.mutate(chosen)}>
                 {add.isPending ? <Spinner /> : <IconCheck />}Add {chosen.length} to {suiteName}
