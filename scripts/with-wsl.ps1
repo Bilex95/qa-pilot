@@ -29,7 +29,9 @@ try {
 
     if ($Up) {
         [Console]::Error.WriteLine('with-wsl: bringing the stack up (waits for the healthchecks)')
-        & wsl.exe -d $distro --cd ($holdScript -replace '/scripts/wsl-hold\.sh$', '') -- sh scripts/dc.sh up -d --wait 2>&1 | Out-Null
+        # QAP_UP_SERVICES (for example "db backend") brings up only those services; used while the frontend container is unhealthy
+        $services = @(if ($env:QAP_UP_SERVICES) { $env:QAP_UP_SERVICES -split '\s+' })
+        & wsl.exe -d $distro --cd ($holdScript -replace '/scripts/wsl-hold\.sh$', '') -- sh scripts/dc.sh up -d --wait @services 2>&1 | Out-Null
         if ($LASTEXITCODE -ne 0) { throw "The stack did not come up (exit $LASTEXITCODE). Run scripts/dc.ps1 up -d --wait to see why." }
         # `up --wait` can return while the database is still being restarted by the idle shutdown of the previous run: wait until the
         # API answers with the database ok three times in a row, two seconds apart (at most a minute), before the command starts

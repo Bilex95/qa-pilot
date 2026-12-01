@@ -73,5 +73,5 @@ Rules for the build from now on:
 
 1. Stop the dev stack when not testing (`powershell -File scripts/dc.ps1 stop`; data stays in the volumes) and start it only when needed with `powershell -File scripts/dc.ps1 up -d --wait`.
 2. Run heavy tasks one after another, never at the same time: the full layout check (`check-app-layout.mjs`), the sign out check, the prototype checks (`validate-design.ps1`), screenshot capture, image builds and CI style runs.
-3. No free running WSL keepalive. A WSL hold is allowed only inside `scripts/with-wsl.ps1`: scoped to one task, always closed in `finally`, capped at one hour (D-048). When testing by hand, the product owner keeps a PowerShell window open with `wsl -d Ubuntu`.
+3. No free running WSL keepalive. A WSL hold is allowed only inside `scripts/with-wsl.ps1`: scoped to one task, always closed in `finally`, capped at one hour (D-048). `with-wsl.ps1 -Up` brings up the whole stack; set `QAP_UP_SERVICES` (for example `db backend`) to bring up only those services, which backend only runs need and which works while the frontend container is unhealthy. When testing by hand, the product owner keeps a PowerShell window open with `wsl -d Ubuntu`.
 4. If memory still runs short, stop the frontend container first (`dc.ps1 stop frontend`); backend tests and Newman do not need it.
