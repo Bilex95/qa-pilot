@@ -38,8 +38,8 @@ REVIEWED = {
     "ai/infrastructure/mock_features.py": {"bug_writer", "explain_log", "triage", "test_cases"},
     # the mock model of Ask QA Pilot reads dictionaries of the prompt and tool results, no database (I-31); `.get(` is dict access
     "ai/infrastructure/mock_chat.py": {"_next_args", "ask", "_answer"},
-    # reads the settings only (a dict of model names), no database (I-26, health view)
-    "ai/infrastructure/factory.py": {"describe"},
+    # reads the settings only (a dict of model names), no database (I-26, health view); `stub_enabled` reads one environment variable (I-33)
+    "ai/infrastructure/factory.py": {"describe", "stub_enabled"},
 }
 
 
