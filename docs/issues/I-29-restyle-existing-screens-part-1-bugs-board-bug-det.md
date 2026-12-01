@@ -1,6 +1,6 @@
 # I-29 Stage 8: Restyle existing screens, part 1: bugs, board, bug detail, new bug, tests and runs
 
-**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built (1 Dec 2026, D-137)
 
 ## Goal and requirement IDs
 
@@ -67,6 +67,15 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 1 Dec 2026, D-137)
+
+| Item | Evidence |
+|---|---|
+| REQ-073 (evidence, closed by I-30) | The eight screens (bug list, board, bug detail, New bug, test suites, case editor, test runs, run execution) take the prototype's rules from one block in `frontend/src/app/app.css`. No markup, behaviour or data changed (the only TSX edit drops inline heading sizes on the bug detail). The v1 flows `check-bugs-flow`, `check-board-flow`, `check-bug-detail-flow`, `check-tests-flow` and `check-runs-flow` run unchanged against the production build. |
+| Parity | Before and after pairs, 8 screens at 1440 and 390, light and dark, in `design/review-i29/before-*` and `after-*` (script `e2e/scripts/capture-i29-pairs.mjs`). Against `design/screenshots-v2/all-1440-light`: table header, view tabs, filter row, board column and card, bug detail sections, Expected and Actual boxes, suite list and the run readout now match. Accepted differences: shell items of other issues (Ask QA Pilot, My work, AI home), the QA report panel on the run screen, the AI panel gradient edge, and P2 and P3 tags keep their severity colours (D-126). No locked baseline or parity baseline was replaced. |
+| Found while checking | The first draft set `.split` columns for every width and `.panel-body` padding for every width, which undid the version 1 mobile rules (the 390 px bug detail overflowed). Both are now conditional (`min-width: 1181px`, and the 400 px rule restored). The appearance flow caught a hard coded td padding that ignored the density token; the token stays. |
+| Checks | See PROGRESS and the report of the run: frontend lint, typecheck and build pass; hex lint and gradient lint pass; flows against the production build; layout at 390 and 1440; axe in light and dark. |
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 
