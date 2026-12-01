@@ -25,6 +25,7 @@ services:
     restart: unless-stopped
 
   backend:
+    image: ${COMPOSE_PROJECT_NAME:-qa-pilot}-backend-dev
     build:
       context: ./backend
       target: dev
@@ -55,6 +56,8 @@ services:
     restart: unless-stopped
 
   frontend:
+    # own image name: the production build (CI compose, prod-flows) tags qa-pilot-frontend-prod, so it can never replace this dev image (D-135)
+    image: ${COMPOSE_PROJECT_NAME:-qa-pilot}-frontend-dev
     build:
       context: ./frontend
       target: dev
