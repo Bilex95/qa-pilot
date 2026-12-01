@@ -12,7 +12,7 @@ from app.core.deps import DB, OrgContext, require
 from app.core.pagination import Page, PageParams, page_params
 from app.core.schemas import errors
 from app.modules.ai.application import chat as chat_service
-from app.modules.ai.application import features, integration, service, setup
+from app.modules.ai.application import features, integration, provider_settings, service, setup
 from app.modules.ai.schemas.chat import ChatIn, ChatOut, SetupOut
 from app.modules.ai.schemas.features import (
     BugWriterIn,
@@ -28,6 +28,7 @@ from app.modules.ai.schemas.features import (
     TriageIn,
     TriageOut,
 )
+from app.modules.ai.schemas.provider import ProviderIn, ProviderOut, ProviderTestIn, ProviderTestOut
 from app.modules.ai.schemas.usage import Feature, FeatureTotalsOut, OutcomeIn, UsageOut, UsageSummaryOut
 from app.modules.auth.application import service as auth
 
@@ -45,6 +46,7 @@ SummaryWriter = Annotated[OrgContext, Depends(require("ai.release_summary"))]
 Duplicates = Annotated[OrgContext, Depends(require("ai.duplicates"))]
 Asker = Annotated[OrgContext, Depends(require("ai.ask_read"))]  # every role; the Viewer's chat has read tools only (REQ-087, D-090)
 SetupReader = Annotated[OrgContext, Depends(require("ai.setup.read"))]
+ProviderManager = Annotated[OrgContext, Depends(require("ai.provider.manage"))]
 FEATURE_ERR = errors(401, 403, 404, 422, 429)
 
 
@@ -126,6 +128,35 @@ def get_setup(db: DB, ctx: SetupReader) -> SetupOut:
     """Where this workspace's AI comes from: source, provider, model, health, today's use and who to ask. Never a key or a URL. A Viewer
     sees no usage figures."""
     return setup.get_setup(db, ctx.org, ctx.role)
+
+
+@router.get("/orgs/{org_id}/ai/provider", response_model=ProviderOut, responses=errors(401, 403, 404, 422))
+def get_provider_settings(db: DB, ctx: ProviderManager) -> ProviderOut:
+    """The workspace's own AI provider: mode (`default` or `own_key`), provider, model, base URL, the last 4 characters of the key and the
+    last connection test. Never the key. Org Admin only."""
+    return provider_settings.view(db, ctx.org_id)
+
+
+@router.put("/orgs/{org_id}/ai/provider", response_model=ProviderOut, responses=errors(401, 403, 404, 422))
+def put_provider_settings(body: ProviderIn, db: DB, ctx: ProviderManager) -> ProviderOut:
+    """Save the workspace's own provider, model and key (anthropic, openai, gemini or openai_compatible with a base URL). The key is
+    stored encrypted and never returned. From now on the workspace's AI calls go only to this provider (no fallback to the default
+    AI). 422 `validation_error` for a base URL that is not https or points to a private or metadata address."""
+    return provider_settings.save(db, ctx.org_id, ctx.user.id, body)
+
+
+@router.delete("/orgs/{org_id}/ai/provider", status_code=status.HTTP_204_NO_CONTENT, responses=errors(401, 403, 404, 422))
+def delete_provider_settings(db: DB, ctx: ProviderManager) -> None:
+    """Remove the saved key (the ciphertext is deleted). The workspace goes back to QA Pilot's default AI."""
+    provider_settings.delete(db, ctx.org_id, ctx.user.id)
+
+
+@router.post("/orgs/{org_id}/ai/provider/test", response_model=ProviderTestOut, responses=errors(401, 403, 404, 422))
+def test_provider_settings(body: ProviderTestIn, db: DB, ctx: ProviderManager) -> ProviderTestOut:
+    """One tiny call with a 10 second timeout to the saved provider, or to the values sent (an unsaved key is tested without saving).
+    It does not count against the daily limit. 422 `provider_test_failed` with `details.reason` (`http_401`, `http_404`, `timeout`...)
+    when the call fails; the key, the URL and the answer are never part of it."""
+    return provider_settings.test_connection(db, ctx.org_id, ctx.user.id, body)
 
 
 @router.post("/orgs/{org_id}/ai/usage/{usage_id}/outcome", status_code=status.HTTP_204_NO_CONTENT,

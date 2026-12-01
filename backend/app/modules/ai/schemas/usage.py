@@ -25,6 +25,7 @@ class UsageOut(ApiModel):
     outcome: Outcome | None
     attempts: int = 1  # calls made to providers for this request (a retry or a fallback makes it more than 1)
     fallback_reason: str | None = None  # why the primary provider was not used, for example http_503
+    source: Literal["default", "own_key"] = "default"  # QA Pilot's default AI, or the workspace's own key (REQ-088)
     created_at: datetime
 
 

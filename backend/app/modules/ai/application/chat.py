@@ -41,10 +41,10 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
         window: SlidingWindow | None = None) -> ChatOut:
     """Answer one question. Raises 403 `ai_disabled` and 429 (`rate_limited`, `ai_limit_reached`) before any model call. A model that
     fails or keeps answering with something invalid gives the manual fallback message (status 200, `fallback` true), never an error."""
-    provider = provider or service.current_provider()  # one patch point serves every feature (D-086)
+    provider = provider or service.resolve_provider(db, org.id)  # the workspace's own key or the default chain (D-086, REQ-092)
     service.admit(db, org, user_id, feature=FEATURE, provider=provider, window=window, daily_code="ai_limit_reached")
     started = time.perf_counter()
-    tally = service.Tally(provider=provider.name, model=provider.model)
+    tally = service.Tally(provider=provider.name, model=provider.model, source=service.source_of(provider))
 
     kept = rules.keep_last_turns(body.messages)
     question = block("question", rules.protect(kept[-1].content))

@@ -10,6 +10,11 @@ FEATURES = ("bug_writer", "explain_log", "triage", "duplicates", "test_cases", "
 # rate_limited: refused before any call (per user per minute, or the organization's daily limit).
 STATUSES = ("ok", "invalid_output", "error", "rate_limited", "fallback")
 OUTCOMES = ("accepted", "edited", "discarded")
+# Where a call's AI came from (REQ-088, REQ-092): the server's `default` chain, or the workspace's own key (I-33).
+SOURCES = ("default", "own_key")
+MODES = SOURCES
+OWN_PROVIDERS = ("anthropic", "openai", "gemini", "openai_compatible")
+CONNECTION_TEST_SECONDS = 10  # REQ-091
 
 TEXT_LIMIT = 12_000  # characters per text field sent to the model (D-012)
 LOG_LINES = 300  # a log is cut to its last lines

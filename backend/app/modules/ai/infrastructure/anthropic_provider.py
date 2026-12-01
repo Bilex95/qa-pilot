@@ -24,16 +24,17 @@ _PERMANENT = {"AuthenticationError": "http_401", "PermissionDeniedError": "http_
 class AnthropicProvider:
     name = "anthropic"
 
-    def __init__(self, api_key: str, model: str, client: Any = None) -> None:
+    def __init__(self, api_key: str, model: str, client: Any = None, timeout: float = PROVIDER_TIMEOUT_SECONDS) -> None:
         self.model = model
         self._api_key = api_key
         self._client = client  # tests pass a stub; None means the real SDK client
+        self._timeout = timeout
 
     def _sdk(self) -> Any:
         if self._client is None:
             import anthropic  # imported here so the mock needs no SDK at all
 
-            self._client = anthropic.Anthropic(api_key=self._api_key, timeout=PROVIDER_TIMEOUT_SECONDS, max_retries=0)
+            self._client = anthropic.Anthropic(api_key=self._api_key, timeout=self._timeout, max_retries=0)
         return self._client
 
     def complete_json(self, *, feature: str, system: str, blocks: Sequence[Block], output_model: type[BaseModel], max_tokens: int,
@@ -46,7 +47,7 @@ class AnthropicProvider:
             response = self._sdk().messages.create(
                 model=self.model, max_tokens=max_tokens, temperature=TEMPERATURE, system=system,
                 messages=[{"role": "user", "content": content}], tools=[tool], tool_choice={"type": "tool", "name": TOOL_NAME},
-                timeout=PROVIDER_TIMEOUT_SECONDS)
+                timeout=self._timeout)
         except Exception as exc:  # every SDK failure becomes a provider error; only the class name is kept
             kind = type(exc).__name__
             message = f"The AI provider failed ({kind})."

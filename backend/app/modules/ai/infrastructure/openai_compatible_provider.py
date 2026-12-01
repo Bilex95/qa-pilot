@@ -18,11 +18,13 @@ from app.modules.ai.infrastructure.http_json import post_json
 class OpenAICompatibleProvider:
     name = "openai_compatible"
 
-    def __init__(self, api_key: str, model: str, base_url: str, timeout: float = PROVIDER_TIMEOUT_SECONDS) -> None:
+    def __init__(self, api_key: str, model: str, base_url: str, timeout: float = PROVIDER_TIMEOUT_SECONDS,
+                 guard_local: bool | None = None) -> None:
         self.model = model
         self._api_key = api_key
         self._base = base_url.rstrip("/")
         self._timeout = timeout
+        self._guard_local = guard_local  # set for a workspace's own base URL: checked and pinned at every call (I-33)
 
     def complete_json(self, *, feature: str, system: str, blocks: Sequence[Block], output_model: type[BaseModel], max_tokens: int,
                       correction: str | None = None) -> ProviderResult:
@@ -35,7 +37,8 @@ class OpenAICompatibleProvider:
             "messages": [{"role": "system", "content": system}, {"role": "user", "content": content}],
         }
         data = post_json(f"{self._base}/chat/completions",
-                         {"authorization": f"Bearer {self._api_key}", "content-type": "application/json"}, body, self._timeout)
+                         {"authorization": f"Bearer {self._api_key}", "content-type": "application/json"}, body, self._timeout,
+                         self._guard_local)
         raw = ""
         tokens_in = tokens_out = 0
         if isinstance(data, dict):
@@ -49,6 +52,16 @@ class OpenAICompatibleProvider:
                 tokens_in = _count(usage.get("prompt_tokens"))
                 tokens_out = _count(usage.get("completion_tokens"))
         return ProviderResult(raw_text=raw, input_tokens=tokens_in, output_tokens=tokens_out, model=self.model)
+
+
+class OpenAIProvider(OpenAICompatibleProvider):
+    """OpenAI itself: the same chat completions call on the fixed OpenAI address (a workspace's own key, I-33)."""
+
+    name = "openai"
+    BASE_URL = "https://api.openai.com/v1"
+
+    def __init__(self, api_key: str, model: str, timeout: float = PROVIDER_TIMEOUT_SECONDS) -> None:
+        super().__init__(api_key, model, self.BASE_URL, timeout)
 
 
 def _count(value: Any) -> int:

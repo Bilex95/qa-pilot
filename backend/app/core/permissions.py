@@ -82,6 +82,7 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     "ai.release_summary": LEADS,
     "ai.usage_read": LEADS,
     "ai.configure": ADMIN_ONLY,
+    "ai.provider.manage": ADMIN_ONLY,  # own key, test connection, delete (REQ-089 to REQ-091)
     # Ask QA Pilot (D-090, D-130): `ai.ask` is the full chat (proposal cards arrive with I-32), `ai.ask_read` is the chat with read
     # tools only and is also held by Viewers. `ai.setup.read` shows the AI source; a Viewer sees the source only, never usage.
     "ai.ask": NOT_VIEWER,

@@ -25,12 +25,19 @@ def get_setup(db: Session, org: service.Organization, role: Role, settings: Sett
     """`source` is `default` until a workspace can add its own key (Stage 9, REQ-083); `key_last4` is then null. A Viewer sees the
     source and the health only, no usage figures (D-090)."""
     s = settings or get_settings()
-    _, model = factory.describe(s.ai_provider, s)
-    health = service.provider_health(db, org.id, s)[0]
+    row = repo.get_settings_row(db, org.id)
+    own = row is not None and row.mode == "own_key" and bool(row.provider)
+    if own and row is not None:
+        source, provider, model, last4 = "own_key", str(row.provider), row.model or "", row.key_last4
+        status = {"ok": "ok", None: "unknown"}.get(row.last_test_status, "down")
+    else:
+        source, provider, last4 = "default", s.ai_provider, None
+        _, model = factory.describe(s.ai_provider, s)
+        status = service.provider_health(db, org.id, s)[0].status
     show_usage = role != Role.VIEWER
     today = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
-    return SetupOut(source="default", provider=s.ai_provider, model=model, key_last4=None,
+    return SetupOut(source=source, provider=provider, model=model, key_last4=last4,  # type: ignore[arg-type]
                     used_today=repo.calls_since(db, org.id, today) if show_usage else None,
                     daily_limit=org.ai_daily_limit if show_usage else None,
-                    health=health.status,  # type: ignore[arg-type]
+                    health=status,  # type: ignore[arg-type]
                     who_to_ask=_admins(db, org.id))

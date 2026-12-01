@@ -13,6 +13,7 @@ from typing import Protocol
 from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
+from app.core import crypto
 from app.core.config import Settings, get_settings
 from app.core.db import utcnow
 from app.core.errors import Conflict, Forbidden, NotFound, RateLimited
@@ -62,15 +63,55 @@ def _start_of_today(now: datetime) -> datetime:
 def _refuse(db: Session, org: Organization, user_id: uuid.UUID, feature: str, provider: AIProvider, message: str, code: str,
             retry_after: int, details: dict[str, object] | None = None) -> RateLimited:
     repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=provider.name, model=provider.model, status="rate_limited",
-             input_tokens=0, output_tokens=0, latency_ms=0)
+             input_tokens=0, output_tokens=0, latency_ms=0, source=source_of(provider))
     db.commit()
     log_event(log, "ai_call", feature=feature, provider=provider.name, model=provider.model, status="rate_limited", reason=code)
     return RateLimited(message, retry_after=retry_after, code=code, details=details)
 
 
 def current_provider(settings: Settings | None = None) -> AIProvider:
-    """The provider in use. Every feature gets it through here or `get_provider` of this module: one patch point for tests (D-086)."""
+    """The server's default provider chain. Features of a workspace go through `resolve_provider`; `get_provider` of this module is the
+    one patch point for tests (D-086)."""
     return get_provider(settings)
+
+
+def source_of(provider: AIProvider) -> str:
+    """`own_key` for a workspace's own provider, else `default` (REQ-088); read from the provider the call really used."""
+    return str(getattr(provider, "source", "default"))
+
+
+def resolve_provider(db: Session, org_id: uuid.UUID, settings: Settings | None = None) -> AIProvider:
+    """The provider of ONE workspace (REQ-088, REQ-092). A workspace on its own key gets exactly the provider it saved: retry on the
+    same provider is allowed, a second provider never, and nothing of the server's Gemini or Groq is behind it. A workspace without
+    a key gets the server's default chain. A saved key that cannot be read (the server key changed) never falls back to the default
+    AI either: the call fails to the feature's manual fallback."""
+    row = repo.get_settings_row(db, org_id)
+    if row is None or row.mode != "own_key" or not row.provider or not row.model:
+        return get_provider(settings)
+    try:
+        key = crypto.decrypt(row.key_enc) if row.key_enc else ""
+    except crypto.CryptoError:
+        key = ""
+    if not key:
+        return BrokenOwnKey(row.provider, row.model)
+    try:
+        return factory.own_provider(row.provider, row.model, key, row.base_url, settings)
+    except ValueError:
+        return BrokenOwnKey(row.provider, row.model)
+
+
+class BrokenOwnKey:
+    """A workspace's own key that cannot be used. Every call fails at once with a safe reason, so the feature serves its manual fallback;
+    the server's default AI is never used in its place (REQ-092)."""
+
+    source = "own_key"
+
+    def __init__(self, name: str, model: str) -> None:
+        self.name = name
+        self.model = model
+
+    def complete_json(self, **_: object) -> ProviderResult:
+        raise ProviderError("The workspace's own AI key cannot be used.", reason="key_unusable")
 
 
 def admit(db: Session, org: Organization, user_id: uuid.UUID, *, feature: str, provider: AIProvider, window: SlidingWindow | None = None,
@@ -105,6 +146,7 @@ class Tally:
     output_tokens: int = 0
     attempts: int = 0
     fallback_reason: str | None = None  # why the primary provider was not used, when the secondary answered (D-085)
+    source: str = "default"  # `own_key` when the workspace's own provider was used (REQ-088)
 
 
 def complete[T: BaseModel](provider: AIProvider, tally: Tally, *, feature: str, system: str, blocks: Sequence[Block],
@@ -149,11 +191,11 @@ def record(db: Session, org: Organization, user_id: uuid.UUID, feature: str, tal
     row = repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=tally.provider, model=tally.model, status=tally.status,
                    input_tokens=tally.input_tokens, output_tokens=tally.output_tokens,
                    latency_ms=int((time.perf_counter() - started) * 1000), attempts=max(tally.attempts, 1),
-                   fallback_reason=tally.fallback_reason)
+                   fallback_reason=tally.fallback_reason, source=tally.source)
     db.commit()
     log_event(log, "ai_call", feature=feature, provider=tally.provider, model=tally.model, status=tally.status,
               attempts=max(tally.attempts, 1), input_tokens=tally.input_tokens, output_tokens=tally.output_tokens,
-              latency_ms=row.latency_ms)
+              latency_ms=row.latency_ms, source=tally.source)
     return row
 
 
@@ -166,10 +208,11 @@ def run[T: BaseModel](db: Session, org: Organization, user_id: uuid.UUID, *, fea
     returned instead, with the status `error` or `invalid_output`."""
     if feature not in FEATURES:
         raise ValueError(f"unknown AI feature {feature!r}")
-    provider = provider or get_provider(settings)
+    provider = provider or resolve_provider(db, org.id, settings)
     admit(db, org, user_id, feature=feature, provider=provider, window=window)
     started = time.perf_counter()
-    tally = Tally(provider=provider.name, model=provider.model)  # who answered, calls made, why the primary was skipped (D-085)
+    # who answered, calls made, why the primary was skipped (D-085), and whether it was the workspace's own key (REQ-088)
+    tally = Tally(provider=provider.name, model=provider.model, source=source_of(provider))
     value = complete(provider, tally, feature=feature, system=system_prompt(task), blocks=blocks, output_model=output_model,
                      max_tokens=max_tokens, check=check)
     row = record(db, org, user_id, feature, tally, started)
@@ -180,11 +223,11 @@ def fallback_only[T: BaseModel](db: Session, org: Organization, user_id: uuid.UU
                                 provider: AIProvider | None = None) -> AIResult[T]:
     """A feature that decides not to ask the model (nothing to analyse, or the duplicate detector, D-013): one `fallback` row with no
     tokens, still subject to the switch."""
-    provider = provider or get_provider()
+    provider = provider or resolve_provider(db, org.id)
     if not org.ai_enabled:
         raise Forbidden("AI is turned off for this workspace.", code="ai_disabled", details={"action": f"ai.{feature}"})
     row = repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=provider.name, model=provider.model, status="fallback",
-                   input_tokens=0, output_tokens=0, latency_ms=0)
+                   input_tokens=0, output_tokens=0, latency_ms=0, source=source_of(provider))
     db.commit()
     return AIResult(value=value, fallback=True, usage_id=row.id, status="fallback")
 
@@ -280,7 +323,7 @@ class Summary:
 
 def summary(db: Session, org: Organization, start: date | None, end: date | None, settings: Settings | None = None) -> Summary:
     since, until = _range(start, end)
-    provider = get_provider(settings)
+    provider = resolve_provider(db, org.id, settings)
     rows = [FeatureSummary(t.feature, t.calls, t.input_tokens, t.output_tokens, t.avg_latency_ms,
                            acceptance_rate(t.accepted, t.edited, t.discarded))
             for t in repo.totals_by_feature(db, org.id, since, until)]
