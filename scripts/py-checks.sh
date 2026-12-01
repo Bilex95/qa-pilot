@@ -10,8 +10,8 @@ docker compose exec -T backend mypy app || exit 1
 # and tail -15 cut off the failure lines. Now the full output is in .gate/pytest-full.txt, the console gets the failure lines and the
 # summary, and a hard limit (PYTEST_TIMEOUT seconds, default 1500) ends a run that really hangs with exit 124 and a message.
 mkdir -p .gate
-timeout "${PYTEST_TIMEOUT:-1500}" docker compose exec -T -e QAP_TEST_MODE=1 -e AI_PROVIDER=mock -e AI_FALLBACK_PROVIDER= \
-  -e ANTHROPIC_API_KEY= -e GEMINI_API_KEY= -e OPENAI_COMPAT_API_KEY= backend pytest -q -p no:cacheprovider > .gate/pytest-full.txt 2>&1
+# The same script CI runs (D-133): the environment is set in scripts/ci-pytest.sh only; the tests turn the test mode on themselves.
+CI_PYTEST_COMPOSE=1 PYTEST_TIMEOUT="${PYTEST_TIMEOUT:-1500}" bash scripts/ci-pytest.sh > .gate/pytest-full.txt 2>&1
 code=$?
 grep -E '^(FAILED|ERROR) |[0-9]+ (passed|failed|error)' .gate/pytest-full.txt | tail -60
 if [ "$code" -eq 124 ]; then echo "pytest TIMED OUT after ${PYTEST_TIMEOUT:-1500} s (see .gate/pytest-full.txt)"; fi

@@ -1,5 +1,6 @@
 """Application settings read from the environment (.env in development)."""
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -79,6 +80,9 @@ def get_settings() -> Settings:
         raise RuntimeError("JWT_SECRET is not set. Copy .env.example to .env and fill it in.")
     if settings.is_production and settings.database_url == DEV_DATABASE_URL:
         raise RuntimeError("DATABASE_URL is the development default. Set your own database credentials in production.")
+    if settings.is_production and os.environ.get("QAP_TEST_MODE"):
+        # The test mode swaps real AI providers for stand ins (D-086, D-133); it must never be on where real users are.
+        raise RuntimeError("QAP_TEST_MODE is set while APP_ENV=production. Unset it: it replaces the AI providers with stand ins.")
     from app.core.crypto import validate_settings  # local import: the crypto module reads settings
 
     validate_settings(settings)

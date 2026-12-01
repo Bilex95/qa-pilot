@@ -70,7 +70,8 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
       - run: mypy app
-      - run: pytest -q
+      - name: pytest (the same script the local gate runs, D-133)
+        run: bash ../scripts/ci-pytest.sh
 
   frontend:
     name: Frontend (lint, typecheck, build)
@@ -161,8 +162,8 @@ jobs:
           node-version: "22"
       - name: Backup and restore into an empty database, counts equal (REQ-217)
         run: sh scripts/backup-restore-test.sh
-      - name: Newman
-        run: npx --yes newman@6.2.3 run postman/qa-pilot.postman_collection.json -e postman/local.postman_environment.json --working-dir postman --env-var "password=${SEED_PW}"
+      - name: Newman (the same script the local gate runs, D-133)
+        run: SEED_USER_PASSWORD="${SEED_PW}" NEWMAN_RUNNER=host sh scripts/ci-newman.sh
       - name: Backend logs on failure
         if: failure()
         run: docker compose logs backend --tail 200
@@ -231,14 +232,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-stack
-      - name: Run the scripts
-        working-directory: e2e
-        run: |
-          failed=""
-          for f in ${{ matrix.scripts }}; do
-            echo "== $f"; node "scripts/$f.mjs" || failed="$failed $f"
-          done
-          if [ -n "$failed" ]; then echo "FAILED:$failed"; exit 1; fi
+      - name: Run the scripts (the same script the local gate runs, D-133)
+        run: bash scripts/ci-flows.sh ${{ matrix.scripts }}
         shell: bash
       - name: Logs on failure
         if: failure()

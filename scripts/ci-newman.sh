@@ -1,0 +1,36 @@
+#!/usr/bin/env sh
+# The ONE way Newman runs, for CI and for the local gate (D-133). Needs the stack up and the baseline seed.
+#   CI (the newman job):      NEWMAN_RUNNER=host sh scripts/ci-newman.sh      (Node on the runner, backend on localhost:8000)
+#   Local (scripts/newman.sh): sh scripts/ci-newman.sh                          (Newman in a throwaway container on the Compose network)
+# The backend is put on the test overlay first (docker-compose.test.yml: mock AI provider, QAP_TEST_MODE, no keys), in both places, and is
+# restored afterwards. The collection, the pinned Newman version and its arguments are written here and nowhere else.
+# The password comes from SEED_USER_PASSWORD (or .env) and is never printed. The exit code is Newman's.
+set -u
+cd "$(dirname "$0")/.."
+PW="${SEED_USER_PASSWORD:-}"
+if [ -z "$PW" ] && [ -f .env ]; then
+  PW="$(grep -E '^SEED_USER_PASSWORD=' .env | tail -n 1 | cut -d= -f2- | tr -d '\r')"
+fi
+if [ -z "$PW" ]; then
+  echo "SEED_USER_PASSWORD is missing: set it in .env or the environment" >&2
+  exit 2
+fi
+export PW
+
+restore() {
+  trap - EXIT INT TERM
+  sh scripts/ai-mock.sh off >/dev/null 2>&1 || echo "WARNING: could not restore the backend; run: docker compose up -d --wait backend" >&2
+}
+trap restore EXIT
+trap 'exit 130' INT TERM
+
+sh scripts/ai-mock.sh on || exit 1
+if [ "${NEWMAN_RUNNER:-docker}" = "host" ]; then
+  npx --yes newman@6.2.3 run postman/qa-pilot.postman_collection.json -e postman/local.postman_environment.json --working-dir postman \
+    --env-var "password=$PW" --reporters cli --color off
+else
+  docker compose run --rm --no-deps --no-TTY -e PW -v "$PWD/postman:/postman:ro" --entrypoint sh frontend -c \
+    'npx --yes newman@6.2.3 run /postman/qa-pilot.postman_collection.json -e /postman/local.postman_environment.json --working-dir /postman --env-var "baseUrl=http://backend:8000" --env-var "password=$PW" --reporters cli --color off'
+fi
+code=$?
+exit "$code"

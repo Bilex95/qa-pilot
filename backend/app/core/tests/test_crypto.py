@@ -119,6 +119,7 @@ def test_invalid_key_id_and_old_keys_are_refused(monkeypatch):
 
 
 def test_production_refuses_to_start_without_the_key(monkeypatch):
+    monkeypatch.delenv("QAP_TEST_MODE", raising=False)  # the conftest sets it for every test; production must not have it (D-133)
     monkeypatch.setenv("APP_ENV", "production")
     monkeypatch.setenv("DATABASE_URL", "postgresql+psycopg://app:not-the-default@db:5432/app")
     monkeypatch.setenv("SECRETS_ENCRYPTION_KEY", "")

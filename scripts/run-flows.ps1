@@ -20,14 +20,15 @@ foreach ($p in @('/login', '/register', '/o/lumen/dashboard', '/o/lumen/projects
     '/o/lumen/reports', '/o/lumen/settings', '/o/lumen/members')) {
   try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 300 -Uri "http://localhost:3000$p" | Out-Null } catch { }
 }
-foreach ($name in $names) {
-  Write-Output "== $name"
-  & node (Join-Path $root "e2e\scripts\$name.mjs")
-  $code = $LASTEXITCODE
-  if ($null -eq $code) { $code = 0 }
-  if ($code -ne 0) { $failed += $name; Write-Output "== $name FAILED ($code)" } else { Write-Output "== $name ok" }
-}
-Write-Output ('SUMMARY: ' + $(if ($failed.Count) { 'failed: ' + ($failed -join ', ') } else { 'all passed' }))
+# The run itself is scripts/ci-flows.sh, the script CI calls (D-133). It runs under Git Bash (the WSL bash has no Node); the backend was put
+# on the mock above, so the script is told not to do it again.
+$gitBash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin\bash.exe'
+$env:FLOWS_AI_MOCK = 'caller'
+& $gitBash (Join-Path $root 'scripts\ci-flows.sh') @names
+$failedCount = $LASTEXITCODE
+if ($null -eq $failedCount) { $failedCount = 0 }
+Write-Output ('SUMMARY: ' + $(if ($failedCount) { "$failedCount script(s) failed (see FAILED above)" } else { 'all passed' }))
+$failed = if ($failedCount -gt 0) { @(1..$failedCount) } else { @() }
 }
 finally { Exit-AiMock }
 exit $failed.Count
