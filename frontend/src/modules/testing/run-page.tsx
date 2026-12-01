@@ -2,7 +2,7 @@
 
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { IconAlert, IconBug, IconChevron } from "@/components/icons";
 import { Button, Spinner } from "@/components/ui/button";
@@ -20,6 +20,7 @@ import {
   RESULT_BUTTON, RESULT_KINDS, RESULT_LABEL, runStatusName, type ResultKind, type Run, type RunResult, type RunSummary,
 } from "./runs";
 import { useRun } from "./runs-hooks";
+import { useSaveOnLeave, type UnsentResult } from "./save-on-leave";
 
 const ACTUAL_MAX = 5000;
 
@@ -107,11 +108,21 @@ function Loaded({ run, runRef, crumbs }: { run: Run; runRef: string; crumbs: Rea
     void qc.invalidateQueries({ queryKey: ["releases", org.id] }); // results and completion move the readiness of the run's release
   };
 
+  // Typed but unsent actual results by result id, so leaving the page sends them (D-138); `failedSave` stays set while the last save failed
+  const unsent = useRef(new Map<string, UnsentResult>());
+  const failedSave = useRef(false);
+  const savesKey = ["run-result", run.id];
+  useSaveOnLeave(() => [...unsent.current.values()], () => failedSave.current || qc.isMutating({ mutationKey: savesKey }) > 0);
+
   const mark = useMutation({
+    mutationKey: savesKey,
+    scope: { id: `run-results-${run.id}` }, // one save at a time, in the order made: a later edit can never be overwritten by an earlier one
     mutationFn: ({ result, body }: { result: RunResult; body: { result: ResultKind; failed_step_index?: number; actual_result?: string } }) =>
       unwrap(api.PATCH("/api/v1/orgs/{org_id}/test-runs/{run_id}/results/{result_id}", {
         params: { path: { org_id: org.id, run_id: run.id, result_id: result.id } }, body,
+        keepalive: true, // the request still goes through when the person leaves the page right after the edit
       })),
+    onSuccess: () => { failedSave.current = false; },
     onMutate: async ({ result, body }) => {
       await qc.cancelQueries({ queryKey: key });
       const before = qc.getQueryData<Run>(key);
@@ -128,12 +139,15 @@ function Loaded({ run, runRef, crumbs }: { run: Run; runRef: string; crumbs: Rea
       return { before };
     },
     onError: (err, vars, ctx) => {
+      failedSave.current = true;
       if (ctx?.before) qc.setQueryData<Run>(key, ctx.before); // the old result comes back
       if (isApiError(err, "run_completed")) toast(`${run.key} was completed by someone else. Results are read only now.`, "error");
       else if (isApiError(err, "forbidden")) toast("Your role cannot record results.", "error");
       else toast(`Could not save the result for ${vars.result.case_key}. Try again.`, "error");
     },
-    onSettled: refresh,
+    onSettled: () => {
+      if (qc.isMutating({ mutationKey: savesKey }) <= 1) refresh(); // the last save of a burst refreshes; an older answer must not overwrite a newer edit
+    },
   });
 
   const complete = useMutation({
@@ -181,7 +195,8 @@ function Loaded({ run, runRef, crumbs }: { run: Run; runRef: string; crumbs: Rea
         {run.results.map((r) => (
           <CaseRow key={r.id} run={run} result={r} open={open === r.id} canRun={canRun}
             onToggle={() => setOpen(open === r.id ? null : r.id)}
-            onSet={(result, extra) => mark.mutate({ result: r, body: { result, ...extra } })} />
+            onSet={(result, extra) => mark.mutate({ result: r, body: { result, ...extra } })}
+            track={(id, item) => { if (item) unsent.current.set(id, item); else unsent.current.delete(id); }} />
         ))}
       </section>
       {confirm ? (
@@ -211,13 +226,14 @@ function Loaded({ run, runRef, crumbs }: { run: Run; runRef: string; crumbs: Rea
   );
 }
 
-function CaseRow({ run, result: r, open, canRun, onToggle, onSet }: {
+function CaseRow({ run, result: r, open, canRun, onToggle, onSet, track }: {
   run: Run;
   result: RunResult;
   open: boolean;
   canRun: boolean;
   onToggle: () => void;
   onSet: (result: ResultKind, extra?: { failed_step_index?: number; actual_result?: string }) => void;
+  track: (resultId: string, item: UnsentResult | null) => void;
 }) {
   const org = useOrg();
   const [actual, setActual] = useState(r.actual_result);
@@ -225,6 +241,25 @@ function CaseRow({ run, result: r, open, canRun, onToggle, onSet }: {
   const failedStep = r.failed_step_index;
   const canBug = can(org.role, "run.bug_from_failure");
   const failed = r.result === "fail";
+
+  // Text typed but not sent yet (the focus is still in the field). It is saved when the row goes away (a route change, going back) and,
+  // through `track`, when the tab is hidden or closed. A blur never fires in those cases (D-138).
+  const dirty = canRun && failed && actual !== r.actual_result;
+  const unsent: UnsentResult | null = dirty ? {
+    path: `/api/v1/orgs/${org.id}/test-runs/${run.id}/results/${r.id}`,
+    body: { result: "fail", failed_step_index: step ?? failedStep ?? 0, actual_result: actual },
+  } : null;
+  const latest = useRef({ unsent, onSet });
+  useEffect(() => {
+    latest.current = { unsent, onSet };
+    track(r.id, unsent);
+  });
+  useEffect(() => () => {
+    const pending = latest.current.unsent;
+    track(r.id, null);
+    if (pending) latest.current.onSet("fail", { failed_step_index: pending.body.failed_step_index, actual_result: pending.body.actual_result });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
     <div className="case-row" data-case={r.case_key}>
