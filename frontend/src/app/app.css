@@ -86,7 +86,9 @@
   .sev-high .dot { background: var(--sev-high-solid); }
   .sev-medium .dot { background: var(--sev-medium-solid); }
   .sev-low .dot { background: var(--sev-low-solid); }
-  .pri { border-width: 1px; }
+  /* relative: the screen reader word inside is absolutely positioned, and without a positioned parent inside the board's scroll area it
+     would count towards the width of the whole page (the board scrolled sideways by 2000 px in the layout check) */
+  .pri { border-width: 1px; position: relative; }
   .pri.pri-critical { border-color: var(--sev-critical); color: var(--sev-critical); background: var(--sev-critical-wash); }
   .pri.pri-high { border-color: var(--sev-high); color: var(--sev-high); background: var(--sev-high-wash); }
   .pri.pri-medium { border-color: var(--sev-medium); color: var(--sev-medium); background: var(--sev-medium-wash); }

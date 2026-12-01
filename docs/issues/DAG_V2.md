@@ -429,7 +429,7 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 | I-25 | Built (30 Nov 2026), CI pending |
 | I-26 | Built (30 Nov 2026), CI pending |
 | I-27 | Built (30 Nov 2026), CI pending |
-| I-28 | Planned |
+| I-28 | Built (1 Dec 2026), CI pending |
 | I-29 | Planned |
 | I-30 | Planned |
 | I-31 | Planned |
