@@ -93,6 +93,10 @@ def test_openapi_lists_every_inventory_endpoint_built_so_far() -> None:
         ("POST", "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}/decline"),
         ("GET", "/api/v1/orgs/{org_id}/ai/usage"), ("GET", "/api/v1/orgs/{org_id}/ai/usage/summary"),
         ("POST", "/api/v1/orgs/{org_id}/ai/usage/{usage_id}/outcome"),
+        ("GET", "/api/v1/orgs/{org_id}/ai/instructions"), ("PUT", "/api/v1/orgs/{org_id}/ai/instructions/workspace"),
+        ("PUT", "/api/v1/orgs/{org_id}/ai/instructions/personal"), ("GET", "/api/v1/orgs/{org_id}/ai/settings"),
+        ("PATCH", "/api/v1/orgs/{org_id}/ai/settings"), ("GET", "/api/v1/orgs/{org_id}/ai/data-sent"),
+        ("GET", "/api/v1/orgs/{org_id}/ai/health"),
     }
     assert expected <= routes, sorted(expected - routes)
 
