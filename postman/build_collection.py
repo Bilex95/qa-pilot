@@ -1498,6 +1498,48 @@ folders = [
             body={"outcome": "accepted"}, tests=[status(401)]),
         req("Outcome in another workspace (API-148 cross tenant)", "POST", O + "/ai/usage/00000000-0000-4000-8000-000000000000/outcome",
             token="foreignToken", body={"outcome": "accepted"}, tests=[status(404), err("org_not_found")]),
+        req("Ask QA Pilot answers from live data (API-236)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "user", "content": "Summarise the open critical bugs"}]},
+            tests=[status(200), 'pm.test("an answer with sources and no proposal card", () => { const b = pm.response.json(); '
+                   'pm.expect(b.fallback).to.eql(false); pm.expect(b.reply).to.be.a("string").and.not.empty; '
+                   'pm.expect(b.proposals).to.eql([]); pm.expect(b.inputs_used).to.eql(["search_bugs"]); '
+                   'pm.expect(b.sources).to.be.an("array"); pm.expect(b.usage_id).to.be.a("string"); '
+                   'pm.expect(["low", "medium", "high"]).to.include(b.confidence); });']),
+        req("Ask QA Pilot as Viewer reads only (API-236)", "POST", O + "/ai/chat", token="viewerToken",
+            body={"messages": [{"role": "user", "content": "How many bugs are open? See the dashboard numbers"}]},
+            tests=[status(200), 'pm.test("read tools only", () => { const b = pm.response.json(); pm.expect(b.proposals).to.eql([]); '
+                   'pm.expect(b.inputs_used).to.eql(["dashboard_numbers"]); });']),
+        req("Ask QA Pilot about a record that does not exist (API-236)", "POST", O + "/ai/chat", token="devToken",
+            body={"messages": [{"role": "user", "content": "Tell me about NOPE-77"}]},
+            tests=[status(200), 'pm.test("not found, no guess, no sources", () => { const b = pm.response.json(); '
+                   'pm.expect(b.sources).to.eql([]); pm.expect(b.reply).to.include("could not find"); });']),
+        req("Switch AI off (setup for API-236 forbidden)", "PATCH", O, token="adminToken", body={"ai_enabled": False}, tests=[status(200)]),
+        req("Ask QA Pilot with AI off (API-236 forbidden)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "user", "content": "Summarise the open critical bugs"}]},
+            tests=[status(403), err("ai_disabled")]),
+        req("Switch AI on again (cleanup for API-236 forbidden)", "PATCH", O, token="adminToken", body={"ai_enabled": True},
+            tests=[status(200)]),
+        req("Ask QA Pilot without token (API-236 unauthorized)", "POST", O + "/ai/chat",
+            body={"messages": [{"role": "user", "content": "x"}]}, tests=[status(401)]),
+        req("Ask QA Pilot in another workspace (API-236 cross tenant)", "POST", O + "/ai/chat", token="foreignToken",
+            body={"messages": [{"role": "user", "content": "x"}]}, tests=[status(404), err("org_not_found")]),
+        req("Ask QA Pilot with no messages (API-236 invalid)", "POST", O + "/ai/chat", token="qaToken", body={"messages": []},
+            tests=[status(422), err("validation_error")]),
+        req("Ask QA Pilot ending with an assistant message (API-236 invalid)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "assistant", "content": "x"}]}, tests=[status(422), err("validation_error")]),
+        req("Ask QA Pilot is counted in the usage log (API-146)", "GET", O + "/ai/usage?feature=ask", token="leadToken",
+            tests=[status(200), 'pm.test("the turns are listed", () => pm.expect(pm.response.json().total).to.be.at.least(3));']),
+        req("AI setup (API-244)", "GET", O + "/ai/setup", token="leadToken",
+            tests=[status(200), 'pm.test("source, provider, health and who to ask, no key", () => { const b = pm.response.json(); '
+                   'pm.expect(b.source).to.eql("default"); pm.expect(b.provider).to.eql("mock"); pm.expect(b.key_last4).to.eql(null); '
+                   'pm.expect(b.used_today).to.be.a("number"); pm.expect(b.who_to_ask).to.be.an("array").and.not.empty; '
+                   'pm.expect(JSON.stringify(b)).to.not.include("sk-"); });']),
+        req("AI setup as Viewer shows no usage (API-244)", "GET", O + "/ai/setup", token="viewerToken",
+            tests=[status(200), 'pm.test("no usage figures", () => { const b = pm.response.json(); pm.expect(b.used_today).to.eql(null); '
+                   'pm.expect(b.daily_limit).to.eql(null); pm.expect(b.source).to.eql("default"); });']),
+        req("AI setup without token (API-244 unauthorized)", "GET", O + "/ai/setup", tests=[status(401)]),
+        req("AI setup in another workspace (API-244 cross tenant)", "GET", O + "/ai/setup", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
         req("Archive the Newman project (cleanup: it stays out of the Projects list)", "PATCH", f"{O}/projects/{{{{projectId}}}}",
             token="adminToken", body={"archived": True}, tests=[status(200)]),
     ]},

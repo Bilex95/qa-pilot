@@ -32,7 +32,7 @@ export const TARGETS = [
   { name: 'summary', ms: null, req: 'info', built: true, path: (o) => `${o}/reports/summary?from=${from}&to=${today}` },
   { name: 'releases', ms: null, req: 'info', built: true, path: (o) => `${o}/releases?page_size=25` },
   { name: 'system-health', ms: 300, req: 'REQ-212 (API-366)', built: true, path: (o) => `${o}/system/health`, role: 'admin' },
-  { name: 'ask-turn', ms: 300, req: 'REQ-211 (Ask turn, model excluded)', built: false, owner: 'the Ask AI issue' },
+  { name: 'ask-turn', ms: 300, req: 'REQ-211 (Ask turn, model excluded)', built: false, owner: 'measured in pytest, test_a_turn_without_the_model_takes_under_300_ms: 50 live turns would use the per minute window' },
   { name: 'ai-home', ms: 300, req: 'REQ-211 (AI home)', built: false, owner: 'the AI home issue' },
   { name: 'notification-list', ms: 150, req: 'REQ-211 (notification list)', built: false, owner: 'the notifications issue' },
   { name: 'report-create', ms: 800, req: 'REQ-211 (report create, model excluded)', built: false, owner: 'the AI report issue' },
