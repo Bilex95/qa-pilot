@@ -92,6 +92,11 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     "ai.proposal.create": NOT_VIEWER,
     "ai.proposal.confirm": NOT_VIEWER,
     "ai.setup.read": ALL,
+    # Standing instructions (REQ-082, D-136): the workspace one is edited by Org Admin and QA Lead, a personal one by every role that
+    # may use AI (not a Viewer). `ai.data_sent.read` shows the table of fields sent to the model: Org Admin and QA Lead.
+    "ai.instructions.workspace": LEADS,
+    "ai.instructions.personal": NOT_VIEWER,
+    "ai.data_sent.read": LEADS,
     # 3.7 System (REQ-212, D-105): provider health, scheduler and queue state
     "system.health.read": ADMIN_ONLY,
     # 3.8 Personal (every role; the endpoints act on the caller's own row only, REQ-123)

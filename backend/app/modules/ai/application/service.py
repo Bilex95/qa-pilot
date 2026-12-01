@@ -19,13 +19,14 @@ from app.core.db import utcnow
 from app.core.errors import Conflict, Forbidden, NotFound, RateLimited
 from app.core.logging import log_event
 from app.core.pagination import PageParams, paginate
+from app.modules.ai.application import health, instructions
 from app.modules.ai.domain.prompt import Block, system_prompt
 from app.modules.ai.domain.provider import AIProvider, ProviderError, ProviderResult
 from app.modules.ai.domain.rules import FEATURES, OUTCOMES, SlidingWindow, acceptance_rate
 from app.modules.ai.infrastructure import factory
 from app.modules.ai.infrastructure import repository as repo
 from app.modules.ai.infrastructure.factory import get_provider
-from app.modules.ai.infrastructure.models import AIUsage
+from app.modules.ai.infrastructure.models import AiFeatureSetting, AIUsage
 
 
 class Organization(Protocol):
@@ -116,23 +117,51 @@ class BrokenOwnKey:
 
 def admit(db: Session, org: Organization, user_id: uuid.UUID, *, feature: str, provider: AIProvider, window: SlidingWindow | None = None,
           daily_code: str = "daily_limit") -> None:
-    """The checks before any model call: the switch (403 `ai_disabled`), the per minute window (429 `rate_limited`) and the workspace's
-    daily limit (429 `daily_limit`, or the `daily_code` the feature names, with the reset time in the details and the message). A refusal
-    writes a usage row."""
+    """The checks before any model call: the switches of the workspace and of the feature (403 `ai_disabled`), the per minute window (429
+    `rate_limited`), the workspace's daily limit and the feature's own limit (429 `daily_limit`, or the `daily_code` the feature names,
+    with the reset time in the details and the message). A refusal writes a usage row; a pass takes one slot of the day (committed here)."""
     window = window or limiter()
-    if not org.ai_enabled:
-        raise Forbidden("AI is turned off for this workspace.", code="ai_disabled", details={"action": f"ai.{feature}"})
+    setting = check_feature(db, org, feature)
     key = f"{org.id}:{user_id}"
     if not window.allow(key):
         raise _refuse(db, org, user_id, feature, provider, "Too many AI requests. Wait a moment and try again.", "rate_limited",
                       window.retry_after(key))
     now = utcnow()
-    if repo.calls_since(db, org.id, _start_of_today(now)) >= org.ai_daily_limit:
-        reset = _start_of_today(now) + timedelta(days=1)
+    reset = _start_of_today(now) + timedelta(days=1)
+    reset_at = reset.isoformat().replace("+00:00", "Z")
+    # The limits are checked and the slot is taken under one lock per workspace, then committed at once (REQ-093): two parallel calls
+    # cannot both see "one call left". The lock ends with the commit, before the model is asked.
+    repo.lock_org_day(db, org.id)
+    day = _start_of_today(now).date()
+    if repo.counted_on(db, org.id, day) >= org.ai_daily_limit:
         raise _refuse(db, org, user_id, feature, provider,
                       f"This workspace reached its daily limit of {org.ai_daily_limit} AI calls. It resets at {reset:%H:%M} UTC.",
+                      daily_code, int((reset - now).total_seconds()) + 1, {"reset_at": reset_at, "daily_limit": org.ai_daily_limit})
+    own_limit = setting.daily_limit if setting is not None else None
+    if own_limit is not None and repo.counted_on(db, org.id, day, feature) >= own_limit:
+        raise _refuse(db, org, user_id, feature, provider,
+                      f"{FEATURE_LABELS.get(feature, feature)} reached its daily limit of {own_limit} calls. "
+                      f"It resets at {reset:%H:%M} UTC.",
                       daily_code, int((reset - now).total_seconds()) + 1,
-                      {"reset_at": reset.isoformat().replace("+00:00", "Z"), "daily_limit": org.ai_daily_limit})
+                      {"reset_at": reset_at, "daily_limit": own_limit, "feature": feature})
+    repo.add_call(db, org.id, day, feature, calls=1)
+    db.commit()
+
+
+FEATURE_LABELS = {"bug_writer": "Bug Writer", "explain_log": "Explain log", "triage": "Triage", "duplicates": "Duplicate finder",
+                  "test_cases": "Test case generator", "release_summary": "Release summary", "ask": "Ask QA Pilot", "report": "Reports"}
+
+
+def check_feature(db: Session, org: Organization, feature: str) -> AiFeatureSetting | None:
+    """The switches of one feature (REQ-093): 403 `ai_disabled` when the workspace's AI is off or this feature is switched off. Returns the
+    feature's own setting row, if there is one (its optional daily limit)."""
+    if not org.ai_enabled:
+        raise Forbidden("AI is turned off for this workspace.", code="ai_disabled", details={"action": f"ai.{feature}"})
+    setting = repo.get_feature_setting(db, org.id, feature)
+    if setting is not None and not setting.enabled:
+        raise Forbidden(f"{FEATURE_LABELS.get(feature, feature)} is turned off for this workspace.", code="ai_disabled",
+                        details={"action": f"ai.{feature}", "feature": feature})
+    return setting
 
 
 @dataclass
@@ -147,6 +176,7 @@ class Tally:
     attempts: int = 0
     fallback_reason: str | None = None  # why the primary provider was not used, when the secondary answered (D-085)
     source: str = "default"  # `own_key` when the workspace's own provider was used (REQ-088)
+    primary: str = ""  # the provider asked first (the one a health state is about)
 
 
 def complete[T: BaseModel](provider: AIProvider, tally: Tally, *, feature: str, system: str, blocks: Sequence[Block],
@@ -192,6 +222,10 @@ def record(db: Session, org: Organization, user_id: uuid.UUID, feature: str, tal
                    input_tokens=tally.input_tokens, output_tokens=tally.output_tokens,
                    latency_ms=int((time.perf_counter() - started) * 1000), attempts=max(tally.attempts, 1),
                    fallback_reason=tally.fallback_reason, source=tally.source)
+    repo.add_call(db, org.id, _start_of_today(utcnow()).date(), feature, ok_calls=1 if tally.status == "ok" else 0,
+                  input_tokens=tally.input_tokens, output_tokens=tally.output_tokens)
+    health.note_call(db, org.id, status=tally.status, primary=tally.primary or tally.provider, answered_by=tally.provider,
+                     fallback_reason=tally.fallback_reason)
     db.commit()
     log_event(log, "ai_call", feature=feature, provider=tally.provider, model=tally.model, status=tally.status,
               attempts=max(tally.attempts, 1), input_tokens=tally.input_tokens, output_tokens=tally.output_tokens,
@@ -212,9 +246,10 @@ def run[T: BaseModel](db: Session, org: Organization, user_id: uuid.UUID, *, fea
     admit(db, org, user_id, feature=feature, provider=provider, window=window)
     started = time.perf_counter()
     # who answered, calls made, why the primary was skipped (D-085), and whether it was the workspace's own key (REQ-088)
-    tally = Tally(provider=provider.name, model=provider.model, source=source_of(provider))
-    value = complete(provider, tally, feature=feature, system=system_prompt(task), blocks=blocks, output_model=output_model,
-                     max_tokens=max_tokens, check=check)
+    tally = Tally(provider=provider.name, model=provider.model, source=source_of(provider), primary=provider.name)
+    ctx = instructions.context(db, org.id, user_id)  # standing instructions, tone and language, as data under the same rules (REQ-082)
+    value = complete(provider, tally, feature=feature, system=system_prompt(task, style=ctx.style, instructions=bool(ctx.blocks)),
+                     blocks=[*blocks, *ctx.blocks], output_model=output_model, max_tokens=max_tokens, check=check)
     row = record(db, org, user_id, feature, tally, started)
     return AIResult(value=fallback if value is None else value, fallback=value is None, usage_id=row.id, status=tally.status)
 
@@ -224,10 +259,11 @@ def fallback_only[T: BaseModel](db: Session, org: Organization, user_id: uuid.UU
     """A feature that decides not to ask the model (nothing to analyse, or the duplicate detector, D-013): one `fallback` row with no
     tokens, still subject to the switch."""
     provider = provider or resolve_provider(db, org.id)
-    if not org.ai_enabled:
-        raise Forbidden("AI is turned off for this workspace.", code="ai_disabled", details={"action": f"ai.{feature}"})
+    check_feature(db, org, feature)
     row = repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=provider.name, model=provider.model, status="fallback",
                    input_tokens=0, output_tokens=0, latency_ms=0, source=source_of(provider))
+    if feature != "duplicates":
+        repo.add_call(db, org.id, _start_of_today(utcnow()).date(), feature, calls=1)  # a served fallback counts like any call
     db.commit()
     return AIResult(value=value, fallback=True, usage_id=row.id, status="fallback")
 
@@ -236,8 +272,7 @@ def log_local(db: Session, org: Organization, user_id: uuid.UUID, feature: str) 
     """The usage row of a feature that never asks a model and costs nothing (the duplicate detector, D-013, D-070): status `ok`, no tokens.
     It is subject to the switch but not to the per minute window (the screen calls it while the person types, debounced) and does not
     count against the daily limit of model calls."""
-    if not org.ai_enabled:
-        raise Forbidden("AI is turned off for this workspace.", code="ai_disabled", details={"action": f"ai.{feature}"})
+    check_feature(db, org, feature)
     row = repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider="local", model="tf-idf", status="ok", input_tokens=0,
                    output_tokens=0, latency_ms=0)
     db.commit()

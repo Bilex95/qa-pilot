@@ -2,14 +2,16 @@
 
 import uuid
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
 from sqlalchemy import Select, case, func, select, update
+from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
-from app.modules.ai.domain.rules import COUNTED
-from app.modules.ai.infrastructure.models import AIUsage, WorkspaceAiSettings
+from app.core.db import utcnow
+from app.modules.ai.domain.rules import COUNTED, FEATURES
+from app.modules.ai.infrastructure.models import AiDailyCounter, AiFeatureSetting, AIUsage, UserAiInstruction, WorkspaceAiSettings
 
 
 def add(db: Session, *, org_id: uuid.UUID, user_id: uuid.UUID | None, feature: str, provider: str, model: str, status: str,
@@ -25,6 +27,70 @@ def add(db: Session, *, org_id: uuid.UUID, user_id: uuid.UUID | None, feature: s
 
 def get_settings_row(db: Session, org_id: uuid.UUID) -> WorkspaceAiSettings | None:
     return db.scalar(select(WorkspaceAiSettings).where(WorkspaceAiSettings.org_id == org_id))
+
+
+def get_or_create_settings_row(db: Session, org_id: uuid.UUID) -> WorkspaceAiSettings:
+    """The one settings row of a workspace, made on first use (a workspace on the default AI has one too, for its style, its
+    instruction and its health)."""
+    row = get_settings_row(db, org_id)
+    if row is None:
+        row = WorkspaceAiSettings(org_id=org_id, mode="default", tone="neutral", output_language="English")
+        db.add(row)
+        db.flush()
+    return row
+
+
+def feature_settings(db: Session, org_id: uuid.UUID) -> dict[str, AiFeatureSetting]:
+    rows = db.scalars(select(AiFeatureSetting).where(AiFeatureSetting.org_id == org_id))
+    return {r.feature: r for r in rows}
+
+
+def get_feature_setting(db: Session, org_id: uuid.UUID, feature: str) -> AiFeatureSetting | None:
+    return db.scalar(select(AiFeatureSetting).where(AiFeatureSetting.org_id == org_id, AiFeatureSetting.feature == feature))
+
+
+def get_user_instruction(db: Session, org_id: uuid.UUID, user_id: uuid.UUID) -> UserAiInstruction | None:
+    return db.scalar(select(UserAiInstruction).where(UserAiInstruction.org_id == org_id, UserAiInstruction.user_id == user_id))
+
+
+# Daily counters (REQ-093): derived from the usage log, reserved before a call so a limit cannot be overshot ---------------------------
+
+def lock_org_day(db: Session, org_id: uuid.UUID) -> None:
+    """Serialise the limit checks of one workspace until the transaction ends (`pg_advisory_xact_lock`): two parallel calls cannot both
+    read "one call left". The lock is held only while the caller reserves its slot and commits."""
+    db.execute(select(func.pg_advisory_xact_lock(func.hashtextextended(str(org_id), 0))))
+
+
+def counted_on(db: Session, org_id: uuid.UUID, day: date, feature: str | None = None) -> int:
+    stmt = select(func.coalesce(func.sum(AiDailyCounter.calls), 0)).where(AiDailyCounter.org_id == org_id, AiDailyCounter.day == day)
+    if feature:
+        stmt = stmt.where(AiDailyCounter.feature == feature)
+    return int(db.scalar(stmt) or 0)
+
+
+def add_call(db: Session, org_id: uuid.UUID, day: date, feature: str, *, calls: int = 0, ok_calls: int = 0, input_tokens: int = 0,
+             output_tokens: int = 0) -> None:
+    """Add to the counter of (workspace, day, feature) in one atomic statement."""
+    now = utcnow()
+    stmt = pg_insert(AiDailyCounter).values(id=uuid.uuid4(), org_id=org_id, day=day, feature=feature, calls=calls, ok_calls=ok_calls,
+                                            input_tokens=input_tokens, output_tokens=output_tokens, created_at=now, updated_at=now)
+    db.execute(stmt.on_conflict_do_update(
+        constraint="uq_ai_daily_counters_org_day_feature",
+        set_={"calls": AiDailyCounter.calls + calls, "ok_calls": AiDailyCounter.ok_calls + ok_calls,
+              "input_tokens": AiDailyCounter.input_tokens + input_tokens, "output_tokens": AiDailyCounter.output_tokens + output_tokens,
+              "updated_at": utcnow()}))
+
+
+def rebuild_counters(db: Session, org_id: uuid.UUID, since: datetime, until: datetime) -> dict[tuple[date, str], tuple[int, int, int, int]]:
+    """What the counters of the range should hold, computed from the usage log alone: (day, feature) to (calls, ok calls, input tokens,
+    output tokens). The duplicate detector and refused calls are not counted. Used by a test and by a repair."""
+    day = func.date(func.timezone("UTC", AIUsage.created_at))
+    rows = db.execute(select(day, AIUsage.feature, func.count(), func.sum(case((AIUsage.status == "ok", 1), else_=0)),
+                             func.coalesce(func.sum(AIUsage.input_tokens), 0), func.coalesce(func.sum(AIUsage.output_tokens), 0))
+                      .where(AIUsage.org_id == org_id, AIUsage.created_at >= since, AIUsage.created_at < until,
+                             AIUsage.status.in_(COUNTED), AIUsage.feature.in_([f for f in FEATURES if f != "duplicates"]))
+                      .group_by(day, AIUsage.feature))
+    return {(d, f): (int(c), int(ok or 0), int(i), int(o)) for d, f, c, ok, i, o in rows}
 
 
 def get(db: Session, org_id: uuid.UUID, usage_id: uuid.UUID) -> AIUsage | None:

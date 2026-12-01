@@ -3,6 +3,7 @@ generator (API-144; I-17), the release summary (API-145; I-18) and the usage log
 detector go through `application/service.run`."""
 
 import uuid
+from dataclasses import asdict
 from datetime import date
 from typing import Annotated
 
@@ -10,9 +11,11 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.core.deps import DB, OrgContext, require
 from app.core.pagination import Page, PageParams, page_params
+from app.core.permissions import Role
 from app.core.schemas import errors
 from app.modules.ai.application import chat as chat_service
-from app.modules.ai.application import features, integration, provider_settings, service, setup
+from app.modules.ai.application import features, health, instructions, integration, provider_settings, service, setup
+from app.modules.ai.application import settings as ai_settings
 from app.modules.ai.application.proposals import service as proposals
 from app.modules.ai.schemas.chat import ChatIn, ChatOut, SetupOut
 from app.modules.ai.schemas.features import (
@@ -31,7 +34,16 @@ from app.modules.ai.schemas.features import (
 )
 from app.modules.ai.schemas.proposals import ConfirmOut, ProposalIn, ProposalOut, ProposalStatus, ProposalUpdateIn
 from app.modules.ai.schemas.provider import ProviderIn, ProviderOut, ProviderTestIn, ProviderTestOut
-from app.modules.ai.schemas.usage import Feature, FeatureTotalsOut, OutcomeIn, UsageOut, UsageSummaryOut
+from app.modules.ai.schemas.settings import (
+    DataSentOut,
+    HealthOut,
+    InstructionIn,
+    InstructionOut,
+    InstructionsOut,
+    SettingsOut,
+    SettingsPatch,
+)
+from app.modules.ai.schemas.usage import Feature, FeatureTotalsOut, OutcomeIn, UsageOut, UsagePageOut, UsageSummaryOut
 from app.modules.auth.application import service as auth
 
 integration.register()
@@ -49,6 +61,11 @@ Duplicates = Annotated[OrgContext, Depends(require("ai.duplicates"))]
 Asker = Annotated[OrgContext, Depends(require("ai.ask_read"))]  # every role; the Viewer's chat has read tools only (REQ-087, D-090)
 SetupReader = Annotated[OrgContext, Depends(require("ai.setup.read"))]
 ProviderManager = Annotated[OrgContext, Depends(require("ai.provider.manage"))]
+Configurer = Annotated[OrgContext, Depends(require("ai.configure"))]  # Org Admin: settings and health (REQ-093, REQ-094)
+DataSentReader = Annotated[OrgContext, Depends(require("ai.data_sent.read"))]  # Org Admin and QA Lead (REQ-095)
+InstructionsReader = Annotated[OrgContext, Depends(require("ai.instructions.personal"))]
+WorkspaceInstructor = Annotated[OrgContext, Depends(require("ai.instructions.workspace"))]
+PersonalInstructor = Annotated[OrgContext, Depends(require("ai.instructions.personal"))]
 ProposalCreator = Annotated[OrgContext, Depends(require("ai.proposal.create"))]
 ProposalReader = Annotated[OrgContext, Depends(require("ai.proposal.confirm"))]  # list, read, edit, confirm, decline: mine only
 FEATURE_ERR = errors(401, 403, 404, 422, 429)
@@ -95,16 +112,22 @@ def find_duplicates(body: DuplicatesIn, db: DB, ctx: Duplicates) -> DuplicatesOu
     return features.duplicates(db, ctx.org, ctx.user.id, body)
 
 
-@router.get("/orgs/{org_id}/ai/usage", response_model=Page[UsageOut], responses=errors(401, 403, 404, 422))
+def _admin_health(db: DB, ctx: OrgContext) -> HealthOut | None:
+    """The provider health block of API-146 and API-147: for an Org Admin only (REQ-094), never for a QA Lead."""
+    return HealthOut(**asdict(health.view(db, ctx.org_id))) if ctx.role == Role.ORG_ADMIN else None
+
+
+@router.get("/orgs/{org_id}/ai/usage", response_model=UsagePageOut, responses=errors(401, 403, 404, 422))
 def list_usage(db: DB, ctx: UsageRead, params: Annotated[PageParams, Depends(page_params)], feature: Feature | None = None,
                user_id: uuid.UUID | None = None, from_: Annotated[date | None, Query(alias="from")] = None,
-               to: date | None = None) -> Page[UsageOut]:
-    """The log of AI calls, newest first: who asked, which feature, the status, tokens, latency and the outcome. Never the text."""
+               to: date | None = None) -> UsagePageOut:
+    """The log of AI calls, newest first: who asked, which feature, which provider answered (`provider`, `attempts`, `fallback_reason`,
+    `source`), the status, tokens, latency and the outcome. Never the text. `health` is the provider health block for an Org Admin."""
     rows, total = service.list_usage(db, ctx.org_id, params, feature=feature, user_id=user_id, start=from_, end=to)
     people = auth.get_users_by_ids(db, list({r.user_id for r in rows if r.user_id}))
     items = [UsageOut.model_validate(r).model_copy(update={"user_name": people[r.user_id].full_name if r.user_id in people else None})
              for r in rows]
-    return Page(items=items, page=params.page, page_size=params.page_size, total=total)
+    return UsagePageOut(items=items, page=params.page, page_size=params.page_size, total=total, health=_admin_health(db, ctx))
 
 
 @router.get("/orgs/{org_id}/ai/usage/summary", response_model=UsageSummaryOut, responses=errors(401, 403, 404, 422))
@@ -115,7 +138,53 @@ def get_summary(db: DB, ctx: UsageRead, from_: Annotated[date | None, Query(alia
     got = service.summary(db, ctx.org, from_, to)
     return UsageSummaryOut(
         provider=got.provider, model=got.model, ai_enabled=got.ai_enabled, daily_limit=got.daily_limit, used_today=got.used_today,
-        totals_by_feature=[FeatureTotalsOut(**t.__dict__) for t in got.totals_by_feature])  # type: ignore[arg-type]
+        totals_by_feature=[FeatureTotalsOut(**t.__dict__) for t in got.totals_by_feature],  # type: ignore[arg-type]
+        health=_admin_health(db, ctx))
+
+
+@router.get("/orgs/{org_id}/ai/instructions", response_model=InstructionsOut, responses=errors(401, 403, 404, 422))
+def get_instructions(db: DB, ctx: InstructionsReader) -> InstructionsOut:
+    """The workspace instruction (with who set it and when) and my own personal instruction. Not for a Viewer."""
+    return instructions.view(db, ctx.org_id, ctx.user.id)
+
+
+@router.put("/orgs/{org_id}/ai/instructions/workspace", response_model=InstructionOut, responses=errors(401, 403, 404, 422))
+def put_workspace_instruction(body: InstructionIn, db: DB, ctx: WorkspaceInstructor) -> InstructionOut:
+    """Save the workspace instruction (Org Admin, QA Lead), at most 1,000 characters; an empty text clears it. It reaches the model as data
+    that shapes wording only: it cannot widen a permission or switch off confirmation. The change is audited."""
+    return instructions.save_workspace(db, ctx.org_id, ctx.user.id, body.text)
+
+
+@router.put("/orgs/{org_id}/ai/instructions/personal", response_model=InstructionOut, responses=errors(401, 403, 404, 422))
+def put_personal_instruction(body: InstructionIn, db: DB, ctx: PersonalInstructor) -> InstructionOut:
+    """Save my own instruction in this workspace, at most 1,000 characters; an empty text clears it. Same rules as the workspace one."""
+    return instructions.save_personal(db, ctx.org_id, ctx.user.id, body.text)
+
+
+@router.get("/orgs/{org_id}/ai/settings", response_model=SettingsOut, responses=errors(401, 403, 404, 422))
+def get_ai_settings(ctx: Configurer, db: DB) -> SettingsOut:
+    """The workspace switch and daily limit, the tone and output language, and the switch and optional daily limit of each AI feature."""
+    return ai_settings.view(db, ctx.org)
+
+
+@router.patch("/orgs/{org_id}/ai/settings", response_model=SettingsOut, responses=errors(401, 403, 404, 422))
+def patch_ai_settings(body: SettingsPatch, ctx: Configurer, db: DB) -> SettingsOut:
+    """Change the fields that are sent: `ai_enabled`, `ai_daily_limit`, `tone`, `output_language` and `features` (a list of
+    `feature`, `enabled`, `daily_limit`). A feature that is off answers 403 `ai_disabled`; a used limit answers 429 with `reset_at`."""
+    return ai_settings.update(db, ctx.org, ctx.user.id, body)
+
+
+@router.get("/orgs/{org_id}/ai/data-sent", response_model=list[DataSentOut], responses=errors(401, 403, 404, 422))
+def get_data_sent(ctx: DataSentReader) -> list[DataSentOut]:
+    """For each AI feature, the fields sent to the model, from the table the prompt builders are tested against. Org Admin and QA Lead."""
+    return ai_settings.data_sent()
+
+
+@router.get("/orgs/{org_id}/ai/health", response_model=HealthOut, responses=errors(401, 403, 404, 422))
+def get_ai_health(db: DB, ctx: Configurer) -> HealthOut:
+    """The provider health the banner shows: `ok`, `degraded` (fell back or failed for a passing reason) or `failing` (a bad key or a
+    retired model) with the provider, a safe code and one sentence that says what to do. A successful call clears it."""
+    return HealthOut(**asdict(health.view(db, ctx.org_id)))
 
 
 @router.post("/orgs/{org_id}/ai/chat", response_model=ChatOut, responses=errors(401, 403, 404, 422, 429))
@@ -169,6 +238,8 @@ def create_proposal(body: ProposalIn, db: DB, ctx: ProposalCreator) -> ProposalO
     """Make a proposal card for a write: create a bug, change a bug's status, add a comment or add generated test cases. `payload` holds
     the exact fields of the normal endpoint. Nothing is written until the same person confirms (API-241); the card expires after 15
     minutes. 403 `forbidden` when the role may not make the card or may not run the action (a Viewer never can)."""
+    # a card of a switched off feature is not made (REQ-093); the default feature is the one `proposals.create` would choose
+    service.check_feature(db, ctx.org, body.feature or ("test_cases" if body.action_type == "generate_test_cases" else "ask"))
     return proposals.to_out(db, proposals.create(db, ctx.org_id, ctx.user.id, ctx.role, body))
 
 

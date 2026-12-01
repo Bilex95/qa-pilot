@@ -4,7 +4,9 @@ import uuid
 from datetime import datetime
 from typing import Literal
 
+from app.core.pagination import Page
 from app.core.schemas import ApiModel
+from app.modules.ai.schemas.settings import HealthOut
 
 Feature = Literal["bug_writer", "explain_log", "triage", "duplicates", "test_cases", "release_summary", "ask"]
 Status = Literal["ok", "invalid_output", "error", "rate_limited", "fallback"]
@@ -45,6 +47,13 @@ class UsageSummaryOut(ApiModel):
     totals_by_feature: list[FeatureTotalsOut]
     daily_limit: int
     used_today: int
+    health: HealthOut | None = None  # the provider health block for an Org Admin (REQ-094); null for a QA Lead
+
+
+class UsagePageOut(Page[UsageOut]):
+    """API-146: the page of usage rows plus the same health block (null for a QA Lead)."""
+
+    health: HealthOut | None = None
 
 
 class OutcomeIn(ApiModel):

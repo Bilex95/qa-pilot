@@ -1,15 +1,26 @@
 import uuid
-from datetime import datetime
+from datetime import date, datetime
 from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Uuid
+from sqlalchemy import Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer, LargeBinary, String, UniqueConstraint, Uuid
 from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdMixin, TimestampMixin
 from app.modules.ai.domain.proposals import ACTION_TYPES, CONFIDENCES, PROPOSAL_FEATURES
 from app.modules.ai.domain.proposals import STATUSES as PROPOSAL_STATUSES
-from app.modules.ai.domain.rules import FEATURES, MODES, OUTCOMES, OWN_PROVIDERS, SOURCES, STATUSES
+from app.modules.ai.domain.rules import (
+    DEFAULT_LANGUAGE,
+    DEFAULT_TONE,
+    FEATURES,
+    INSTRUCTION_MAX,
+    MODES,
+    OUTCOMES,
+    OWN_PROVIDERS,
+    SOURCES,
+    STATUSES,
+    SWITCHABLE_FEATURES,
+)
 
 
 def _in(column: str, values: tuple[str, ...]) -> str:
@@ -100,3 +111,58 @@ class WorkspaceAiSettings(IdMixin, TimestampMixin, Base):
     health_status: Mapped[str | None] = mapped_column(String(10))  # ok, degraded, failing
     health_detail_code: Mapped[str | None] = mapped_column(String(24))
     health_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    health_provider: Mapped[str | None] = mapped_column(String(20))  # the provider the health state is about (REQ-094)
+    # I-34: the workspace's standing instruction with who set it (REQ-082), and the style (REQ-095)
+    workspace_instruction: Mapped[str | None] = mapped_column(String(INSTRUCTION_MAX))
+    instruction_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    instruction_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    tone: Mapped[str] = mapped_column(String(10), default=DEFAULT_TONE, server_default=DEFAULT_TONE)
+    output_language: Mapped[str] = mapped_column(String(20), default=DEFAULT_LANGUAGE, server_default=DEFAULT_LANGUAGE)
+
+
+class AiFeatureSetting(IdMixin, TimestampMixin, Base):
+    """DOMAIN_MODEL 1.7: the switch and the optional daily limit of one AI feature of one workspace (REQ-093). A missing row means
+    enabled with no limit of its own (the workspace limit still applies)."""
+
+    __tablename__ = "ai_feature_settings"
+    __table_args__ = (
+        CheckConstraint(_in("feature", SWITCHABLE_FEATURES), name="feature"),
+        CheckConstraint("daily_limit IS NULL OR daily_limit >= 0", name="daily_limit"),
+        UniqueConstraint("org_id", "feature", name="uq_ai_feature_settings_org_feature"),
+    )
+
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    feature: Mapped[str] = mapped_column(String(20))
+    enabled: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true")
+    daily_limit: Mapped[int | None] = mapped_column(Integer)
+
+
+class UserAiInstruction(IdMixin, TimestampMixin, Base):
+    """DOMAIN_MODEL 1.7: one person's standing instruction in one workspace (REQ-082). Added to the model's context as data."""
+
+    __tablename__ = "user_ai_instructions"
+    __table_args__ = (UniqueConstraint("org_id", "user_id", name="uq_user_ai_instructions_org_user"),)
+
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    text: Mapped[str] = mapped_column(String(INSTRUCTION_MAX))
+
+
+class AiDailyCounter(IdMixin, TimestampMixin, Base):
+    """DOMAIN_MODEL 1.7: how many AI calls one workspace made on one UTC day, per feature. DERIVED from AiUsage and rebuildable from it
+    (`repository.rebuild_counters`, tested). `calls` is reserved by `service.admit` in its own short transaction under a lock per
+    workspace, so parallel calls cannot overshoot a limit; `ok_calls` and the tokens are added when the usage row is written."""
+
+    __tablename__ = "ai_daily_counters"
+    __table_args__ = (
+        CheckConstraint(_in("feature", FEATURES), name="feature"),
+        UniqueConstraint("org_id", "day", "feature", name="uq_ai_daily_counters_org_day_feature"),
+    )
+
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    day: Mapped[date] = mapped_column(Date)
+    feature: Mapped[str] = mapped_column(String(20))
+    calls: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    ok_calls: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    input_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
+    output_tokens: Mapped[int] = mapped_column(Integer, default=0, server_default="0")

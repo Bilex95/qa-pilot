@@ -5,6 +5,19 @@ import time
 from collections import deque
 
 FEATURES = ("bug_writer", "explain_log", "triage", "duplicates", "test_cases", "release_summary", "ask")
+# The features an Org Admin can switch and limit (REQ-093): every feature above plus the report drafts, which have no usage rows yet
+# (they arrive in a later issue), so `report` is not in FEATURES and the usage log never carries it.
+SWITCHABLE_FEATURES = (*FEATURES, "report")
+# Standing instructions (REQ-082) and style (REQ-095): fixed lists, so a tone or language is a fixed sentence and never user text.
+INSTRUCTION_MAX = 1000
+TONES = ("concise", "neutral", "friendly")
+LANGUAGES = ("English", "Spanish", "French", "German", "Portuguese", "Italian", "Dutch", "Polish", "Turkish", "Arabic", "Hindi",
+             "Japanese", "Korean", "Chinese")
+DEFAULT_TONE, DEFAULT_LANGUAGE = "neutral", "English"
+FEATURE_LIMIT_MAX = 100_000
+# Provider health (REQ-094, BL-047): `ok`, `degraded` (a call fell back or failed for a passing reason) or `failing` (a permanent error:
+# a bad key, a retired model). Reasons that will not go away without a change by the Org Admin:
+PERMANENT_REASONS = ("http_400", "http_401", "http_402", "http_403", "http_404", "http_410", "key_unusable", "blocked_url")
 # ok: valid answer from the provider. invalid_output: two invalid answers, the feature fallback was returned. error: the provider failed or
 # timed out, the fallback was returned. fallback: the feature returned its own fallback without asking the model (nothing to analyse).
 # rate_limited: refused before any call (per user per minute, or the organization's daily limit).

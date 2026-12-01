@@ -16,7 +16,7 @@ from sqlalchemy.orm import Session
 from app.core.errors import AppError, NotFound
 from app.core.pagination import PageParams
 from app.core.permissions import Role, can
-from app.modules.ai.application import service, tools
+from app.modules.ai.application import instructions, service, tools
 from app.modules.ai.application.proposals import service as proposals
 from app.modules.ai.application.tools import Record, ToolContext
 from app.modules.ai.application.tools.base import serialise
@@ -55,7 +55,8 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
     provider = provider or service.resolve_provider(db, org.id)  # the workspace's own key or the default chain (D-086, REQ-092)
     service.admit(db, org, user_id, feature=FEATURE, provider=provider, window=window, daily_code="ai_limit_reached")
     started = time.perf_counter()
-    tally = service.Tally(provider=provider.name, model=provider.model, source=service.source_of(provider))
+    tally = service.Tally(provider=provider.name, model=provider.model, source=service.source_of(provider), primary=provider.name)
+    style = instructions.context(db, org.id, user_id)  # tone, language and standing instructions: data under the same rules (REQ-082)
 
     kept = rules.keep_last_turns(body.messages)
     question = block("question", rules.protect(kept[-1].content))
@@ -64,7 +65,8 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
         [rules.page_block(body.page_context.route, body.page_context.entity_ref)] if body.page_context else [])
     usable = tools.available(role)
     may_propose = can(role, "ai.proposal.create")  # a Viewer reads only: no card, whatever the model answers (REQ-087)
-    system = system_prompt(rules.task_for([(t.name, t.description) for t in usable], may_propose))
+    system = system_prompt(rules.task_for([(t.name, t.description) for t in usable], may_propose), style=style.style,
+                           instructions=bool(style.blocks))
     ctx = ToolContext(db=db, org_id=org.id, user_id=user_id, role=role)
 
     steps: list[tuple[str, str, str]] = []  # (tool, arguments, result) of this turn
@@ -75,7 +77,7 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
     for _ in range(CHAT_MAX_TOOL_STEPS + 1):
         left = CHAT_MAX_TOOL_STEPS - len(steps)
         blocks = [question, *background, *([rules.results_block(steps)] if steps else []), Block("tool_budget", str(left)),
-                  Block("can_propose", "yes" if may_propose else "no")]
+                  Block("can_propose", "yes" if may_propose else "no"), *style.blocks]
 
         def check(step: AskStep, left: int = left) -> str | None:
             if step.action == "tool" and left <= 0:

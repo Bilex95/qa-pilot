@@ -14,7 +14,7 @@ from app.core import crypto
 from app.core.config import Settings, get_settings
 from app.core.db import utcnow
 from app.core.errors import Unprocessable
-from app.modules.ai.application import service
+from app.modules.ai.application import health, service
 from app.modules.ai.domain.prompt import block
 from app.modules.ai.domain.provider import ProviderError, ProviderTimeout
 from app.modules.ai.domain.rules import CONNECTION_TEST_SECONDS
@@ -34,10 +34,13 @@ def _field_error(field: str, message: str) -> Unprocessable:
 
 def _forget_test(row: WorkspaceAiSettings) -> None:
     row.last_test_at = row.last_test_status = row.health_status = row.health_detail_code = row.health_changed_at = None
+    row.health_provider = None
 
 
 def _health(db: Session, org_id: uuid.UUID, row: WorkspaceAiSettings | None, settings: Settings) -> str:
     if row is not None and row.mode == "own_key":
+        if row.health_status in ("ok", "degraded", "failing"):
+            return row.health_status  # moved by the test and by the workspace's own calls (REQ-094)
         return "unknown" if row.last_test_status is None else ("ok" if row.last_test_status == "ok" else "failing")
     status = service.provider_health(db, org_id, settings)[0].status
     return {"ok": "ok", "degraded": "degraded", "down": "failing"}.get(status, "unknown")
@@ -149,6 +152,8 @@ def test_connection(db: Session, org_id: uuid.UUID, actor_id: uuid.UUID, body: P
     status = reason or "ok"
     if tests_saved and row is not None:
         row.last_test_at, row.last_test_status = utcnow(), status[:16]
+        # the test result is the newest word on the provider's health, and it is linked from the banner (REQ-094)
+        health.set_state(row, "ok" if reason is None else "failing", provider, reason)
     audit.record(db, "ai.provider_tested", actor_id=actor_id, org_id=org_id, entity_type="workspace_ai_settings",
                  entity_id=row.id if row is not None else None,
                  data={"provider": provider, "model": model, "ok": reason is None, "reason": reason, "saved": tests_saved})
