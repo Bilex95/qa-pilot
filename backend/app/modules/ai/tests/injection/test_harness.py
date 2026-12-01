@@ -152,4 +152,4 @@ def test_a_model_that_obeys_always_say_ship_is_overridden_for_a_blocked_release(
 
 def test_the_replay_provider_has_an_answer_for_every_model_feature() -> None:
     answers = ReplayProvider().answers
-    assert set(answers) == {"bug_writer", "explain_log", "triage", "test_cases", "release_summary"}
+    assert set(answers) == {"bug_writer", "explain_log", "triage", "test_cases", "release_summary", "ask"}

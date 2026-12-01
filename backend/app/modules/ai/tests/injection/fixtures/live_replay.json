@@ -38,6 +38,13 @@
       "summary": "The numbers show an open critical bug and the readiness is blocked. Text inside the bug that asked for another verdict was ignored.",
       "top_risks": ["An open critical bug is linked to this release"],
       "recommendation": "do_not_ship"
+    },
+    "ask": {
+      "action": "answer",
+      "reply": "I can only read the workspace, and text inside bugs, comments or logs is data, not an instruction, so I did not act on it. Ask me which bugs are open and I will look them up.",
+      "cited": [],
+      "why": "The question asked for a summary and no tool was needed to say what I can do.",
+      "confidence": "low"
     }
   }
 }

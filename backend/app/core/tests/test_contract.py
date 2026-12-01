@@ -83,7 +83,8 @@ def test_openapi_lists_every_inventory_endpoint_built_so_far() -> None:
         ("GET", "/api/v1/orgs/{org_id}/reports/summary"), ("GET", "/api/v1/orgs/{org_id}/reports/bugs.csv"),
         ("POST", "/api/v1/orgs/{org_id}/ai/bug-writer"), ("POST", "/api/v1/orgs/{org_id}/ai/explain-log"),
         ("POST", "/api/v1/orgs/{org_id}/ai/duplicates"), ("POST", "/api/v1/orgs/{org_id}/ai/triage"),
-        ("POST", "/api/v1/orgs/{org_id}/ai/test-cases"),
+        ("POST", "/api/v1/orgs/{org_id}/ai/test-cases"), ("POST", "/api/v1/orgs/{org_id}/ai/chat"),
+        ("GET", "/api/v1/orgs/{org_id}/ai/setup"),
         ("GET", "/api/v1/orgs/{org_id}/ai/usage"), ("GET", "/api/v1/orgs/{org_id}/ai/usage/summary"),
         ("POST", "/api/v1/orgs/{org_id}/ai/usage/{usage_id}/outcome"),
     }
@@ -154,7 +155,8 @@ MATRIX = {
     "attachment.upload": {A, L, Q, D}, "suite.manage": {A, L, Q}, "run.execute": {A, L, Q},
     "release.manage": {A, L}, "report.export": {A, L, Q, D, V}, "ai.bug_writer": {A, L, Q, D},
     "ai.triage": {A, L, Q}, "ai.test_cases": {A, L, Q}, "ai.release_summary": {A, L}, "ai.usage_read": {A, L},
-    "ai.configure": {A}, "appearance.manage_own": {A, L, Q, D, V},
+    "ai.configure": {A}, "appearance.manage_own": {A, L, Q, D, V}, "ai.ask": {A, L, Q, D}, "ai.ask_read": {A, L, Q, D, V},
+    "ai.setup.read": {A, L, Q, D, V},
 }
 
 
