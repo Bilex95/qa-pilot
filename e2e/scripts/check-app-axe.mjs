@@ -115,6 +115,12 @@ try {
       await scan(page, `${mode} ${vp}`, 'navigation drawer');
       await page.keyboard.press('Escape');
     }
+    // I-35 (REQ-085): the AI explanation (why, the confidence meter with its word, what it looked at) with its list of inputs open
+    await visit(page, `/o/lumen/bugs/${bug.key}`, '.timeline');
+    await page.getByRole('button', { name: 'Suggest triage' }).click();
+    await page.waitForSelector('.ai-panel .ai-explain .ai-conf b');
+    await page.locator('.ai-panel .ai-inputs summary').click();
+    await scan(page, `${mode} ${vp}`, 'AI explanation');
     await ctx.close();
   }
   for (const theme of EXTRA_THEMES) {

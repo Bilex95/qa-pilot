@@ -1094,6 +1094,11 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.waitForSelector('.ai-panel .suggest');
   await page.unroute(triageUrl);
   await check('bug detail: AI triage suggestion', { shot: 'bug-detail-triage' });
+  // The explanation (I-35, REQ-085): why, the confidence meter with its word, and what it looked at, closed and open
+  step = 'open what the AI looked at';
+  await page.waitForSelector('.ai-panel .ai-explain .ai-conf b');
+  await page.locator('.ai-panel .ai-inputs summary').click();
+  await check('bug detail: AI triage explanation, what it looked at open', { shot: 'bug-detail-triage-explained' });
   await page.locator('.ai-panel').getByRole('button', { name: 'Discard' }).click();
   await page.waitForSelector('.ai-panel :text("Discarded.")');
   await check('bug detail: AI triage discarded', { shot: 'bug-detail-triage-discarded' });
@@ -1102,11 +1107,25 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.route(triageUrl, (route) => route.request().method() === 'OPTIONS'
     ? route.fulfill({ status: 204, headers: triageCors })
     : route.fulfill({ status: 200, contentType: 'application/json', headers: triageCors, body: JSON.stringify({
-      severity: null, priority: null, component: null, component_id: null, reason: 'The assistant could not suggest a triage.', confidence: null,
+      severity: null, priority: null, component: null, component_id: null, reason: 'The assistant could not suggest a triage.', confidence: 'low',
+      why: 'The assistant could not give a suggestion, so nothing is explained.', inputs_used: ['bug_title'],
       fallback: true, usage_id: '00000000-0000-4000-8000-000000000000' }) }));
   await page.getByRole('button', { name: 'Suggest again' }).click();
   await page.waitForSelector('.ai-panel .suggest[role="status"]');
   await check('bug detail: AI triage failed', { shot: 'bug-detail-triage-failed' });
+  await page.unroute(triageUrl);
+  // The longest explanation the server can send: a 240 character why with an unbroken word and twenty inputs of 60 characters
+  step = 'show the longest explanation';
+  await page.route(triageUrl, (route) => route.request().method() === 'OPTIONS'
+    ? route.fulfill({ status: 204, headers: triageCors })
+    : route.fulfill({ status: 200, contentType: 'application/json', headers: triageCors, body: JSON.stringify({
+      severity: 'high', priority: 'p2', component: null, component_id: null, reason: 'A long explanation test.',
+      why: `${'w'.repeat(118)} ${'x'.repeat(121)}`, inputs_used: Array.from({ length: 20 }, (_, i) => `field_${i}_`.padEnd(60, 'z')), confidence: 'high',
+      fallback: false, usage_id: '00000000-0000-4000-8000-000000000000' }) }));
+  await page.getByRole('button', { name: 'Suggest again' }).click();
+  await page.waitForSelector('.ai-panel .ai-explain .ai-conf b');
+  await page.locator('.ai-panel .ai-inputs summary').click();
+  await check('bug detail: AI triage longest explanation', { shot: 'bug-detail-triage-explained-long' });
   await page.unroute(triageUrl);
   step = 'open the steps editor';
   await page.getByRole('button', { name: 'Edit steps to reproduce' }).click();
