@@ -366,6 +366,14 @@ def summary(db: Session, org: Organization, start: date | None, end: date | None
                    daily_limit=org.ai_daily_limit, used_today=repo.calls_since(db, org.id, _start_of_today(utcnow())))
 
 
+def note_confidence(db: Session, org_id: uuid.UUID, usage_id: uuid.UUID, confidence: str) -> None:
+    """Keep how sure a suggestion said it was on its usage row (REQ-085). Only the level is stored, never the why or the inputs (D-018)."""
+    row = repo.get(db, org_id, usage_id)
+    if row is not None:
+        row.confidence = confidence
+        db.commit()
+
+
 def set_outcome(db: Session, org_id: uuid.UUID, user_id: uuid.UUID, usage_id: uuid.UUID, outcome: str) -> None:
     """Only the person who asked records what they did with the suggestion, once. Another person's id, a refused call and an unknown id
     are all 404 (no suggestion of theirs exists); a second outcome is 409 `outcome_set`."""

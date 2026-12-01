@@ -80,7 +80,7 @@ class AskStep(ApiModel):
     payload: dict[str, Any] = Field(default_factory=dict)  # `propose`: the fields; bug_key and project_key are looked up by the server
     reply: str = Field(default="", max_length=6000)
     cited: list[str] = Field(default_factory=list, max_length=30)  # record keys the reply used; checked against the tool results
-    why: str = Field(default="", max_length=240)
+    why: str = ""  # the server cuts it to 240 characters and checks it (`domain/explain.py`); a long one is no reason to retry
     confidence: Confidence = "low"
 
 

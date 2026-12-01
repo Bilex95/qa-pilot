@@ -13,11 +13,29 @@ Severity = Literal["critical", "high", "medium", "low"]
 Notes = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=12_000)]
 Text = Annotated[str, StringConstraints(max_length=12_000)]
 Step = Annotated[str, StringConstraints(max_length=500)]
+Confidence = Literal["low", "medium", "high"]
+
+
+class Explained(BaseModel):
+    """The three fields every answer of the model may carry (REQ-085). None is required: the server checks `why`, keeps only the
+    `inputs_used` it really sent and sets `confidence` to low when it is missing (`domain/explain.py`)."""
+
+    why: str = ""
+    inputs_used: list[str] = []
+    confidence: Confidence | None = None
+
+
+class ExplanationOut(ApiModel):
+    """The same three fields on every suggestion the API returns: what the person sees in the one explanation component."""
+
+    why: Annotated[str, StringConstraints(max_length=240)]  # one sentence, at most 240 characters
+    inputs_used: list[Annotated[str, StringConstraints(max_length=60)]]  # field names or record keys, never record text
+    confidence: Confidence
 
 
 # Bug writer (AI_SPEC 3.1) ----------------------------------------------------------------------------------------------------------------
 
-class BugDraftSuggestion(BaseModel):
+class BugDraftSuggestion(Explained):
     """What the model must answer. Unknown keys are ignored; the severity must be one of the four."""
 
     title: Annotated[str, StringConstraints(min_length=5, max_length=200)]
@@ -37,7 +55,7 @@ class BugWriterIn(ApiModel):
     log: Text | None = None
 
 
-class BugWriterOut(ApiModel):
+class BugWriterOut(ExplanationOut):
     title: str
     description: str
     steps_to_reproduce: list[str]
@@ -55,7 +73,7 @@ class BugWriterOut(ApiModel):
 
 # Explain this log (AI_SPEC 3.2) ----------------------------------------------------------------------------------------------------------
 
-class LogExplanationAnswer(BaseModel):
+class LogExplanationAnswer(Explained):
     summary: Annotated[str, StringConstraints(max_length=1000)]
     likely_cause: Annotated[str, StringConstraints(max_length=1000)] = ""
     key_lines: Annotated[list[Annotated[str, StringConstraints(max_length=300)]], Field(max_length=10)] = []
@@ -73,7 +91,7 @@ class ExplainLogIn(ApiModel):
         return value
 
 
-class LogExplanationOut(ApiModel):
+class LogExplanationOut(ExplanationOut):
     summary: str
     likely_cause: str
     key_lines: list[str]
@@ -87,12 +105,11 @@ class LogExplanationOut(ApiModel):
 Priority = Literal["p1", "p2", "p3", "p4"]
 
 
-class TriageAnswer(BaseModel):
+class TriageAnswer(Explained):
     severity: Severity
     priority: Priority
     component: str | None = None  # a name the server maps to a component of the project, or drops
     reason: Annotated[str, StringConstraints(min_length=10, max_length=600)]
-    confidence: Literal["low", "medium", "high"]
 
 
 class TriageIn(ApiModel):
@@ -117,14 +134,13 @@ class TriageIn(ApiModel):
         return self
 
 
-class TriageOut(ApiModel):
+class TriageOut(ExplanationOut):
     severity: Severity | None  # all four are empty when `fallback` is true: no suggestion
     priority: Priority | None
     component: str | None
     component_id: uuid.UUID | None  # a component of the project, never an invented id
     reason: str
-    confidence: Literal["low", "medium", "high"] | None
-    fallback: bool
+    fallback: bool  # when true `confidence` is low (there is no suggestion to be sure about)
     usage_id: uuid.UUID
 
 
@@ -148,7 +164,7 @@ class GeneratedCase(BaseModel):
     tags: Annotated[list[Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=30)]], Field(max_length=5)] = []
 
 
-class GeneratedTestCases(BaseModel):
+class GeneratedTestCases(Explained):
     """What the model must answer. The rule "one case of each type when 3 or more were asked" is checked by the feature."""
 
     cases: Annotated[list[GeneratedCase], Field(min_length=1, max_length=15)]
@@ -175,7 +191,7 @@ class GeneratedCaseOut(ApiModel):
     tags: list[str]
 
 
-class GenerateCasesOut(ApiModel):
+class GenerateCasesOut(ExplanationOut):
     cases: list[GeneratedCaseOut]  # empty when `fallback` is true
     coverage_notes: str
     fallback: bool
@@ -187,7 +203,7 @@ class GenerateCasesOut(ApiModel):
 Risk = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)]
 
 
-class ReleaseSummaryAnswer(BaseModel):
+class ReleaseSummaryAnswer(Explained):
     """What the model must answer. That a blocked release is not recommended for shipping is checked by the feature."""
 
     headline: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=160)]
@@ -200,7 +216,7 @@ class ReleaseSummaryIn(ApiModel):
     release_id: uuid.UUID
 
 
-class ReleaseSummarySuggestion(ApiModel):
+class ReleaseSummarySuggestion(ExplanationOut):
     headline: str
     summary: str
     top_risks: list[str]
@@ -225,6 +241,6 @@ class DuplicateCandidateOut(ApiModel):
     score: Annotated[float, Field(ge=0, le=1)]
 
 
-class DuplicatesOut(ApiModel):
+class DuplicatesOut(ExplanationOut):
     candidates: list[DuplicateCandidateOut]
     usage_id: uuid.UUID

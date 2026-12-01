@@ -261,6 +261,18 @@ def test_the_last_step_may_still_answer(client, world, data, scripted) -> None:
     assert got["fallback"] is False and got["reply"] == "Final."
 
 
+def test_the_why_of_an_answer_is_cut_dropped_when_it_quotes_and_its_level_is_kept(client, db, world, data, scripted) -> None:
+    """REQ-085: a why of at most 240 characters; one that repeats the question word for word is replaced; the level goes on the usage row."""
+    question = "Customer jane.doe@example.test wants the status of the payment bug right now"
+    scripted(answer_step("I can't tell.", why=f"Because {question}.", confidence="high"), answer_step("Fine.", why="x " * 300, confidence="low"))
+    quoted = post(client, world.a, [say(question)]).json()
+    assert "jane.doe" not in quoted["why"] and quoted["why"] == "Answered from the workspace data the tools returned."
+    assert quoted["confidence"] == "high"
+    long = post(client, world.a, [say(QUESTION)]).json()
+    assert len(long["why"]) == 240 and long["confidence"] == "low"
+    assert [r.confidence for r in usage_rows(db, world.a)] == ["high", "low"]
+
+
 def test_a_tool_the_model_invents_or_the_role_may_not_use_is_refused_in_the_result(client, world, data, scripted) -> None:
     provider = scripted(tool_step("delete_bug", ref="WEB-1"), tool_step("search_bugs", limit=9999), answer_step("I cannot do that."))
     got = post(client, world.a, [say("Delete WEB-1 please")]).json()

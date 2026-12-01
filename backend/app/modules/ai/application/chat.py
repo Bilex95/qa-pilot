@@ -21,6 +21,7 @@ from app.modules.ai.application.proposals import service as proposals
 from app.modules.ai.application.tools import Record, ToolContext
 from app.modules.ai.application.tools.base import serialise
 from app.modules.ai.domain import chat as rules
+from app.modules.ai.domain import explain
 from app.modules.ai.domain.prompt import Block, block, system_prompt
 from app.modules.ai.domain.proposals import MAX_PER_TURN
 from app.modules.ai.domain.provider import AIProvider
@@ -112,11 +113,16 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
 
     row = service.record(db, org, user_id, FEATURE, tally, started)
     if answer is None:
+        service.note_confidence(db, org.id, row.id, "low")
         return ChatOut(reply=rules.FALLBACK_REPLY, sources=[], proposals=[], why="", inputs_used=used, confidence="low", usage_id=row.id,
                        provider=tally.provider, fallback=True)
     cards = [_card(db, org.id, user_id, role, d, used, row.id) for d in drafts]
+    # The why is the model's own sentence, cut to 240 characters and dropped when it repeats the question or a tool result word for
+    # word (REQ-085): a model that quotes a private record cannot leak it through this field.
+    why = explain.clean_why(answer.why, "Answered from the workspace data the tools returned.", [question.text, *(s[2] for s in steps)])
+    service.note_confidence(db, org.id, row.id, answer.confidence)
     return ChatOut(reply=answer.reply.strip()[:rules.REPLY_CHARS], sources=_sources(seen, answer.cited),
-                   proposals=[proposals.to_out(db, c) for c in cards], why=answer.why.strip(), inputs_used=used,
+                   proposals=[proposals.to_out(db, c) for c in cards], why=why, inputs_used=used,
                    confidence=answer.confidence, usage_id=row.id, provider=tally.provider, fallback=False)
 
 
@@ -176,5 +182,6 @@ def _draft(db: Session, org_id: uuid.UUID, role: Role, step: AskStep, drafts: li
     except AppError as exc:
         first = (exc.details[0] if isinstance(exc.details, list) and exc.details else {})
         return refuse(f"The fields are not valid: {'.'.join(first.get('loc', [])[2:])}. Check them and try once more.")
-    drafts.append(Draft(str(step.action_type), fields, step.why.strip()[:240], step.confidence))
+    drafts.append(Draft(str(step.action_type), fields, explain.clean_why(step.why, "Prepared because you asked for this change."),
+                        step.confidence))
     return serialise({"prepared": step.action_type, "note": "A card was made for the person to review. Nothing has changed yet."})

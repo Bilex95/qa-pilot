@@ -37,6 +37,7 @@ class AIUsage(IdMixin, TimestampMixin, Base):
         CheckConstraint(_in("status", STATUSES), name="status"),
         CheckConstraint("outcome IS NULL OR " + _in("outcome", OUTCOMES), name="outcome"),
         CheckConstraint(_in("source", SOURCES), name="source"),
+        CheckConstraint("confidence IS NULL OR " + _in("confidence", CONFIDENCES), name="confidence"),
         Index("ix_ai_usage_org_created", "org_id", "created_at"),
         Index("ix_ai_usage_org_feature", "org_id", "feature"),
     )
@@ -54,6 +55,7 @@ class AIUsage(IdMixin, TimestampMixin, Base):
     attempts: Mapped[int] = mapped_column(Integer, nullable=True, default=1, server_default="1")  # calls made to providers (D-085)
     fallback_reason: Mapped[str | None] = mapped_column(String(24))  # why the primary was not used, for example http_503
     source: Mapped[str] = mapped_column(String(10), default="default", server_default="default")  # default AI or the workspace's own_key
+    confidence: Mapped[str | None] = mapped_column(String(6))  # what the suggestion said (REQ-085); the why and inputs are never stored
 
 
 class AiProposal(IdMixin, TimestampMixin, Base):
