@@ -117,4 +117,112 @@
     :root[data-density="compact"] .t th { padding-block: calc(var(--row-py) - 1px); }
     :root[data-density="compact"] .panel-body { padding: var(--card-pad); }
   }
+
+  /* ---- I-29: the existing screens in the v2 style (REQ-073, REQ-074) -----------------------------------------------------------
+     Bug list, board, bug detail, New bug, test suites, case editor, test runs and run execution. The values are the rules of
+     design/reference/approved-v2.html (selector for selector); no markup, behaviour or data changed, every DOM hook is kept. */
+  h1 { font-weight: var(--fw-heavy); letter-spacing: var(--tracking-display); }
+  a { color: var(--link); text-underline-offset: 3px; }
+  a:hover { color: var(--brand-hover); }
+  .crumbs a { color: var(--text-3); }
+  .input:focus, .select:focus, .textarea:focus { outline: 2px solid var(--focus); outline-offset: 1px; border-color: var(--focus); box-shadow: none; }
+  .input, .select, .textarea { padding: 8px 12px; transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+  .badge .dot { flex: none; }
+  .label-chip { height: 22px; padding: 0 8px; background: var(--sunken); }
+  .avatar { width: 28px; height: 28px; box-shadow: 0 0 0 2px var(--card); }
+  .stack { gap: var(--stack-gap); }
+  @media (min-width: 1181px) { .split { grid-template-columns: minmax(0, 1fr) 360px; } }
+  .panel { background: var(--card); border-color: var(--border); }
+  .panel-head { padding: var(--sp-4) var(--card-pad); min-height: 56px; flex-wrap: wrap; border-bottom-color: var(--border); }
+  .panel-body { padding: var(--card-pad); }
+  .panel > .table-wrap:first-child table.t thead th:first-child { border-top-left-radius: var(--r-lg); }
+  .panel > .table-wrap:first-child table.t thead th:last-child { border-top-right-radius: var(--r-lg); }
+
+  /* Tables */
+  table.t { font-size: var(--fs-md); }
+  .t th { font-size: var(--fs-xs); text-transform: uppercase; letter-spacing: 0.04em; background: var(--sunken); padding: 4px 12px; border-bottom-color: var(--border); }
+  .t td { height: calc(var(--target) + 8px); border-bottom-color: var(--border); }  /* padding stays on --row-py: the density control (REQ-066) */
+  .t tbody tr { transition: background-color var(--dur-fast) var(--ease); }
+  .t .title-cell a { display: inline-flex; align-items: center; min-height: var(--target); }
+  .t .title-cell a:hover { color: var(--link); }
+  .t th button { text-transform: inherit; letter-spacing: inherit; min-height: var(--target); min-width: var(--target); }
+  .t th button:hover { color: var(--text); }
+  .pager { border-top-color: var(--border); flex-wrap: wrap; }
+  .filters { border-bottom-color: var(--border); }
+  .filters .input, .filters .select { height: auto; min-height: var(--control-h); padding: 8px 12px; }
+  .views { border-bottom-color: var(--border); }
+  .view-tab { min-height: var(--target); padding: 0 var(--sp-3); border-radius: var(--r-md); transition: background-color var(--dur-fast) var(--ease); }
+  .view-tab[aria-pressed="true"] { background: var(--brand-wash); color: var(--brand-wash-text); }
+  .view-tab:hover { background: var(--hover); }
+  .view-tab[aria-pressed="true"]:hover { background: var(--brand-wash); }
+  .tabs { border-bottom-color: var(--border); }
+  .tab { padding: 0 var(--sp-4); border-bottom-width: 3px; }
+  .tab:hover { color: var(--text); }
+  .tab[aria-selected="true"] { border-bottom-color: var(--brand); }
+
+  /* Board */
+  .board { grid-auto-columns: 288px; }
+  .col { background: var(--sunken); border-color: var(--border); border-radius: var(--r-lg); transition: opacity var(--dur) var(--ease), background-color var(--dur) var(--ease); }
+  .col.drop-ok { outline-color: var(--brand); background: var(--brand-wash); }
+  .col.drop-no { outline-color: var(--danger-solid); }
+  .card { background: var(--card); border-color: var(--border); border-radius: var(--r-md); padding: 10px 12px; transition: box-shadow var(--dur) var(--ease), transform var(--dur) var(--ease), border-color var(--dur) var(--ease); }
+  .card:hover { border-color: var(--border-strong); }
+  .card.dragging { opacity: 0.6; transform: rotate(2deg) scale(1.03); border-color: var(--brand); }
+  .card .ttl { margin: 2px 0 8px; }
+  .card .ttl a { display: flex; align-items: center; min-height: var(--target); }
+  .card .meta .avatar { width: 26px; height: 26px; }
+
+  /* Bug detail and New bug */
+  .prose h2, .prose h3 { font-size: var(--fs-md); margin: 0; }
+  .prose > h2, .prose > .row:not(:first-child) { margin-top: var(--sp-5); }
+  .prose > h2 { margin-bottom: var(--sp-2); }
+  .ea > div { border-color: var(--border); border-radius: var(--r-md); background: var(--sunken); }
+  .ea .ea-title { text-transform: uppercase; letter-spacing: 0.04em; }
+  .timeline li { grid-template-columns: 28px 1fr; border-bottom-color: var(--border); }
+  .timeline .comment-body { background: var(--sunken); border-color: var(--border); border-radius: var(--r-md); }
+  .dl { gap: 10px var(--sp-3); }
+  .dl dt { color: var(--text-3); }
+  .dl .select { min-height: var(--control-h); }
+
+  /* Test suites, case editor and runs */
+  .suite-list li a { justify-content: center; min-height: var(--target); border-radius: var(--r-md); color: var(--text); }
+  .suite-list li a:hover { background: var(--hover); }
+  .suite-list li a[aria-current="true"] { background: var(--brand-wash); color: var(--brand-wash-text); }
+  .suite-list li a[aria-current="true"] .muted { color: var(--brand-wash-text); }
+  .suite-list .proj { color: var(--text-3); font-weight: var(--fw-bold); text-transform: uppercase; letter-spacing: 0.04em; }
+  .progress { height: 10px; border-radius: 5px; }
+  .progress i { transition: width var(--dur-slow) var(--ease); }
+  .case-row { border-bottom-color: var(--border); }
+  .case-head { padding: var(--sp-2) var(--sp-4); }
+  .case-head button.expander { min-height: var(--target); }
+  .result-btns { border-color: var(--border-strong); border-radius: var(--r-md); }
+  .result-btns button { border-left-color: var(--border-strong); background: var(--card); min-height: var(--target); min-width: 52px; transition: background-color var(--dur-fast) var(--ease); }
+  .result-btns button:hover { background: var(--hover); }
+  .result-btns button[aria-pressed="true"] { color: var(--on-solid); }
+  .steps-t td, .steps-t th { border-color: var(--border); }
+  .steps-t th { background: var(--sunken); }
+  .step-ed { border-bottom-color: var(--border); }
+  .step-ed .n { padding-top: 12px; }
+  .step-ed .textarea { min-height: 64px; }
+
+  /* Readout: separate raised cards with a brand edge (the run, release and dashboard figures) */
+  .readout { gap: var(--gap); background: transparent; border: 0; border-radius: 0; }
+  .readout > div, .readout > div:first-child { position: relative; background: var(--raised); border: 1px solid var(--border); border-radius: var(--r-lg); padding: var(--sp-4) var(--sp-5); box-shadow: var(--shadow-2); overflow: hidden; transition: transform var(--dur) var(--ease), box-shadow var(--dur) var(--ease); }
+  .readout > div:hover { transform: translateY(-2px); box-shadow: var(--shadow-3); }
+  .readout > div::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--brand); }
+  .readout > div.alert::before { background: var(--danger-solid); }
+  .readout .num { font-size: var(--fs-hero); font-weight: var(--fw-heavy); line-height: 1.05; letter-spacing: var(--tracking-display); }
+  .readout .cap { color: var(--text-2); margin-top: 4px; font-weight: var(--fw-medium); }
+  .readout .sub { margin-top: 6px; }
+  .readout .alert .num { color: var(--danger); }
+  @media (max-width: 1023px) { .readout > div:nth-child(3), .readout > div:nth-child(n+3) { border-left: 1px solid var(--border); border-top: 1px solid var(--border); } }
+  @media (max-width: 767px) {
+    .readout { grid-template-columns: 1fr; }
+    .readout > div { padding: var(--sp-3) var(--sp-4); }
+    .readout .num { font-size: var(--fs-2xl); }
+    table.t.stackable td { height: auto; }
+    .step-ed { grid-template-columns: 24px 1fr auto; }
+  }
+  @media (max-width: 400px) { .readout .num { font-size: var(--fs-xl); } .panel-body { padding: var(--sp-4); } }
+  @media (prefers-reduced-motion: reduce) { .readout > div:hover { transform: none; } }
 }
