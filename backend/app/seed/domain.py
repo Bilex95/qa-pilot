@@ -13,6 +13,9 @@ from sqlalchemy.orm import Session
 
 from app.core.db import utcnow
 from app.core.permissions import Role
+from app.modules.ai.application.proposals import service as proposals
+from app.modules.ai.infrastructure.models import AiProposal
+from app.modules.ai.schemas.proposals import ProposalIn
 from app.modules.bugs.application import detail as bug_detail
 from app.modules.bugs.application import service as bug_service
 from app.modules.bugs.application.service import Actor
@@ -218,6 +221,33 @@ def seed_domain(db: Session, scenario: str, org: SeedOrg, now: datetime | None =
             db, org.id, actor_id=people.id(people.lead), name=name, color=color).id
     for spec in data.projects:
         _seed_project(db, people, spec, labels, now)
+    if scenario == "proposals" and org.key == "lumen":
+        _seed_proposals(db, org, people, now)
+
+
+def _seed_proposals(db: Session, org: SeedOrg, people: _People, now: datetime) -> None:
+    """Three AI proposal cards of Lumen's QA Engineer (I-32): pending, expired and confirmed. They go through the real services, so the
+    confirmed one has its comment, its AI marked bug activity and its AI assisted audit event. Seeding twice adds nothing."""
+    user_key = next(k for k, r in org.members if r == "qa_engineer")
+    user_id, role = people.id(user_key), people.roles[user_key]
+    if db.scalar(select(func.count()).select_from(AiProposal).where(AiProposal.org_id == org.id, AiProposal.user_id == user_id)):
+        return
+    bug = db.scalars(select(Bug).where(Bug.org_id == org.id, Bug.deleted_at.is_(None)).order_by(Bug.created_at, Bug.id)).first()
+    if bug is None:
+        return
+
+    def make(text: str, why: str) -> AiProposal:
+        body = ProposalIn.model_validate({"action_type": "add_comment", "payload": {"bug_id": str(bug.id), "body": text}, "why": why,
+                                          "inputs_used": ["read_bug"], "confidence": "medium"})
+        return proposals.create(db, org.id, user_id, role, body)
+
+    make("The fix is in build 2.4.1. Retested on staging: the button now opens the payment form.", "The retest in the last run passed.")
+    stale = make("This looks like a duplicate of an older report; worth a link.", "Two bugs share the same error text.")
+    stale.expires_at = now - timedelta(minutes=20)
+    stale.status = "expired"
+    done = make("Confirmed on Safari 17 as well.", "The reporter asked for a cross browser check.")
+    proposals.confirm(db, org.id, user_id, role, done.id)
+    db.commit()
 
 
 def counts(db: Session, scenario: str, orgs: list[SeedOrg]) -> Totals:

@@ -87,6 +87,10 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     # tools only and is also held by Viewers. `ai.setup.read` shows the AI source; a Viewer sees the source only, never usage.
     "ai.ask": NOT_VIEWER,
     "ai.ask_read": ALL,
+    # Proposal cards (D-097, D-134): creating one needs the key of the action it proposes as well, and confirming checks that key again
+    # at confirm time. A Viewer holds neither, so a Viewer never has a card.
+    "ai.proposal.create": NOT_VIEWER,
+    "ai.proposal.confirm": NOT_VIEWER,
     "ai.setup.read": ALL,
     # 3.7 System (REQ-212, D-105): provider health, scheduler and queue state
     "system.health.read": ADMIN_ONLY,

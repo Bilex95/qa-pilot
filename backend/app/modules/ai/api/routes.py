@@ -13,6 +13,7 @@ from app.core.pagination import Page, PageParams, page_params
 from app.core.schemas import errors
 from app.modules.ai.application import chat as chat_service
 from app.modules.ai.application import features, integration, provider_settings, service, setup
+from app.modules.ai.application.proposals import service as proposals
 from app.modules.ai.schemas.chat import ChatIn, ChatOut, SetupOut
 from app.modules.ai.schemas.features import (
     BugWriterIn,
@@ -28,6 +29,7 @@ from app.modules.ai.schemas.features import (
     TriageIn,
     TriageOut,
 )
+from app.modules.ai.schemas.proposals import ConfirmOut, ProposalIn, ProposalOut, ProposalStatus, ProposalUpdateIn
 from app.modules.ai.schemas.provider import ProviderIn, ProviderOut, ProviderTestIn, ProviderTestOut
 from app.modules.ai.schemas.usage import Feature, FeatureTotalsOut, OutcomeIn, UsageOut, UsageSummaryOut
 from app.modules.auth.application import service as auth
@@ -47,6 +49,8 @@ Duplicates = Annotated[OrgContext, Depends(require("ai.duplicates"))]
 Asker = Annotated[OrgContext, Depends(require("ai.ask_read"))]  # every role; the Viewer's chat has read tools only (REQ-087, D-090)
 SetupReader = Annotated[OrgContext, Depends(require("ai.setup.read"))]
 ProviderManager = Annotated[OrgContext, Depends(require("ai.provider.manage"))]
+ProposalCreator = Annotated[OrgContext, Depends(require("ai.proposal.create"))]
+ProposalReader = Annotated[OrgContext, Depends(require("ai.proposal.confirm"))]  # list, read, edit, confirm, decline: mine only
 FEATURE_ERR = errors(401, 403, 404, 422, 429)
 
 
@@ -157,6 +161,52 @@ def test_provider_settings(body: ProviderTestIn, db: DB, ctx: ProviderManager) -
     It does not count against the daily limit. 422 `provider_test_failed` with `details.reason` (`http_401`, `http_404`, `timeout`...)
     when the call fails; the key, the URL and the answer are never part of it."""
     return provider_settings.test_connection(db, ctx.org_id, ctx.user.id, body)
+
+
+@router.post("/orgs/{org_id}/ai/proposals", status_code=status.HTTP_201_CREATED, response_model=ProposalOut,
+             responses=errors(401, 403, 404, 422))
+def create_proposal(body: ProposalIn, db: DB, ctx: ProposalCreator) -> ProposalOut:
+    """Make a proposal card for a write: create a bug, change a bug's status, add a comment or add generated test cases. `payload` holds
+    the exact fields of the normal endpoint. Nothing is written until the same person confirms (API-241); the card expires after 15
+    minutes. 403 `forbidden` when the role may not make the card or may not run the action (a Viewer never can)."""
+    return proposals.to_out(db, proposals.create(db, ctx.org_id, ctx.user.id, ctx.role, body))
+
+
+@router.get("/orgs/{org_id}/ai/proposals", response_model=Page[ProposalOut], responses=errors(401, 403, 404, 422))
+def list_proposals(db: DB, ctx: ProposalReader, params: Annotated[PageParams, Depends(page_params)],
+                   status: ProposalStatus | None = None) -> Page[ProposalOut]:
+    """My proposals, newest first (never another person's). Cards past their 15 minutes show as `expired`; all are purged after 24 hours."""
+    rows, total = proposals.list_mine(db, ctx.org_id, ctx.user.id, params, status)
+    return Page(items=[proposals.to_out(db, p) for p in rows], page=params.page, page_size=params.page_size, total=total)
+
+
+@router.get("/orgs/{org_id}/ai/proposals/{proposal_id}", response_model=ProposalOut, responses=errors(401, 403, 404, 422))
+def get_proposal(proposal_id: uuid.UUID, db: DB, ctx: ProposalReader) -> ProposalOut:
+    return proposals.to_out(db, proposals.get(db, ctx.org_id, ctx.user.id, proposal_id))
+
+
+@router.patch("/orgs/{org_id}/ai/proposals/{proposal_id}", response_model=ProposalOut,
+              responses=errors(401, 403, 404, 409, 410, 422))
+def edit_proposal(proposal_id: uuid.UUID, body: ProposalUpdateIn, db: DB, ctx: ProposalReader) -> ProposalOut:
+    """Change the fields of a pending card before confirming it. The whole payload is sent and checked again. 410 `proposal_expired`,
+    409 `proposal_not_pending`."""
+    return proposals.to_out(db, proposals.edit(db, ctx.org_id, ctx.user.id, ctx.role, proposal_id, body.payload))
+
+
+@router.post("/orgs/{org_id}/ai/proposals/{proposal_id}/confirm", response_model=ConfirmOut,
+             responses=errors(401, 403, 404, 409, 410, 422))
+def confirm_proposal(proposal_id: uuid.UUID, db: DB, ctx: ProposalReader) -> ConfirmOut:
+    """Confirm the card: the normal endpoint runs now, as you, with your role at this moment, and the audit event and the bug activity
+    are marked AI assisted. 403 `forbidden` when your role may not do it, 410 `proposal_expired`, 409 `proposal_not_pending`, and the
+    normal endpoint's own 409 or 422 (the card is then `failed` and nothing was written)."""
+    return proposals.confirm(db, ctx.org_id, ctx.user.id, ctx.role, proposal_id)
+
+
+@router.post("/orgs/{org_id}/ai/proposals/{proposal_id}/decline", status_code=status.HTTP_204_NO_CONTENT,
+             responses=errors(401, 403, 404, 409, 422))
+def decline_proposal(proposal_id: uuid.UUID, db: DB, ctx: ProposalReader) -> None:
+    """Decline the card: nothing is written. 409 `proposal_not_pending` when it is no longer pending."""
+    proposals.decline(db, ctx.org_id, ctx.user.id, proposal_id)
 
 
 @router.post("/orgs/{org_id}/ai/usage/{usage_id}/outcome", status_code=status.HTTP_204_NO_CONTENT,

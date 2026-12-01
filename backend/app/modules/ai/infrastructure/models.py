@@ -1,10 +1,14 @@
 import uuid
 from datetime import datetime
+from typing import Any
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, LargeBinary, String
+from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Integer, LargeBinary, String, Uuid
+from sqlalchemy.dialects.postgresql import JSONB
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdMixin, TimestampMixin
+from app.modules.ai.domain.proposals import ACTION_TYPES, CONFIDENCES, PROPOSAL_FEATURES
+from app.modules.ai.domain.proposals import STATUSES as PROPOSAL_STATUSES
 from app.modules.ai.domain.rules import FEATURES, MODES, OUTCOMES, OWN_PROVIDERS, SOURCES, STATUSES
 
 
@@ -39,6 +43,38 @@ class AIUsage(IdMixin, TimestampMixin, Base):
     attempts: Mapped[int] = mapped_column(Integer, nullable=True, default=1, server_default="1")  # calls made to providers (D-085)
     fallback_reason: Mapped[str | None] = mapped_column(String(24))  # why the primary was not used, for example http_503
     source: Mapped[str] = mapped_column(String(10), default="default", server_default="default")  # default AI or the workspace's own_key
+
+
+class AiProposal(IdMixin, TimestampMixin, Base):
+    """DOMAIN_MODEL 11.2 and 1.7: one proposed write, with its exact fields (`payload`), for the person who will confirm it (`user_id`).
+    Nothing the payload describes has happened while the status is not `confirmed`. The payload is what the person sees and edits; it
+    holds workspace data, so it is purged 24 hours after creation (REQ-213). `result_entity_*` names what the confirmed action made."""
+
+    __tablename__ = "ai_proposals"
+    __table_args__ = (
+        CheckConstraint(_in("action_type", ACTION_TYPES), name="action_type"),
+        CheckConstraint(_in("feature", PROPOSAL_FEATURES), name="feature"),
+        CheckConstraint(_in("status", PROPOSAL_STATUSES), name="status"),
+        CheckConstraint(_in("confidence", CONFIDENCES), name="confidence"),
+        Index("ix_ai_proposals_user_status_expires", "org_id", "user_id", "status", "expires_at"),
+        Index("ix_ai_proposals_created", "created_at"),
+    )
+
+    org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"))
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
+    feature: Mapped[str] = mapped_column(String(12))
+    action_type: Mapped[str] = mapped_column(String(24))
+    payload: Mapped[dict[str, Any]] = mapped_column(JSONB, default=dict)
+    why: Mapped[str] = mapped_column(String(240), default="", server_default="")
+    inputs_used: Mapped[list[str]] = mapped_column(JSONB, default=list)
+    confidence: Mapped[str] = mapped_column(String(6), default="low", server_default="low")
+    status: Mapped[str] = mapped_column(String(10), default="pending", server_default="pending")
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True))
+    confirmed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    result_entity_type: Mapped[str | None] = mapped_column(String(20))
+    result_entity_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
+    ai_usage_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("ai_usage.id", ondelete="SET NULL"))
+    failure_code: Mapped[str | None] = mapped_column(String(40))
 
 
 class WorkspaceAiSettings(IdMixin, TimestampMixin, Base):

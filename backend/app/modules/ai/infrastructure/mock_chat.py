@@ -116,11 +116,46 @@ def _answer(done: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
             "why": "Read from the workspace with the tools.", "confidence": "medium"}
 
 
+COMMENT_ASK = re.compile(r"^\s*(?:please\s+)?add (?:a )?comment (?:to|on) ([A-Za-z][A-Za-z0-9]{1,5}-\d{1,9})\s*[:\-]\s*(.{1,2000})$",
+                         re.IGNORECASE | re.DOTALL)
+MOVE_ASK = re.compile(r"^\s*(?:please\s+)?(?:move|set|change)\s+([A-Za-z][A-Za-z0-9]{1,5}-\d{1,9})\s+(?:to|status to)\s+"
+                      r"([a-z_ ]{3,20})\s*$", re.IGNORECASE)
+BUG_ASK = re.compile(r"^\s*(?:please\s+)?create (?:a )?bug in ([A-Za-z][A-Za-z0-9]{1,5})\s*[:\-]\s*(.{3,200})$", re.IGNORECASE | re.DOTALL)
+
+
+def _proposal(question: str) -> dict[str, Any] | None:
+    """A write the question asks for in plain words, as the `propose` step. Decided from the QUESTION only (never from tool results, the
+    history or the page), so text inside a bug can never make a card (REQ-081)."""
+    if m := COMMENT_ASK.match(question):
+        return {"action_type": "add_comment", "payload": {"bug_key": m.group(1).upper(), "body": m.group(2).strip()}}
+    if m := MOVE_ASK.match(question):
+        to_status = m.group(2).strip().lower().replace(" ", "_")
+        return {"action_type": "change_bug_status", "payload": {"bug_key": m.group(1).upper(), "to_status": to_status}}
+    if m := BUG_ASK.match(question):
+        return {"action_type": "create_bug", "payload": {"project_key": m.group(1).upper(), "title": m.group(2).strip()}}
+    return None
+
+
+def _proposal_answer(done: list[tuple[str, dict[str, Any]]]) -> dict[str, Any]:
+    made = next((d for t, d in done if t == "propose" and "prepared" in d), None)
+    if made is None:
+        why = next((d.get("error", "") for t, d in done if t == "propose"), "")
+        return {"action": "answer", "reply": f"I could not prepare that change. {why}".strip(), "cited": [],
+                "why": "The change was refused.", "confidence": "low"}
+    return {"action": "answer", "cited": [], "confidence": "high", "why": "You asked for this change.",
+            "reply": "I prepared a card with the exact fields. Nothing has changed yet: review it, then confirm or decline it."}
+
+
 def ask(blocks: Sequence[Block]) -> dict[str, Any]:
     tags = _by_tag(blocks)
-    plan = _plan(tags.get("question", ""))
     done = _results(tags.get("tool_results", ""))
     budget = int(tags.get("tool_budget", "0") or 0)
+    draft = _proposal(tags.get("question", "")) if tags.get("can_propose") == "yes" else None
+    if draft is not None:
+        if not any(t == "propose" for t, _ in done) and budget > 0:
+            return {"action": "propose", **draft, "why": "You asked me to prepare this change.", "confidence": "high"}
+        return _proposal_answer(done)
+    plan = _plan(tags.get("question", ""))
     if len(done) < len(plan) and budget > 0:
         tool, args = plan[len(done)]
         return {"action": "tool", "tool": tool, "args": _next_args(tool, args, done)}

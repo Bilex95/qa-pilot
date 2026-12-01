@@ -7,6 +7,7 @@ from typing import Any, Literal
 from pydantic import ConfigDict, Field, field_validator
 
 from app.core.schemas import ApiModel
+from app.modules.ai.schemas.proposals import ProposalOut
 
 Confidence = Literal["low", "medium", "high"]
 SourceType = Literal["bug", "run", "release", "case", "project"]
@@ -57,7 +58,7 @@ class SourceOut(ApiModel):
 class ChatOut(ApiModel):
     reply: str
     sources: list[SourceOut]
-    proposals: list[dict[str, Any]]  # always empty until proposal cards arrive (I-32); the Viewer never gets any (REQ-087)
+    proposals: list[ProposalOut]  # pending cards of this turn (REQ-079); nothing is written until confirmed; never for a Viewer
     why: str
     inputs_used: list[str]  # the read tools used for this turn, in order (references, never raw text, D-097)
     confidence: Confidence
@@ -72,9 +73,11 @@ class AskStep(ApiModel):
 
     model_config = ConfigDict(extra="ignore")
 
-    action: Literal["tool", "answer"]
+    action: Literal["tool", "answer", "propose"]
     tool: str | None = Field(default=None, max_length=40)
     args: dict[str, Any] = Field(default_factory=dict)
+    action_type: str | None = Field(default=None, max_length=24)  # `propose`: which write (checked against the allowed list by the server)
+    payload: dict[str, Any] = Field(default_factory=dict)  # `propose`: the fields; bug_key and project_key are looked up by the server
     reply: str = Field(default="", max_length=6000)
     cited: list[str] = Field(default_factory=list, max_length=30)  # record keys the reply used; checked against the tool results
     why: str = Field(default="", max_length=240)

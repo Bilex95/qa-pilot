@@ -98,6 +98,7 @@ SCENARIOS: dict[str, list[SeedOrg]] = {
     "sla-breach": [LUMEN, HARBOR],  # plus bugs past SLA (D-019) from Stage 4
     "release-blocked": [LUMEN, HARBOR],  # plus a blocked release (D-014) from Stage 4
     "multi-tenant": [TENANT_A, TENANT_B],
+    "proposals": [LUMEN, HARBOR],  # baseline plus AI proposal cards of one QA Engineer: pending, expired, confirmed (I-32)
 }
 # Local latency check only (BL-035, D-080): not in SCENARIOS, so the parametrized seed tests and CI never load them.
 LARGE_SCENARIOS: dict[str, list[SeedOrg]] = {"large-5k": [LUMEN, HARBOR], "large-20k": [LUMEN, HARBOR]}
@@ -117,6 +118,8 @@ SCENARIO_NOTES = {
     "release-blocked": ("Baseline people. Release WEB 2.4.0 is Blocked by two open Critical bugs and a 63% pass rate (D-014), "
                         "the two reasons the screens show."),
     "multi-tenant": "Two organizations with one user per role each and nobody shared; the same small project in each, for isolation tests.",
+    "proposals": ("Baseline, plus three AI proposal cards of Lumen's QA Engineer: one pending, one expired, one confirmed (its comment "
+                  "carries the AI mark). Cards are purged after 24 hours, so reseed to see them again."),
 }
 ALL_ORGS = [LUMEN, HARBOR, EMPTY, TENANT_A, TENANT_B]
 
