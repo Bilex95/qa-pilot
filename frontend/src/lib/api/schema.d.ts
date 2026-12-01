@@ -1291,7 +1291,8 @@ export interface paths {
         };
         /**
          * List Usage
-         * @description The log of AI calls, newest first: who asked, which feature, the status, tokens, latency and the outcome. Never the text.
+         * @description The log of AI calls, newest first: who asked, which feature, which provider answered (`provider`, `attempts`, `fallback_reason`,
+         *     `source`), the status, tokens, latency and the outcome. Never the text. `health` is the provider health block for an Org Admin.
          */
         get: operations["list_usage_api_v1_orgs__org_id__ai_usage_get"];
         put?: never;
@@ -1315,6 +1316,133 @@ export interface paths {
          *     daily limit.
          */
         get: operations["get_summary_api_v1_orgs__org_id__ai_usage_summary_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/instructions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Instructions
+         * @description The workspace instruction (with who set it and when) and my own personal instruction. Not for a Viewer.
+         */
+        get: operations["get_instructions_api_v1_orgs__org_id__ai_instructions_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/instructions/workspace": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Workspace Instruction
+         * @description Save the workspace instruction (Org Admin, QA Lead), at most 1,000 characters; an empty text clears it. It reaches the model as data
+         *     that shapes wording only: it cannot widen a permission or switch off confirmation. The change is audited.
+         */
+        put: operations["put_workspace_instruction_api_v1_orgs__org_id__ai_instructions_workspace_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/instructions/personal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Put Personal Instruction
+         * @description Save my own instruction in this workspace, at most 1,000 characters; an empty text clears it. Same rules as the workspace one.
+         */
+        put: operations["put_personal_instruction_api_v1_orgs__org_id__ai_instructions_personal_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/settings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ai Settings
+         * @description The workspace switch and daily limit, the tone and output language, and the switch and optional daily limit of each AI feature.
+         */
+        get: operations["get_ai_settings_api_v1_orgs__org_id__ai_settings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Patch Ai Settings
+         * @description Change the fields that are sent: `ai_enabled`, `ai_daily_limit`, `tone`, `output_language` and `features` (a list of
+         *     `feature`, `enabled`, `daily_limit`). A feature that is off answers 403 `ai_disabled`; a used limit answers 429 with `reset_at`.
+         */
+        patch: operations["patch_ai_settings_api_v1_orgs__org_id__ai_settings_patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/data-sent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Data Sent
+         * @description For each AI feature, the fields sent to the model, from the table the prompt builders are tested against. Org Admin and QA Lead.
+         */
+        get: operations["get_data_sent_api_v1_orgs__org_id__ai_data_sent_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/health": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ai Health
+         * @description The provider health the banner shows: `ok`, `degraded` (fell back or failed for a passing reason) or `failing` (a bad key or a
+         *     retired model) with the provider, a safe code and one sentence that says what to do. A successful call clears it.
+         */
+        get: operations["get_ai_health_api_v1_orgs__org_id__ai_health_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2439,6 +2567,18 @@ export interface components {
             /** Reasons */
             reasons: string[];
         };
+        /** DataSentOut */
+        DataSentOut: {
+            /**
+             * Feature
+             * @enum {string}
+             */
+            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary" | "ask" | "report";
+            /** Fields */
+            fields: string[];
+            /** Sent To Model */
+            sent_to_model: boolean;
+        };
         /** DuplicateCandidateOut */
         DuplicateCandidateOut: {
             bug: components["schemas"]["BugSummaryOut"];
@@ -2520,6 +2660,30 @@ export interface components {
             /** Log */
             log: string;
         };
+        /** FeatureSettingIn */
+        FeatureSettingIn: {
+            /**
+             * Feature
+             * @enum {string}
+             */
+            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary" | "ask" | "report";
+            /** Enabled */
+            enabled: boolean;
+            /** Daily Limit */
+            daily_limit?: number | null;
+        };
+        /** FeatureSettingOut */
+        FeatureSettingOut: {
+            /**
+             * Feature
+             * @enum {string}
+             */
+            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary" | "ask" | "report";
+            /** Enabled */
+            enabled: boolean;
+            /** Daily Limit */
+            daily_limit: number | null;
+        };
         /** FeatureTotalsOut */
         FeatureTotalsOut: {
             /**
@@ -2599,6 +2763,43 @@ export interface components {
         HTTPValidationError: {
             /** Detail */
             detail?: components["schemas"]["ValidationError"][];
+        };
+        /** HealthOut */
+        HealthOut: {
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "ok" | "degraded" | "failing" | "unknown";
+            /** Provider */
+            provider: string | null;
+            /** Detail Code */
+            detail_code: string | null;
+            /** Fix */
+            fix: string | null;
+            /** Last Call At */
+            last_call_at: string | null;
+            /** Last Test At */
+            last_test_at: string | null;
+        };
+        /** InstructionIn */
+        InstructionIn: {
+            /** Text */
+            text: string;
+        };
+        /** InstructionOut */
+        InstructionOut: {
+            /** Text */
+            text: string;
+            /** Set By */
+            set_by: string | null;
+            /** Set At */
+            set_at: string | null;
+        };
+        /** InstructionsOut */
+        InstructionsOut: {
+            workspace: components["schemas"]["InstructionOut"];
+            personal: components["schemas"]["InstructionOut"];
         };
         /** InvitationCreatedOut */
         InvitationCreatedOut: {
@@ -3125,17 +3326,6 @@ export interface components {
         Page_SuiteOut_: {
             /** Items */
             items: components["schemas"]["SuiteOut"][];
-            /** Page */
-            page: number;
-            /** Page Size */
-            page_size: number;
-            /** Total */
-            total: number;
-        };
-        /** Page[UsageOut] */
-        Page_UsageOut_: {
-            /** Items */
-            items: components["schemas"]["UsageOut"][];
             /** Page */
             page: number;
             /** Page Size */
@@ -4076,6 +4266,35 @@ export interface components {
             /** Status */
             status: string | null;
         };
+        /** SettingsOut */
+        SettingsOut: {
+            /** Ai Enabled */
+            ai_enabled: boolean;
+            /** Ai Daily Limit */
+            ai_daily_limit: number;
+            /**
+             * Tone
+             * @enum {string}
+             */
+            tone: "concise" | "neutral" | "friendly";
+            /** Output Language */
+            output_language: string;
+            /** Features */
+            features: components["schemas"]["FeatureSettingOut"][];
+        };
+        /** SettingsPatch */
+        SettingsPatch: {
+            /** Ai Enabled */
+            ai_enabled?: boolean | null;
+            /** Ai Daily Limit */
+            ai_daily_limit?: number | null;
+            /** Tone */
+            tone?: ("concise" | "neutral" | "friendly") | null;
+            /** Output Language */
+            output_language?: string | null;
+            /** Features */
+            features?: components["schemas"]["FeatureSettingIn"][] | null;
+        };
         /** SetupOut */
         SetupOut: {
             /**
@@ -4426,6 +4645,21 @@ export interface components {
              */
             created_at: string;
         };
+        /**
+         * UsagePageOut
+         * @description API-146: the page of usage rows plus the same health block (null for a QA Lead).
+         */
+        UsagePageOut: {
+            /** Items */
+            items: components["schemas"]["UsageOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+            health?: components["schemas"]["HealthOut"] | null;
+        };
         /** UsageSummaryOut */
         UsageSummaryOut: {
             /** Provider */
@@ -4440,6 +4674,7 @@ export interface components {
             daily_limit: number;
             /** Used Today */
             used_today: number;
+            health?: components["schemas"]["HealthOut"] | null;
         };
         /** UserOut */
         UserOut: {
@@ -10621,7 +10856,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Page_UsageOut_"];
+                    "application/json": components["schemas"]["UsagePageOut"];
                 };
             };
             /** @description Not signed in */
@@ -10684,6 +10919,431 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageSummaryOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_instructions_api_v1_orgs__org_id__ai_instructions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstructionsOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_workspace_instruction_api_v1_orgs__org_id__ai_instructions_workspace_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstructionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstructionOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_personal_instruction_api_v1_orgs__org_id__ai_instructions_personal_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["InstructionIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstructionOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ai_settings_api_v1_orgs__org_id__ai_settings_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    patch_ai_settings_api_v1_orgs__org_id__ai_settings_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SettingsPatch"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SettingsOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_data_sent_api_v1_orgs__org_id__ai_data_sent_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DataSentOut"][];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ai_health_api_v1_orgs__org_id__ai_health_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HealthOut"];
                 };
             };
             /** @description Not signed in */
