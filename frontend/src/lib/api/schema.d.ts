@@ -1420,6 +1420,96 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/ai/proposals": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Proposals
+         * @description My proposals, newest first (never another person's). Cards past their 15 minutes show as `expired`; all are purged after 24 hours.
+         */
+        get: operations["list_proposals_api_v1_orgs__org_id__ai_proposals_get"];
+        put?: never;
+        /**
+         * Create Proposal
+         * @description Make a proposal card for a write: create a bug, change a bug's status, add a comment or add generated test cases. `payload` holds
+         *     the exact fields of the normal endpoint. Nothing is written until the same person confirms (API-241); the card expires after 15
+         *     minutes. 403 `forbidden` when the role may not make the card or may not run the action (a Viewer never can).
+         */
+        post: operations["create_proposal_api_v1_orgs__org_id__ai_proposals_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Proposal */
+        get: operations["get_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Edit Proposal
+         * @description Change the fields of a pending card before confirming it. The whole payload is sent and checked again. 410 `proposal_expired`,
+         *     409 `proposal_not_pending`.
+         */
+        patch: operations["edit_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}/confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirm Proposal
+         * @description Confirm the card: the normal endpoint runs now, as you, with your role at this moment, and the audit event and the bug activity
+         *     are marked AI assisted. 403 `forbidden` when your role may not do it, 410 `proposal_expired`, 409 `proposal_not_pending`, and the
+         *     normal endpoint's own 409 or 422 (the card is then `failed` and nothing was written).
+         */
+        post: operations["confirm_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__confirm_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}/decline": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Decline Proposal
+         * @description Decline the card: nothing is written. 409 `proposal_not_pending` when it is no longer pending.
+         */
+        post: operations["decline_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__decline_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/ai/usage/{usage_id}/outcome": {
         parameters: {
             query?: never;
@@ -1537,6 +1627,16 @@ export interface components {
              * Format: date-time
              */
             created_at: string;
+            /**
+             * Via
+             * @default ui
+             * @enum {string}
+             */
+            via: "ui" | "ai" | "mcp" | "api_key" | "integration" | "system";
+            /** Actor Label */
+            actor_label?: string | null;
+            /** Proposal Id */
+            proposal_id?: string | null;
         };
         /** AssigneeRowOut */
         AssigneeRowOut: {
@@ -1622,6 +1722,16 @@ export interface components {
             };
             /** Request Id */
             request_id: string | null;
+            /**
+             * Source
+             * @default ui
+             */
+            source: string;
+            /**
+             * Ai Assisted
+             * @default false
+             */
+            ai_assisted: boolean;
         };
         /** AuthOut */
         AuthOut: {
@@ -2182,9 +2292,7 @@ export interface components {
             /** Sources */
             sources: components["schemas"]["SourceOut"][];
             /** Proposals */
-            proposals: {
-                [key: string]: unknown;
-            }[];
+            proposals: components["schemas"]["ProposalOut"][];
             /** Why */
             why: string;
             /** Inputs Used */
@@ -2283,6 +2391,11 @@ export interface components {
             name?: string | null;
             /** Description */
             description?: string | null;
+        };
+        /** ConfirmOut */
+        ConfirmOut: {
+            proposal: components["schemas"]["ProposalOut"];
+            result: components["schemas"]["ResultOut"];
         };
         /** DashboardOut */
         DashboardOut: {
@@ -2975,6 +3088,17 @@ export interface components {
             /** Total */
             total: number;
         };
+        /** Page[ProposalOut] */
+        Page_ProposalOut_: {
+            /** Items */
+            items: components["schemas"]["ProposalOut"][];
+            /** Page */
+            page: number;
+            /** Page Size */
+            page_size: number;
+            /** Total */
+            total: number;
+        };
         /** Page[ReleaseSummaryOut] */
         Page_ReleaseSummaryOut_: {
             /** Items */
@@ -3212,6 +3336,106 @@ export interface components {
             description?: string | null;
             /** Archived */
             archived?: boolean | null;
+        };
+        /** ProposalIn */
+        ProposalIn: {
+            /**
+             * Action Type
+             * @enum {string}
+             */
+            action_type: "create_bug" | "change_bug_status" | "add_comment" | "generate_test_cases";
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Feature */
+            feature?: ("ask" | "report" | "test_cases") | null;
+            /**
+             * Why
+             * @default
+             */
+            why: string;
+            /** Inputs Used */
+            inputs_used?: string[];
+            /**
+             * Confidence
+             * @default low
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+        };
+        /** ProposalOut */
+        ProposalOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /**
+             * Feature
+             * @enum {string}
+             */
+            feature: "ask" | "report" | "test_cases";
+            /**
+             * Action Type
+             * @enum {string}
+             */
+            action_type: "create_bug" | "change_bug_status" | "add_comment" | "generate_test_cases";
+            /**
+             * Title
+             * @default
+             */
+            title: string;
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "confirmed" | "declined" | "expired" | "failed";
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
+            /** Confirmed At */
+            confirmed_at: string | null;
+            /** Result Entity Type */
+            result_entity_type: string | null;
+            /** Result Entity Id */
+            result_entity_id: string | null;
+            /** Ai Usage Id */
+            ai_usage_id: string | null;
+            /** Failure Code */
+            failure_code: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+        };
+        /** ProposalUpdateIn */
+        ProposalUpdateIn: {
+            /** Payload */
+            payload: {
+                [key: string]: unknown;
+            };
         };
         /** ProviderHealthOut */
         ProviderHealthOut: {
@@ -3534,6 +3758,21 @@ export interface components {
              * Format: date-time
              */
             expires_at: string;
+        };
+        /** ResultOut */
+        ResultOut: {
+            /** Entity Type */
+            entity_type: string;
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Count
+             * @default 1
+             */
+            count: number;
         };
         /**
          * ResultUpdateIn
@@ -10858,6 +11097,421 @@ export interface operations {
             };
         };
     };
+    list_proposals_api_v1_orgs__org_id__ai_proposals_get: {
+        parameters: {
+            query?: {
+                status?: ("pending" | "confirmed" | "declined" | "expired" | "failed") | null;
+                /** @description Page number, starting at 1 */
+                page?: number;
+                /** @description Items per page, at most 100 */
+                page_size?: number;
+            };
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Page_ProposalOut_"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    create_proposal_api_v1_orgs__org_id__ai_proposals_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    edit_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProposalUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    confirm_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__confirm_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ConfirmOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Gone */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    decline_proposal_api_v1_orgs__org_id__ai_proposals__proposal_id__decline_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                proposal_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     set_outcome_api_v1_orgs__org_id__ai_usage__usage_id__outcome_post: {
         parameters: {
             query?: never;
@@ -10997,6 +11651,8 @@ export interface operations {
                 entity_type?: string | null;
                 from?: string | null;
                 to?: string | null;
+                /** @description true: only actions a person confirmed from an AI proposal */
+                ai_assisted?: boolean | null;
                 /** @description Page number, starting at 1 */
                 page?: number;
                 /** @description Items per page, at most 100 */
