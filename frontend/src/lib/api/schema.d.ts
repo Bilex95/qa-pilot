@@ -1367,6 +1367,59 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/ai/provider": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Provider Settings
+         * @description The workspace's own AI provider: mode (`default` or `own_key`), provider, model, base URL, the last 4 characters of the key and the
+         *     last connection test. Never the key. Org Admin only.
+         */
+        get: operations["get_provider_settings_api_v1_orgs__org_id__ai_provider_get"];
+        /**
+         * Put Provider Settings
+         * @description Save the workspace's own provider, model and key (anthropic, openai, gemini or openai_compatible with a base URL). The key is
+         *     stored encrypted and never returned. From now on the workspace's AI calls go only to this provider (no fallback to the default
+         *     AI). 422 `validation_error` for a base URL that is not https or points to a private or metadata address.
+         */
+        put: operations["put_provider_settings_api_v1_orgs__org_id__ai_provider_put"];
+        post?: never;
+        /**
+         * Delete Provider Settings
+         * @description Remove the saved key (the ciphertext is deleted). The workspace goes back to QA Pilot's default AI.
+         */
+        delete: operations["delete_provider_settings_api_v1_orgs__org_id__ai_provider_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/provider/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test Provider Settings
+         * @description One tiny call with a 10 second timeout to the saved provider, or to the values sent (an unsaved key is tested without saving).
+         *     It does not count against the daily limit. 422 `provider_test_failed` with `details.reason` (`http_401`, `http_404`, `timeout`...)
+         *     when the call fails; the key, the URL and the answer are never part of it.
+         */
+        post: operations["test_provider_settings_api_v1_orgs__org_id__ai_provider_test_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/ai/usage/{usage_id}/outcome": {
         parameters: {
             query?: never;
@@ -3185,6 +3238,66 @@ export interface components {
             /** Errors 24H */
             errors_24h: number;
         };
+        /** ProviderIn */
+        ProviderIn: {
+            /**
+             * Provider
+             * @enum {string}
+             */
+            provider: "anthropic" | "openai" | "gemini" | "openai_compatible";
+            /** Model */
+            model: string;
+            /** Base Url */
+            base_url?: string | null;
+            /** Api Key */
+            api_key: string;
+        };
+        /** ProviderOut */
+        ProviderOut: {
+            /**
+             * Mode
+             * @enum {string}
+             */
+            mode: "default" | "own_key";
+            /** Provider */
+            provider: ("anthropic" | "openai" | "gemini" | "openai_compatible") | null;
+            /** Model */
+            model: string | null;
+            /** Base Url */
+            base_url: string | null;
+            /** Key Last4 */
+            key_last4: string | null;
+            /** Last Test At */
+            last_test_at: string | null;
+            /** Last Test Status */
+            last_test_status: string | null;
+            /**
+             * Health
+             * @enum {string}
+             */
+            health: "ok" | "degraded" | "failing" | "unknown";
+        };
+        /**
+         * ProviderTestIn
+         * @description Every field is optional: what is missing is taken from the saved settings (test the saved key, or an unsaved one).
+         */
+        ProviderTestIn: {
+            /** Provider */
+            provider?: ("anthropic" | "openai" | "gemini" | "openai_compatible") | null;
+            /** Model */
+            model?: string | null;
+            /** Base Url */
+            base_url?: string | null;
+            /** Api Key */
+            api_key?: string | null;
+        };
+        /** ProviderTestOut */
+        ProviderTestOut: {
+            /** Ok */
+            ok: boolean;
+            /** Reason */
+            reason?: string | null;
+        };
         /** ReadinessMetrics */
         ReadinessMetrics: {
             open_by_severity: components["schemas"]["OpenBySeverity"];
@@ -4062,6 +4175,12 @@ export interface components {
             attempts: number;
             /** Fallback Reason */
             fallback_reason?: string | null;
+            /**
+             * Source
+             * @default default
+             * @enum {string}
+             */
+            source: "default" | "own_key";
             /**
              * Created At
              * Format: date-time
@@ -10457,6 +10576,248 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SetupOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_provider_settings_api_v1_orgs__org_id__ai_provider_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    put_provider_settings_api_v1_orgs__org_id__ai_provider_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_provider_settings_api_v1_orgs__org_id__ai_provider_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    test_provider_settings_api_v1_orgs__org_id__ai_provider_test_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ProviderTestIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProviderTestOut"];
                 };
             };
             /** @description Not signed in */
