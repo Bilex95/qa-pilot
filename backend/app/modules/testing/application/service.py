@@ -186,6 +186,12 @@ def list_cases(db: Session, org_id: uuid.UUID, suite_id: uuid.UUID, params: Page
     return paginate(db, repo.cases_query(org_id, suite_id, tag=tag, case_type=case_type), params)
 
 
+def search_cases(db: Session, org_id: uuid.UUID, *, text: str | None, project_id: uuid.UUID | None = None,
+                 limit: int = 10) -> list[tuple[TestCase, TestSuite]]:
+    """Public contract (Ask QA Pilot, I-31): cases of the workspace by title, each with its suite, newest numbers last, at most `limit`."""
+    return repo.search_cases(db, org_id, text=text, project_id=project_id, limit=limit)
+
+
 def create_cases(db: Session, org_id: uuid.UUID, actor_id: uuid.UUID, suite_id: uuid.UUID, bodies: list[CaseIn], *,
                  ai_usage_id: uuid.UUID | None = None) -> list[TestCase]:
     """All or nothing: the numbers are reserved and every case is added in one transaction."""

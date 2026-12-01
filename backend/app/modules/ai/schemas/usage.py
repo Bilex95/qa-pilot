@@ -6,7 +6,7 @@ from typing import Literal
 
 from app.core.schemas import ApiModel
 
-Feature = Literal["bug_writer", "explain_log", "triage", "duplicates", "test_cases", "release_summary"]
+Feature = Literal["bug_writer", "explain_log", "triage", "duplicates", "test_cases", "release_summary", "ask"]
 Status = Literal["ok", "invalid_output", "error", "rate_limited", "fallback"]
 Outcome = Literal["accepted", "edited", "discarded"]
 

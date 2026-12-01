@@ -4,7 +4,7 @@ import threading
 import time
 from collections import deque
 
-FEATURES = ("bug_writer", "explain_log", "triage", "duplicates", "test_cases", "release_summary")
+FEATURES = ("bug_writer", "explain_log", "triage", "duplicates", "test_cases", "release_summary", "ask")
 # ok: valid answer from the provider. invalid_output: two invalid answers, the feature fallback was returned. error: the provider failed or
 # timed out, the fallback was returned. fallback: the feature returned its own fallback without asking the model (nothing to analyse).
 # rate_limited: refused before any call (per user per minute, or the organization's daily limit).
@@ -24,6 +24,11 @@ TEMPERATURE = 0.2
 # invalid JSON and goes through the correction retry, then to the manual fallback (status invalid_output).
 # The duplicate check is local and needs no limit.
 MAX_TOKENS = {"bug_writer": 384, "explain_log": 384, "triage": 256, "release_summary": 384}
+CHAT_MAX_TOKENS = 640  # one step of an Ask QA Pilot turn: a tool call or an answer of up to 1,500 characters (D-130)
+# Ask QA Pilot (REQ-086, D-130): a conversation is cut to its last 20 turns on the server, a turn may call at most 4 tools (the hard step
+# cap of the tool loop), and the person's text is cut like every other text sent to a model.
+CHAT_TURNS = 20
+CHAT_MAX_TOOL_STEPS = 4
 TEST_CASES_TOKENS_PER_CASE = 480
 TEST_CASES_TOKENS_BASE = 128
 TEST_CASES_TOKENS_CAP = 3000
@@ -33,6 +38,8 @@ def max_tokens_for(feature: str, count: int = 1) -> int:
     """The output token limit a feature asks the provider for; `count` only matters for test_cases."""
     if feature == "test_cases":
         return min(TEST_CASES_TOKENS_PER_CASE * max(count, 1) + TEST_CASES_TOKENS_BASE, TEST_CASES_TOKENS_CAP)
+    if feature == "ask":
+        return CHAT_MAX_TOKENS
     return MAX_TOKENS[feature]
 
 

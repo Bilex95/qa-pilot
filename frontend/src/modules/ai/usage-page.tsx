@@ -18,6 +18,7 @@ import { useUsageLog, useUsageSummary, type UsageRow } from "./hooks";
 const FEATURES: Record<UsageRow["feature"], string> = {
   bug_writer: "Bug Writer", explain_log: "Explain log", triage: "Triage", duplicates: "Duplicate check",
   test_cases: "Test case generator", release_summary: "Release summary",
+  ask: "Ask QA Pilot",
 };
 const OUTCOMES = { accepted: "Accepted", edited: "Edited", discarded: "Discarded" } as const;
 const RANGES = [["30", "Last 30 days"], ["7", "Last 7 days"]] as const;

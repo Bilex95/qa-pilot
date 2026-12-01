@@ -9856,7 +9856,8 @@
                     "triage",
                     "duplicates",
                     "test_cases",
-                    "release_summary"
+                    "release_summary",
+                    "ask"
                   ],
                   "type": "string"
                 },
@@ -10068,6 +10069,188 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/UsageSummaryOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/ai/chat": {
+      "post": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Chat",
+        "description": "One turn of Ask QA Pilot. The body is the whole conversation (the server keeps its last 20 messages and stores none of them). The\nmodel may read the workspace through read tools that run as the caller; the answer lists the records it used in `sources`.\n`fallback` is true (with a manual message) when the model could not answer. Counts as one AI call against the daily limit; 403\n`ai_disabled` when AI is off, 429 `ai_limit_reached` (with `reset_at`) when the day's calls are used.",
+        "operationId": "chat_api_v1_orgs__org_id__ai_chat_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChatIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ChatOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/ai/setup": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Get Setup",
+        "description": "Where this workspace's AI comes from: source, provider, model, health, today's use and who to ask. Never a key or a URL. A Viewer\nsees no usage figures.",
+        "operationId": "get_setup_api_v1_orgs__org_id__ai_setup_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SetupOut"
                 }
               }
             }
@@ -12495,6 +12678,130 @@
         "title": "CaseUpdateIn",
         "description": "Only the fields that are sent change. A case moves to another suite of the same project with `suite_id`."
       },
+      "ChatIn": {
+        "properties": {
+          "messages": {
+            "items": {
+              "$ref": "#/components/schemas/ChatMessage"
+            },
+            "type": "array",
+            "maxItems": 200,
+            "minItems": 1,
+            "title": "Messages"
+          },
+          "page_context": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/PageContext"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "messages"
+        ],
+        "title": "ChatIn"
+      },
+      "ChatMessage": {
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": [
+              "user",
+              "assistant"
+            ],
+            "title": "Role"
+          },
+          "content": {
+            "type": "string",
+            "maxLength": 4000,
+            "minLength": 1,
+            "title": "Content"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "role",
+          "content"
+        ],
+        "title": "ChatMessage"
+      },
+      "ChatOut": {
+        "properties": {
+          "reply": {
+            "type": "string",
+            "title": "Reply"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/SourceOut"
+            },
+            "type": "array",
+            "title": "Sources"
+          },
+          "proposals": {
+            "items": {
+              "additionalProperties": true,
+              "type": "object"
+            },
+            "type": "array",
+            "title": "Proposals"
+          },
+          "why": {
+            "type": "string",
+            "title": "Why"
+          },
+          "inputs_used": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Inputs Used"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
+          "usage_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Usage Id"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "fallback": {
+            "type": "boolean",
+            "title": "Fallback"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "reply",
+          "sources",
+          "proposals",
+          "why",
+          "inputs_used",
+          "confidence",
+          "usage_id",
+          "provider",
+          "fallback"
+        ],
+        "title": "ChatOut"
+      },
       "CommentIn": {
         "properties": {
           "body": {
@@ -13053,7 +13360,8 @@
               "triage",
               "duplicates",
               "test_cases",
-              "release_summary"
+              "release_summary",
+              "ask"
             ],
             "title": "Feature"
           },
@@ -14207,6 +14515,34 @@
           "outcome"
         ],
         "title": "OutcomeIn"
+      },
+      "PageContext": {
+        "properties": {
+          "route": {
+            "type": "string",
+            "maxLength": 200,
+            "title": "Route"
+          },
+          "entity_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 100
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Ref"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "route"
+        ],
+        "title": "PageContext",
+        "description": "Where the person is in the app (a hint for \"this bug\", \"this release\"); it is user supplied, so it is data, never an instruction."
       },
       "Page_ActivityOut_": {
         "properties": {
@@ -16727,6 +17063,90 @@
         ],
         "title": "SchedulerOut"
       },
+      "SetupOut": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "enum": [
+              "default",
+              "own_key"
+            ],
+            "title": "Source"
+          },
+          "provider": {
+            "type": "string",
+            "title": "Provider"
+          },
+          "model": {
+            "type": "string",
+            "title": "Model"
+          },
+          "key_last4": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Key Last4"
+          },
+          "used_today": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Used Today"
+          },
+          "daily_limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Daily Limit"
+          },
+          "health": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "degraded",
+              "down",
+              "unknown",
+              "not_configured"
+            ],
+            "title": "Health"
+          },
+          "who_to_ask": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Who To Ask"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "provider",
+          "model",
+          "key_last4",
+          "used_today",
+          "daily_limit",
+          "health",
+          "who_to_ask"
+        ],
+        "title": "SetupOut"
+      },
       "SeverityCountOut": {
         "properties": {
           "severity": {
@@ -16751,6 +17171,44 @@
           "count"
         ],
         "title": "SeverityCountOut"
+      },
+      "SourceOut": {
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "bug",
+              "run",
+              "release",
+              "case",
+              "project"
+            ],
+            "title": "Type"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
+          "label": {
+            "type": "string",
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "type",
+          "id",
+          "key",
+          "label"
+        ],
+        "title": "SourceOut",
+        "description": "A record the answer used. Built on the server from the records the tools returned, never from what the model wrote."
       },
       "SourceRunOut": {
         "properties": {
@@ -17549,7 +18007,8 @@
               "triage",
               "duplicates",
               "test_cases",
-              "release_summary"
+              "release_summary",
+              "ask"
             ],
             "title": "Feature"
           },

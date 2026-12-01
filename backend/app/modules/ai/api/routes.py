@@ -11,7 +11,9 @@ from fastapi import APIRouter, Depends, Query, status
 from app.core.deps import DB, OrgContext, require
 from app.core.pagination import Page, PageParams, page_params
 from app.core.schemas import errors
-from app.modules.ai.application import features, integration, service
+from app.modules.ai.application import chat as chat_service
+from app.modules.ai.application import features, integration, service, setup
+from app.modules.ai.schemas.chat import ChatIn, ChatOut, SetupOut
 from app.modules.ai.schemas.features import (
     BugWriterIn,
     BugWriterOut,
@@ -41,6 +43,8 @@ Triager = Annotated[OrgContext, Depends(require("ai.triage"))]
 CaseWriter = Annotated[OrgContext, Depends(require("ai.test_cases"))]
 SummaryWriter = Annotated[OrgContext, Depends(require("ai.release_summary"))]
 Duplicates = Annotated[OrgContext, Depends(require("ai.duplicates"))]
+Asker = Annotated[OrgContext, Depends(require("ai.ask_read"))]  # every role; the Viewer's chat has read tools only (REQ-087, D-090)
+SetupReader = Annotated[OrgContext, Depends(require("ai.setup.read"))]
 FEATURE_ERR = errors(401, 403, 404, 422, 429)
 
 
@@ -106,6 +110,22 @@ def get_summary(db: DB, ctx: UsageRead, from_: Annotated[date | None, Query(alia
     return UsageSummaryOut(
         provider=got.provider, model=got.model, ai_enabled=got.ai_enabled, daily_limit=got.daily_limit, used_today=got.used_today,
         totals_by_feature=[FeatureTotalsOut(**t.__dict__) for t in got.totals_by_feature])  # type: ignore[arg-type]
+
+
+@router.post("/orgs/{org_id}/ai/chat", response_model=ChatOut, responses=errors(401, 403, 404, 422, 429))
+def chat(body: ChatIn, db: DB, ctx: Asker) -> ChatOut:
+    """One turn of Ask QA Pilot. The body is the whole conversation (the server keeps its last 20 messages and stores none of them). The
+    model may read the workspace through read tools that run as the caller; the answer lists the records it used in `sources`.
+    `fallback` is true (with a manual message) when the model could not answer. Counts as one AI call against the daily limit; 403
+    `ai_disabled` when AI is off, 429 `ai_limit_reached` (with `reset_at`) when the day's calls are used."""
+    return chat_service.ask(db, ctx.org, ctx.user.id, ctx.role, body)
+
+
+@router.get("/orgs/{org_id}/ai/setup", response_model=SetupOut, responses=errors(401, 403, 404, 422))
+def get_setup(db: DB, ctx: SetupReader) -> SetupOut:
+    """Where this workspace's AI comes from: source, provider, model, health, today's use and who to ask. Never a key or a URL. A Viewer
+    sees no usage figures."""
+    return setup.get_setup(db, ctx.org, ctx.role)
 
 
 @router.post("/orgs/{org_id}/ai/usage/{usage_id}/outcome", status_code=status.HTTP_204_NO_CONTENT,

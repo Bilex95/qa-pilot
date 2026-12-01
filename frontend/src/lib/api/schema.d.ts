@@ -1323,6 +1323,50 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/ai/chat": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Chat
+         * @description One turn of Ask QA Pilot. The body is the whole conversation (the server keeps its last 20 messages and stores none of them). The
+         *     model may read the workspace through read tools that run as the caller; the answer lists the records it used in `sources`.
+         *     `fallback` is true (with a manual message) when the model could not answer. Counts as one AI call against the daily limit; 403
+         *     `ai_disabled` when AI is off, 429 `ai_limit_reached` (with `reset_at`) when the day's calls are used.
+         */
+        post: operations["chat_api_v1_orgs__org_id__ai_chat_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ai/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Setup
+         * @description Where this workspace's AI comes from: source, provider, model, health, today's use and who to ask. Never a key or a URL. A Viewer
+         *     sees no usage figures.
+         */
+        get: operations["get_setup_api_v1_orgs__org_id__ai_setup_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/ai/usage/{usage_id}/outcome": {
         parameters: {
             query?: never;
@@ -2062,6 +2106,51 @@ export interface components {
             /** Suite Id */
             suite_id?: string | null;
         };
+        /** ChatIn */
+        ChatIn: {
+            /** Messages */
+            messages: components["schemas"]["ChatMessage"][];
+            page_context?: components["schemas"]["PageContext"] | null;
+        };
+        /** ChatMessage */
+        ChatMessage: {
+            /**
+             * Role
+             * @enum {string}
+             */
+            role: "user" | "assistant";
+            /** Content */
+            content: string;
+        };
+        /** ChatOut */
+        ChatOut: {
+            /** Reply */
+            reply: string;
+            /** Sources */
+            sources: components["schemas"]["SourceOut"][];
+            /** Proposals */
+            proposals: {
+                [key: string]: unknown;
+            }[];
+            /** Why */
+            why: string;
+            /** Inputs Used */
+            inputs_used: string[];
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /**
+             * Usage Id
+             * Format: uuid
+             */
+            usage_id: string;
+            /** Provider */
+            provider: string;
+            /** Fallback */
+            fallback: boolean;
+        };
         /** CommentIn */
         CommentIn: {
             /** Body */
@@ -2271,7 +2360,7 @@ export interface components {
              * Feature
              * @enum {string}
              */
-            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary";
+            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary" | "ask";
             /** Calls */
             calls: number;
             /** Input Tokens */
@@ -2745,6 +2834,16 @@ export interface components {
              * @enum {string}
              */
             outcome: "accepted" | "edited" | "discarded";
+        };
+        /**
+         * PageContext
+         * @description Where the person is in the app (a hint for "this bug", "this release"); it is user supplied, so it is data, never an instruction.
+         */
+        PageContext: {
+            /** Route */
+            route: string;
+            /** Entity Ref */
+            entity_ref?: string | null;
         };
         /** Page[ActivityOut] */
         Page_ActivityOut_: {
@@ -3625,6 +3724,31 @@ export interface components {
             /** Status */
             status: string | null;
         };
+        /** SetupOut */
+        SetupOut: {
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "default" | "own_key";
+            /** Provider */
+            provider: string;
+            /** Model */
+            model: string;
+            /** Key Last4 */
+            key_last4: string | null;
+            /** Used Today */
+            used_today: number | null;
+            /** Daily Limit */
+            daily_limit: number | null;
+            /**
+             * Health
+             * @enum {string}
+             */
+            health: "ok" | "degraded" | "down" | "unknown" | "not_configured";
+            /** Who To Ask */
+            who_to_ask: string[];
+        };
         /** SeverityCountOut */
         SeverityCountOut: {
             /**
@@ -3634,6 +3758,26 @@ export interface components {
             severity: "critical" | "high" | "medium" | "low";
             /** Count */
             count: number;
+        };
+        /**
+         * SourceOut
+         * @description A record the answer used. Built on the server from the records the tools returned, never from what the model wrote.
+         */
+        SourceOut: {
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "bug" | "run" | "release" | "case" | "project";
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
         };
         /**
          * SourceRunOut
@@ -3893,7 +4037,7 @@ export interface components {
              * Feature
              * @enum {string}
              */
-            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary";
+            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary" | "ask";
             /** Provider */
             provider: string;
             /** Model */
@@ -10095,7 +10239,7 @@ export interface operations {
     list_usage_api_v1_orgs__org_id__ai_usage_get: {
         parameters: {
             query?: {
-                feature?: ("bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary") | null;
+                feature?: ("bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary" | "ask") | null;
                 user_id?: string | null;
                 from?: string | null;
                 to?: string | null;
@@ -10182,6 +10326,137 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["UsageSummaryOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    chat_api_v1_orgs__org_id__ai_chat_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ChatIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ChatOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Rate limited */
+            429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_setup_api_v1_orgs__org_id__ai_setup_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SetupOut"];
                 };
             };
             /** @description Not signed in */

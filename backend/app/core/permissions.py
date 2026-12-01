@@ -82,6 +82,11 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     "ai.release_summary": LEADS,
     "ai.usage_read": LEADS,
     "ai.configure": ADMIN_ONLY,
+    # Ask QA Pilot (D-090, D-130): `ai.ask` is the full chat (proposal cards arrive with I-32), `ai.ask_read` is the chat with read
+    # tools only and is also held by Viewers. `ai.setup.read` shows the AI source; a Viewer sees the source only, never usage.
+    "ai.ask": NOT_VIEWER,
+    "ai.ask_read": ALL,
+    "ai.setup.read": ALL,
     # 3.7 System (REQ-212, D-105): provider health, scheduler and queue state
     "system.health.read": ADMIN_ONLY,
     # 3.8 Personal (every role; the endpoints act on the caller's own row only, REQ-123)

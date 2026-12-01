@@ -60,12 +60,101 @@ def _start_of_today(now: datetime) -> datetime:
 
 
 def _refuse(db: Session, org: Organization, user_id: uuid.UUID, feature: str, provider: AIProvider, message: str, code: str,
-            retry_after: int) -> RateLimited:
+            retry_after: int, details: dict[str, object] | None = None) -> RateLimited:
     repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=provider.name, model=provider.model, status="rate_limited",
              input_tokens=0, output_tokens=0, latency_ms=0)
     db.commit()
     log_event(log, "ai_call", feature=feature, provider=provider.name, model=provider.model, status="rate_limited", reason=code)
-    return RateLimited(message, retry_after=retry_after, code=code)
+    return RateLimited(message, retry_after=retry_after, code=code, details=details)
+
+
+def current_provider(settings: Settings | None = None) -> AIProvider:
+    """The provider in use. Every feature gets it through here or `get_provider` of this module: one patch point for tests (D-086)."""
+    return get_provider(settings)
+
+
+def admit(db: Session, org: Organization, user_id: uuid.UUID, *, feature: str, provider: AIProvider, window: SlidingWindow | None = None,
+          daily_code: str = "daily_limit") -> None:
+    """The checks before any model call: the switch (403 `ai_disabled`), the per minute window (429 `rate_limited`) and the workspace's
+    daily limit (429 `daily_limit`, or the `daily_code` the feature names, with the reset time in the details and the message). A refusal
+    writes a usage row."""
+    window = window or limiter()
+    if not org.ai_enabled:
+        raise Forbidden("AI is turned off for this workspace.", code="ai_disabled", details={"action": f"ai.{feature}"})
+    key = f"{org.id}:{user_id}"
+    if not window.allow(key):
+        raise _refuse(db, org, user_id, feature, provider, "Too many AI requests. Wait a moment and try again.", "rate_limited",
+                      window.retry_after(key))
+    now = utcnow()
+    if repo.calls_since(db, org.id, _start_of_today(now)) >= org.ai_daily_limit:
+        reset = _start_of_today(now) + timedelta(days=1)
+        raise _refuse(db, org, user_id, feature, provider,
+                      f"This workspace reached its daily limit of {org.ai_daily_limit} AI calls. It resets at {reset:%H:%M} UTC.",
+                      daily_code, int((reset - now).total_seconds()) + 1,
+                      {"reset_at": reset.isoformat().replace("+00:00", "Z"), "daily_limit": org.ai_daily_limit})
+
+
+@dataclass
+class Tally:
+    """What the calls of one request to the providers cost and who answered; one usage row is written from it."""
+
+    provider: str
+    model: str
+    status: str = "ok"
+    input_tokens: int = 0
+    output_tokens: int = 0
+    attempts: int = 0
+    fallback_reason: str | None = None  # why the primary provider was not used, when the secondary answered (D-085)
+
+
+def complete[T: BaseModel](provider: AIProvider, tally: Tally, *, feature: str, system: str, blocks: Sequence[Block],
+                           output_model: type[T], max_tokens: int, check: Callable[[T], str | None] | None = None) -> T | None:
+    """Ask the provider for one validated answer: at most two tries (the second carries the validation error). Adds the cost to `tally`
+    and sets its status to `error` (the provider failed) or `invalid_output` (two invalid answers). Returns None when there is no answer."""
+    value: T | None = None
+    correction: str | None = None
+    for attempt in (1, 2):
+        try:
+            result: ProviderResult = provider.complete_json(feature=feature, system=system, blocks=blocks, output_model=output_model,
+                                                            max_tokens=max_tokens, correction=correction)
+        except ProviderError as exc:
+            tally.status = "error"
+            tally.attempts += exc.attempts
+            tally.fallback_reason = exc.reasons or exc.reason
+            tally.provider = provider.name  # every provider failed: the row names the primary
+            break
+        tally.attempts += result.attempts
+        tally.provider = result.provider or provider.name
+        tally.fallback_reason = result.fallback_reason or tally.fallback_reason
+        tally.input_tokens += result.input_tokens
+        tally.output_tokens += result.output_tokens
+        tally.model = result.model
+        try:
+            value = output_model.model_validate_json(result.raw_text)
+            problem = check(value) if check else None  # a rule the schema cannot state (for example "one case of each type")
+            if problem:
+                value = None
+                correction = problem
+            else:
+                break
+        except ValidationError as exc:
+            correction = "; ".join(f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()[:5])
+        if attempt == 2:
+            tally.status = "invalid_output"
+    return value
+
+
+def record(db: Session, org: Organization, user_id: uuid.UUID, feature: str, tally: Tally, started: float) -> AIUsage:
+    """The one usage row of a request (metadata only, D-018) and its log line."""
+    row = repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=tally.provider, model=tally.model, status=tally.status,
+                   input_tokens=tally.input_tokens, output_tokens=tally.output_tokens,
+                   latency_ms=int((time.perf_counter() - started) * 1000), attempts=max(tally.attempts, 1),
+                   fallback_reason=tally.fallback_reason)
+    db.commit()
+    log_event(log, "ai_call", feature=feature, provider=tally.provider, model=tally.model, status=tally.status,
+              attempts=max(tally.attempts, 1), input_tokens=tally.input_tokens, output_tokens=tally.output_tokens,
+              latency_ms=row.latency_ms)
+    return row
 
 
 def run[T: BaseModel](db: Session, org: Organization, user_id: uuid.UUID, *, feature: str, task: str, blocks: Sequence[Block],
@@ -78,60 +167,13 @@ def run[T: BaseModel](db: Session, org: Organization, user_id: uuid.UUID, *, fea
     if feature not in FEATURES:
         raise ValueError(f"unknown AI feature {feature!r}")
     provider = provider or get_provider(settings)
-    window = window or limiter()
-    if not org.ai_enabled:
-        raise Forbidden("AI is turned off for this workspace.", code="ai_disabled", details={"action": f"ai.{feature}"})
-    key = f"{org.id}:{user_id}"
-    if not window.allow(key):
-        raise _refuse(db, org, user_id, feature, provider, "Too many AI requests. Wait a moment and try again.", "rate_limited",
-                      window.retry_after(key))
-    now = utcnow()
-    if repo.calls_since(db, org.id, _start_of_today(now)) >= org.ai_daily_limit:
-        raise _refuse(db, org, user_id, feature, provider, f"This workspace reached its daily limit of {org.ai_daily_limit} AI calls.",
-                      "daily_limit", int((_start_of_today(now) + timedelta(days=1) - now).total_seconds()) + 1)
-
-    system = system_prompt(task)
+    admit(db, org, user_id, feature=feature, provider=provider, window=window)
     started = time.perf_counter()
-    status, input_tokens, output_tokens, model = "ok", 0, 0, provider.model
-    answered, attempts, fallback_reason = provider.name, 0, None  # who answered, calls made, why the primary was skipped (D-085)
-    value: T | None = None
-    correction: str | None = None
-    for attempt in (1, 2):
-        try:
-            result: ProviderResult = provider.complete_json(feature=feature, system=system, blocks=blocks, output_model=output_model,
-                                                            max_tokens=max_tokens, correction=correction)
-        except ProviderError as exc:
-            status = "error"
-            attempts += exc.attempts
-            fallback_reason = exc.reasons or exc.reason
-            answered = provider.name  # every provider failed: the row names the primary
-            break
-        attempts += result.attempts
-        answered = result.provider or provider.name
-        fallback_reason = result.fallback_reason or fallback_reason
-        input_tokens += result.input_tokens
-        output_tokens += result.output_tokens
-        model = result.model
-        try:
-            value = output_model.model_validate_json(result.raw_text)
-            problem = check(value) if check else None  # a rule the schema cannot state (for example "one case of each type")
-            if problem:
-                value = None
-                correction = problem
-            else:
-                break
-        except ValidationError as exc:
-            correction = "; ".join(f"{'.'.join(str(p) for p in e['loc'])}: {e['msg']}" for e in exc.errors()[:5])
-        if attempt == 2:
-            status = "invalid_output"
-    used_fallback = value is None
-    row = repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=answered, model=model, status=status,
-                   input_tokens=input_tokens, output_tokens=output_tokens, latency_ms=int((time.perf_counter() - started) * 1000),
-                   attempts=max(attempts, 1), fallback_reason=fallback_reason)
-    db.commit()
-    log_event(log, "ai_call", feature=feature, provider=answered, model=model, status=status, attempts=max(attempts, 1),
-              input_tokens=input_tokens, output_tokens=output_tokens, latency_ms=row.latency_ms)
-    return AIResult(value=fallback if value is None else value, fallback=used_fallback, usage_id=row.id, status=status)
+    tally = Tally(provider=provider.name, model=provider.model)  # who answered, calls made, why the primary was skipped (D-085)
+    value = complete(provider, tally, feature=feature, system=system_prompt(task), blocks=blocks, output_model=output_model,
+                     max_tokens=max_tokens, check=check)
+    row = record(db, org, user_id, feature, tally, started)
+    return AIResult(value=fallback if value is None else value, fallback=value is None, usage_id=row.id, status=tally.status)
 
 
 def fallback_only[T: BaseModel](db: Session, org: Organization, user_id: uuid.UUID, *, feature: str, value: T,
