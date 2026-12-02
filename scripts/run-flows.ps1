@@ -12,7 +12,8 @@ Enter-AiMock
 try {
 $all =@('smoke-login', 'check-signout', 'check-bugs-flow', 'check-tests-flow', 'check-board-flow', 'check-bug-detail-flow',
   'check-projects-flow', 'check-ai-flow', 'check-runs-flow', 'check-run-save-flow', 'check-releases-flow', 'check-dashboard-flow', 'check-settings-flow', 'check-members-flow', 'check-reset-flow', 'check-app-axe', 'check-journeys', 'check-keyboard', 'check-a11y-tree', 'check-link-encoding', 'check-appearance-flow', 'check-shell-flow')
-$names = if ($Only -and $Only.Count) { $Only } else { $all }
+# @() keeps a single name an array: an if-expression unrolls it to a string and splatting a string passes its characters
+$names = @(if ($Only -and $Only.Count) { $Only } else { $all })
 $failed = @()
 # The dev server compiles a route on its first visit (minutes when the cache was cleared): visit each route once before the checks
 foreach ($p in @('/login', '/register', '/o/lumen/dashboard', '/o/lumen/projects', '/o/lumen/projects/WEB', '/o/lumen/bugs', '/o/lumen/bugs/new', '/o/lumen/bugs/WEB-1', '/o/lumen/board', '/o/lumen/tests',
