@@ -25,6 +25,9 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 15
     refresh_token_days: int = 7
+    # How long a rotated refresh token still gets a pair from the head of its chain (tab races, slow round trips; D-142).
+    # Past it, a rotated token used again is reuse and ends every session of the user (D-010). Keep it short.
+    refresh_grace_seconds: int = Field(default=20, ge=5, le=30)
     invitation_days: int = 7
 
     frontend_origin: str = "http://localhost:3000"

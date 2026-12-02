@@ -27,8 +27,6 @@ from app.modules.auth.infrastructure import repository as repo
 from app.modules.auth.infrastructure.models import PasswordReset, RefreshToken, User, UserPreference
 from app.modules.orgs.domain.rules import mask_email
 
-REUSE_GRACE_SECONDS = 30
-
 
 @dataclass(frozen=True)
 class TokenPair:
@@ -118,12 +116,13 @@ def refresh(db: Session, *, refresh_token: str, user_agent: str | None) -> Token
     now = utcnow()
     if current.revoked_at is not None:
         successor = repo.get_refresh_token_by_id(db, current.replaced_by_id) if current.replaced_by_id else None
-        recently_rotated = now - current.revoked_at < timedelta(seconds=REUSE_GRACE_SECONDS)
+        grace = timedelta(seconds=get_settings().refresh_grace_seconds)
+        recently_rotated = now - current.revoked_at < grace
         # Several tabs (D-142): follow the chain of tokens rotated inside the window to its live head, so a request that
         # carries an older link of the chain is still answered from the head instead of read as a second refresh.
         hops = 0
         while (recently_rotated and successor is not None and successor.revoked_at is not None and hops < 25
-               and now - successor.revoked_at < timedelta(seconds=REUSE_GRACE_SECONDS) and successor.replaced_by_id):
+               and now - successor.revoked_at < grace and successor.replaced_by_id):
             nxt = repo.get_refresh_token_by_id(db, successor.replaced_by_id)
             if nxt is None:
                 break
