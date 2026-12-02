@@ -41,12 +41,12 @@ function isFresh(): boolean {
   return !!accessToken && Date.now() < expiresAt - 30_000;
 }
 
-function useLocks(): boolean {
+function hasLocks(): boolean {
   return typeof navigator !== "undefined" && !!navigator.locks && typeof navigator.locks.request === "function";
 }
 
 async function doRefresh(stale: string | null): Promise<string | null> {
-  if (!useLocks()) return callRefresh();
+  if (!hasLocks()) return callRefresh();
   return navigator.locks.request("qap-refresh", async () => {
     // Another tab refreshed while this one waited for the lock: adopt its token (not the one the caller found rejected)
     if (isFresh() && accessToken !== stale) return accessToken;
