@@ -2,7 +2,7 @@
 # Gate marker check (D-141). Used by scripts/safe-push.sh (refuses a push) and scripts/gate-report.sh (prints the table).
 #   gate-guard.sh check [base-ref]     exit 0 when every required marker is present, clean and current; otherwise lists each one and exits 1
 #   gate-guard.sh report               prints check, status (pass with count, or not run) and commit; always exits 0
-# There is no bypass: no flag and no environment variable changes the result.
+# There is no bypass: no flag and no environment variable changes the result. The working tree must also be clean at check time.
 #
 # A marker is current when it names the HEAD commit and was written on a clean working tree. A marker of an EARLIER commit still counts when
 # every file changed since is documentation only (docs/**/*.md, PROGRESS.md, design/review-*/**): no code, script, workflow or test changed.
@@ -79,6 +79,14 @@ problems=""
 add_problem() { problems="$problems  - $*
 "; }
 need_flows="$(required_flows "$base")"
+# the tree must be clean now too: a file edited, or a tracked file rewritten by a check, after the markers were written would make them
+# describe something other than what is pushed (gitignored paths such as .gate/ do not count)
+dirty_now="$(git status --porcelain --untracked-files=normal 2>/dev/null | head -n 15)"
+if [ -n "$dirty_now" ]; then
+  add_problem "working tree: NOT CLEAN (commit or revert these first; the gates must describe exactly what is pushed):"
+  problems="$problems$(printf '%s\n' "$dirty_now" | sed 's/^/        /')
+"
+fi
 for c in $CHECKS; do
   m="$DIR/$c.marker"
   if [ ! -f "$m" ]; then add_problem "$c: MISSING (no pass recorded; run the check and let it pass)"; continue; fi

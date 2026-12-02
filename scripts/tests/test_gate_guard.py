@@ -93,7 +93,24 @@ class GateGuardTest(unittest.TestCase):
         self.write_all()
         code, out = self.check(self.base)
         self.assertEqual(code, 1)
-        self.assertEqual(out.count("NOT CLEAN"), len(ALL))
+        self.assertEqual(out.count("NOT CLEAN"), len(ALL) + 1)  # every marker, and the tree itself
+
+    def test_a_tree_dirtied_after_the_gates_ran_refuses_and_lists_the_paths(self):
+        self.write_all()
+        self.assertEqual(self.check(self.base)[0], 0)
+        (self.repo / "README.md").write_text("edited after the gates\n")  # a tracked file
+        (self.repo / "new-file.txt").write_text("untracked\n")
+        code, out = self.check(self.base)
+        self.assertEqual(code, 1)
+        self.assertIn("working tree: NOT CLEAN", out)
+        self.assertIn("README.md", out)
+        self.assertIn("new-file.txt", out)
+        self.assertNotIn("pytest:", out)  # the markers themselves were fine
+
+    def test_gitignored_files_do_not_make_the_tree_dirty(self):
+        self.write_all()
+        (self.repo / ".gate" / "scratch.txt").write_text("gate output\n")
+        self.assertEqual(self.check(self.base)[0], 0)
 
     def test_marker_of_an_older_commit_is_stale_after_a_code_change(self):
         self.write_all()
