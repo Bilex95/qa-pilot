@@ -12,7 +12,8 @@ const env = Object.fromEntries(readFileSync(resolve(root, '.env'), 'utf8').split
   .filter((l) => l && !l.startsWith('#') && l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 const PW = env.SEED_USER_PASSWORD;
 if (!PW) { console.error('SEED_USER_PASSWORD missing in .env'); process.exit(2); }
-const out = resolve(root, 'e2e/parity'); mkdirSync(out, { recursive: true });
+// not e2e/parity: those PNGs are tracked and locked, a run must not rewrite them (BL-079); the gate marker also needs a clean tree
+const out = resolve(root, 'e2e/parity-out'); mkdirSync(out, { recursive: true });
 
 const checks = [];
 const check = (ok, msg) => { checks.push([ok, msg]); console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); };
