@@ -86,18 +86,9 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: globals.css matches the locked prototype
+      - name: globals.css and tokens.css in sync, no hex outside the token file, AI gradient, contrast of every pair, scripts/tests (REQ-064, REQ-070; the same script the local frontend gate runs, D-141)
         working-directory: .
-        run: python3 scripts/build_globals_css.py --check
-      - name: tokens.css matches the token source, no hex colour outside it, contrast of every token pair (REQ-064, REQ-070)
-        working-directory: .
-        run: |
-          python3 scripts/build_tokens_css.py --check
-          python3 scripts/check_no_hex.py
-          python3 scripts/check_ai_gradient.py
-          python3 scripts/check_contrast_v2.py --no-report
-          python3 scripts/check_contrast_v2.py --app --no-report
-          python3 -m unittest discover scripts/tests
+        run: bash scripts/ci-frontend-prechecks.sh
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
