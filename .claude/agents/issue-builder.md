@@ -21,7 +21,7 @@ You build exactly one issue of QA Pilot in `C:/Users/HP/qa-pilot`, then report.
 
 ## Report (the only thing you return, at most 15 lines)
 * What changed (files and behavior, one or two lines).
-* Check results as numbers (pytest, Newman, lint, typecheck, build, flows, layout states).
+* Check results as numbers, quoted from the gate markers: run `bash scripts/gate-report.sh` and copy its table (pytest, newman, frontend, layout, axe, flows, conventions: pass with count, or "not run", and the commit). A check without a marker is "not run", never done. `bash scripts/safe-push.sh <branch> --check-gates` shows what is missing; the real push refuses until every marker is clean and matches HEAD (D-141).
 * Commits (short hashes) and whether pushed.
 * CI run id and status if known.
 * Anything that needs a decision, or "none".
