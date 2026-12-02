@@ -41,6 +41,7 @@ required_flows() {
         n="${f#e2e/scripts/}"; add "${n%.mjs}" ;;
       frontend/src/modules/ai/*|backend/app/modules/ai/*) add check-ai-flow ;;
       frontend/src/modules/auth/*) add check-signout check-reset-flow ;;
+      frontend/src/lib/session/*|frontend/src/lib/api/client.ts|backend/app/modules/auth/*) add check-signout check-session-tabs-flow ;;
       frontend/src/modules/board/*) add check-board-flow ;;
       frontend/src/modules/bugs/*|backend/app/modules/bugs/*) add check-bugs-flow check-bug-detail-flow ;;
       frontend/src/modules/dashboard/*|backend/app/modules/dashboard/*) add check-dashboard-flow ;;

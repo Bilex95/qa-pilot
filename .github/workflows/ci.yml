@@ -213,7 +213,7 @@ jobs:
       matrix:
         include:
           - name: sign in, bugs, tests, board
-            scripts: smoke-login check-signout check-bugs-flow check-tests-flow check-board-flow
+            scripts: smoke-login check-signout check-session-tabs-flow check-bugs-flow check-tests-flow check-board-flow
           - name: bug detail, projects, runs, releases
             scripts: check-bug-detail-flow check-projects-flow check-ai-flow check-runs-flow check-run-save-flow check-releases-flow
           - name: dashboard, settings, members, reset, axe

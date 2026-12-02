@@ -10,7 +10,7 @@ Set-Location (Join-Path $root 'e2e')
 . (Join-Path $PSScriptRoot 'ai-mock.ps1')
 Enter-AiMock
 try {
-$all =@('smoke-login', 'check-signout', 'check-bugs-flow', 'check-tests-flow', 'check-board-flow', 'check-bug-detail-flow',
+$all =@('smoke-login', 'check-signout', 'check-session-tabs-flow', 'check-bugs-flow', 'check-tests-flow', 'check-board-flow', 'check-bug-detail-flow',
   'check-projects-flow', 'check-ai-flow', 'check-runs-flow', 'check-run-save-flow', 'check-releases-flow', 'check-dashboard-flow', 'check-settings-flow', 'check-members-flow', 'check-reset-flow', 'check-app-axe', 'check-journeys', 'check-keyboard', 'check-a11y-tree', 'check-link-encoding', 'check-appearance-flow', 'check-shell-flow')
 # @() keeps a single name an array: an if-expression unrolls it to a string and splatting a string passes its characters
 $names = @(if ($Only -and $Only.Count) { $Only } else { $all })
