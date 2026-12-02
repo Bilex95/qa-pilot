@@ -194,10 +194,12 @@ async function main() {
 
     // 6. Explain this log, added to the actual result
     await fillStable(page, '#w-log', "INFO start\nKeyError: 'order_id'\nERROR request failed");
-    await page.locator('details summary', { hasText: 'Explain this log' }).click();
-    await page.locator('details').getByRole('button', { name: 'Explain this log' }).click();
-    await page.locator('details .suggest b', { hasText: 'KeyError' }).waitFor();
-    await explained(page.locator('details .suggest'), 'explain log');
+    // the log disclosure is named by its summary: the draft's own "What it looked at" details is also on the page
+    const logDetails = page.locator('details', { has: page.locator(':scope > summary', { hasText: /^Explain this log$/ }) });
+    await logDetails.locator(':scope > summary').click();
+    await logDetails.getByRole('button', { name: 'Explain this log' }).click();
+    await logDetails.locator('.suggest b', { hasText: 'KeyError' }).waitFor();
+    await explained(logDetails.locator('.suggest'), 'explain log');
     await page.getByRole('button', { name: 'Add to actual result' }).click();
     check((await page.inputValue('#n-act')).includes('KeyError'), 'the explanation was not added to the actual result');
     await eventually(async () => (await usage('explain_log'))[0]?.outcome === 'accepted', 'the explain log outcome is not in the log');

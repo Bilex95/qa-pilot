@@ -819,9 +819,11 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.unroute(writerUrl);
   await check('new bug: AI draft in the form', { shot: 'bug-new-ai' });
   step = 'explain the log';
-  await page.click('details summary');
-  await page.click('details button:has-text("Explain this log")');
-  await page.waitForSelector('details .suggest');
+  // the draft's own "What it looked at" disclosure comes first in the page, so name the log disclosure
+  const logDetails = 'details:has(> summary:text-is("Explain this log"))';
+  await page.click(`${logDetails} > summary`);
+  await page.click(`${logDetails} button:has-text("Explain this log")`);
+  await page.waitForSelector(`${logDetails} .suggest`);
   await check('new bug: AI draft and an explained log', { shot: 'bug-new-ai-explained' });
   step = 'show a suggestion that failed';
   await go(page, '/o/lumen/bugs/new');
@@ -1356,7 +1358,9 @@ for (const vp of VIEWPORTS.filter(wanted)) {
     : route.fulfill({ status: 200, contentType: 'application/json', headers: sumCors, body: JSON.stringify({
       headline: `Do not ship yet: 1 open Critical bug ${'Averyveryverylongunbrokenword'.repeat(6)}`, summary: 'A long template summary. '.repeat(20),
       top_risks: ['WEB-1: A risk with a long title that has to wrap inside the panel on a narrow screen', 'No test runs linked'],
-      recommendation: 'do_not_ship', readiness: 'blocked', fallback: true, usage_id: '00000000-0000-4000-8000-000000000000' }) }));
+      recommendation: 'do_not_ship', readiness: 'blocked', fallback: true, usage_id: '00000000-0000-4000-8000-000000000000',
+      // since I-35 every answer carries the explanation (a served fallback is always low, with the feature's fixed sentence)
+      why: 'The model gave no usable answer, so this is the fixed summary of the release facts.', inputs_used: ['release_name', 'readiness_reasons'], confidence: 'low' }) }));
   await page.getByRole('button', { name: 'Draft again' }).click();
   await page.waitForSelector('.ai-panel .suggest p[role="status"]');
   await check('release: summary fallback', { shot: 'release-summary-fallback' });
