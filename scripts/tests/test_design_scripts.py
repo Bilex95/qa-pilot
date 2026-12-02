@@ -6,6 +6,7 @@
 """
 
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -26,7 +27,8 @@ class ContrastScript(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         sets = [line for line in r.stdout.splitlines() if "pairs pass" in line]
         self.assertEqual(len(sets), 6)  # 3 themes x 2 modes
-        self.assertTrue(all("208/208" in line for line in sets), r.stdout)
+        # every listed pair passes: the count grows when pairs are added (239 since the Stage 8 s8- pairs), so test "n/n", not a number
+        self.assertTrue(all(re.search(r"(\d+)/\1 pairs pass", line) for line in sets), r.stdout)
 
     def test_app_tokens_pass(self) -> None:
         r = run("check_contrast_v2.py", "--app", "--no-report")
