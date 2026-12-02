@@ -1,6 +1,6 @@
 # I-98 Stage 8: Several tabs share one session refresh (BL-077)
 
-**Stage:** 8 | **Size:** S (small, about 1 hour) | **Batch:** 8.4b, right after I-35 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned (added by the owner on 2 Dec 2026; not built in the I-35 run)
+**Stage:** 8 | **Size:** S (small, about 1 hour) | **Batch:** 8.4b, right after I-35 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built (2 Dec 2026, D-142)
 
 ## Goal
 
@@ -24,3 +24,11 @@ Cross device sessions, session lists (Stage 9), SSO.
 
 * The six tab flow passes on the production build (`scripts/prod-flows.ps1`) and in CI; pytest, ruff, mypy, lint, typecheck, build pass.
 * Decision recorded in `docs/DECISIONS.md`, BL-077 closed, `PROGRESS.md` and this DAG updated.
+
+## Review (2 Dec 2026, D-142)
+
+* **Cause:** the 30 s grace of D-039 let an older refresh token through only while its successor was unused. In a context with several tabs a second tab already used the successor, so a third tab carrying the first token got 401 and went to `/login`.
+* **Built:** browser lock (`qap-refresh`) and broadcast (`qap-session`) in `token-store.ts`, a 401 forces a real refresh (`client.ts` passes the rejected token); server resolves an older token inside the window to the head of its chain; the window is the setting `REFRESH_GRACE_SECONDS` (default 20, 5 to 30). No endpoint changed, so no OpenAPI or Postman change.
+* **Regression flow `check-session-tabs-flow.mjs`:** 3 rounds of 6 tabs of one context opened at once, then reloaded at once, 400 ms latency. Before the fix on the production build: 15 of 36 tab checks ended on the sign in screen. After: 0 of 36. In the first CI flows job and in `run-flows.ps1`.
+* **Tests:** 5 new pytest cases (head of chain inside the window, reuse outside, logout ends the chain, just inside and just outside the edge with a controllable clock) replace the one old case that expected 401 inside the window.
+* **Checks:** conventions checked 22, skipped 190 of 212 (no endpoint changed). The run-save probe already signs in once per context (D-138), so it was not changed.
