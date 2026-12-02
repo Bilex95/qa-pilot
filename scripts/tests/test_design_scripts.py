@@ -27,8 +27,24 @@ class ContrastScript(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout)
         sets = [line for line in r.stdout.splitlines() if "pairs pass" in line]
         self.assertEqual(len(sets), 6)  # 3 themes x 2 modes
-        # every listed pair passes: the count grows when pairs are added (239 since the Stage 8 s8- pairs), so test "n/n", not a number
-        self.assertTrue(all(re.search(r"(\d+)/\1 pairs pass", line) for line in sets), r.stdout)
+        # the number checked must equal the number defined in the pair list (so a pair silently dropped or never expanded is caught),
+        # never fall below 239 (the count since the Stage 8 s8- pairs; raise this floor when pairs are added) and every pair passes
+        data = json.loads((ROOT / "design" / "v2" / "contrast-pairs.json").read_text(encoding="utf-8"))
+        surfaces = data["surfaces"]
+
+        def width(spec: object) -> int:
+            # the same expansion as check_contrast_v2.expand: "$surfaces" is every surface, a list is its tokens, one token is one
+            return len(surfaces) if spec == "$surfaces" else len(spec) if isinstance(spec, list) else 1
+
+        defined = sum(width(p["fg"]) * width(p["bg"]) for p in data["pairs"])
+        self.assertGreaterEqual(defined, 239, "the pair list shrank")
+        for line in sets:
+            m = re.search(r"(\d+)/(\d+) pairs pass", line)
+            self.assertIsNotNone(m, line)
+            assert m is not None
+            passed, checked = int(m.group(1)), int(m.group(2))
+            self.assertEqual(checked, defined, f"checked {checked} but the pair list defines {defined}: {line}")
+            self.assertEqual(passed, checked, line)
 
     def test_app_tokens_pass(self) -> None:
         r = run("check_contrast_v2.py", "--app", "--no-report")
