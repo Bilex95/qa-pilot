@@ -18,4 +18,8 @@ docker compose exec -T backend python /tmp/qp/scripts/check_conventions.py > .ga
 guard=$?
 head -40 .gate/conventions.txt
 docker compose exec -T backend rm -rf /tmp/qp
-if [ "$tests" -ne 0 ] || [ "$guard" -ne 0 ]; then exit 1; fi
+# Gate marker (D-141): the guard and its tests both passed -> .gate/markers/conventions.marker (count = endpoints checked); else removed
+code=0
+if [ "$tests" -ne 0 ] || [ "$guard" -ne 0 ]; then code=1; fi
+bash scripts/gate-marker.sh from-file conventions "$code" .gate/conventions.txt
+exit "$code"

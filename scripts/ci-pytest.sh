@@ -7,17 +7,29 @@
 # because the tests switch the test mode on themselves through backend/conftest.py (monkeypatch). A test that needs a flag only a local
 # script sets therefore fails here, locally, before CI sees it. Production code never reads a test flag: the app refuses to start when
 # QAP_TEST_MODE is set with APP_ENV=production.
+#
+# Gate marker (D-141): a run of the whole suite that passes writes .gate/markers/pytest.marker through scripts/gate-marker.sh; a failing run,
+# a timeout, or a partial run (extra arguments such as a path or -x) removes it.
 set -u
 cd "$(dirname "$0")/.." || exit 1
 AI_ENV="AI_PROVIDER=mock AI_FALLBACK_PROVIDER= ANTHROPIC_API_KEY= GEMINI_API_KEY= OPENAI_COMPAT_API_KEY= QAP_TEST_MODE="
 LIMIT="${PYTEST_TIMEOUT:-1800}"
+ROOT="$PWD"
+mkdir -p "$ROOT/.gate"
+OUT="$ROOT/.gate/pytest-last.txt"
+set -o pipefail
 
 if [ "${CI_PYTEST_COMPOSE:-}" = "1" ]; then
   flags=""
   for v in $AI_ENV; do flags="$flags -e $v"; done
   # shellcheck disable=SC2086  (the flags are separate words on purpose)
-  exec timeout "$LIMIT" docker compose exec -T $flags backend pytest -q -p no:cacheprovider "$@"
+  timeout "$LIMIT" docker compose exec -T $flags backend pytest -q -p no:cacheprovider "$@" 2>&1 | tee "$OUT"
+  code=$?
+else
+  cd backend || exit 1
+  # shellcheck disable=SC2086
+  timeout "$LIMIT" env $AI_ENV pytest -q -p no:cacheprovider "$@" 2>&1 | tee "$OUT"
+  code=$?
 fi
-cd backend || exit 1
-# shellcheck disable=SC2086
-exec timeout "$LIMIT" env $AI_ENV pytest -q -p no:cacheprovider "$@"
+if [ "$#" -gt 0 ]; then bash "$ROOT/scripts/gate-marker.sh" clear pytest; else bash "$ROOT/scripts/gate-marker.sh" from-file pytest "$code" "$OUT"; fi
+exit "$code"

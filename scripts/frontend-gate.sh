@@ -20,4 +20,6 @@ docker compose run --rm --no-deps frontend sh -c 'rm -rf /app/.next/* /app/.next
 docker compose up -d --wait frontend 2>&1 | tail -3
 echo "== /login status"
 curl -s -o /dev/null -w '%{http_code}\n' --max-time 120 http://localhost:3000/login
-if [ "$checks" -ne 0 ] || [ "$build" -ne 0 ]; then exit 1; fi
+# Gate marker (D-141): lint, typecheck and build all passed -> .gate/markers/frontend.marker (count 3 steps); else it is removed
+if [ "$checks" -ne 0 ] || [ "$build" -ne 0 ]; then bash scripts/gate-marker.sh clear frontend; exit 1; fi
+bash scripts/gate-marker.sh write frontend 3 "lint,typecheck,build"

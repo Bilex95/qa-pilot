@@ -14,5 +14,11 @@ $os = Get-CimInstance Win32_OperatingSystem
 $check = Join-Path $root 'e2e\scripts\check-app-layout.mjs'
 $extra = @('--batch', "$Batch")  # widths per browser: the retry after a memory kill uses -Batch 1
 if ($Only) { $extra += @('--only', $Only) }
-& (Join-Path $PSScriptRoot 'with-wsl.ps1') -Up node $check --shots $shots @extra
-exit $LASTEXITCODE
+$last = Join-Path $root '.gate\layout-last.txt'
+New-Item -ItemType Directory -Force (Split-Path $last) | Out-Null
+& (Join-Path $PSScriptRoot 'with-wsl.ps1') -Up node $check --shots $shots @extra 2>&1 | Tee-Object -FilePath $last
+$code = $LASTEXITCODE
+# Gate marker (D-141): a run that passes writes .gate/markers/layout.marker (states checked, widths run); a failed run removes it
+$gitBash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin\bash.exe'
+& $gitBash (Join-Path $PSScriptRoot 'gate-marker.sh') from-file layout "$code" ($last -replace '\\', '/') | Out-Host
+exit $code

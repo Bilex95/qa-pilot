@@ -13,11 +13,24 @@ if [ "${FLOWS_AI_MOCK:-on}" = "on" ]; then
   trap 'sh scripts/ai-mock.sh off >/dev/null 2>&1' EXIT
 fi
 failed=""
+ROOT="$PWD"
+mkdir -p "$ROOT/.gate"
 cd e2e || exit 1
 for f in "$@"; do
   echo "== $f"
-  node "scripts/$f.mjs" || failed="$failed $f"
+  node "scripts/$f.mjs" 2>&1 | tee "$ROOT/.gate/flow-last.txt"
+  rc=${PIPESTATUS[0]}
+  if [ "$rc" -ne 0 ]; then failed="$failed $f"; fi
+  # the axe scan is its own gate check (D-141): its pass count comes from its own summary line
+  if [ "$f" = "check-app-axe" ]; then bash "$ROOT/scripts/gate-marker.sh" from-file axe "$rc" "$ROOT/.gate/flow-last.txt"; fi
 done
+# Gate marker for the flows (D-141): every script of this run passed -> the marker lists them (it adds up with earlier clean runs of the
+# same commit); one failure removes it. An empty run writes nothing.
+if [ -n "$failed" ]; then bash "$ROOT/scripts/gate-marker.sh" clear flows
+elif [ "$#" -gt 0 ]; then
+  scope="$(printf '%s,' "$@")"; scope="${scope%,}"
+  bash "$ROOT/scripts/gate-marker.sh" write flows "$#" "$scope"
+fi
 if [ -n "$failed" ]; then echo "FAILED:$failed"; fi
 # number of failed scripts, at most 255
 set -- $failed

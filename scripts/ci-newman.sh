@@ -28,12 +28,20 @@ trap 'exit 130' INT TERM
 sh scripts/ai-mock.sh on || exit 1
 # Always start from a clean baseline (D-140): leftovers such as ai_usage rows of killed flow runs must not change the counts Newman checks.
 docker compose exec -T backend python -m app.seed --scenario baseline --reset --yes || { echo "baseline reseed failed" >&2; exit 1; }
-if [ "${NEWMAN_RUNNER:-docker}" = "host" ]; then
-  npx --yes newman@6.2.3 run postman/qa-pilot.postman_collection.json -e postman/local.postman_environment.json --working-dir postman \
-    --env-var "password=$PW" --reporters cli --color off
-else
-  docker compose run --rm --no-deps --no-TTY -e PW -v "$PWD/postman:/postman:ro" --entrypoint sh frontend -c \
-    'npx --yes newman@6.2.3 run /postman/qa-pilot.postman_collection.json -e /postman/local.postman_environment.json --working-dir /postman --env-var "baseUrl=http://backend:8000" --env-var "password=$PW" --reporters cli --color off'
-fi
-code=$?
+# The output is kept in .gate/newman-last.txt for the gate marker (D-141): a run with no failed request and no failed assertion writes
+# .gate/markers/newman.marker through scripts/gate-marker.sh; any other result removes it.
+mkdir -p .gate
+rm -f .gate/newman-code
+{
+  if [ "${NEWMAN_RUNNER:-docker}" = "host" ]; then
+    npx --yes newman@6.2.3 run postman/qa-pilot.postman_collection.json -e postman/local.postman_environment.json --working-dir postman \
+      --env-var "password=$PW" --reporters cli --color off
+  else
+    docker compose run --rm --no-deps --no-TTY -e PW -v "$PWD/postman:/postman:ro" --entrypoint sh frontend -c \
+      'npx --yes newman@6.2.3 run /postman/qa-pilot.postman_collection.json -e /postman/local.postman_environment.json --working-dir /postman --env-var "baseUrl=http://backend:8000" --env-var "password=$PW" --reporters cli --color off'
+  fi
+  echo $? > .gate/newman-code
+} 2>&1 | tee .gate/newman-last.txt
+code="$(cat .gate/newman-code 2>/dev/null || echo 1)"
+bash scripts/gate-marker.sh from-file newman "$code" .gate/newman-last.txt
 exit "$code"
