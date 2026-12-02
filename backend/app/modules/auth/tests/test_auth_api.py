@@ -131,13 +131,35 @@ def test_lost_rotation_inside_reuse_interval_keeps_the_session(client, db) -> No
     assert not db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
 
 
-def test_reuse_after_the_successor_was_used_is_refused_without_ending_sessions(client, db) -> None:
+def test_older_link_of_a_chain_inside_the_window_is_answered_from_the_head(client, db) -> None:
+    """Several tabs (D-142): tab B already used the successor, tab C still carries the first token. Inside the
+    window C gets a fresh pair from the head of the chain and nobody is signed out."""
     first = _login(client, db)
     second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
     third = client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).json()  # successor used
     replay = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]})
-    assert replay.status_code == 401 and code(replay) == "invalid_refresh_token"
+    assert replay.status_code == 200
     assert client.post(f"{URL}/refresh", json={"refresh_token": third["refresh_token"]}).status_code == 200
+    assert not db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
+
+
+def test_older_link_of_a_chain_outside_the_window_is_reuse(client, db) -> None:
+    first = _login(client, db)
+    second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
+    third = client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).json()
+    _age_rotation(db, 60)
+    assert client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).status_code == 401
+    assert db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
+    assert client.post(f"{URL}/refresh", json={"refresh_token": third["refresh_token"]}).status_code == 401
+
+
+def test_logout_ends_the_chain_for_older_links(client, db) -> None:
+    first = _login(client, db, "chainout@example.test")
+    second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
+    h = {"Authorization": f"Bearer {second['access_token']}"}
+    client.post(f"{URL}/logout", json={"refresh_token": second["refresh_token"]}, headers=h)
+    assert client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).status_code == 401
+    assert client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).status_code == 401
 
 
 def test_logged_out_token_cannot_use_the_reuse_interval(client, db) -> None:

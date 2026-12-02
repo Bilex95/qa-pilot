@@ -119,6 +119,16 @@ def refresh(db: Session, *, refresh_token: str, user_agent: str | None) -> Token
     if current.revoked_at is not None:
         successor = repo.get_refresh_token_by_id(db, current.replaced_by_id) if current.replaced_by_id else None
         recently_rotated = now - current.revoked_at < timedelta(seconds=REUSE_GRACE_SECONDS)
+        # Several tabs (D-142): follow the chain of tokens rotated inside the window to its live head, so a request that
+        # carries an older link of the chain is still answered from the head instead of read as a second refresh.
+        hops = 0
+        while (recently_rotated and successor is not None and successor.revoked_at is not None and hops < 25
+               and now - successor.revoked_at < timedelta(seconds=REUSE_GRACE_SECONDS) and successor.replaced_by_id):
+            nxt = repo.get_refresh_token_by_id(db, successor.replaced_by_id)
+            if nxt is None:
+                break
+            successor = nxt
+            hops += 1
         if successor is not None and recently_rotated and successor.revoked_at is None and successor.expires_at > now:
             # Reuse interval (D-039): the browser never stored the successor (a reload or navigation aborted the
             # response that carried it) or two tabs refreshed at once. The successor was never used, so continue
