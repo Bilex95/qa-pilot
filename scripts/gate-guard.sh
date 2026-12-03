@@ -68,6 +68,7 @@ if [ "$mode" = "report" ]; then
     if [ ! -f "$m" ]; then printf '%-12s %-26s %s\n' "$c" "not run" "-"; continue; fi
     cm="$(field "$m" commit)"; n="$(field "$m" count)"; d="$(field "$m" dirty)"; st="pass ($n)"
     [ "$d" = "0" ] || st="not clean ($n, dirty tree)"
+    if [ "$c" = "newman" ]; then if [ "$(field "$m" reseed)" = "ran" ]; then st="$st, reseed ran"; else st="$st, NO RESEED"; fi; fi
     [ "$cm" = "$head" ] || st="$st, not HEAD"
     printf '%-12s %-26s %s\n' "$c" "$st" "${cm:0:7}"
   done
@@ -99,6 +100,8 @@ for c in $CHECKS; do
     if ! docs_only "$cm"; then add_problem "$c: STALE (passed at ${cm:0:7}, HEAD is ${head:0:7}, and code changed since; run it again)"; continue; fi
   fi
   case "$c" in
+    newman)
+      [ "$(field "$m" reseed)" = "ran" ] || add_problem "$c: NO RESEED (the marker lacks reseed=ran: the baseline reseed of D-140 did not run in that Newman run; run scripts/newman.ps1 again)" ;;
     layout)
       w="${sc#widths=}"
       scope_has "$w" 390 && scope_has "$w" 1440 || add_problem "$c: SCOPE too small (widths '$w', need at least 390 and 1440)" ;;

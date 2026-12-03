@@ -67,7 +67,47 @@ class GateGuardTest(unittest.TestCase):
     def write_all(self, layout=FULL_LAYOUT, flows="smoke-login"):
         for c in ALL:
             scope = {"layout": layout, "flows": flows}.get(c, "")
+            if c == "newman":
+                self.write_newman(reseed=True)
+                continue
             self.marker("write", c, "5", scope)
+
+    def write_newman(self, reseed=True, failed=0):
+        gate = self.repo / ".gate"
+        gate.mkdir(exist_ok=True)
+        head = "BASELINE RESEED: ran (app.seed --scenario baseline --reset --yes)\n" if reseed else ""
+        (gate / "newman-t.txt").write_text(
+            head + f"│                requests │                 5 │                0 │\n│              assertions │                 9 │                {failed} │\n", encoding="utf-8")
+        return self.marker("from-file", "newman", "0", ".gate/newman-t.txt")
+
+    def test_a_newman_marker_without_the_reseed_line_is_never_written(self):
+        self.write_newman(reseed=False)
+        self.assertFalse((self.repo / ".gate/markers/newman.marker").exists())
+
+    def test_a_newman_marker_without_reseed_ran_is_refused_by_the_guard(self):
+        self.write_all()
+        marker = self.repo / ".gate/markers/newman.marker"
+        marker.write_text("".join(l for l in marker.read_text().splitlines(True) if not l.startswith("reseed=")))
+        code, out = self.check(self.base)
+        self.assertEqual(code, 1)
+        self.assertIn("newman: NO RESEED", out)
+        code, out = self.run_script("scripts/gate-report.sh")
+        self.assertRegex(out, r"newman\s+pass \(5\), NO RESEED")
+
+    def test_the_report_shows_that_the_reseed_ran(self):
+        self.write_all()
+        code, out = self.run_script("scripts/gate-report.sh")
+        self.assertRegex(out, r"newman\s+pass \(5\), reseed ran")
+        self.assertIn("reseed=ran", (self.repo / ".gate/markers/newman.marker").read_text())
+
+    def test_seed_script_passes_its_arguments_through_and_defaults_to_the_baseline(self):
+        text = (SCRIPTS / "seed.ps1").read_text()
+        self.assertIn("@SeedArgs", text)
+        self.assertIn("'--scenario', 'baseline'", text)
+
+    def test_ci_newman_prints_the_reseed_line_only_after_the_reseed_succeeded(self):
+        text = (SCRIPTS / "ci-newman.sh").read_text()
+        self.assertLess(text.index("app.seed --scenario baseline --reset --yes >"), text.index("BASELINE RESEED: ran"))
 
     def test_no_markers_lists_every_check_and_fails(self):
         code, out = self.check()
@@ -176,7 +216,7 @@ class GateGuardTest(unittest.TestCase):
         gate = self.repo / ".gate"
         gate.mkdir(exist_ok=True)
         (gate / "p.txt").write_text("..\n2548 passed, 3 warnings in 400s\n")
-        (gate / "n.txt").write_text("│                requests │               778 │                0 │\n│              assertions │              1368 │                0 │\n", encoding="utf-8")
+        (gate / "n.txt").write_text("BASELINE RESEED: ran (x)\n│                requests │               778 │                0 │\n│              assertions │              1368 │                0 │\n", encoding="utf-8")
         (gate / "l.txt").write_text("Checked 565 screen and popup states at 390, 1280, 1440\nPASS: nothing outside the screen\n")
         (gate / "a.txt").write_text("PASS: no axe violations (WCAG) in 86 scans: every screen\n")
         (gate / "c.txt").write_text("checked 22, skipped 190 of 212 (checked: ...)\nPASS: every built v2 endpoint\n")
@@ -192,7 +232,7 @@ class GateGuardTest(unittest.TestCase):
     def test_newman_with_a_failed_assertion_writes_no_marker(self):
         gate = self.repo / ".gate"
         gate.mkdir(exist_ok=True)
-        (gate / "n.txt").write_text("│                requests │               778 │                0 │\n│              assertions │              1368 │                2 │\n", encoding="utf-8")
+        (gate / "n.txt").write_text("BASELINE RESEED: ran (x)\n│                requests │               778 │                0 │\n│              assertions │              1368 │                2 │\n", encoding="utf-8")
         self.marker("from-file", "newman", "0", ".gate/n.txt")
         self.assertFalse((self.repo / ".gate/markers/newman.marker").exists())
 

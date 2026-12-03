@@ -27,12 +27,16 @@ trap 'exit 130' INT TERM
 
 sh scripts/ai-mock.sh on || exit 1
 # Always start from a clean baseline (D-140): leftovers such as ai_usage rows of killed flow runs must not change the counts Newman checks.
-docker compose exec -T backend python -m app.seed --scenario baseline --reset --yes || { echo "baseline reseed failed" >&2; exit 1; }
+mkdir -p .gate
+docker compose exec -T backend python -m app.seed --scenario baseline --reset --yes > .gate/reseed-last.txt 2>&1 \
+  || { cat .gate/reseed-last.txt; echo "baseline reseed failed" >&2; exit 1; }
 # The output is kept in .gate/newman-last.txt for the gate marker (D-141): a run with no failed request and no failed assertion writes
 # .gate/markers/newman.marker through scripts/gate-marker.sh; any other result removes it.
 mkdir -p .gate
 rm -f .gate/newman-code
 {
+  cat .gate/reseed-last.txt
+  echo "BASELINE RESEED: ran (app.seed --scenario baseline --reset --yes)"
   if [ "${NEWMAN_RUNNER:-docker}" = "host" ]; then
     npx --yes newman@6.2.3 run postman/qa-pilot.postman_collection.json -e postman/local.postman_environment.json --working-dir postman \
       --env-var "password=$PW" --reporters cli --color off

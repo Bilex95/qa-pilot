@@ -9,6 +9,7 @@
 #                                                           exit code not 0 removes the marker; 0 reads the pass count from the check's own
 #                                                           output file (a summary that shows a failure also removes it)
 #   gate-marker.sh clear <check>                           remove the marker
+# newman also needs the line "BASELINE RESEED: ran" in its output and then records reseed=ran (the guard refuses a newman marker without it).
 # Checks: pytest newman frontend layout axe flows conventions.
 # Marker lines: commit (full HEAD hash), check, count, scope, utc, dirty (1 when the working tree has uncommitted or untracked changes: such
 # a marker never satisfies the guard). The flows marker merges with an earlier clean marker of the same commit, so several runs add up.
@@ -48,6 +49,8 @@ write_marker() {
     echo "scope=$scope"
     echo "utc=$(date -u +%Y-%m-%dT%H:%M:%SZ)"
     echo "dirty=$dirty"
+    # newman only: the baseline reseed of D-140 ran in this very run (its line is in the output the marker was read from)
+    [ -z "${RESEED:-}" ] || echo "reseed=$RESEED"
   } > "$tmp" && mv "$tmp" "$file"
   if [ "$dirty" = "1" ]; then echo "gate-marker: $check passed ($count) but the working tree has uncommitted changes: the marker will not satisfy the push guard" >&2
   else echo "gate-marker: $check passed ($count) at ${commit:0:7}"; fi
@@ -70,7 +73,9 @@ case "$cmd" in
         rn="$(echo "$req" | awk '{print $1+0}')"; rf="$(echo "$req" | awk '{print $2+0}')"
         an="$(echo "$asr" | awk '{print $1+0}')"; af="$(echo "$asr" | awk '{print $2+0}')"
         if [ "${rf:-1}" != "0" ] || [ "${af:-1}" != "0" ]; then clear_marker; echo "gate-marker: newman reports failures, no marker"; exit 0; fi
-        write_marker "$rn" "${scope:-requests, $an assertions}" ;;
+        # D-140: the marker says the baseline reseed ran in this run; without its line in the output there is no marker
+        if ! grep -q '^BASELINE RESEED: ran' "$out"; then clear_marker; echo "gate-marker: newman output has no 'BASELINE RESEED: ran' line, no marker"; exit 0; fi
+        RESEED=ran write_marker "$rn" "${scope:-requests, $an assertions}" ;;
       layout)
         if ! grep -q '^PASS:' "$out"; then clear_marker; echo "gate-marker: layout output has no PASS line, no marker"; exit 0; fi
         line="$(grep -E '^Checked [0-9]+ screen and popup states at ' "$out" | tail -n 1)"
