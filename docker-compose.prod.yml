@@ -19,6 +19,8 @@ services:
       target: prod
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    # without this the dev `command` of docker-compose.yml is inherited and the production image would run the dev server script (D-145)
+    command: ["node", "server.js"]
     volumes: !reset []
     environment:
       APP_ENV: production

@@ -67,7 +67,8 @@ services:
       APP_ENV: ${APP_ENV:-development}
       WATCHPACK_POLLING: "true"
       NEXT_TELEMETRY_DISABLED: "1"
-    command: ["npm", "run", "dev:docker"]
+    # dev-entrypoint.sh checks the two volumes over /app (.next writable, node_modules in step with the lock file) before the server starts (D-145)
+    command: ["sh", "/app/dev-entrypoint.sh", "npm", "run", "dev:docker"]
     ports:
       - "3000:3000"
     volumes:
