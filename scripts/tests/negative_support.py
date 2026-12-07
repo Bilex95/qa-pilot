@@ -68,6 +68,7 @@ class Sandbox(unittest.TestCase):
         """A command that shadows the real one on the PATH."""
         p = self.stubs / name
         p.write_bytes(("#!/usr/bin/env bash\n" + body).replace("\r\n", "\n").encode("utf-8"))
+        p.chmod(0o755)  # Linux needs the executable bit (Git for Windows runs a script by its shebang)
         return p
 
     def run_cmd(self, args, env=None, timeout=120):

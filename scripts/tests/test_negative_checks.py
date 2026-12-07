@@ -456,6 +456,7 @@ class FrontendPrechecks(unittest.TestCase):
         import subprocess
         stub = self.tmp / "py"
         stub.write_bytes(("#!/usr/bin/env bash\n" + stub_body).encode("utf-8"))
+        stub.chmod(0o755)
         e = dict(os.environ)
         e["PYTHON"] = str(stub).replace("\\", "/")
         r = subprocess.run([BASH, "scripts/ci-frontend-prechecks.sh"], cwd=ROOT, capture_output=True, text=True, env=e, timeout=120)

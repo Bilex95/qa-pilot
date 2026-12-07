@@ -26,6 +26,7 @@ class DevEntrypoint(unittest.TestCase):
         stubs = self.tmp / "stubs"
         stubs.mkdir()
         (stubs / "npm").write_bytes(b'#!/usr/bin/env bash\necho "npm $*" >> "$QAP_APP_DIR/npm-calls.txt"\nexit "${STUB_NPM_CODE:-0}"\n')
+        (stubs / "npm").chmod(0o755)
         self.stubs = stubs
 
     def tearDown(self):
