@@ -258,7 +258,7 @@
   .btn[disabled], .btn[aria-disabled="true"], .btn[disabled]:hover, .btn.primary[disabled]:hover { background: var(--disabled-fill); color: var(--disabled-text); border-color: var(--border-strong); opacity: 1; box-shadow: none; transform: none; }
   .page-head p { color: var(--text-3); margin-top: 6px; }
   .grid { gap: var(--gap); }
-  .banner { color: var(--text); }
+  .banner, .banner.error, .banner.info, .banner.warn, .banner.ok { color: var(--text); }
   .banner a { color: inherit; text-decoration: underline; }
   .banner.error { background: var(--danger-wash); }
   .banner.error svg { color: var(--danger); }
