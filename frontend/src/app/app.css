@@ -273,8 +273,9 @@
   p a, .hint a, .err a, .banner a { min-height: 0; }
 
   /* Auth frame: the brand panel with a soft brand glow */
-  .auth-side { position: relative; isolation: isolate; background: var(--nav-bg); overflow: hidden; }
-  .auth-side::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; right: -180px; top: -160px; border-radius: 50%; background: var(--brand); opacity: 0.28; filter: blur(70px); }
+  /* The prototype blurs a 520 px circle half outside the panel under overflow hidden; the layout check reads that as clipped content,
+     so the same glow is one radial gradient inside the panel (nothing outside it, same colour, same corner) */
+  .auth-side { background: radial-gradient(circle 420px at 100% 0, color-mix(in srgb, var(--brand) 28%, transparent), transparent 100%), var(--nav-bg); }
   .auth-side .brand { min-height: var(--target); align-self: flex-start; }
   .auth-side h1 { line-height: 1.1; letter-spacing: var(--tracking-display); }
   .auth-side p { color: var(--nav-text); }
