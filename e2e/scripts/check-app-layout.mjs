@@ -1772,3 +1772,5 @@ if (problems.size) {
   process.exit(1);
 }
 console.log('PASS: nothing outside the screen, no popup cut off, no clipped or tiny text, 44 px targets on touch widths');
+// Exit explicitly: twice (7 Dec 2026, FLAKY_LOG 6) the process stayed alive after this line, idle, so the layout marker was never written
+process.exit(0);
