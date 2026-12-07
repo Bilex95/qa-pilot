@@ -19,7 +19,8 @@ $failed = @()
 foreach ($p in @('/login', '/register', '/o/lumen/dashboard', '/o/lumen/projects', '/o/lumen/projects/WEB', '/o/lumen/bugs', '/o/lumen/bugs/new', '/o/lumen/bugs/WEB-1', '/o/lumen/board', '/o/lumen/tests',
     '/o/lumen/tests/cases/new', '/o/lumen/runs', '/o/lumen/runs/R-1', '/o/lumen/releases', '/o/lumen/releases/00000000-0000-4000-8000-000000000000',
     '/o/lumen/reports', '/o/lumen/settings', '/o/lumen/members')) {
-  try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 300 -Uri "http://localhost:3000$p" | Out-Null } catch { }
+  $webPort = if ($env:QAP_FRONTEND_PORT -match '^\d+$') { $env:QAP_FRONTEND_PORT } else { '3001' }
+  try { Invoke-WebRequest -UseBasicParsing -TimeoutSec 300 -Uri "http://localhost:$webPort$p" | Out-Null } catch { }
 }
 # The run itself is scripts/ci-flows.sh, the script CI calls (D-133). It runs under Git Bash (the WSL bash has no Node); the backend was put
 # on the mock above, so the script is told not to do it again.

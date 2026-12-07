@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, dflt) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : dflt; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const API = arg('--api', 'http://localhost:8000');
 const PHASE = arg('--phase', process.env.I29_PHASE || 'before');
 const envFile = resolve(root, '.env');

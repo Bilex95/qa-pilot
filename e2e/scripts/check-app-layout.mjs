@@ -14,7 +14,7 @@ import { audit } from './lib/layout-audit.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const API = arg('--api', 'http://localhost:8000');
 const SHOTS = arg('--shots', null);
 const ONLY = arg('--only', null)?.split(',') ?? null; // run only these viewport labels (comma separated), for debugging and for the CI shards

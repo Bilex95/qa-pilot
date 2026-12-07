@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { liveResetLinks, revokeResetLinks } from './revoke-reset-links.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const BASE = 'http://localhost:3000';
+const BASE = `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`;
 const API = 'http://localhost:8000';
 const OUT = resolve(root, 'e2e', 'parity', 'stage4', 'i23');
 mkdirSync(OUT, { recursive: true });

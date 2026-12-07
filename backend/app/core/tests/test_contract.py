@@ -6,6 +6,7 @@ import uuid
 
 import pytest
 
+from app.core.config import get_settings
 from app.core.permissions import PERMISSIONS, Role, can
 from app.main import app
 
@@ -147,9 +148,9 @@ def test_security_headers(client) -> None:
 
 
 def test_cors_allows_only_the_frontend_origin(client) -> None:
-    ok = client.options("/api/v1/auth/login", headers={"Origin": "http://localhost:3000",
-                                                        "Access-Control-Request-Method": "POST"})
-    assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    origin = get_settings().frontend_origin  # the published frontend port is configurable (QAP_FRONTEND_PORT, D-146)
+    ok = client.options("/api/v1/auth/login", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+    assert ok.headers.get("access-control-allow-origin") == origin
     bad = client.options("/api/v1/auth/login", headers={"Origin": "https://evil.example",
                                                          "Access-Control-Request-Method": "POST"})
     assert "access-control-allow-origin" not in bad.headers

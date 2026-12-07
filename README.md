@@ -11,7 +11,7 @@ AI assisted bug tracking and QA management. Next.js and TypeScript on the front,
 
 ## Quick start on Windows (5 commands)
 
-You need Docker Desktop (Compose v2) and Git, a few GB of free memory for Docker (the running stack used about 2 GB here), and free ports 3000, 8000 and 5432. Run these in PowerShell:
+You need Docker Desktop (Compose v2) and Git, a few GB of free memory for Docker (the running stack used about 2 GB here), and free ports 3001 (the web app; set `QAP_FRONTEND_PORT` in `.env` to change it), 8000 and 5432. Run these in PowerShell:
 
 ```
 git clone https://github.com/Bilex95/qa-pilot.git
@@ -26,7 +26,7 @@ docker compose up -d --wait
 docker compose exec backend python -m app.seed --scenario baseline
 ```
 
-The first `up` builds the images and took about 8 minutes on a clean machine; later starts take under a minute. When it returns, all three services are healthy. Then open http://localhost:3000.
+The first `up` builds the images and took about 8 minutes on a clean machine; later starts take under a minute. When it returns, all three services are healthy. Then open http://localhost:3001.
 
 ### Seeded logins
 
@@ -61,7 +61,7 @@ You need Docker with Compose v2.
    docker compose exec backend python -m app.seed --scenario baseline
    ```
 
-3. Open http://localhost:3000 and sign in with a demo account such as `priya@lumenfreight.test` and your `SEED_USER_PASSWORD`. The API docs are at http://localhost:8000/api/v1/docs.
+3. Open http://localhost:3001 and sign in with a demo account such as `priya@lumenfreight.test` and your `SEED_USER_PASSWORD`. The API docs are at http://localhost:8000/api/v1/docs.
 
 Checks: `docker compose exec backend pytest -q`, `docker compose exec backend ruff check .`, `docker compose exec backend mypy app`, and in `frontend`: `npm run lint && npm run typecheck && npm run build`.
 

@@ -30,7 +30,7 @@ class Settings(BaseSettings):
     refresh_grace_seconds: int = Field(default=20, ge=5, le=30)
     invitation_days: int = 7
 
-    frontend_origin: str = "http://localhost:3000"
+    frontend_origin: str = "http://localhost:3001"
 
     upload_dir: str = "/data/uploads"
     max_upload_mb: int = 10
