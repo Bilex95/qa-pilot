@@ -31,6 +31,13 @@ write_marker() {
   count="$1"; scope="$2"
   case "$count" in ''|*[!0-9]*) echo "gate-marker: $check: no pass count, marker removed" >&2; clear_marker; return 1 ;; esac
   if [ "$count" -le 0 ]; then echo "gate-marker: $check: pass count is 0, marker removed" >&2; clear_marker; return 1; fi
+  # D-149: a browser check only counts when it ran with the packages the lock file pins, the ones CI installs
+  case "$check" in
+    layout|axe|flows)
+      if [ -f e2e/package.json ] || [ -f e2e/package-lock.json ]; then
+        if ! node scripts/check-e2e-deps.mjs >&2; then echo "gate-marker: $check: e2e dependencies differ from the lock file, marker removed" >&2; clear_marker; return 1; fi
+      fi ;;
+  esac
   commit="$(git rev-parse HEAD)" || { clear_marker; return 1; }
   dirty=0
   if [ -n "$(git status --porcelain --untracked-files=normal 2>/dev/null)" ]; then dirty=1; fi

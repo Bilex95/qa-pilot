@@ -362,6 +362,53 @@ class FlowsWrapper(Sandbox):
                 self.assertFalse(self.has_marker("axe"), variant)
 
 
+@unittest.skipUnless(BASH and NODE, "bash and node are needed")
+class StaleBrowserDependencies(Sandbox):
+    """D-149: local axe-core 4.11 passed what CI (4.14, installed from the lock file) failed. A browser check may not count then."""
+
+    COPY = Sandbox.COPY + ("ci-flows.sh", "check-e2e-deps.mjs")
+    BROWSER = ("axe", "layout", "flows")
+
+    def setUp(self):
+        super().setUp()
+        self.add_file(".gitignore", ".gate/\ne2e/node_modules/\n")
+        self.add_file("e2e/package.json", '{"dependencies": {"axe-core": "4.14.1"}}\n')
+        self.add_file("e2e/package-lock.json", '{"packages": {"": {}, "node_modules/axe-core": {"version": "4.14.1"},'
+                      ' "node_modules/fsevents": {"version": "1.0.0", "optional": true}}}\n')
+        self.add_file("e2e/scripts/ok-flow.mjs", "console.log('flow ok');\n")
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", "e2e")
+
+    def install(self, version):
+        self.add_file("e2e/node_modules/axe-core/package.json", '{"version": "%s"}\n' % version)
+
+    def test_control_matching_packages_record_every_browser_check(self):
+        self.install("4.14.1")
+        for check in self.BROWSER:
+            with self.subTest(check=check):
+                self.plant_marker(check)
+
+    def test_an_older_or_missing_package_records_no_browser_check(self):
+        for version in ("4.11.4", None):
+            if version:
+                self.install(version)
+            else:
+                (self.repo / "e2e" / "node_modules" / "axe-core" / "package.json").unlink()
+            for check in self.BROWSER:
+                with self.subTest(check=check, installed=version):
+                    self.marker_path(check).parent.mkdir(parents=True, exist_ok=True)
+                    self.marker_path(check).write_text("an earlier marker\n")
+                    _, out = self.bash("gate-marker.sh", "write", check, "9", "x")
+                    self.assertFalse(self.has_marker(check), out)
+
+    def test_the_flows_runner_refuses_to_run_and_exits_non_zero(self):
+        self.install("4.11.4")
+        rc, out = self.bash("ci-flows.sh", "ok-flow", env={"FLOWS_AI_MOCK": "caller"})
+        self.assertNotEqual(rc, 0, out)
+        self.assertNotIn("flow ok", out)
+        self.assertFalse(self.has_marker("flows"))
+
+
 @unittest.skipUnless(BASH, "bash is not installed")
 class ConventionsWrapper(Sandbox):
     COPY = Sandbox.COPY + ("conventions.sh",)

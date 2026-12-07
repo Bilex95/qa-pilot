@@ -8,6 +8,14 @@
 # FLOWS_AI_MOCK=caller.
 set -u
 cd "$(dirname "$0")/.." || exit 1
+# D-149: never run (or mark) the flows with packages other than the ones the lock file pins: CI would judge with different rules
+if [ -f e2e/package.json ] || [ -f e2e/package-lock.json ]; then
+  if ! node scripts/check-e2e-deps.mjs; then
+    bash scripts/gate-marker.sh clear flows; bash scripts/gate-marker.sh clear axe
+    echo "FAILED: e2e dependencies differ from the lock file, nothing was run"
+    exit 1
+  fi
+fi
 if [ "${FLOWS_AI_MOCK:-on}" = "on" ]; then
   sh scripts/ai-mock.sh on || exit 1
   trap 'sh scripts/ai-mock.sh off >/dev/null 2>&1' EXIT
