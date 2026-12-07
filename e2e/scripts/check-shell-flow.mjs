@@ -88,7 +88,7 @@ try {
       nav: !!document.querySelector('nav.nav[aria-label="Sections"]'),
       main: !!document.querySelector('main#main'),
       search: !!document.querySelector('form[role="search"]'),
-      ai: !!document.querySelector('.header button[data-slot="ai-icon"][aria-label="Ask QA Pilot"][title]'),
+      ai: !!document.querySelector('.header button[data-slot="ai-icon"][aria-label^="Ask QA Pilot "][title]'),
       bell: !!document.querySelector('.header button[data-slot="notifications"][aria-label^="Notifications"]'),
       logo: !!document.querySelector('.header [data-slot="org-logo"]'),
     }));

@@ -16,10 +16,11 @@ export function AskButton() {
   const shortcut = mac ? "⌘ K" : "Ctrl K";
   return (
     <button type="button" className="ai-btn" data-slot="ai-icon" aria-haspopup="dialog" aria-expanded={open} aria-controls={open ? "ai-drawer" : undefined}
-      aria-keyshortcuts="Control+K Meta+K" aria-label="Ask QA Pilot" title={`Ask QA Pilot (${shortcut})`} onClick={toggle}>
+      aria-keyshortcuts="Control+K Meta+K" aria-label={`Ask QA Pilot ${shortcut}`} title={`Ask QA Pilot (${shortcut})`} onClick={toggle}>
       <IconSpark />
       <span className="ai-btn-text">Ask QA Pilot</span>
-      <kbd aria-hidden="true">{shortcut}</kbd>
+      {/* the hint is visible text, so the accessible name carries it too (Label in Name, D-149) */}
+      <kbd>{shortcut}</kbd>
     </button>
   );
 }

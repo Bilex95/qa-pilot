@@ -130,7 +130,7 @@ async function main() {
       await icon.waitFor();
       const box = await icon.boundingBox();
       check(box.height >= 44 && box.width >= 44, `${route}: the AI icon is under 44 px`);
-      check((await icon.getAttribute('aria-label')) === 'Ask QA Pilot' && /Ctrl K|⌘ K/.test(await icon.getAttribute('title')), `${route}: name or tooltip is wrong`);
+      check(/^Ask QA Pilot (Ctrl|⌘) K$/.test(await icon.getAttribute('aria-label')) &&/Ctrl K|⌘ K/.test(await icon.getAttribute('title')), `${route}: name or tooltip is wrong`);
     }
     log('icon on six routes');
 

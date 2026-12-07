@@ -441,6 +441,11 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Check changes:** the accessibility tree check accepts the non modal side panel and leaves an `aria-hidden` `kbd` hint out of Label in Name. `gate-guard.sh` asks for `check-ask-flow` when the ai module changes.
 * **Local layout:** `check-app-layout.mjs --ask-only` runs only the new states and writes no marker. Memory during the I-36 jobs stayed at or above 3.0 GB free, so nothing was stopped, no flow worker setting changed and BL-083 has nothing new.
 
+## D-149 Browser checks count only with the locked packages; the Ask button name carries its shortcut (CI run 47912358545)
+* **Gate defect:** `e2e/node_modules` held axe-core 4.11.4 and Playwright 1.56.1 while the lock file pinned 4.14.1 and 1.65.1 (CI installs from the lock file). The local axe scan passed 154 scans; CI failed 80 with `label-content-name-mismatch`.
+* **Fix:** `scripts/check-e2e-deps.mjs` compares every locked package with the installed one. `ci-flows.sh` runs nothing when it fails, and `gate-marker.sh` writes no flows, axe or layout marker. Negative tests: `StaleBrowserDependencies`.
+* **App:** the button's visible text includes the shortcut hint, so its accessible name is now "Ask QA Pilot Ctrl K" (Cmd K sign on a Mac). It starts with the "Ask QA Pilot" of REQ-075; the look is unchanged. The D-148 exception for an `aria-hidden` `kbd` in the tree check is removed.
+
 ## D-142 Several tabs share one session refresh (I-98, BL-077, owner order 2 Dec 2026)
 * **Cause (measured):** two tabs sharing the refresh cookie could still refresh at once. The server accepted the first old token inside the 30 s window only while its successor was unused. Once tab B had used the successor, tab C, still carrying the first token, was refused (401) and went to `/login` after its one retry.
 * **Browser:** `token-store.ts` takes a Web Locks lock (`qap-refresh`) around the refresh. Inside the lock a tab adopts a fresh token that another tab broadcast (BroadcastChannel `qap-session`: token and expiry), unless it is the very token the caller found rejected (a 401 forces a real refresh). Only refresh results are broadcast, never logout or failure, so a failed tab cannot sign the others out. Without Web Locks or BroadcastChannel each tab refreshes alone as before.

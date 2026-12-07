@@ -101,8 +101,6 @@ function domFacts() {
     const walk = (n) => {
       if (n.nodeType === 3) { t += n.nodeValue; return; }
       if (n.nodeType !== 1) return;
-      // a keyboard shortcut hint hidden from the tree is not the control's label (the Ask QA Pilot button, I-36)
-      if (n.tagName === 'KBD' && n.getAttribute('aria-hidden') === 'true') return;
       const s = getComputedStyle(n);
       if (s.display === 'none' || s.visibility === 'hidden') return;
       for (const c of n.childNodes) walk(c);
@@ -168,7 +166,7 @@ try {
   await audit(page, 'Dashboard');
   // The shell landmarks (REQ-072): banner, the named sidebar, the Sections navigation, search and main
   const shellTree = await page.locator('body').ariaSnapshot();
-  for (const need of [/^\s*- banner/m, /^\s*- complementary "Main navigation"/m, /^\s*- navigation "Sections"/m, /^\s*- search/m, /^\s*- main/m, /^\s*- button "Ask QA Pilot"/m, /^\s*- button "Notifications, none unread"/m]) {
+  for (const need of [/^\s*- banner/m, /^\s*- complementary "Main navigation"/m, /^\s*- navigation "Sections"/m, /^\s*- search/m, /^\s*- main/m, /^\s*- button "Ask QA Pilot (Ctrl|⌘) K"/m, /^\s*- button "Notifications, none unread"/m]) {
     if (!need.test(shellTree)) found('Dashboard', 'landmarks', `the accessibility tree has no ${need.source.replace(/\\s\*- |\^|\/m/g, '')}`);
   }
 
