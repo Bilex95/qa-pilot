@@ -12,6 +12,10 @@ const INPUT_NAME: Record<string, string> = {
   component_descriptions: "Component descriptions", story: "Your story", case_count: "Number of cases", release_name: "Release name",
   release_numbers: "Release numbers", readiness_reasons: "Why the release is not ready", open_critical_and_high_bugs: "Open critical and high bugs",
   test_runs: "Test runs of the release", title: "Title", actual_result: "Actual result", steps: "Steps",
+  // the read tools of Ask QA Pilot (API-236): chat answers and proposal cards list the ones that ran
+  search_bugs: "A search of the bugs", read_bug: "One bug and its comments", list_test_runs: "The list of test runs",
+  read_run_results: "The results of a test run", release_readiness: "Release readiness", dashboard_numbers: "Dashboard numbers",
+  search_test_cases: "A search of the test cases",
 };
 
 /**

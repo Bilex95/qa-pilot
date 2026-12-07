@@ -2,23 +2,10 @@
 
 import { useState } from "react";
 
-import { IconBell, IconSpark } from "@/components/icons";
+import { IconBell } from "@/components/icons";
 import { Banner, EmptyState } from "@/components/ui/feedback";
 import { Sheet } from "@/components/ui/sheet";
 import { initials } from "@/lib/utils";
-
-/**
- * Slot for the AI icon in the top bar (REQ-067). The working Ask QA Pilot button and panel arrive with I-36; until then the
- * slot shows the gradient mark, which is one of the few places the AI gradient may appear. It is not a control, so it is not
- * in the tab order.
- */
-export function AiSlot() {
-  return (
-    <span className="ai-slot" data-slot="ai-icon" role="img" aria-label="AI assistant, Ask QA Pilot arrives with the AI panel">
-      <IconSpark />
-    </span>
-  );
-}
 
 /**
  * Notification bell (slot for I-52): a real button with a 44 px target that opens the notifications sheet. The count badge shows

@@ -13,9 +13,11 @@ import { can, ROLE_NAMES } from "@/lib/permissions";
 import { useSession } from "@/lib/session/session-provider";
 import { useFocusTrap } from "@/lib/use-focus-trap";
 import { initials } from "@/lib/utils";
+import { AskButton } from "@/modules/ai/ask/ask-button";
+import { AskProvider } from "@/modules/ai/ask/ask-context";
 
 import { AppearanceMenu } from "./appearance-menu";
-import { AiSlot, DemoBanner, NotificationsBell, OrgLogo } from "./header-slots";
+import { DemoBanner, NotificationsBell, OrgLogo } from "./header-slots";
 import { NAV } from "./nav";
 import { useOrg } from "./org-context";
 
@@ -66,6 +68,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   const user = me?.user;
   return (
+    <AskProvider key={org.id}>
     <div className="shell">
       <aside className="sidebar" aria-label="Main navigation" ref={sidebar}>
         <Brand href={`${base}/dashboard`} />
@@ -133,7 +136,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                 Report bug
               </Link>
             ) : null}
-            <AiSlot />
+            <AskButton />
             <NotificationsBell />
           </div>
           {user ? (
@@ -166,5 +169,6 @@ export function AppShell({ children }: { children: ReactNode }) {
         </main>
       </div>
     </div>
+    </AskProvider>
   );
 }

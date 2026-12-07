@@ -143,6 +143,7 @@ function Loaded({ bug, crumbs }: { bug: BugDetail; crumbs: React.ReactNode }) {
               <StatusBadge status={bug.status} />
               <SeverityBadge severity={bug.severity} />
               <PriorityTag priority={bug.priority} />
+              {bug.ai_assisted ? <span className="ai-mark">AI assisted</span> : null}
               {bug.sla_breached ? <SlaBadge severity={bug.severity} /> : null}
             </>
           )}
