@@ -5,7 +5,7 @@
 // Reads SEED_USER_PASSWORD from ../.env or the environment and never prints it. Read only: it changes no data.
 // Fails when any screen has a violation (the Next.js development overlay is excluded: it is not part of the product).
 import { chromium } from 'playwright';
-import AxeBuilder from '@axe-core/playwright';
+import { axeViolations } from './lib/axe-scan.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -68,10 +68,10 @@ const browser = await chromium.launch();
 let violations = 0;
 let scans = 0;
 async function scan(page, label, name) {
-  const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('nextjs-portal').analyze();
+  const found = await axeViolations(page);
   scans += 1;
-  if (!result.violations.length) { console.log(`ok   [${label}] ${name}`); return; }
-  for (const v of result.violations) {
+  if (!found.length) { console.log(`ok   [${label}] ${name}`); return; }
+  for (const v of found) {
     violations += 1;
     console.log(`FAIL [${label}] ${name}: ${v.id} (${v.impact}) ${v.help}`);
     for (const n of v.nodes.slice(0, 3)) console.log(`       ${n.target.join(' ')}  ${(n.failureSummary ?? '').split('\n')[1] ?? ''}`);

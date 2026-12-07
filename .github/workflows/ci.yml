@@ -86,8 +86,15 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: globals.css and tokens.css in sync, no hex outside the token file, AI gradient, contrast of every pair, scripts/tests (REQ-064, REQ-070; the same script the local frontend gate runs, D-141)
+      - name: Playwright for the negative fixture tests of the layout and axe checks (same install as the browser stack, BL-043 apt source dropped)
+        working-directory: e2e
+        run: |
+          for f in $(grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d/ 2>/dev/null || true); do sudo rm -f "$f"; done
+          npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: globals.css and tokens.css in sync, no hex outside the token file, AI gradient, contrast of every pair, scripts/tests incl. the negative gate tests (REQ-064, REQ-070; the same script the local frontend gate runs, D-141)
         working-directory: .
+        env:
+          QAP_REQUIRE_BROWSER_TESTS: "1"
         run: bash scripts/ci-frontend-prechecks.sh
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
