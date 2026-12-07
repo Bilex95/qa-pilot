@@ -54,6 +54,10 @@ Your `.env` may name a live AI provider and keys. Local test runs never use them
 
 The frontend container runs `next dev --webpack` with polling. Turbopack, the Next 16 default, did not see file changes on the WSL bind mount and served stale code (D-042).
 
+### Dev frontend does not come up (D-145)
+
+Check in this order. (1) `scripts/dc.ps1 up` says `port 3000 is in use by <program> on Windows`: another program owns the port (here the dev server of an unrelated project). Stop it; the stack never takes a port from a program it does not own. (2) The container logs `dev-entrypoint:` lines: `frontend/dev-entrypoint.sh` runs first and reconciles the two named volumes over `/app`. A stale `node_modules` volume (it is filled from the image once and never again) is refreshed with `npm ci` when its stamp differs from `package-lock.json`; the first start after a dependency change therefore takes a few minutes (the healthcheck allows for it). A `.next` volume that the dev user cannot write stops the start with a message that names the fix: `docker compose down`, then `docker volume rm <project>_frontend_next` (this project's cache volume only, never `pgdata`). (3) `scripts/prod-run.ps1` stays as the way to run checks against the production build.
+
 ## Memory limits and working rules (set before Stage 4 work, 2026-11-18)
 
 The laptop has 16 GB of RAM (2 x 8 GB; Windows reports 15.7 GB). With Docker, the Next.js dev server and Playwright running together, Windows ran critically low on memory and Claude Code stopped a background process. WSL is now limited by `%USERPROFILE%\.wslconfig` (created on 2026-11-18; no earlier file existed):
