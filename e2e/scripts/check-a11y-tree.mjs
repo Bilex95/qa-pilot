@@ -80,7 +80,9 @@ function domFacts() {
   }
   for (const d of document.querySelectorAll('[role=dialog]')) {
     if (!nameOf(d)) out.push({ el: 'dialog', problem: 'dialog has no accessible name' });
-    if (d.getAttribute('aria-modal') !== 'true') out.push({ el: 'dialog', problem: 'dialog is not aria-modal' });
+    // the one non modal dialog: the Ask QA Pilot side panel on wide screens leaves the page usable (D-112)
+    const sidePanel = d.id === 'ai-drawer' && window.innerWidth > 1024 && d.getAttribute('aria-modal') === 'false';
+    if (!sidePanel && d.getAttribute('aria-modal') !== 'true') out.push({ el: 'dialog', problem: 'dialog is not aria-modal' });
   }
   const focusable = 'a[href], button, input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
   for (const e of document.querySelectorAll(focusable)) {
@@ -99,6 +101,8 @@ function domFacts() {
     const walk = (n) => {
       if (n.nodeType === 3) { t += n.nodeValue; return; }
       if (n.nodeType !== 1) return;
+      // a keyboard shortcut hint hidden from the tree is not the control's label (the Ask QA Pilot button, I-36)
+      if (n.tagName === 'KBD' && n.getAttribute('aria-hidden') === 'true') return;
       const s = getComputedStyle(n);
       if (s.display === 'none' || s.visibility === 'hidden') return;
       for (const c of n.childNodes) walk(c);
@@ -164,7 +168,7 @@ try {
   await audit(page, 'Dashboard');
   // The shell landmarks (REQ-072): banner, the named sidebar, the Sections navigation, search and main
   const shellTree = await page.locator('body').ariaSnapshot();
-  for (const need of [/^\s*- banner/m, /^\s*- complementary "Main navigation"/m, /^\s*- navigation "Sections"/m, /^\s*- search/m, /^\s*- main/m, /^\s*- img "AI assistant/m, /^\s*- button "Notifications, none unread"/m]) {
+  for (const need of [/^\s*- banner/m, /^\s*- complementary "Main navigation"/m, /^\s*- navigation "Sections"/m, /^\s*- search/m, /^\s*- main/m, /^\s*- button "Ask QA Pilot"/m, /^\s*- button "Notifications, none unread"/m]) {
     if (!need.test(shellTree)) found('Dashboard', 'landmarks', `the accessibility tree has no ${need.source.replace(/\\s\*- |\^|\/m/g, '')}`);
   }
 

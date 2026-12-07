@@ -62,6 +62,10 @@ async function signIn(browser, email, viewport = { width: 1440, height: 900 }) {
   await fillStable(page, '#l-pass', PW);
   await page.click('button[type=submit]');
   await page.waitForURL('**/o/*/dashboard');
+  // a person with several workspaces may land on another one: the checks are about Lumen
+  await page.goto(`${BASE}/o/lumen/dashboard`);
+  await page.waitForSelector('button[data-slot="ai-icon"]');
+  await page.waitForLoadState('networkidle');
   return page;
 }
 
@@ -265,7 +269,8 @@ async function main() {
     await admin.context().close();
     const outsider = await signIn(browser, qa.email, { width: 390, height: 844 });
     await outsider.click('button[data-slot="ai-icon"]');
-    await panel(outsider).locator('text=Ask Amara').waitFor();
+    await panel(outsider).locator('.ai-off p:has-text("Amara")').waitFor({ timeout: 15000 })
+      .catch(async () => { throw new Error(`AI off for a QA Engineer shows: ${(await panel(outsider).innerText()).replace(/\s+/g, ' ').slice(0, 400)}`); });
     check((await panel(outsider).locator('#ai-q').count()) === 0, 'AI is off but the message field is there');
     await api(O(), { method: 'PATCH', token: state.adminToken, body: { ai_enabled: true } });
     log('limit and AI off states');
