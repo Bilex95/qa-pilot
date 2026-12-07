@@ -246,4 +246,44 @@
   .ai-inputs li { overflow-wrap: anywhere; }
   /* a record key or field name the server sends: 0.92em of 13px is 11.96px, under the 12px floor, and a 60 character name must wrap, not scroll */
   .ai-inputs .mono { font-size: 1em; white-space: normal; overflow-wrap: anywhere; }
+
+  /* ---- I-30: the remaining existing screens in the v2 style (REQ-073) ---------------------------------------------------------
+     Sign in, register, forgot and reset password, accept invitation, org setup, dashboard, reports, projects, releases, members,
+     settings, AI usage and not found. The rules of design/reference/approved-v2.html, selector for selector (controls, auth frame,
+     banners, charts, empty and error boxes). No markup, behaviour or data changed. */
+  .btn { min-width: var(--target); box-shadow: var(--shadow-1); transition: background-color var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease), transform var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease); }
+  .btn:active:not([disabled]) { transform: translateY(1px) scale(0.99); box-shadow: none; }
+  .btn.ghost { box-shadow: none; }
+  .btn.danger-solid:hover { filter: brightness(0.92); }
+  .btn[disabled], .btn[aria-disabled="true"], .btn[disabled]:hover, .btn.primary[disabled]:hover { background: var(--disabled-fill); color: var(--disabled-text); border-color: var(--border-strong); opacity: 1; box-shadow: none; transform: none; }
+  .page-head p { color: var(--text-3); margin-top: 6px; }
+  .grid { gap: var(--gap); }
+  .banner { color: var(--text); }
+  .banner a { color: inherit; text-decoration: underline; }
+  .banner.error { background: var(--danger-wash); }
+  .banner.error svg { color: var(--danger); }
+  .banner.info { background: var(--info-wash); }
+  .banner.info svg { color: var(--info); }
+  .banner.warn { background: var(--warning-wash); }
+  .banner.warn svg { color: var(--warning); }
+  .banner.ok { background: var(--success-wash); }
+  .banner.ok svg { color: var(--success); }
+  .state-box h1 { font-size: var(--fs-xl); }
+  .state-box a:not(.btn), .panel-head a, a.small, .auth-card a.small { display: inline-flex; align-items: center; min-height: var(--target); }
+  p a, .hint a, .err a, .banner a { min-height: 0; }
+
+  /* Auth frame: the brand panel with a soft brand glow */
+  .auth-side { position: relative; isolation: isolate; background: var(--nav-bg); overflow: hidden; }
+  .auth-side::before { content: ""; position: absolute; z-index: -1; width: 520px; height: 520px; right: -180px; top: -160px; border-radius: 50%; background: var(--brand); opacity: 0.28; filter: blur(70px); }
+  .auth-side .brand { min-height: var(--target); align-self: flex-start; }
+  .auth-side h1 { line-height: 1.1; letter-spacing: var(--tracking-display); }
+  .auth-side p { color: var(--nav-text); }
+  .auth-card h2 { letter-spacing: var(--tracking-display); }
+
+  /* Charts on the dashboard and reports */
+  .chart .dot-halo { stroke: var(--card); }
+  .chart .val { fill: var(--text); font-weight: var(--fw-bold); }
+  .chart .bar { fill: var(--brand); }
+  .hbar .track { background: var(--sunken); border-radius: 0 6px 6px 0; }
+  .hbar .fill { background: var(--brand); border-radius: 0 6px 6px 0; transition: width var(--dur-slow) var(--ease); }
 }
