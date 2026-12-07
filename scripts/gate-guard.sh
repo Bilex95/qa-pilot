@@ -3,6 +3,10 @@
 #   gate-guard.sh check [base-ref]     exit 0 when every required marker is present, clean and current; otherwise lists each one and exits 1
 #   gate-guard.sh report               prints check, status (pass with count, or not run) and commit; always exits 0
 # There is no bypass: no flag and no environment variable changes the result. The working tree must also be clean at check time.
+#   gate-guard.sh docs-only <commit>   exit 0 when only documentation changed since that commit (used by gate-marker.sh pending)
+# One allowance, layout only (D-147): instead of a marker, the layout check may be recorded as PENDING CI with the deliberate command
+# "gate-marker.sh pending layout" (same commit, clean tree and docs only rules). It is shown as pending, never as pass, a failed local
+# layout run refuses it, and a pending file for any other check is refused. The issue is done only when scripts/ci-layout-status.sh passes.
 #
 # A marker is current when it names the HEAD commit and was written on a clean working tree. A marker of an EARLIER commit still counts when
 # every file changed since is documentation only (docs/**/*.md, PROGRESS.md, design/review-*/**): no code, script, workflow or test changed.
@@ -61,10 +65,24 @@ EOF
 
 scope_has() { case ",$1," in *",$2,"*) return 0 ;; esac; return 1; }
 
+current() { [ "$1" = "$head" ] || docs_only "$1"; } # a commit whose results still describe HEAD
+
+if [ "$mode" = "docs-only" ]; then current "${2:-}"; exit $?; fi
+
+layout_failed() { [ -f "$DIR/layout.failed" ] && current "$(field "$DIR/layout.failed" commit)"; }
+
 if [ "$mode" = "report" ]; then
   printf '%-12s %-26s %s\n' "check" "status" "commit"
   for c in $CHECKS; do
     m="$DIR/$c.marker"
+    if [ "$c" = "layout" ]; then
+      if layout_failed; then printf '%-12s %-26s %s\n' "$c" "FAILED locally" "$(field "$DIR/layout.failed" commit | cut -c1-7)"; continue; fi
+      if [ -f "$DIR/layout.pending" ]; then
+        cm="$(field "$DIR/layout.pending" commit)"; st="PENDING CI (not run locally)"
+        current "$cm" || st="$st, stale"
+        printf '%-12s %-26s %s\n' "$c" "$st" "${cm:0:7}"; continue
+      fi
+    fi
     if [ ! -f "$m" ]; then printf '%-12s %-26s %s\n' "$c" "not run" "-"; continue; fi
     cm="$(field "$m" commit)"; n="$(field "$m" count)"; d="$(field "$m" dirty)"; st="pass ($n)"
     [ "$d" = "0" ] || st="not clean ($n, dirty tree)"
@@ -75,7 +93,7 @@ if [ "$mode" = "report" ]; then
   exit 0
 fi
 
-[ "$mode" = "check" ] || { echo "usage: gate-guard.sh check [base-ref] | report"; exit 2; }
+[ "$mode" = "check" ] || { echo "usage: gate-guard.sh check [base-ref] | report | docs-only <commit>"; exit 2; }
 base="${2:-}"
 problems=""
 add_problem() { problems="$problems  - $*
@@ -89,8 +107,24 @@ if [ -n "$dirty_now" ]; then
   problems="$problems$(printf '%s\n' "$dirty_now" | sed 's/^/        /')
 "
 fi
+pending_layout=0
+for p in "$DIR"/*.pending; do
+  [ -e "$p" ] || continue
+  [ "$p" = "$DIR/layout.pending" ] || add_problem "$(basename "$p"): REFUSED (only the layout check may be pending CI; delete the file and run the check)"
+done
 for c in $CHECKS; do
   m="$DIR/$c.marker"
+  if [ "$c" = "layout" ]; then
+    if layout_failed; then add_problem "$c: FAILED locally (a failed layout run can be neither pushed nor marked pending; fix it first)"; continue; fi
+    p="$DIR/layout.pending"
+    if [ -f "$p" ]; then
+      if [ "$(field "$p" check)" != "layout" ]; then add_problem "$c: INVALID pending record (names another check)"
+      elif [ "$(field "$p" dirty)" != "0" ]; then add_problem "$c: NOT CLEAN pending record"
+      elif ! current "$(field "$p" commit)"; then add_problem "$c: STALE pending record (code changed since; record it again)"
+      else pending_layout=1; fi
+      continue
+    fi
+  fi
   if [ ! -f "$m" ]; then add_problem "$c: MISSING (no pass recorded; run the check and let it pass)"; continue; fi
   cm="$(field "$m" commit)"; n="$(field "$m" count)"; d="$(field "$m" dirty)"; sc="$(field "$m" scope)"
   if [ "$(field "$m" check)" != "$c" ]; then add_problem "$c: INVALID marker (names another check)"; continue; fi
@@ -119,5 +153,11 @@ if [ -n "$problems" ]; then
   echo "Every check must pass on the committed tree (markers in .gate/markers, written only by the scripts that run the checks). No override exists."
   exit 1
 fi
-echo "ok   gate markers: all $(echo $CHECKS | wc -w | tr -d ' ') present, clean and current at ${head:0:7}"
+total="$(echo $CHECKS | wc -w | tr -d ' ')"
+if [ "$pending_layout" = "1" ]; then
+  echo "ok   gate markers: $(( total - 1 )) of $total present, clean and current at ${head:0:7}"
+  echo "layout: PENDING CI (not run locally). Not done until bash scripts/ci-layout-status.sh ${head:0:7} passes (D-147)."
+else
+  echo "ok   gate markers: all $total present, clean and current at ${head:0:7}"
+fi
 exit 0

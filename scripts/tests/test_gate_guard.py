@@ -255,6 +255,125 @@ class GateGuardTest(unittest.TestCase):
         for word in ("SKIP_GATE", "FORCE", "--no-gates", "--skip-gates", "BYPASS", "QAP_ALLOW"):
             self.assertNotIn(word, text)
 
+    # layout "pending CI" (D-147)
+    def pending(self, check="layout"):
+        return self.marker("pending", check)
+
+    def all_but_layout_then_pending(self):
+        self.write_all()
+        (self.repo / ".gate/markers/layout.marker").unlink()
+        code, out = self.pending()
+        self.assertEqual(code, 0, out)
+
+    def test_pending_layout_passes_the_guard_and_is_never_called_pass(self):
+        self.all_but_layout_then_pending()
+        code, out = self.check(self.base)
+        self.assertEqual(code, 0, out)
+        self.assertIn("layout: PENDING CI (not run locally)", out)
+        self.assertNotIn("all 7", out)
+        _, report = self.run_script("scripts/gate-report.sh")
+        self.assertRegex(report, r"layout\s+PENDING CI \(not run locally\)")
+        self.assertNotRegex(report, r"layout\s+pass")
+
+    def test_pending_is_refused_for_every_other_check(self):
+        for check in (c for c in ALL if c != "layout"):
+            code, out = self.pending(check)
+            self.assertNotEqual(code, 0, check)
+            self.assertFalse((self.repo / f".gate/markers/{check}.pending").exists(), check)
+
+    def test_a_hand_made_pending_file_of_another_check_is_refused(self):
+        head = self.git("rev-parse", "HEAD").strip()
+        for check in (c for c in ALL if c != "layout"):
+            self.write_all()
+            marker = self.repo / f".gate/markers/{check}.marker"
+            marker.unlink()
+            fake = self.repo / f".gate/markers/{check}.pending"
+            fake.write_text(f"commit={head}\ncheck={check}\ndirty=0\n")
+            code, out = self.check(self.base)
+            self.assertNotEqual(code, 0, check)
+            self.assertIn(f"{check}.pending: REFUSED", out)
+            self.assertIn(f"{check}: MISSING", out)
+            fake.unlink()
+
+    def test_pending_on_a_dirty_tree_is_refused(self):
+        (self.repo / "new.py").write_text("x = 1\n")
+        code, _ = self.pending()
+        self.assertNotEqual(code, 0)
+        self.assertFalse((self.repo / ".gate/markers/layout.pending").exists())
+
+    def test_stale_pending_is_refused_but_a_docs_commit_keeps_it(self):
+        self.all_but_layout_then_pending()
+        self.commit_file("docs/a.md", "x\n", "docs")
+        self.assertEqual(self.check(self.base)[0], 0)
+        self.commit_file("app.py", "x = 1\n", "code")
+        self.write_all_but_layout()
+        code, out = self.check(self.base)
+        self.assertNotEqual(code, 0)
+        self.assertIn("layout: STALE pending record", out)
+
+    def write_all_but_layout(self):
+        for c in ALL:
+            if c == "newman":
+                self.write_newman()
+            elif c != "layout":
+                self.marker("write", c, "5", "smoke-login" if c == "flows" else "")
+
+    def test_a_failed_layout_run_cannot_become_pending(self):
+        gate = self.repo / ".gate"
+        gate.mkdir(exist_ok=True)
+        (gate / "l.txt").write_text("Checked 5 screen and popup states at 390, 1440\nFAIL: 1 problem\n")
+        self.all_but_layout_then_pending()
+        for exit_code in ("1", "0"):
+            self.marker("from-file", "layout", exit_code, ".gate/l.txt")
+            self.assertFalse((self.repo / ".gate/markers/layout.pending").exists())
+            self.assertFalse((self.repo / ".gate/markers/layout.marker").exists())
+            self.assertNotEqual(self.pending()[0], 0)
+            code, out = self.check(self.base)
+            self.assertNotEqual(code, 0)
+            self.assertIn("layout: FAILED locally", out)
+        # a pending file written by hand does not hide the failure either
+        head = self.git("rev-parse", "HEAD").strip()
+        (self.repo / ".gate/markers/layout.pending").write_text(f"commit={head}\ncheck=layout\ndirty=0\n")
+        self.assertNotEqual(self.check(self.base)[0], 0)
+        # after a code change the old failure no longer describes HEAD
+        (self.repo / ".gate/markers/layout.pending").unlink()
+        self.commit_file("fix.py", "x = 1\n", "fix")
+        self.assertEqual(self.pending()[0], 0)
+
+    def test_no_script_records_pending_on_its_own(self):
+        for path in list(SCRIPTS.glob("*.sh")) + list(SCRIPTS.glob("*.ps1")):
+            if path.name == "gate-marker.sh":
+                continue
+            code_lines = [l for l in path.read_text(encoding="utf-8", errors="replace").splitlines() if not l.lstrip().startswith("#")]
+            self.assertNotRegex("\n".join(code_lines), r"gate-marker\.sh['\")]*\s+pending", path.name)
+
+    # scripts/ci-layout-status.sh, with a stub gh
+    def ci_status(self, jobs, run_sha=None):
+        shutil.copy(SCRIPTS / "ci-layout-status.sh", self.repo / "scripts" / "ci-layout-status.sh")
+        stub = self.repo / ".gate" / "stub"
+        stub.mkdir(parents=True, exist_ok=True)
+        sha = self.git("rev-parse", "HEAD").strip() if run_sha is None else run_sha
+        (stub / "list.txt").write_bytes(f"42 {sha}\n".encode() if sha else b"")
+        (stub / "view.txt").write_bytes("".join(f"{state}\tLayout ({i})\n" for i, state in enumerate(jobs)).encode())
+        (stub / "gh").write_bytes(b'#!/usr/bin/env bash\ncat "$(dirname "$0")/$2.txt"\n')
+        os.chmod(stub / "gh", 0o755)
+        return self.run_script("-c", 'PATH="$PWD/.gate/stub:$PATH" bash scripts/ci-layout-status.sh')
+
+    def test_ci_layout_status_needs_eight_green_jobs_for_that_commit(self):
+        code, out = self.ci_status(["success"] * 8)
+        self.assertEqual(code, 0, out)
+        self.assertEqual(out.count("Layout ("), 8)
+        for jobs in (["success"] * 7, ["success"] * 7 + ["failure"], ["success"] * 7 + ["in_progress"], []):
+            self.assertEqual(self.ci_status(jobs)[0], 1, jobs)
+        self.assertEqual(self.ci_status(["success"] * 8, run_sha="")[0], 1)
+        self.assertEqual(self.ci_status(["success"] * 8, run_sha="0" * 40)[0], 1)
+
+    def test_the_expected_number_of_layout_jobs_matches_the_workflow(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        block = workflow.split("\n  layout:\n", 1)[1].split("\n  flows:\n", 1)[0]
+        count = sum(1 for l in block.splitlines() if l.strip().startswith("- { name:"))
+        self.assertIn(f"EXPECTED={count}\n", (SCRIPTS / "ci-layout-status.sh").read_text(encoding="utf-8"))
+
 
 if __name__ == "__main__":
     unittest.main()

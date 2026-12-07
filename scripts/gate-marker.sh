@@ -9,6 +9,8 @@
 #                                                           exit code not 0 removes the marker; 0 reads the pass count from the check's own
 #                                                           output file (a summary that shows a failure also removes it)
 #   gate-marker.sh clear <check>                           remove the marker
+#   gate-marker.sh pending layout                          layout only (D-147): record by hand that layout is left to CI. Needs a clean
+#                                                           tree; refused after a failed local layout run; no script calls it
 # newman also needs the line "BASELINE RESEED: ran" in its output and then records reseed=ran (the guard refuses a newman marker without it).
 # Checks: pytest newman frontend layout axe flows conventions.
 # Marker lines: commit (full HEAD hash), check, count, scope, utc, dirty (1 when the working tree has uncommitted or untracked changes: such
@@ -41,6 +43,8 @@ write_marker() {
     fi
   fi
   mkdir -p "$dir"
+  # a real layout pass replaces a pending or failed record
+  [ "$check" != "layout" ] || rm -f "$dir/layout.pending" "$dir/layout.failed"
   tmp="$file.tmp.$$"
   {
     echo "commit=$commit"
@@ -56,11 +60,33 @@ write_marker() {
   else echo "gate-marker: $check passed ($count) at ${commit:0:7}"; fi
 }
 
+# a layout run that did not pass: remember it for this commit, so it can never become "pending CI" (D-147)
+layout_failure() {
+  mkdir -p "$dir"
+  rm -f "$dir/layout.pending"
+  printf 'commit=%s\ncheck=layout\n' "$(git rev-parse HEAD)" > "$dir/layout.failed"
+}
+
+record_pending() {
+  [ "$check" = "layout" ] || { echo "gate-marker: only the layout check may be pending CI, '$check' is refused" >&2; return 1; }
+  if [ -n "$(git status --porcelain --untracked-files=normal 2>/dev/null)" ]; then echo "gate-marker: working tree not clean, no pending record" >&2; return 1; fi
+  if [ -f "$dir/layout.failed" ] && bash scripts/gate-guard.sh docs-only "$(sed -n 's/^commit=//p' "$dir/layout.failed")"; then
+    echo "gate-marker: the local layout run FAILED for this code, it cannot be marked pending; fix it first" >&2; return 1
+  fi
+  mkdir -p "$dir"
+  clear_marker
+  commit="$(git rev-parse HEAD)" || return 1
+  printf 'commit=%s\ncheck=layout\nutc=%s\ndirty=0\n' "$commit" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$dir/layout.pending"
+  echo "gate-marker: layout: PENDING CI (not run locally) at ${commit:0:7}"
+}
+
 case "$cmd" in
   clear) clear_marker ;;
+  pending) record_pending || exit 1 ;;
   write) write_marker "${3:-}" "${4:-}" ;;
   from-file)
     code="${3:-1}"; out="${4:-}"; scope="${5:-}"
+    if [ "$check" = "layout" ] && { [ "$code" != "0" ] || [ ! -f "$out" ] || ! grep -q '^PASS:' "$out"; }; then layout_failure; fi
     if [ "$code" != "0" ] || [ ! -f "$out" ]; then clear_marker; echo "gate-marker: $check did not pass, no marker"; exit 0; fi
     case "$check" in
       pytest)
