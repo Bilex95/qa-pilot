@@ -444,7 +444,7 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 ## D-149 Browser checks count only with the locked packages; the Ask button name carries its shortcut (CI run 47912358545)
 * **Gate defect:** `e2e/node_modules` held axe-core 4.11.4 and Playwright 1.56.1 while the lock file pinned 4.14.1 and 1.65.1 (CI installs from the lock file). The local axe scan passed 154 scans; CI failed 80 with `label-content-name-mismatch`.
 * **Fix:** `scripts/check-e2e-deps.mjs` compares every locked package with the installed one. `ci-flows.sh` runs nothing when it fails, and `gate-marker.sh` writes no flows, axe or layout marker. Negative tests: `StaleBrowserDependencies`.
-* **App:** the button's visible text includes the shortcut hint, so its accessible name is now "Ask QA Pilot Ctrl K" (Cmd K sign on a Mac). It starts with the "Ask QA Pilot" of REQ-075; the look is unchanged. The D-148 exception for an `aria-hidden` `kbd` in the tree check is removed.
+* **App:** the button's visible text includes the shortcut hint, so its accessible name is now "Ask QA Pilot Ctrl K" (Cmd K sign on a Mac). The look is unchanged. Accepted by the owner (7 Dec 2026) as meeting REQ-075 and WCAG 2.5.3 Label in Name. The D-148 exception for an `aria-hidden` `kbd` in the tree check is removed.
 
 ## D-142 Several tabs share one session refresh (I-98, BL-077, owner order 2 Dec 2026)
 * **Cause (measured):** two tabs sharing the refresh cookie could still refresh at once. The server accepted the first old token inside the 30 s window only while its successor was unused. Once tab B had used the successor, tab C, still carrying the first token, was refused (401) and went to `/login` after its one retry.

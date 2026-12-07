@@ -102,6 +102,8 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 
 No backend, endpoint, migration, OpenAPI, Postman or seed change, so no new pytest. Layout: the Ask states were run alone on the production build at 320, 390, 768 and 1440 (100 states, clean; not a gate marker); the full local run is pending CI (D-147). Differences from the prototype: see D-148 and BL-084.
 
+CI run 47912358545 failed on Label in Name (axe 80, keyboard on the open dialog) while the local scan passed on stale packages. Fixed in D-149.
+
 ## Brief for the issue-builder subagent (hand over exactly this)
 
 ```text

@@ -23,6 +23,8 @@ description: Use when running checks, gates, commits or pushes in QA Pilot: how 
 * Never start a blocking foreground process. Use `docker compose up -d`, background dev servers, timeouts. Stop what you started.
 * A command failing 3 times with different fixes goes in `docs/BLOCKERS.md` with the exact error and fix steps; pick a fallback.
 
+Memory: one threshold, 1.5 GB free (owner, 7 Dec 2026, BL-083). Do not start a heavy job below it; stop a running one that drops below it, record it in BL-083 and report it. One heavy job at a time.
+
 ## Fixtures
 Every script that creates fixtures cleans them up in `finally`, including revoking reset links. Leftovers: `e2e/scripts/clean-layout-fixtures.mjs`; a reseed removes the rest.
 

@@ -15,6 +15,9 @@
 #   powershell -File scripts/with-wsl.ps1 -Up node scripts/check-app-layout.mjs
 param([switch]$Up, [Parameter(Mandatory = $true, ValueFromRemainingArguments = $true)][string[]]$Command)
 
+& (Join-Path $PSScriptRoot 'mem-floor.ps1')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 $root = Split-Path -Parent $PSScriptRoot
 $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
 $drive = $root.Substring(0, 1).ToLower()

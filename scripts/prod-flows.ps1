@@ -6,6 +6,9 @@
 #   & <repo>\scripts\dc.ps1 down        (never -v) and the next normal `up` puts the dev frontend back.
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Only)
 
+& (Join-Path $PSScriptRoot 'mem-floor.ps1')
+if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
 $root = Split-Path -Parent $PSScriptRoot
 $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
 $wslRoot = '/mnt/' + $root.Substring(0, 1).ToLower() + ($root.Substring(2) -replace '\\', '/')
