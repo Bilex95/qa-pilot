@@ -31,7 +31,9 @@ const GENERIC = /^(button|link|icon|image|img|svg|menu|x|untitled)$/i;
 /** What the tree says: roles that need a name must have a clear one; headings in order, exactly one h1. */
 function auditTree(screen, snapshot) {
   const levels = [];
-  for (const raw of snapshot.split('\n')) {
+  for (const line of snapshot.split('\n')) {
+    // the snapshot is YAML: a line whose name holds ": " comes quoted as a whole ('heading "Login: fails" [level=1]'), unquote it first
+    const raw = line.replace(/^(\s*- )'(.*)'(:.*)?$/, (_, lead, inner) => lead + inner.replace(/''/g, "'"));
     const m = raw.match(/^\s*- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?/);
     if (!m) continue;
     const [, role, name] = m;
