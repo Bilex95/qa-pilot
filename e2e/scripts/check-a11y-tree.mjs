@@ -231,6 +231,25 @@ try {
   await page.locator('[role=dialog]').waitFor({ state: 'detached' });
   if (!(await bell.evaluate((el) => el === document.activeElement))) found('Notifications sheet', 'focus', 'closing the sheet did not return focus to the bell');
 
+  // 4c. The Ask QA Pilot panel (I-36): a named dialog, focus in the message field, returned to the AI icon, all three tabs
+  const aiIcon = page.locator('button[data-slot="ai-icon"]');
+  await aiIcon.click();
+  await page.locator('#ai-drawer').waitFor();
+  await page.waitForTimeout(300);
+  f = await page.evaluate(focusState);
+  if (f.where !== 'textarea#ai-q') found('Ask QA Pilot panel', 'focus', `opening the panel did not move focus to the message field (on ${f.where})`);
+  await audit(page, 'Ask QA Pilot panel, chat');
+  await page.getByRole('tab', { name: 'Instructions' }).click();
+  await page.locator('#ins-personal').waitFor();
+  await audit(page, 'Ask QA Pilot panel, instructions');
+  await page.getByRole('tab', { name: 'Setup' }).click();
+  await page.locator('#ai-drawer [data-box="change"]').waitFor();
+  await audit(page, 'Ask QA Pilot panel, setup');
+  await page.keyboard.press('Escape');
+  await page.locator('#ai-drawer').waitFor({ state: 'detached' });
+  await page.waitForTimeout(100);
+  if (!(await aiIcon.evaluate((el) => el === document.activeElement))) found('Ask QA Pilot panel', 'focus', 'closing the panel did not return focus to the AI icon');
+
   // 5. A release page
   await page.goto(`${BASE}/o/lumen/releases`);
   await page.getByRole('heading', { level: 1 }).first().waitFor();

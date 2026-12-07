@@ -88,7 +88,7 @@ try {
       nav: !!document.querySelector('nav.nav[aria-label="Sections"]'),
       main: !!document.querySelector('main#main'),
       search: !!document.querySelector('form[role="search"]'),
-      ai: !!document.querySelector('.header [data-slot="ai-icon"][role="img"][aria-label]'),
+      ai: !!document.querySelector('.header button[data-slot="ai-icon"][aria-label="Ask QA Pilot"][title]'),
       bell: !!document.querySelector('.header button[data-slot="notifications"][aria-label^="Notifications"]'),
       logo: !!document.querySelector('.header [data-slot="org-logo"]'),
     }));
@@ -108,7 +108,7 @@ try {
         const paint = `${s.backgroundImage} ${s.borderImageSource}`;
         if (stops.some((c) => paint.includes(c)) && !e.closest('[class*="ai-"]')) out.push(`${e.tagName.toLowerCase()}.${e.className}`);
       }
-      return { out, found: !!document.querySelector('.ai-slot') };
+      return { out, found: !!document.querySelector('.ai-btn') };
     });
     expect(stray.found && stray.out.length === 0, `the AI gradient appears only on AI elements (stray: ${stray.out.join(', ') || 'none'})`);
 

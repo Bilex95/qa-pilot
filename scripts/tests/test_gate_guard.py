@@ -192,7 +192,7 @@ class GateGuardTest(unittest.TestCase):
         self.assertEqual(code, 1)
         self.assertIn("flows: SCOPE too small", out)
         self.assertIn("check-ai-flow", out)
-        self.marker("write", "flows", "1", "check-ai-flow")  # adds up with the earlier clean run of the same commit
+        self.marker("write", "flows", "2", "check-ai-flow,check-ask-flow")  # adds up with the earlier clean run of the same commit
         code, out = self.check(self.base)
         self.assertEqual(code, 0, out)
 

@@ -11,6 +11,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { revokeResetLinks } from './revoke-reset-links.mjs';
 import { audit } from './lib/layout-audit.mjs';
+import { askStates } from './lib/ask-states.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
@@ -20,6 +21,7 @@ const SHOTS = arg('--shots', null);
 const ONLY = arg('--only', null)?.split(',') ?? null; // run only these viewport labels (comma separated), for debugging and for the CI shards
 const wanted = (v) => !ONLY || ONLY.includes(v.label);
 const TRACE = process.argv.includes('--trace');
+const ASK_ONLY = process.argv.includes('--ask-only'); // only the signed out screens, the dashboard and the I-36 states
 // Colour mode, theme and density (I-27). The mode is the emulated prefers-color-scheme (the account choice stays `system`, so this also
 // exercises system mode); theme and density are saved on the Org Admin account for the run and put back at the end.
 const MODE = arg('--mode', 'light');
@@ -511,6 +513,14 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.waitForURL('**/o/lumen/dashboard');
   await page.waitForSelector('h1');
   await check('/o/lumen/dashboard', { shot: 'dashboard' });
+
+  // I-36: the Ask QA Pilot panel and the proposal card, every state (a popup flush with the right edge, the full screen below 1025 px)
+  step = 'the Ask QA Pilot panel states';
+  await askStates(page, BASE, (where, slug) => check(where, { popup: '#ai-drawer', shot: slug, margin: 0 }));
+  // a local run of the changed screens only (never a gate marker: layout-check.ps1 does not pass the flag)
+  if (ASK_ONLY) { if (errors.length) note(vp, 'page errors', errors); await ctx.close(); continue; }
+  await go(page, '/o/lumen/dashboard');
+  await page.waitForSelector('h1');
 
   // Every popup: org switcher, user menu, mobile navigation drawer
   step = 'open the workspace menu';
