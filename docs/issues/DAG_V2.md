@@ -443,8 +443,8 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 | I-32 | Built (1 Dec 2026), CI pending |
 | I-33 | Built (1 Dec 2026), CI pending |
 | I-34 | Built (1 Dec 2026), CI pending |
-| I-35 | Planned |
-| I-36 | Planned |
+| I-35 | Built (2 Dec 2026) |
+| I-36 | Built (7 Dec 2026), layout pending CI |
 | I-37 | Planned |
 | I-38 | Planned |
 | I-39 | Planned |

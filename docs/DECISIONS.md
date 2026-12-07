@@ -433,6 +433,14 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Rule text added** to `CLAUDE.md` (git line), skills `qa-pilot-gates` and `qa-pilot-ui-checks` and `.claude/agents/issue-builder.md` on the owner's direct authorisation (7 Dec 2026), committed with the first I-36 commits.
 * **Ends when:** BL-083 makes the local run fit again; then the allowance is removed.
 
+## D-148 I-36 the Ask QA Pilot panel and proposal cards (Stage 8, REQ-075, REQ-076, REQ-083)
+* **Panel:** `modules/ai/ask`. The width is the prototype's `--panel-w` (400 px), not the 420 of the issue text (the locked design wins). Non modal above 1024 px, modal with a focus trap and full screen at 1024 and below (D-112); `useFocusTrap` gained `trap: false`. It opens on the Chat tab every time. The conversation lives in React state for the workspace (never in storage, D-097).
+* **Shortcut:** Ctrl+K and Cmd+K toggle. Ignored when a handler already took the key, and while another modal dialog is open (the panel would open under it).
+* **Cards:** buttons are Confirm, Edit, Discard (issue text; the prototype says Dismiss). After a refusal the card is read again from the server, so failed, expired and still pending are the server's word. Edit covers the common fields (bug title, description and severity; status and comment; comment; case titles).
+* **AI mark:** the bug header shows "AI assisted" for `ai_assisted` bugs and the timeline marks events with `via = ai`, keeping AI comments' events that are otherwise hidden.
+* **Check changes:** the accessibility tree check accepts the non modal side panel and leaves an `aria-hidden` `kbd` hint out of Label in Name. `gate-guard.sh` asks for `check-ask-flow` when the ai module changes.
+* **Local layout:** `check-app-layout.mjs --ask-only` runs only the new states and writes no marker. Memory during the I-36 jobs stayed at or above 3.0 GB free, so nothing was stopped, no flow worker setting changed and BL-083 has nothing new.
+
 ## D-142 Several tabs share one session refresh (I-98, BL-077, owner order 2 Dec 2026)
 * **Cause (measured):** two tabs sharing the refresh cookie could still refresh at once. The server accepted the first old token inside the 30 s window only while its successor was unused. Once tab B had used the successor, tab C, still carrying the first token, was refused (401) and went to `/login` after its one retry.
 * **Browser:** `token-store.ts` takes a Web Locks lock (`qap-refresh`) around the refresh. Inside the lock a tab adopts a fresh token that another tab broadcast (BroadcastChannel `qap-session`: token and expiry), unless it is the very token the caller found rejected (a 401 forces a real refresh). Only refresh results are broadcast, never logout or failure, so a failed tab cannot sign the others out. Without Web Locks or BroadcastChannel each tab refreshes alone as before.
