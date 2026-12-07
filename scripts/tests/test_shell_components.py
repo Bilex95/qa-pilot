@@ -30,7 +30,7 @@ class AiGradientLint(unittest.TestCase):
 
     def test_the_top_bar_icon_really_uses_the_gradient(self) -> None:
         css = (SRC / "app" / "app.css").read_text(encoding="utf-8")
-        self.assertRegex(css, r"\.ai-slot\s*\{[^}]*--ai-gradient-strong")
+        self.assertRegex(css, r"\.ai-btn\s*\{[^}]*--ai-gradient-strong")
 
     def test_a_planted_gradient_in_a_non_ai_rule_fails(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:

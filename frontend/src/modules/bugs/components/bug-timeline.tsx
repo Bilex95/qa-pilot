@@ -3,7 +3,7 @@
 import { useMutation } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
 
-import { IconChevron, IconSpark } from "@/components/icons";
+import { IconChevron } from "@/components/icons";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, DANGER_FILL, Spinner } from "@/components/ui/button";
 import { Dialog } from "@/components/ui/dialog";
@@ -13,6 +13,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
 import { can } from "@/lib/permissions";
 import { useSession } from "@/lib/session/session-provider";
+import { AiMark } from "@/modules/ai/components/ai-mark";
 import { useOrg } from "@/modules/shell/org-context";
 
 import { useActivity, useComments, useRefreshBug, type BugActivity, type BugComment, type BugDetail } from "../detail-hooks";
@@ -150,7 +151,7 @@ export function BugTimeline({ bug }: { bug: BugDetail }) {
                   <span className="event-dot"><IconChevron style={{ transform: "rotate(-90deg)" }} /></span>
                   <div className="small" style={{ overflowWrap: "anywhere" }}>
                     <b>{a.actor_name}</b> <ActivityText entry={a} />{" "}
-                    {a.via === "ai" ? <><span className="ai-mark"><IconSpark />AI assisted</span>{" "}</> : null}
+                    {a.via === "ai" ? <><AiMark />{" "}</> : null}
                     <span className="muted" title={new Date(a.created_at).toLocaleString()}>{timeAgo(a.created_at)}</span>
                   </div>
                 </li>
