@@ -106,7 +106,7 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 * REQ-096: `check-ai-settings-flow.mjs` (card text and guide link).
 * REQ-088 to REQ-095 screen side: `check-ai-settings-flow.mjs` (only the last 4 characters in the page after saving, test ok and http_401 with the health banner, delete, limit and tone saved, QA Lead read only, Viewer no access).
 * Layout, axe and tree: `e2e/scripts/lib/ai-states.mjs` (every state), plus QA Lead, Viewer and guide states; `check-keyboard.mjs` sections 4 and 5.
-* Parity: `e2e/scripts/capture-ai-home-parity.mjs` writes `e2e/parity/stage5/i37/`.
+* Parity: `e2e/scripts/capture-ai-home-parity.mjs` writes `e2e/parity/stage5/i37/`. Not captured yet: the 8 Dec run was stopped by the memory watchdog (BL-083), so nothing is committed.
 
 **Differences from the prototype** (D-150): per feature limit fields added; limit per person, calls per minute, "Saved by", "Never sent" column, suggested model name, per person meter and the Accept button in the waiting list are not there (Review opens the proposal card instead). The prototype file is unchanged.
 
