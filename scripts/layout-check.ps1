@@ -1,5 +1,5 @@
-# The full responsive layout check, run the light way (CLAUDE.md, Part 3): shut WSL down to free memory, let with-wsl.ps1 bring
-# the containers back up, and run nothing else meanwhile. Screenshots go to e2e/parity/stage4/<Name>.
+# The full responsive layout check, run the light way (CLAUDE.md, Part 3): let with-wsl.ps1 bring the containers up and run
+# nothing else meanwhile. Screenshots go to e2e/parity/stage4/<Name>.
 #   & <repo>\scripts\layout-check.ps1 -Name i11 > <repo>\.gate\layout-i11.txt 2>&1
 # Add -Only 1440 to run a single viewport label while debugging. The exit code is the check's.
 param([Parameter(Mandatory = $true)][string]$Name, [string]$Only = '', [int]$Batch = 3)
@@ -7,9 +7,7 @@ param([Parameter(Mandatory = $true)][string]$Name, [string]$Only = '', [int]$Bat
 $root = Split-Path -Parent $PSScriptRoot
 $shots = Join-Path $root "e2e\parity\stage4\$Name"
 New-Item -ItemType Directory -Force $shots | Out-Null
-if (-not $env:QAP_MEM_WATCH) { & wsl.exe --shutdown }
-Start-Sleep -Seconds 5
-# after the shutdown has freed WSL's memory, and before anything heavy: run the rest under the watchdog (BL-086)
+# before anything heavy: run the rest under the watchdog (BL-086). WSL is never shut down here, other projects run in it (D-152)
 if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
 $os = Get-CimInstance Win32_OperatingSystem
 [Console]::Error.WriteLine(('layout-check: free memory {0:N1} GB of {1:N1} GB' -f ($os.FreePhysicalMemory / 1MB), ($os.TotalVisibleMemorySize / 1MB)))

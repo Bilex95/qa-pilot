@@ -21,4 +21,4 @@ Locked design: `design/reference/approved.html` and `design/screenshots/`. Do no
 `frontend/src/app/globals.css` is generated: change `design/reference/approved.html`, then `python scripts/build_globals_css.py` (CI fails on drift).
 
 ## Full layout run (only when asked or CI cannot cover it)
-Use `scripts/layout-check.ps1`: it does `wsl --shutdown`, brings containers up, runs nothing else at the same time. If killed for memory, retry once with fewer parallel pages; on a second kill log it in PROGRESS and move on. Fixtures are cleaned in `finally`.
+Use `scripts/layout-check.ps1`: it brings containers up, runs nothing else at the same time. Scripts stop only QA Pilot's own containers, never `wsl --shutdown` (D-152). If killed for memory, retry once with fewer parallel pages; on a second kill log it in PROGRESS and move on. Fixtures are cleaned in `finally`.
