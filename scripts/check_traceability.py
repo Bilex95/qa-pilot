@@ -119,6 +119,14 @@ for p in prose_files:
         if re.search(r"\w - \w", line):
             errors.append(f"{p.name}:{n} uses a hyphen as punctuation")
 
+# 8. version 2 conventions guard (REQ-218, D-103): see scripts/check_conventions.py (CI runs that one alone, it is current while the
+#    checks above still describe version 1 only)
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import check_conventions  # noqa: E402
+
+convention_problems, v2_counts = check_conventions.check()
+errors.extend(convention_problems)
+
 # 7. planned screenshot count
 shots = re.findall(r"`([a-z0-9-]+-(?:desktop|mobile)\.png)`", read("SCREEN_INVENTORY.md"))
 must = [r for r, p in register.items() if p == "Must"]
@@ -126,6 +134,8 @@ print(f"Requirements: {len(register)} (Must {len(must)}, Should "
       f"{sum(p == 'Should' for p in register.values())}, Could {sum(p == 'Could' for p in register.values())})")
 print(f"Screens: {len(screens)}  Endpoints: {len(apis)}  Artifacts: {len(artifacts)}  Decisions: {len(decisions)}")
 print(f"Planned screenshots: {len(shots)} ({len(set(shots))} unique)")
+print(f"Version 2 endpoints: {v2_counts['inventory']} in the inventory, {v2_counts['built']} built and checked, "
+      f"{v2_counts['skipped']} not built yet (skipped, not passed)")
 if errors:
     print(f"FAIL: {len(errors)} problem(s)")
     for e in errors:

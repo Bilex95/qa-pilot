@@ -2,6 +2,9 @@
 #   & <repo>\scripts\with-wsl.ps1 -Up <repo>\scripts\seed.ps1 --scenario baseline
 #   & <repo>\scripts\with-wsl.ps1 -Up <repo>\scripts\seed.ps1 --manifest
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$SeedArgs)
+# With no argument it seeds the baseline (the seed CLI alone refuses to run without --scenario). Every argument is passed through as given,
+# so --scenario, --reset, --yes and --manifest reach `python -m app.seed` unchanged.
+if (-not $SeedArgs -or $SeedArgs.Count -eq 0) { $SeedArgs = @('--scenario', 'baseline') }
 $root = Split-Path -Parent $PSScriptRoot
 $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
 $drive = $root.Substring(0, 1).ToLower()

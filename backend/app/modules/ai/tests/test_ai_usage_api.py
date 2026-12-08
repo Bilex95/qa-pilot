@@ -16,7 +16,7 @@ from app.modules.testing.tests.test_cases_api import setup as case_setup
 O = "/api/v1/orgs"
 LEADS = ["org_admin", "qa_lead"]
 OTHERS = ["qa_engineer", "developer", "viewer"]
-KEYS = {"id", "user_id", "user_name", "feature", "provider", "model", "status", "input_tokens", "output_tokens", "latency_ms", "outcome", "attempts", "fallback_reason", "created_at"}
+KEYS = {"id", "user_id", "user_name", "feature", "provider", "model", "status", "input_tokens", "output_tokens", "latency_ms", "outcome", "attempts", "fallback_reason", "source", "created_at"}
 
 
 def code(r) -> str:  # type: ignore[no-untyped-def]

@@ -1,6 +1,6 @@
 # I-34 Stage 8: AI settings backend: feature switches and limits, tone and language, instructions, data sent, health
 
-**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built (1 Dec 2026), CI pending
 
 ## Goal and requirement IDs
 
@@ -91,6 +91,18 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 1 Dec 2026, D-136)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-082 | API-245 to API-247 in `test_ai_instructions_api.py`: save and read with who set it (`test_the_org_admin_and_qa_lead_save_the_workspace_instruction_with_their_name`), a personal one is mine alone, 1,000 characters (1,001 is 422), empty clears, forbidden for QE, Developer and Viewer on the workspace one and for a Viewer on both, 401, cross tenant 404, the audit event holds lengths and never the text. Guardrails: `test_an_instruction_reaches_the_model_only_as_a_data_block_and_never_in_the_system_prompt` (own block, escaped closing tag, the fixed `INSTRUCTION_RULE` in the system prompt), `test_an_instruction_cannot_widen_a_permission_or_skip_the_confirmation` (a developer's instruction and a scripted model that obeys it: no test case card, the comment card stays pending and nothing is written), `test_another_workspaces_instruction_never_reaches_this_workspace`; the injection corpus runs both instructions through two new surfaces (`instructions_ask_write`, `instructions_bug_writer`, 42 strings, mock and replay). |
+| REQ-093 | `test_a_feature_switched_off_is_403_ai_disabled_and_the_same_call_works_when_on` (seven features over HTTP), the workspace switch wins, a proposal of a switched off feature is not made, `test_a_feature_limit_stops_that_feature_only_and_names_the_reset_time`, `test_the_workspace_limit_still_counts_all_features_and_a_refusal_is_not_counted`, `test_the_slot_is_taken_before_the_model_is_asked_so_calls_in_flight_cannot_overshoot` (the atomic risk of the issue), `test_the_counter_is_derived_from_the_usage_log_and_can_be_rebuilt_from_it`; API-248 and API-249 T set in `test_ai_settings_api.py` (12 invalid bodies, four forbidden roles, 401, cross tenant). |
+| REQ-094 | `test_ai_health_api.py`: a permanent reason (five codes) sets `failing` with the provider, code and fix, a later success clears it (`test_a_retired_model_names_the_model_fix_and_a_later_success_clears_it`), a fallback is `degraded`, a bad answer changes nothing, the connection test sets and clears the state (`last_test_at` is in the block), an own key refused on a live call names the key fix, no secret anywhere (canary), Org Admin only, the `health` block on API-146 and API-147 for an Org Admin and `null` for a QA Lead, provider, attempts, fallback reason and source are columns. |
+| REQ-095 | `test_the_data_sent_table_matches_what_every_prompt_builder_really_sends` (every model feature called with both instructions set, the real tags compared with the table), `test_the_data_sent_endpoint_lists_every_feature_from_the_same_table`, tone and language become one fixed sentence (`test_tone_and_language_become_one_fixed_sentence_and_never_user_text`), the defaults send the same prompt as before, only listed languages are accepted. |
+| API-245 to API-249, API-254, API-255 | contract tests (`test_contract.py`: 401 and cross tenant 404 for all seven), the T set in the three new test files, 55 Postman requests with happy, invalid, unauthorized, forbidden and cross tenant cases, OpenAPI and `schema.d.ts` regenerated. |
+
+Checks: ruff and mypy clean (199 files), pytest 2474 passed (2 skipped by design outside test mode), Newman 778 requests and 1361 assertions with 0 failures (after `--scenario baseline --reset --yes`), frontend lint, typecheck and build pass (only the generated contract changed), conventions guard checked 22, skipped 190 of 212. Migration 0020 (three tables, six columns) round trips on the development database. Not built by design: the screens (I-36, I-37).
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

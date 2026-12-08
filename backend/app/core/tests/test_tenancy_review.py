@@ -17,6 +17,7 @@ REVIEWED = {
     "auth/infrastructure/repository.py": {
         "get_user", "get_user_by_email", "get_users", "get_refresh_token", "get_refresh_token_by_id", "get_reset_by_hash",
         "revoke_pending_resets", "claim_reset", "revoke_all_for_user",
+        "get_preferences",  # platform data, keyed by the caller's own user id (I-27, D-121): a person's appearance has no workspace
     },
     # the workspace is resolved by slug and the caller then checks membership; invitations by the hash of a secret
     "orgs/infrastructure/repository.py": {"get_org_by_slug", "get_invitation_by_hash"},
@@ -35,6 +36,10 @@ REVIEWED = {
     "ai/infrastructure/chain.py": {"complete_json", "_warn_permanent", "may_warn"},
     "ai/infrastructure/http_json.py": {"_retry_after"},
     "ai/infrastructure/mock_features.py": {"bug_writer", "explain_log", "triage", "test_cases"},
+    # the mock model of Ask QA Pilot reads dictionaries of the prompt and tool results, no database (I-31); `.get(` is dict access
+    "ai/infrastructure/mock_chat.py": {"_next_args", "ask", "_answer", "_proposal_answer"},
+    # reads the settings only (a dict of model names), no database (I-26, health view); `stub_enabled` reads one environment variable (I-33)
+    "ai/infrastructure/factory.py": {"describe", "stub_enabled"},
 }
 
 

@@ -2,6 +2,7 @@ import type { ReactNode } from "react";
 
 import { Brand } from "@/components/brand";
 import { IconSpark } from "@/components/icons";
+import { SeverityBadge } from "@/components/severity-badge";
 
 /** SCR-01 to SCR-04 frame from the locked prototype: brand panel with the AI proof mark example, form on the right. */
 export function AuthLayout({ children }: { children: ReactNode }) {
@@ -22,7 +23,7 @@ export function AuthLayout({ children }: { children: ReactNode }) {
               <mark>Checkout total ignores discount code after changing delivery address</mark>
             </div>
             <div className="row small" style={{ marginTop: 8 }}>
-              <span className="badge sev-critical"><span className="dot" />Critical</span>
+              <SeverityBadge severity="critical" />
               <span className="muted">Checkout, prod</span>
             </div>
           </div>

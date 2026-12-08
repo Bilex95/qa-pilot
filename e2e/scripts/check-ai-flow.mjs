@@ -16,7 +16,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const API = arg('--api', 'http://localhost:8000');
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
@@ -80,6 +80,23 @@ async function cleanup() {
   log(`cleanup: ${notes.join(', ')}`);
 }
 
+// REQ-085: every suggestion shows why, what it looked at and a confidence that is written out (never colour alone). The list of inputs
+// opens with the keyboard (focus, Enter) and its summary is a 44 px target.
+async function explained(scope, label) {
+  const ex = scope.locator('.ai-explain').first();
+  await ex.waitFor();
+  const text = await ex.innerText();
+  check(/Why:/.test(text) && /Confidence/.test(text) && /\b(Low|Medium|High)\b/.test(text), `${label}: the explanation does not show why and a confidence word`);
+  const summary = ex.locator('summary');
+  check(/What it looked at \(\d+\)/.test(await summary.innerText()), `${label}: the explanation does not say what it looked at`);
+  check((await summary.boundingBox()).height >= 44, `${label}: the "what it looked at" target is under 44 px`);
+  await summary.focus();
+  await ex.page().keyboard.press('Enter');
+  await ex.locator('ul li').first().waitFor();
+  await ex.page().keyboard.press('Enter');
+  check(!(await ex.locator('ul li').first().isVisible()), `${label}: the list of inputs did not close with the keyboard`);
+}
+
 async function main() {
   state.adminToken = await login('amara@lumenfreight.test');
   const orgs = await api('/orgs', { token: state.adminToken });
@@ -129,6 +146,7 @@ async function main() {
     check((await selectedText(page, '#n-env')) === 'prod' && (await selectedText(page, '#n-comp')) === 'Checkout', 'environment and component are not mapped');
     check((await page.locator('.suggest').first().innerText()).includes('severity Critical'), 'the suggestion does not say what it filled');
     check((await bugTotal()) === 1, 'the draft saved a bug');
+    await explained(page.locator('.suggest').first(), 'bug writer');
     log('draft: title, two steps, Critical, prod and Checkout filled into the form; nothing saved');
 
     // 2. Discard puts the form back; the outcome reaches the log
@@ -176,9 +194,12 @@ async function main() {
 
     // 6. Explain this log, added to the actual result
     await fillStable(page, '#w-log', "INFO start\nKeyError: 'order_id'\nERROR request failed");
-    await page.locator('details summary', { hasText: 'Explain this log' }).click();
-    await page.locator('details').getByRole('button', { name: 'Explain this log' }).click();
-    await page.locator('details .suggest b', { hasText: 'KeyError' }).waitFor();
+    // the log disclosure is named by its summary: the draft's own "What it looked at" details is also on the page
+    const logDetails = page.locator('details', { has: page.locator(':scope > summary', { hasText: /^Explain this log$/ }) });
+    await logDetails.locator(':scope > summary').click();
+    await logDetails.getByRole('button', { name: 'Explain this log' }).click();
+    await logDetails.locator('.suggest b', { hasText: 'KeyError' }).waitFor();
+    await explained(logDetails.locator('.suggest'), 'explain log');
     await page.getByRole('button', { name: 'Add to actual result' }).click();
     check((await page.inputValue('#n-act')).includes('KeyError'), 'the explanation was not added to the actual result');
     await eventually(async () => (await usage('explain_log'))[0]?.outcome === 'accepted', 'the explain log outcome is not in the log');
@@ -190,6 +211,7 @@ async function main() {
     const dupe = page.locator('.dupes .dupe').first();
     check((await dupe.innerText()).includes(existing.key) && /\d+% similar/.test(await dupe.innerText()), 'the warning does not show the similar bug with its score');
     check((await dupe.locator('a').getAttribute('target')) === '_blank', 'the duplicate link does not open in a new tab');
+    await explained(page.locator('.dupes'), 'duplicate warning');
     await fillStable(page, '#n-title', 'abc');
     await page.waitForTimeout(1000);
     check((await page.locator('.dupes').count()) === 0, 'a title of 3 characters still shows the warning');
@@ -207,6 +229,7 @@ async function main() {
     await page.locator('.ai-panel .suggest', { hasText: 'AI suggestion, not saved' }).waitFor();
     const shownText = await page.locator('.ai-panel .suggest').innerText();
     check(/Critical/.test(shownText) && /P1/.test(shownText) && shownText.includes('Checkout') && /payment/.test(shownText), 'the suggestion is not Critical, P1, Checkout with its reason');
+    await explained(page.locator('.ai-panel .suggest'), 'triage');
     let now = (await api(`${O()}/bugs/${triaged.id}`, { token: T })).json;
     check(now.severity === 'low' && now.priority === 'p4' && now.component_id === null, 'asking for a triage changed the bug');
     await page.locator('.ai-panel').getByRole('button', { name: 'Accept' }).click();
@@ -236,6 +259,7 @@ async function main() {
     await l.getByRole('button', { name: 'Draft summary' }).click();
     await l.locator('.suggest', { hasText: 'AI suggestion, not saved' }).waitFor();
     check((await l.locator('.suggest').innerText()).includes('Recommendation: Do not ship'), 'a blocked release is not "Do not ship"');
+    await explained(l.locator('.suggest'), 'release summary');
     check((await api(`${O()}/releases/${release.id}`, { token: T })).json.ai_summary === null, 'drafting saved the summary');
     await l.getByRole('button', { name: 'Edit', exact: true }).last().click();
     await fillStable(l, '#rs-text', 'Do not ship: one Critical bug is open.\n\nRecommendation: Do not ship');

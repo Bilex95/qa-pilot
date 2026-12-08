@@ -1,6 +1,6 @@
 # I-27 Stage 8: Design tokens: three themes, light and dark modes, density, motion, type
 
-**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built, CI pending
 
 ## Goal and requirement IDs
 
@@ -100,6 +100,19 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 30 Nov 2026, D-120 to D-124)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-064 | `data-theme` switches `--brand`, `--focus`, `--link`, `--series-*` from `tokens.css`; `check-appearance-flow.mjs` clicks all three themes in both modes in the user menu with no reload (window marker kept) and reads `--brand` for each (6 of 6). Account copy: API-234 and API-235 (pytest `test_preferences_api.py`, Newman Appearance folder), restored with no local copy (flow). Default indigo (D-114). Hex lint: `scripts/check_no_hex.py` (fails on a planted hex, `scripts/tests`), run in the CI frontend job. |
+| REQ-065 | Boot script in `<head>`: flow blocks every script chunk and the attributes are already right (4 stored cases, first visit). System follows an emulated `prefers-color-scheme` live with no reload, `dark` overrides a light system. Layout shard `--mode dark` and axe in light and dark in CI. |
+| REQ-066 | Compact: control 32, row padding 6, nav 32 at 1440; at 390 every target stays at least 44 px (flow). Comfortable 36 and 10 (D-123). Choice persists per user (API-235). |
+| REQ-069 | Tokens 150, 200 and 250 ms; button transition 150 ms computed; reduced motion emulated: transition 0 ms, shimmer `none`; `data-motion="reduced"` also 0 s (flow). |
+| REQ-070 | `check_contrast_v2.py`: 208 of 208 in each of 6 sets (1248), app only pairs 15 of 15 in each of 6 (90); unit tests prove it fails on a bad pair in a tokens file and in a pairs file. Reports `design/CONTRAST_V2.md` and `design/CONTRAST_V2_APP.md`. |
+| REQ-074 | Inter through `next/font` (flow: font family Inter, zero third party requests); tabular numerals on tables (flow); cards and panels take `--shadow-1` and the 1 px border. |
+
+Checks: ruff clean, mypy clean (175 files), pytest 2020 passed and 1 failed in the full run (the tenancy review list needed `get_preferences`, fixed; the touched files then 319 passed), frontend lint, typecheck and build PASS, Newman 638 requests and 1106 assertions with 0 failed (reseeded first), `scripts/tests` 8 of 8, appearance flow 40 of 40. Axe locally: 34 of 34 light states clean (1440 and 390), dark 1440 clean on the first 10 screens (stopped there, the dev server took minutes per screen); the full dark run and the dark and teal compact layout shards run in CI. The layout check was not run locally (CI is the judge). The version 1 parity screenshots now differ in colour (D-120); the layout check and CI are the judge.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

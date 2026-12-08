@@ -20,10 +20,9 @@ export function initials(name: string): string {
     .slice(0, 2);
 }
 
-const AVATAR_COLOURS = ["#0C6B67", "#3E5BA9", "#8A4B9E", "#B5400B", "#2F6F3E", "#5B4BA6", "#8C3A3A", "#2563C9", "#6B5B2E", "#40566E"];
-
+/** One of the ten avatar tokens (--av-1 to --av-10 in tokens.css, white initials on each, contrast checked). */
 export function avatarColour(id: string): string {
   let h = 0;
   for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
-  return AVATAR_COLOURS[h % AVATAR_COLOURS.length] ?? "#0C6B67";
+  return `var(--av-${(h % 10) + 1})`;
 }

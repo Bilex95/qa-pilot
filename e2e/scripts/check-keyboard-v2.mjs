@@ -6,6 +6,7 @@
 import { chromium } from 'playwright';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const html = pathToFileURL(resolve(root, 'design/reference/approved-v2.html')).href;
@@ -159,4 +160,5 @@ await browser.close();
 console.log(`walks ${walks}, overlays ${overlays}`);
 for (const n of notes) console.log('  ok ', n);
 if (failures.length) { console.log(`\nKEYBOARD CHECK FAILED: ${failures.length} problem(s)`); for (const f of failures) console.log(' -', f); process.exit(1); }
+requireChecked(walks + overlays, 'walks and overlays');
 console.log('KEYBOARD CHECK PASSED');

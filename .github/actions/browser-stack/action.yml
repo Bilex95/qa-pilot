@@ -15,6 +15,8 @@ runs:
         echo "::add-mask::${PW}"
         sed -i "s|^SEED_USER_PASSWORD=.*|SEED_USER_PASSWORD=${PW}|" .env
         echo "SEED_USER_PASSWORD=${PW}" >> "$GITHUB_ENV"
+        # CI publishes the frontend on 3000 (the local default is 3001, D-146): compose, the backend CORS origin and every check script read this
+        echo "QAP_FRONTEND_PORT=3000" >> "$GITHUB_ENV"
     - name: Start the full stack (frontend as the production build, not next dev)
       shell: bash
       run: |
@@ -49,5 +51,5 @@ runs:
       shell: bash
       run: |
         for p in /login /o/lumen/dashboard /o/lumen/projects /o/lumen/bugs; do
-          curl -s -o /dev/null --max-time 120 -w "first request $p: %{time_total}s (HTTP %{http_code})\n" "http://localhost:3000$p" || echo "first request of $p did not finish"
+          curl -s -o /dev/null --max-time 120 -w "first request $p: %{time_total}s (HTTP %{http_code})\n" "http://localhost:${QAP_FRONTEND_PORT:-3000}$p" || echo "first request of $p did not finish"
         done

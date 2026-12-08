@@ -27,6 +27,8 @@ jobs:
           if git log --all --name-only --pretty=format: | sort -u | grep -E '(^|/)\.env($|\.)' | grep -vE '(^|/)\.env\.example$'; then
             echo "An env file is committed"; exit 1
           fi
+      - name: Free only, no paid service SDK (REQ-215)
+        run: sh scripts/check-free-only.sh
       - name: No secret patterns in history
         run: |
           PATTERN='sk-ant-[A-Za-z0-9_-]{20,}|gh[pousr]_[A-Za-z0-9]{30,}|github_pat_[A-Za-z0-9_]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|xox[abpr]-[A-Za-z0-9-]{10,}'
@@ -68,7 +70,8 @@ jobs:
       - run: pip install -r requirements.txt -r requirements-dev.txt
       - run: ruff check .
       - run: mypy app
-      - run: pytest -q
+      - name: pytest (the same script the local gate runs, D-133)
+        run: bash ../scripts/ci-pytest.sh
 
   frontend:
     name: Frontend (lint, typecheck, build)
@@ -83,9 +86,16 @@ jobs:
           node-version: "22"
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - name: globals.css matches the locked prototype
+      - name: Playwright for the negative fixture tests of the layout and axe checks (same install as the browser stack, BL-043 apt source dropped)
+        working-directory: e2e
+        run: |
+          for f in $(grep -rlE 'packages\.microsoft\.com' /etc/apt/sources.list.d/ 2>/dev/null || true); do sudo rm -f "$f"; done
+          npm ci --no-audit --no-fund && npx playwright install --with-deps chromium
+      - name: globals.css and tokens.css in sync, no hex outside the token file, AI gradient, contrast of every pair, scripts/tests incl. the negative gate tests (REQ-064, REQ-070; the same script the local frontend gate runs, D-141)
         working-directory: .
-        run: python3 scripts/build_globals_css.py --check
+        env:
+          QAP_REQUIRE_BROWSER_TESTS: "1"
+        run: bash scripts/ci-frontend-prechecks.sh
       - run: npm ci --no-audit --no-fund
       - run: npm run lint
       - run: npm run typecheck
@@ -118,6 +128,10 @@ jobs:
         run: npm ci --no-audit --no-fund && npm run api:types
       - name: Committed contract matches the code
         run: git diff --exit-code -- frontend/openapi.json frontend/src/lib/api/schema.d.ts
+      - name: Version 2 endpoints follow the API conventions (contract, error envelope, Postman requests)
+        run: python scripts/check_conventions.py
+      - name: The guard's own tests (skipped only while the route does not exist)
+        run: python -m unittest discover scripts/tests -p test_check_conventions.py
 
   newman:
     name: Newman smoke (compose, migrate, seed)
@@ -144,8 +158,10 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: "22"
-      - name: Newman
-        run: npx --yes newman@6.2.3 run postman/qa-pilot.postman_collection.json -e postman/local.postman_environment.json --working-dir postman --env-var "password=${SEED_PW}"
+      - name: Backup and restore into an empty database, counts equal (REQ-217)
+        run: sh scripts/backup-restore-test.sh
+      - name: Newman (the same script the local gate runs, D-133)
+        run: SEED_USER_PASSWORD="${SEED_PW}" NEWMAN_RUNNER=host sh scripts/ci-newman.sh
       - name: Backend logs on failure
         if: failure()
         run: docker compose logs backend --tail 200
@@ -170,12 +186,15 @@ jobs:
           - { name: "1280 and 1440 px", widths: "1280,1440" }
           - { name: "1920 and 2560 px", widths: "1920,2560" }
           - { name: "200% zoom", widths: "1280-zoom200,1920-zoom200" }
+          # Colour mode, theme and density (I-27): dark follows an emulated prefers-color-scheme; theme and density are saved on the account
+          - { name: "dark mode, 390 and 1440 px", widths: "390,1440", extra: "--mode dark" }
+          - { name: "teal compact, 390 and 1440 px", widths: "390,1440", extra: "--theme teal --density compact" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-stack
       - name: Layout check of these widths
         working-directory: e2e
-        run: node scripts/check-app-layout.mjs --shots ci-layout-shots --batch 2 --only "${{ matrix.widths }}" 2>&1 | tee layout-result.txt; exit "${PIPESTATUS[0]}"
+        run: node scripts/check-app-layout.mjs --shots ci-layout-shots --batch 2 --only "${{ matrix.widths }}" ${{ matrix.extra }} 2>&1 | tee layout-result.txt; exit "${PIPESTATUS[0]}"
         shell: bash
       - name: Layout screenshots and result
         if: always()
@@ -201,24 +220,18 @@ jobs:
       matrix:
         include:
           - name: sign in, bugs, tests, board
-            scripts: smoke-login check-signout check-bugs-flow check-tests-flow check-board-flow
+            scripts: smoke-login check-signout check-session-tabs-flow check-bugs-flow check-tests-flow check-board-flow
           - name: bug detail, projects, runs, releases
-            scripts: check-bug-detail-flow check-projects-flow check-ai-flow check-runs-flow check-releases-flow
+            scripts: check-bug-detail-flow check-projects-flow check-ai-flow check-ask-flow check-ai-home-flow check-ai-settings-flow check-runs-flow check-run-save-flow check-releases-flow
           - name: dashboard, settings, members, reset, axe
             scripts: check-dashboard-flow check-settings-flow check-members-flow check-reset-flow check-app-axe
           - name: critical journeys and keyboard
-            scripts: check-journeys check-keyboard check-a11y-tree check-link-encoding
+            scripts: check-journeys check-keyboard check-a11y-tree check-link-encoding check-appearance-flow check-shell-flow
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/browser-stack
-      - name: Run the scripts
-        working-directory: e2e
-        run: |
-          failed=""
-          for f in ${{ matrix.scripts }}; do
-            echo "== $f"; node "scripts/$f.mjs" || failed="$failed $f"
-          done
-          if [ -n "$failed" ]; then echo "FAILED:$failed"; exit 1; fi
+      - name: Run the scripts (the same script the local gate runs, D-133)
+        run: bash scripts/ci-flows.sh ${{ matrix.scripts }}
         shell: bash
       - name: Logs on failure
         if: failure()

@@ -8,6 +8,7 @@
 #   python scripts/check_traceability.py
 #   cd e2e; node scripts/check-prototype.mjs; cd ..
 #   python .claude/skills/project-delivery/scripts/validate_design_assets.py design
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath; exit $LASTEXITCODE }
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

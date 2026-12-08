@@ -5,6 +5,7 @@ from datetime import timedelta
 
 import pytest
 
+from app.core.config import get_settings
 from app.core.db import utcnow
 from app.modules.orgs.infrastructure.models import Invitation
 from conftest import auth, make_user
@@ -35,7 +36,7 @@ def _accept(client, token, headers=None):  # type: ignore[no-untyped-def]
 
 def test_create_preview_and_accept(client, db, world) -> None:
     body, token = _invite(client, world)
-    assert body["status"] == "pending" and body["invite_url"] == f"http://localhost:3000/invite#{token}"
+    assert body["status"] == "pending" and body["invite_url"] == f"{get_settings().frontend_origin}/invite#{token}"
     preview = _preview(client, token)
     assert preview.status_code == 200
     assert preview.json()["org_name"] == "Org A" and preview.json()["role"] == "qa_engineer"
@@ -55,7 +56,7 @@ def test_the_invite_link_keeps_the_token_in_the_fragment_not_in_the_path_or_quer
     url = body["invite_url"]
     assert url.count("#") == 1 and "?" not in url
     assert token not in url.split("#", 1)[0]  # nothing before the fragment, which is all a server or a Referer header ever sees
-    assert url.split("#", 1)[0] == "http://localhost:3000/invite"
+    assert url.split("#", 1)[0] == f"{get_settings().frontend_origin}/invite"
 
 
 def test_the_old_token_in_path_routes_are_gone(client, db, world) -> None:
