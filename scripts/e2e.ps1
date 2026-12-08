@@ -3,6 +3,7 @@
 # The first argument is the file name inside e2e/scripts; the rest is passed on to node. The exit code is node's.
 param([Parameter(Mandatory = $true, Position = 0)][string]$Script, [Parameter(ValueFromRemainingArguments = $true)][string[]]$Rest)
 
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location (Join-Path $root 'e2e')
 $file = Join-Path $root (Join-Path 'e2e\scripts' $Script)

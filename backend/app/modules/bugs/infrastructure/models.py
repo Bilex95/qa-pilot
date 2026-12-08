@@ -13,6 +13,7 @@ from sqlalchemy import (
     String,
     Text,
     UniqueConstraint,
+    Uuid,
     text,
 )
 from sqlalchemy.dialects.postgresql import JSONB
@@ -94,6 +95,7 @@ class BugLabel(Base):
 
 ACTIVITY_KINDS = ("created", "field_changed", "status_changed", "assigned", "commented", "attachment_added",
                   "attachment_removed", "linked_release")
+ACTIVITY_VIA = ("ui", "ai", "mcp", "api_key", "integration", "system")
 
 
 class Comment(IdMixin, TimestampMixin, Base):
@@ -134,6 +136,7 @@ class BugActivity(IdMixin, Base):
     __tablename__ = "bug_activity"
     __table_args__ = (
         CheckConstraint(_in("kind", ACTIVITY_KINDS), name="kind"),
+        CheckConstraint(_in("via", ACTIVITY_VIA), name="via"),
         Index("ix_bug_activity_bug_created", "bug_id", text("created_at DESC")),
     )
 
@@ -145,6 +148,11 @@ class BugActivity(IdMixin, Base):
     old_value: Mapped[str | None] = mapped_column(Text)
     new_value: Mapped[str | None] = mapped_column(Text)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    # Where the change came from (REQ-080, D-134): `ai` for a confirmed AI proposal (`proposal_id` says which); `actor_label` names a
+    # system or integration actor in later issues. A plain id, not a foreign key: proposals are purged after 24 hours.
+    via: Mapped[str] = mapped_column(String(12), default="ui", server_default="ui")
+    actor_label: Mapped[str | None] = mapped_column(String(60))
+    proposal_id: Mapped[uuid.UUID | None] = mapped_column(Uuid)
 
 
 class SavedView(IdMixin, TimestampMixin, Base):

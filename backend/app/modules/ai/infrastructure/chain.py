@@ -76,7 +76,8 @@ class FallbackProvider:
 
     def __init__(self, primary: AIProvider, secondary: AIProvider | None = None, *, state: ChainState | None = None,
                  clock: Callable[[], float] = time.monotonic, sleep: Callable[[float], None] = time.sleep,
-                 jitter: Callable[[], float] = random.random) -> None:
+                 jitter: Callable[[], float] = random.random, source: str = "default") -> None:
+        self.source = source  # `own_key` for a workspace's own provider (I-33): usage rows say where the AI came from
         self._primary = primary
         self._secondary = secondary
         self._state = state or ChainState()

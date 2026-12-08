@@ -21,3 +21,5 @@ class AuditEventOut(ApiModel):
     entity_id: str | None
     data: dict[str, Any]
     request_id: str | None
+    source: str = "ui"  # where the action came from (REQ-111); `ui` for everything built so far
+    ai_assisted: bool = False  # confirmed from an AI proposal (REQ-080)

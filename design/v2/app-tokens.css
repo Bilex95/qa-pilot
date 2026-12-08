@@ -1,0 +1,11 @@
+/* ==========================================================================
+   QA Pilot app only tokens (I-27). The prototype never needed these: it draws avatars inline and writes white
+   as a literal. The product has one hex free rule (scripts/check_no_hex.py), so every colour the app draws
+   lives in a token file. These are mode and theme independent; their contrast pairs are in
+   design/v2/app-contrast-pairs.json (checked by scripts/check_contrast_v2.py --app).
+   ========================================================================== */
+:root {
+  --on-solid: #FFFFFF;   /* text and knobs on solid fills that keep their colour in both modes (avatar, result buttons, switch knob) */
+  --av-1: #0C6B67; --av-2: #3E5BA9; --av-3: #8A4B9E; --av-4: #B5400B; --av-5: #2F6F3E;
+  --av-6: #5B4BA6; --av-7: #8C3A3A; --av-8: #2563C9; --av-9: #6B5B2E; --av-10: #40566E;   /* avatar fills, white initials */
+}

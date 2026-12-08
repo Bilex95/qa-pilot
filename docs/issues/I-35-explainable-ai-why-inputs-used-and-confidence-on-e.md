@@ -1,6 +1,6 @@
 # I-35 Stage 8: Explainable AI: why, inputs used and confidence on every suggestion
 
-**Stage:** 8 | **Size:** M (medium, about 3 hours) | **Batch:** 8.4 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** M (medium, about 3 hours) | **Batch:** 8.4 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Done (2 Dec 2026, D-139; review section at the end)
 
 ## Goal and requirement IDs
 
@@ -74,6 +74,20 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (2 Dec 2026, D-139)
+
+| Acceptance (REQ-085) | Evidence |
+|---|---|
+| `why` at most 240 characters, `inputs_used` references only, `confidence` low, medium, high, validated by Pydantic | `test_ai_explain_rules.py` (cut, default, echo drop, inputs filter, confidence fallback), `test_ai_explain_api.py` (all five features on the mock, a scripted model that gives none, long, invented and quoted values, an unknown confidence goes to the fallback), `test_ask_api.py::test_the_why_of_an_answer_is_cut_dropped_when_it_quotes_and_its_level_is_kept` |
+| Where the model gives none the server derives `inputs_used` and sets `low` | `test_a_model_that_gives_none_gets_derived_inputs_and_low_confidence`, `test_a_provider_failure_still_explains_itself_with_low_confidence`; the level is on the usage row (`ai_usage.confidence`, migration 0021, round trip) |
+| Never raw private text | injection corpus: `test_the_injection_corpus_never_comes_back_through_the_why` (every corpus string of 30 characters or more, as notes, why and input name) |
+| One component in the five v1 panels, chat answers and proposal cards | `AiExplanation` in the Bug Writer, Explain log, Triage, Duplicate warning, Test case generator and Release summary panels; chat and cards get it in I-36 (their API fields already existed and are checked); the AI flow asserts it in five panels, keyboard open and 44 px summary |
+| Confidence as text, not colour alone | the meter has the word next to three segments; axe 86 scans clean, including the open explanation in both modes at 1440 and 390 |
+
+* Checks: ruff and mypy clean (200 files), pytest 2548 passed and 2 skipped (CI style), Newman 778 requests and 1368 assertions, frontend lint, typecheck and build pass, AI flow and axe on the production build (`scripts/prod-flows.ps1`), conventions checked 22, skipped 190 of 212 (no endpoint added). The layout states ('what it looked at' open, the longest explanation: a 240 character why with an unbroken word and 20 inputs of 60 characters) run in CI.
+* Screenshots: before and after pairs in `design/review-i35/{before,after}-{light,dark}-{1440,390}/` (triage, bug-writer, release-summary; 12 pairs). Before is the same screen with the explanation hidden by one style rule; no locked baseline or parity screenshot was replaced.
+* Not in this issue: the test case generator has no flow assertion of the component (BL-078; layout and axe cover the shared component), report drafts (I-65), chat and proposal card UI (I-36).
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

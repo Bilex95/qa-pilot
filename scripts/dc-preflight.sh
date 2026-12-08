@@ -10,7 +10,7 @@
 #
 # Run where Docker is available (inside WSL on the build machine). Environment:
 #   COMPOSE_PROJECT_NAME  project that may own the ports (default qa-pilot)
-#   QAP_PREFLIGHT_PORTS   ports to check (default: 3000 8000 and DB_HOST_PORT, from the environment, .env or 5433)
+#   QAP_PREFLIGHT_PORTS   ports to check (default: QAP_FRONTEND_PORT or 3001, 8000 and DB_HOST_PORT, from the environment, .env or 5433)
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -18,7 +18,10 @@ PROJECT="${COMPOSE_PROJECT_NAME:-qa-pilot}"
 if [ -z "${DB_HOST_PORT:-}" ] && [ -f .env ]; then
   DB_HOST_PORT="$(grep -E '^DB_HOST_PORT=' .env | tail -n 1 | cut -d= -f2- | tr -d '\r')"
 fi
-PORTS="${QAP_PREFLIGHT_PORTS:-3000 8000 ${DB_HOST_PORT:-5433}}"
+if [ -z "${QAP_FRONTEND_PORT:-}" ] && [ -f .env ]; then
+  QAP_FRONTEND_PORT="$(grep -E '^QAP_FRONTEND_PORT=' .env | tail -n 1 | cut -d= -f2- | tr -d '\r')"
+fi
+PORTS="${QAP_PREFLIGHT_PORTS:-${QAP_FRONTEND_PORT:-3001} 8000 ${DB_HOST_PORT:-5433}}"
 
 refused=""
 for port in $PORTS; do

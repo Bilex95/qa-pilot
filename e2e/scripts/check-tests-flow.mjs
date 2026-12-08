@@ -14,7 +14,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const API = arg('--api', 'http://localhost:8000');
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
@@ -99,6 +99,18 @@ try {
   step = 'QA Engineer writes a case with 4 steps';
   await qa.click('a:has-text("New test case") >> nth=-1');
   await qa.waitForSelector('#c-title');
+  // BL-078 (REQ-085): the generator's suggestion says why, how sure it is and what it looked at; then it is discarded
+  const generator = qa.locator('section[aria-label="Test Case Generator"]');
+  await fillStable(qa, '#g-story', `${TAG}: as a shipper I want the discount to stay after I change the delivery address`);
+  await generator.locator('button:has-text("Generate cases")').click();
+  const explanation = generator.locator('.ai-explain');
+  await explanation.waitFor();
+  check(/Why:[\s\S]*Confidence[\s\S]*(Low|Medium|High)[\s\S]*What it looked at \(\d+\)/.test(await explanation.innerText()), 'the case generator shows no explanation');
+  await explanation.locator('summary').focus();
+  await qa.keyboard.press('Enter');
+  await explanation.locator('li:has-text("Your story")').waitFor();
+  await generator.locator('.suggest-actions button:has-text("Discard")').click();
+  log('the generated cases come with an explanation and were discarded');
   const caseTitle = `${TAG} recalculate total after an address change`;
   await fillStable(qa, '#c-title', 'abcd');
   await qa.click('button:has-text("Save case")');

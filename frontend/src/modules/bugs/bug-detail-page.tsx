@@ -19,6 +19,8 @@ import { useWorkflow } from "@/modules/board/hooks";
 import { AiTriagePanel, useTriagePanel } from "@/modules/ai/components/ai-triage-panel";
 import { useAiEnabled, useOrg } from "@/modules/shell/org-context";
 
+import { AiMark } from "@/modules/ai/components/ai-mark";
+
 import { PriorityTag, SeverityBadge, SlaBadge, StatusBadge } from "./components/bug-badges";
 import { BugDetailsPanel } from "./components/bug-details-panel";
 import { BugDescription, BugHeadline, BugResults, BugSteps } from "./components/bug-editors";
@@ -143,6 +145,7 @@ function Loaded({ bug, crumbs }: { bug: BugDetail; crumbs: React.ReactNode }) {
               <StatusBadge status={bug.status} />
               <SeverityBadge severity={bug.severity} />
               <PriorityTag priority={bug.priority} />
+              {bug.ai_assisted ? <AiMark /> : null}
               {bug.sla_breached ? <SlaBadge severity={bug.severity} /> : null}
             </>
           )}

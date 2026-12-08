@@ -10,6 +10,8 @@ FROM base AS deps
 COPY package.json package-lock.json ./
 # one retry after clearing the cache: npm can collide with itself writing the same package into its cache (ENOENT rename in _cacache, seen in CI)
 RUN npm ci --no-audit --no-fund || (npm cache clean --force && npm ci --no-audit --no-fund)
+# the lock file hash the dev entrypoint compares with the bind mounted package-lock.json (named volume over node_modules, D-145)
+RUN sha256sum package-lock.json | cut -d' ' -f1 > node_modules/.qap-lock-sha
 
 FROM base AS dev
 ENV WATCHPACK_POLLING=true
@@ -17,7 +19,7 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 EXPOSE 3000
 # webpack, not Turbopack: Turbopack misses file changes on WSL and Docker bind mounts; webpack honours WATCHPACK_POLLING (D-042)
-CMD ["npm", "run", "dev:docker"]
+CMD ["sh", "/app/dev-entrypoint.sh", "npm", "run", "dev:docker"]
 
 FROM base AS build
 ARG NEXT_PUBLIC_API_URL=http://localhost:8000

@@ -247,7 +247,8 @@ def list_activity(bug_id: uuid.UUID, db: DB, ctx: Read, params: Annotated[PagePa
     rows, total = detail.list_activity(db, ctx.org_id, bug_id, params)
     names = detail.names_of(db, {a.actor_id for a in rows})
     items = [ActivityOut(id=a.id, kind=a.kind, actor_id=a.actor_id, actor_name=names.get(a.actor_id, ""),  # type: ignore[arg-type]
-                         field=a.field, old_value=a.old_value, new_value=a.new_value, created_at=a.created_at) for a in rows]
+                         field=a.field, old_value=a.old_value, new_value=a.new_value, created_at=a.created_at, via=a.via,  # type: ignore[arg-type]
+                         actor_label=a.actor_label, proposal_id=a.proposal_id) for a in rows]
     return Page(items=items, page=params.page, page_size=params.page_size, total=total)
 
 

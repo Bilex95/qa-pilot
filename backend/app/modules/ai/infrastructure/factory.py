@@ -4,14 +4,17 @@ provider behind the first (D-085). Every real provider is wrapped in the retry c
 the mock is never wrapped."""
 
 import logging
+import os
 
 from app.core.config import Settings, get_settings
 from app.modules.ai.domain.provider import AIProvider
+from app.modules.ai.domain.rules import PROVIDER_TIMEOUT_SECONDS
 from app.modules.ai.infrastructure.anthropic_provider import AnthropicProvider
 from app.modules.ai.infrastructure.chain import ChainState, FallbackProvider
+from app.modules.ai.infrastructure.fake_own import FakeOwnProvider
 from app.modules.ai.infrastructure.gemini_provider import DEFAULT_GEMINI_MODEL, GeminiProvider
 from app.modules.ai.infrastructure.mock import MockProvider
-from app.modules.ai.infrastructure.openai_compatible_provider import OpenAICompatibleProvider
+from app.modules.ai.infrastructure.openai_compatible_provider import OpenAICompatibleProvider, OpenAIProvider
 
 log = logging.getLogger("app.ai")
 _warned = False
@@ -48,6 +51,47 @@ def _build(name: str, s: Settings) -> AIProvider | None:
     if name == "openai_compatible" and s.openai_compat_api_key and s.openai_compat_base_url and s.openai_compat_model:
         return OpenAICompatibleProvider(s.openai_compat_api_key, s.openai_compat_model, s.openai_compat_base_url)
     return None
+
+
+def describe(name: str, s: Settings) -> tuple[bool, str]:
+    """(is it configured, its model name) for the health view. Reads settings only: no network, no key in the answer."""
+    if name == "mock":
+        return True, MockProvider.model
+    built = _build(name, s)
+    if built is not None:
+        return True, built.model
+    return False, {"anthropic": s.anthropic_model, "gemini": s.gemini_model or DEFAULT_GEMINI_MODEL,
+                   "openai_compatible": s.openai_compat_model}.get(name, "")
+
+
+def stub_enabled(settings: Settings | None = None) -> bool:
+    """Local test runs (QAP_TEST_MODE, D-086) never reach a real provider, not even with a workspace's own key: the key then selects a
+    scripted answer (`fake_own.py`). Never in production. Tests of the real HTTP path patch this to False and use a fake server."""
+    return bool(os.environ.get("QAP_TEST_MODE")) and not (settings or get_settings()).is_production
+
+
+def build_own(provider: str, model: str, api_key: str, base_url: str | None, *, settings: Settings | None = None,
+              timeout: float = PROVIDER_TIMEOUT_SECONDS) -> AIProvider:
+    """One provider made from a workspace's own settings (REQ-089). Nothing of the server's own keys is read here, and a base URL is
+    checked again at every call (SSRF, REQ-089)."""
+    s = settings or get_settings()
+    if stub_enabled(s):
+        return FakeOwnProvider(provider, model, api_key)
+    if provider == "anthropic":
+        return AnthropicProvider(api_key, model, timeout=timeout)
+    if provider == "openai":
+        return OpenAIProvider(api_key, model, timeout)
+    if provider == "gemini":
+        return GeminiProvider(api_key, model, "", timeout)
+    if provider == "openai_compatible" and base_url:
+        return OpenAICompatibleProvider(api_key, model, base_url, timeout, guard_local=not s.is_production)
+    raise ValueError("unknown provider")
+
+
+def own_provider(provider: str, model: str, api_key: str, base_url: str | None, settings: Settings | None = None) -> AIProvider:
+    """What a workspace on its own key calls: its one provider, retried once on a 429 or 5xx, and NO second provider (REQ-092, D-085).
+    The server's Gemini and Groq are never behind it."""
+    return FallbackProvider(build_own(provider, model, api_key, base_url, settings=settings), source="own_key")
 
 
 def get_provider(settings: Settings | None = None) -> AIProvider:

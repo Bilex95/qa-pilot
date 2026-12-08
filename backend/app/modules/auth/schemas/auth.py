@@ -1,8 +1,8 @@
 import uuid
 from datetime import datetime
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints
+from pydantic import Field, StringConstraints, model_validator
 
 from app.core.permissions import Role
 from app.core.schemas import ApiModel, Email, Name
@@ -70,6 +70,35 @@ class MeOut(ApiModel):
 
 class ProfileIn(ApiModel):
     full_name: Name
+
+
+Theme = Literal["indigo", "teal", "coral"]
+ColorMode = Literal["light", "dark", "system"]
+Density = Literal["comfortable", "compact"]
+
+
+class PreferencesOut(ApiModel):
+    theme: Theme | None = Field(description="null means the workspace default (indigo)")
+    color_mode: ColorMode
+    density: Density
+
+
+class PreferencesIn(ApiModel):
+    """Only the fields sent change. `theme: null` goes back to the workspace default."""
+
+    theme: Theme | None = None
+    color_mode: ColorMode | None = Field(default=None, description="Omit to keep; null is not a mode")
+    density: Density | None = Field(default=None, description="Omit to keep; null is not a density")
+
+    @model_validator(mode="after")
+    def _no_null_mode_or_density(self) -> "PreferencesIn":
+        for name in ("color_mode", "density"):
+            if name in self.model_fields_set and getattr(self, name) is None:
+                raise ValueError(f"{name} cannot be null")
+        return self
+
+    def changes(self) -> dict[str, str | None]:
+        return {k: getattr(self, k) for k in self.model_fields_set}
 
 
 class PasswordChangeIn(ApiModel):

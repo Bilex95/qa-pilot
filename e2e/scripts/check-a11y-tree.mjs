@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
   || (existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(/^SEED_USER_PASSWORD=(.*)$/m)?.[1] ?? '').trim() : '');
@@ -31,7 +31,9 @@ const GENERIC = /^(button|link|icon|image|img|svg|menu|x|untitled)$/i;
 /** What the tree says: roles that need a name must have a clear one; headings in order, exactly one h1. */
 function auditTree(screen, snapshot) {
   const levels = [];
-  for (const raw of snapshot.split('\n')) {
+  for (const line of snapshot.split('\n')) {
+    // the snapshot is YAML: a line whose name holds ": " comes quoted as a whole ('heading "Login: fails" [level=1]'), unquote it first
+    const raw = line.replace(/^(\s*- )'(.*)'(:.*)?$/, (_, lead, inner) => lead + inner.replace(/''/g, "'"));
     const m = raw.match(/^\s*- ([a-z]+)(?: "((?:[^"\\]|\\.)*)")?/);
     if (!m) continue;
     const [, role, name] = m;
@@ -78,7 +80,9 @@ function domFacts() {
   }
   for (const d of document.querySelectorAll('[role=dialog]')) {
     if (!nameOf(d)) out.push({ el: 'dialog', problem: 'dialog has no accessible name' });
-    if (d.getAttribute('aria-modal') !== 'true') out.push({ el: 'dialog', problem: 'dialog is not aria-modal' });
+    // the one non modal dialog: the Ask QA Pilot side panel on wide screens leaves the page usable (D-112)
+    const sidePanel = d.id === 'ai-drawer' && window.innerWidth > 1024 && d.getAttribute('aria-modal') === 'false';
+    if (!sidePanel && d.getAttribute('aria-modal') !== 'true') out.push({ el: 'dialog', problem: 'dialog is not aria-modal' });
   }
   const focusable = 'a[href], button, input:not([type=hidden]), select, textarea, [tabindex]:not([tabindex="-1"])';
   for (const e of document.querySelectorAll(focusable)) {
@@ -131,7 +135,8 @@ async function audit(page, screen) {
 const browser = await chromium.launch();
 let crashed = false;
 try {
-  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
+  // `--mode dark` runs the same review with a dark system (the account choice stays system), REQ-072
+  const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: arg('--mode', 'light') });
   const page = await ctx.newPage();
   page.setDefaultTimeout(60_000);
 
@@ -159,6 +164,11 @@ try {
   let f = await page.evaluate(focusState);
   if (f.lost) found('After sign in (dashboard)', 'focus', 'focus is lost on the body after the page change');
   await audit(page, 'Dashboard');
+  // The shell landmarks (REQ-072): banner, the named sidebar, the Sections navigation, search and main
+  const shellTree = await page.locator('body').ariaSnapshot();
+  for (const need of [/^\s*- banner/m, /^\s*- complementary "Main navigation"/m, /^\s*- navigation "Sections"/m, /^\s*- search/m, /^\s*- main/m, /^\s*- button "Ask QA Pilot (Ctrl|⌘) K"/m, /^\s*- button "Notifications, none unread"/m]) {
+    if (!need.test(shellTree)) found('Dashboard', 'landmarks', `the accessibility tree has no ${need.source.replace(/\\s\*- |\^|\/m/g, '')}`);
+  }
 
   // 2. Bug list and opening a bug (client side navigation by link)
   await page.getByRole('link', { name: 'All bugs', exact: true }).first().click();
@@ -208,6 +218,40 @@ try {
   await page.locator('[role=dialog]').waitFor({ state: 'detached' });
   if (!(await opener.evaluate((el) => el === document.activeElement))) found('New test run dialog', 'focus', 'closing the dialog did not return focus to the button that opened it');
 
+  // 4b. The notifications sheet of the top bar (I-28): named dialog, focus in, returned on close
+  await page.goto(`${BASE}/o/lumen/dashboard`);
+  await page.getByRole('heading', { level: 1 }).first().waitFor();
+  await page.waitForLoadState('networkidle');
+  const bell = page.locator('button[data-slot="notifications"]');
+  await bell.click();
+  await page.locator('[role=dialog]').waitFor();
+  await page.waitForTimeout(300);
+  f = await page.evaluate(focusState);
+  if (!f.inDialog) found('Notifications sheet', 'focus', `opening the sheet did not move focus into it (on ${f.where})`);
+  await audit(page, 'Notifications sheet');
+  await page.keyboard.press('Escape');
+  await page.locator('[role=dialog]').waitFor({ state: 'detached' });
+  if (!(await bell.evaluate((el) => el === document.activeElement))) found('Notifications sheet', 'focus', 'closing the sheet did not return focus to the bell');
+
+  // 4c. The Ask QA Pilot panel (I-36): a named dialog, focus in the message field, returned to the AI icon, all three tabs
+  const aiIcon = page.locator('button[data-slot="ai-icon"]');
+  await aiIcon.click();
+  await page.locator('#ai-drawer').waitFor();
+  await page.waitForTimeout(300);
+  f = await page.evaluate(focusState);
+  if (f.where !== 'textarea#ai-q') found('Ask QA Pilot panel', 'focus', `opening the panel did not move focus to the message field (on ${f.where})`);
+  await audit(page, 'Ask QA Pilot panel, chat');
+  await page.getByRole('tab', { name: 'Instructions' }).click();
+  await page.locator('#ins-personal').waitFor();
+  await audit(page, 'Ask QA Pilot panel, instructions');
+  await page.getByRole('tab', { name: 'Setup' }).click();
+  await page.locator('#ai-drawer [data-box="change"]').waitFor();
+  await audit(page, 'Ask QA Pilot panel, setup');
+  await page.keyboard.press('Escape');
+  await page.locator('#ai-drawer').waitFor({ state: 'detached' });
+  await page.waitForTimeout(100);
+  if (!(await aiIcon.evaluate((el) => el === document.activeElement))) found('Ask QA Pilot panel', 'focus', 'closing the panel did not return focus to the AI icon');
+
   // 5. A release page
   await page.goto(`${BASE}/o/lumen/releases`);
   await page.getByRole('heading', { level: 1 }).first().waitFor();
@@ -229,6 +273,14 @@ try {
   await page.locator('button[aria-label^="Reset password for"]').first().waitFor();
   await page.waitForLoadState('networkidle');
   await audit(page, 'Members');
+
+  // 7. The AI home and Settings, AI (I-37)
+  for (const [name, path, ready] of [['AI home', '/o/lumen/ai', '.page-head h1'], ['AI settings', '/o/lumen/settings/ai', '[data-panel="features"]']]) {
+    await page.goto(`${BASE}${path}`);
+    await page.locator(ready).first().waitFor();
+    await page.waitForLoadState('networkidle');
+    await audit(page, name);
+  }
   await ctx.close();
 } catch (e) {
   crashed = true;

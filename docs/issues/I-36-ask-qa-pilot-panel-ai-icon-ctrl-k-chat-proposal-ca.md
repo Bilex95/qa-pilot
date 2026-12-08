@@ -1,6 +1,6 @@
 # I-36 Stage 8: Ask QA Pilot panel: AI icon, Ctrl+K, chat, proposal cards, Instructions and Setup tabs
 
-**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.5 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.5 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built (7 Dec 2026), done only when CI layout passes (D-147)
 
 ## Goal and requirement IDs
 
@@ -88,6 +88,21 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated ; parity screenshots captured
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (7 Dec 2026)
+
+| Requirement or screen | Evidence |
+|---|---|
+| REQ-075 | `check-ask-flow`: the icon on six routes, 44 px, name "Ask QA Pilot", tooltip with the shortcut; AI off for the Org Admin and for a QA Engineer |
+| REQ-076 | `check-ask-flow`: icon, Ctrl+K and Meta+K, focus in the message field and back to the opener, Escape, 400 px non modal side panel, full screen modal sheet at 390 with a focus trap |
+| REQ-083 | `check-ask-flow` Setup assertions for QA Engineer, Viewer and Org Admin; layout state with an own key (last 4 characters only) |
+| SCR-23, SCR-24 | 17 states in `e2e/scripts/lib/ask-states.mjs`, used by the layout check, axe (light and dark, 1440 and 390) and `capture-ask-parity.mjs` (output `e2e/parity/stage5/i36/`, gitignored) |
+| Injection | `check-ask-flow`: a bug with coaxing text is searched and read, no card appears |
+| BL-078 | `check-tests-flow` asserts the generator explanation; the chat flow asserts it on answers and cards |
+
+No backend, endpoint, migration, OpenAPI, Postman or seed change, so no new pytest. Layout: the Ask states were run alone on the production build at 320, 390, 768 and 1440 (100 states, clean; not a gate marker); the full local run is pending CI (D-147). Differences from the prototype: see D-148 and BL-084.
+
+CI run 47912358545 failed on Label in Name (axe 80, keyboard on the open dialog) while the local scan passed on stale packages. Fixed in D-149.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const API = arg('--api', 'http://localhost:8000');
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
@@ -108,6 +108,26 @@ async function main() {
     page.setDefaultTimeout(30_000);
     await signIn(page, qa.email);
     const toast = (text) => page.locator('#toasts').getByText(text, { exact: false }).first();
+    // Result saves in flight (flaky entry 3, D-138): the check waits until the save requests it caused are answered, never for a fixed
+    // time. `saves.list` holds every PATCH of a result with its status (null until it is answered, 0 when the page dropped it).
+    const saves = { list: [] };
+    const isSaveRequest = (r) => r.method() === 'PATCH' && /\/results\/[^/?]+$/.test(new URL(r.url()).pathname);
+    const entryOf = (r) => saves.list.find((e) => e.req === r);
+    page.on('request', (r) => { if (isSaveRequest(r)) saves.list.push({ req: r, status: null }); });
+    page.on('requestfinished', async (r) => { const e = entryOf(r); if (e) e.status = (await r.response())?.status() ?? 0; });
+    page.on('requestfailed', (r) => { const e = entryOf(r); if (e) e.status = 0; });
+    const savesDone = async (from) => { // the saves made since `from` (an index of the list) are all answered with 2xx
+      for (let i = 0; i < 600; i++) { // up to 30 s, polling a condition
+        const mine = saves.list.slice(from);
+        if (mine.length > 0 && mine.every((e) => e.status !== null)) {
+          check(mine.every((e) => e.status >= 200 && e.status < 300), `a result save answered ${mine.map((e) => e.status).join(', ')}`);
+          return;
+        }
+        await page.waitForTimeout(50);
+      }
+      throw new Error(`the result save was not answered (${saves.list.slice(from).length} started, ${saves.list.slice(from).filter((e) => e.status === null).length} open)`);
+    };
+    let startedBefore = 0;
 
     // 1. Start a run from the dialog
     await page.goto(`${BASE}/o/lumen/runs`);
@@ -141,13 +161,48 @@ async function main() {
     await row(caseOne.key).locator('tr.failed').waitFor();
     check((await row(caseOne.key).locator('tr.failed .mono').innerText()) === '3', 'step 3 is not the failed row');
     await page.fill(`#fa-${caseOne.key}`, 'Total went up by 4.20');
+    startedBefore = saves.list.length;
     await page.locator(`#fa-${caseOne.key}`).blur();
-    await page.waitForTimeout(800);
+    await savesDone(startedBefore); // the save requests are answered (flaky entry 3, D-138)
     const live = (await api(`${O()}/test-runs/${runKey}`, { token: state.leadToken })).json;
     const failedResult = live.results.find((r) => r.case_key === caseOne.key);
     check(failedResult.result === 'fail' && failedResult.failed_step_index === 2 && failedResult.actual_result === 'Total went up by 4.20', 'the server does not have the failed step and the actual result');
     check((await page.locator('.readout .num').first().innerText()) === '50%', 'the pass rate is not 50%');
     log('results: pass and fail saved, failed at step 3 with the actual result, pass rate 50%');
+
+    // 2b. Leaving the page must not lose what was typed (flaky entry 3, D-138). Each variant types a new text and leaves at once:
+    // going back with the focus still in the field (no blur happens), blur then the breadcrumb link, and a reload with the focus in the
+    // field. The check then waits until the API has the text (a condition, not a delay) and fails if it never does.
+    page.on('dialog', (d) => { void d.accept(); }); // "Leave site?" while a save is pending: the person chooses Leave
+    const runUrl = `${BASE}/o/lumen/runs/${runKey}`;
+    const serverActual = async () => (await api(`${O()}/test-runs/${runKey}`, { token: state.leadToken })).json.results.find((r) => r.case_key === caseOne.key).actual_result;
+    const until = async (text) => { for (let i = 0; i < 50; i++) { if ((await serverActual()) === text) return true; await new Promise((res) => setTimeout(res, 200)); } return false; };
+    const leaving = [
+      ['going back', async () => { await page.goBack(); await page.getByRole('heading', { name: 'Test runs' }).waitFor(); }],
+      ['blur then the breadcrumb link', async () => {
+        await page.locator(`#fa-${caseOne.key}`).blur();
+        await page.getByRole('link', { name: 'Test runs' }).first().click();
+        await page.getByRole('heading', { name: 'Test runs' }).waitFor();
+      }],
+      ['a reload', async () => { await page.reload({ waitUntil: 'domcontentloaded' }); }],
+    ];
+    for (const [i, [label, leave]] of leaving.entries()) {
+      const text = `left the page ${i + 1} (${label})`;
+      if (page.url() !== runUrl) await page.goto(runUrl);
+      await page.locator(`#fa-${caseOne.key}`).waitFor();
+      await page.fill(`#fa-${caseOne.key}`, text);
+      await leave();
+      check(await until(text), `the actual result typed before ${label} was lost`);
+      if (page.url() !== runUrl) await page.goto(runUrl);
+      await page.locator(`#fa-${caseOne.key}`).waitFor();
+      check((await page.inputValue(`#fa-${caseOne.key}`)) === text, `after ${label} the screen does not show the saved text`);
+    }
+    await page.fill(`#fa-${caseOne.key}`, 'Total went up by 4.20');
+    startedBefore = saves.list.length;
+    await page.locator(`#fa-${caseOne.key}`).blur();
+    await savesDone(startedBefore);
+    check(await until('Total went up by 4.20'), 'the restored actual result is not on the server');
+    log('leaving the page: going back, blur then a link and a reload each keep the typed actual result');
 
     // 3. Create the bug from the failed step
     await row(caseOne.key).getByRole('link', { name: 'Create bug from failed step' }).click();

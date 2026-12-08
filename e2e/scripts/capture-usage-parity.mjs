@@ -12,7 +12,7 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const BASE = 'http://localhost:3000';
+const BASE = `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`;
 const API = 'http://localhost:8000/api/v1';
 const LOCKED = resolve(root, 'design', 'screenshots');
 const OUT = resolve(root, 'e2e', 'parity', 'stage5', 'i19');

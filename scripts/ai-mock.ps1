@@ -9,8 +9,9 @@ function Invoke-AiMockScript([string]$Action) {
     $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
     $drive = $root.Substring(0, 1).ToLower()
     $wslRoot = '/mnt/' + $drive + ($root.Substring(2) -replace '\\', '/')
-    wsl.exe -d $distro --cd $wslRoot --exec sh scripts/ai-mock.sh $Action
-    return $LASTEXITCODE
+    # Out-Host keeps the script's own text out of the return value, so the caller receives the exit code alone
+    wsl.exe -d $distro --cd $wslRoot --exec sh scripts/ai-mock.sh $Action | Out-Host
+    return [int]$LASTEXITCODE
 }
 
 function Enter-AiMock {

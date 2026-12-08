@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import ColumnElement, Interval, Select, and_, case, delete, exists, func, literal, or_, select
 from sqlalchemy.orm import Session
 
+from app.core import ai_context
 from app.modules.bugs.domain.filters import BugFilters
 from app.modules.bugs.domain.rules import FINISHED_STATUSES, SLA_HOURS, SLA_STOPPED_STATUSES
 from app.modules.bugs.infrastructure.models import Attachment, Bug, BugActivity, BugLabel, Comment, SavedView
@@ -175,8 +176,10 @@ def bugs_from_run_results(db: Session, org_id: uuid.UUID, result_ids: list[uuid.
 def add_activity(db: Session, org_id: uuid.UUID, bug_id: uuid.UUID, actor_id: uuid.UUID, kind: str, *,
                  field: str | None = None, old: str | None = None, new: str | None = None,
                  at: datetime | None = None) -> BugActivity:
+    ai = ai_context.current()  # a confirmed AI proposal is running the service: mark the entry (REQ-080, D-134)
     entry = BugActivity(org_id=org_id, bug_id=bug_id, actor_id=actor_id, kind=kind, field=field, old_value=old,
-                        new_value=new, **({"created_at": at} if at else {}))
+                        new_value=new, via="ai" if ai else "ui", proposal_id=ai.proposal_id if ai else None,
+                        **({"created_at": at} if at else {}))
     db.add(entry)
     return entry
 

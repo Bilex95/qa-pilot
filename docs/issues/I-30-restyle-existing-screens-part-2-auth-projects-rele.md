@@ -70,6 +70,15 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
 
+## Review (built 7 Dec 2026, D-144)
+
+| Item | Evidence |
+|---|---|
+| REQ-073 | The remaining screens (sign in, register, forgot and reset password, accept invitation, org setup, dashboard, reports, projects, project overview, releases, release detail, members, settings, AI usage, not found) take the prototype's shared rules from the I-30 block in `frontend/src/app/app.css`. No markup, behaviour or data changed; every existing flow script runs unchanged against the production build. |
+| Parity | 13 screens at 1440 and 390, light and dark, before and after: `design/review-i30/before-*` and `after-*` (script `e2e/scripts/capture-i30-pairs.mjs`, production build). Against `design/screenshots-v2/all-1440-light/dashboard.png`: figure cards, panels, severity bars, chart marks and headings match. Differences are listed in D-144 (features of other issues). No locked baseline or `e2e/parity` file was replaced. |
+| Found while checking | The version 1 banner variant rules kept coloured text over the new rule (seen in the settings pair, dark); fixed by setting the colour on each variant. |
+| Checks | Quoted from `scripts/gate-report.sh` in the report of the run: pytest, newman (reseed ran), frontend, layout, axe, flows, conventions. |
+
 ## Brief for the issue-builder subagent (hand over exactly this)
 
 ```text

@@ -7,6 +7,7 @@ from typing import Any
 from sqlalchemy import and_, func, select
 from sqlalchemy.orm import Session
 
+from app.core import ai_context
 from app.core.db import utcnow
 from app.core.pagination import PageParams, paginate
 from app.core.request_context import current as request_info
@@ -26,10 +27,13 @@ def record(
     data: dict[str, Any] | None = None,
 ) -> AuditEvent:
     clean = {k: v for k, v in (data or {}).items() if k.lower() not in _SECRET_KEYS}
+    ai = ai_context.current()  # set while a confirmed AI proposal runs the normal service (REQ-080, D-134)
+    if ai is not None:
+        clean = {**clean, "proposal_id": str(ai.proposal_id), "feature": ai.feature}
     event = AuditEvent(
         action=action, actor_id=actor_id, org_id=org_id, entity_type=entity_type,
         entity_id=str(entity_id) if entity_id is not None else None, data=clean,
-        ip=request_info().client_ip, request_id=request_info().request_id,
+        ip=request_info().client_ip, request_id=request_info().request_id, ai_assisted=ai is not None,
     )
     db.add(event)
     return event
@@ -77,8 +81,11 @@ def list_events(
     entity_type: str | None = None,
     date_from: datetime | None = None,
     date_to: datetime | None = None,
+    ai_assisted: bool | None = None,
 ) -> tuple[list[AuditEvent], int]:
     stmt = select(AuditEvent).where(AuditEvent.org_id == org_id)
+    if ai_assisted is not None:
+        stmt = stmt.where(AuditEvent.ai_assisted == ai_assisted)
     if action:
         stmt = stmt.where(AuditEvent.action == action) if "." in action else stmt.where(
             AuditEvent.action.startswith(action + "."))

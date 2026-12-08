@@ -15,6 +15,11 @@ def _by_tag(blocks: Sequence[Block]) -> dict[str, str]:
     return {b.tag: b.text for b in blocks}
 
 
+def _explained(blocks: Sequence[Block], why: str, confidence: str) -> dict[str, Any]:
+    """The three fields every answer carries (REQ-085): a fixed sentence, the tags the answer was built from, and a level."""
+    return {"why": why, "inputs_used": [b.tag for b in blocks if b.text.strip()], "confidence": confidence}
+
+
 def _names(text: str) -> list[str]:
     return [ln.strip() for ln in text.splitlines() if ln.strip()]
 
@@ -46,6 +51,8 @@ def bug_writer(blocks: Sequence[Block]) -> dict[str, Any]:
         "expected_result": "", "actual_result": heuristics.first_sentence(log or notes, 300),
         "environment": _match(heuristics.environment_hint(text), _names(tags.get("project_environments", ""))),
         "component": component, "suggested_severity": heuristics.severity_for(text), "missing_information": missing,
+        **_explained(blocks, "Built from your notes by rules: the first sentence is the title and the steps come from the notes.",
+                     "low" if missing else "medium"),
     }
 
 
@@ -58,6 +65,8 @@ def explain_log(blocks: Sequence[Block]) -> dict[str, Any]:
         "summary": summary + (f" The first error line is: {lines[0][:200]}" if lines else ""),
         "likely_cause": f"Look at the code that raises {kind}, and at what happened just before the first error line." if kind else "",
         "key_lines": lines, "error_type": kind,
+        **_explained(blocks, "Found by looking for error words and exception names in the log.",
+                     "high" if kind else "medium" if lines else "low"),
     }
 
 
@@ -77,7 +86,7 @@ def triage(blocks: Sequence[Block]) -> dict[str, Any]:
     if component:
         reason += f" The text names the {component} component."
     return {"severity": severity, "priority": heuristics.priority_for(severity, environment), "component": component, "reason": reason,
-            "confidence": "medium" if keywords else "low"}
+            **_explained(blocks, "Severity words in the bug text and the environment decide it.", "medium" if keywords else "low")}
 
 
 def _criteria(story: str) -> list[str]:
@@ -111,12 +120,14 @@ def test_cases(blocks: Sequence[Block]) -> dict[str, Any]:
     ordered = [c for group in zip(positive, negative, edge, strict=False) for c in group]  # one of each type first
     ordered += [c for c in (*positive, *negative, *edge) if c not in ordered]
     notes = f"{len(positive)} acceptance criteria became positive cases, plus negative and edge checks."
-    return {"cases": ordered[:count], "coverage_notes": notes}
+    return {"cases": ordered[:count], "coverage_notes": notes,
+            **_explained(blocks, "One positive case per acceptance criterion, plus fixed negative and edge checks.", "medium")}
 
 
 def release_summary(blocks: Sequence[Block]) -> dict[str, Any]:
     """AI_SPEC 3.6: the template built from the facts in the blocks, so the offline demo is meaningful."""
-    return release_template(release_from_blocks(list(blocks)))
+    return {**release_template(release_from_blocks(list(blocks))),
+            **_explained(blocks, "Written from the release numbers by a template, so it repeats the facts and adds nothing.", "medium")}
 
 
 register_mock("release_summary", release_summary)

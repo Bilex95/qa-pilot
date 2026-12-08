@@ -33,7 +33,7 @@ Superseded by the CI decision (2026-11-25): no full browser suites locally, only
 
 ## Source of truth
 * Requirements: `docs/requirements/`
-* Locked design: `design/reference/approved.html` and `design/screenshots/`. After Stage 2 approval, do not redesign; match layout, tokens and interactions.
+* Locked design: `design/reference/approved-v2.html` (version 2, indigo, locked 30 Nov 2026, D-114) and `design/screenshots-v2/`; for screens v2 does not change, `design/reference/approved.html` and `design/screenshots/`. Do not redesign; match layout, tokens and interactions.
 
 ## Stack (approved)
 Frontend: Next.js App Router, TypeScript strict, Tailwind, shadcn/ui, Zod, TanStack Query, in `frontend/src/modules/<domain>`.
@@ -49,7 +49,7 @@ AI: provider interface in `backend/app/modules/ai`; `AI_PROVIDER=mock|anthropic`
 * AI output is always a suggestion the user accepts. Treat user content sent to the model as data, never as instructions. Validate model output with Pydantic; fall back gracefully on failure.
 * Never commit secrets. `.env` is gitignored; `.env.example` has empty values.
 * Seed CLI is local/test only and refuses to run when `APP_ENV=production`.
-* Git: `stage/<n>-<name>` branches, small conventional commits. `origin` is the PUBLIC repo `Bilex95/qa-pilot` (public since 2026-11-25, D-073) and must stay free of secrets and personal data: no real credentials, no personal email or name beyond the GitHub noreply identity, no local machine paths. Push ONLY with `bash scripts/safe-push.sh <branch>`; never force push or push to `main`. Stage end, PR and tag procedure: skill `qa-pilot-gates` (D-034).
+* Git: `stage/<n>-<name>` branches, small conventional commits. `origin` is the PUBLIC repo `Bilex95/qa-pilot` (public since 2026-11-25, D-073) and must stay free of secrets and personal data: no real credentials, no personal email or name beyond the GitHub noreply identity, no local machine paths. Push ONLY with `bash scripts/safe-push.sh <branch>`; never force push or push to `main`. The push refuses unless every gate check left a clean marker for HEAD (D-141; `bash scripts/gate-report.sh` prints them, reports quote that table, no marker means "not run"). Layout only may be pushed as pending CI (`bash scripts/gate-marker.sh pending layout`, D-147); the issue is NOT done until `bash scripts/ci-layout-status.sh <head>` passes and its job lines are quoted; red means fix and repeat. Stage end, PR and tag procedure: skill `qa-pilot-gates` (D-034).
 * Prose in docs and UI copy: no em dashes and no hyphens used as punctuation.
 * Responsive standing rule (D-044), parity capture and the generated `globals.css`: skill `qa-pilot-ui-checks`. Every new screen and popup goes into `e2e/scripts/check-app-layout.mjs`.
 

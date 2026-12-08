@@ -21,6 +21,8 @@ flowchart LR
     I35["I-35 Explainable AI: why, inputs used and confidence on every suggestion"]
     I36["I-36 Ask QA Pilot panel: AI icon, Ctrl+K, chat, proposal cards, Instructions and Setup tabs"]
     I37["I-37 AI home, AI settings screen, MCP placeholder and usage log columns"]
+    I98["I-98 Several tabs share one session refresh (BL-077)"]
+    I35 --> I98
     I27 --> I28
     I28 --> I29
     I29 --> I30
@@ -50,8 +52,13 @@ flowchart LR
 | 8.2 | [I-28](I-28-app-shell-and-shared-components-in-the-v2-style-se.md) App shell and shared components in the v2 style, severity scale, AI gradient rule, [I-31](I-31-ask-qa-pilot-backend-chat-endpoint-and-read-tools.md) Ask QA Pilot backend: chat endpoint and read tools, [I-33](I-33-bring-your-own-ai-key-provider-per-workspace-test.md) Bring your own AI key: provider per workspace, test connection, no cross fallback | I-25, I-26, I-27 |
 | 8.3 | [I-29](I-29-restyle-existing-screens-part-1-bugs-board-bug-det.md) Restyle existing screens, part 1: bugs, board, bug detail, new bug, tests and runs, [I-32](I-32-ai-proposals-confirm-cards-ai-assisted-audit-and-a.md) AI proposals: confirm cards, AI assisted audit and activity marks, [I-34](I-34-ai-settings-backend-feature-switches-and-limits-to.md) AI settings backend: feature switches and limits, tone and language, instructions, data sent, health | I-28, I-31, I-33 |
 | 8.4 | [I-30](I-30-restyle-existing-screens-part-2-auth-projects-rele.md) Restyle existing screens, part 2: auth, projects, releases, dashboard, reports, members, settings, AI usage, [I-35](I-35-explainable-ai-why-inputs-used-and-confidence-on-e.md) Explainable AI: why, inputs used and confidence on every suggestion | I-28, I-29, I-31, I-32 |
+| 8.4b | [I-98](I-98-several-tabs-share-one-session-refresh.md) Several tabs share one session refresh (BL-077, HIGH, added 2 Dec 2026 by the owner, right after I-35, not part of the generated plan; **built 2 Dec 2026, D-142**) | I-35 |
+| 8.4c | Parity output fix (BL-079, MEDIUM, added 2 Dec 2026 by the owner, size S, after I-98, not part of the generated plan; no issue file yet): checks write screenshots to a gitignored folder instead of overwriting `e2e/parity/*.png` | I-98 |
 | 8.5 | [I-36](I-36-ask-qa-pilot-panel-ai-icon-ctrl-k-chat-proposal-ca.md) Ask QA Pilot panel: AI icon, Ctrl+K, chat, proposal cards, Instructions and Setup tabs | I-28, I-31, I-32, I-34, I-35 |
 | 8.6 | [I-37](I-37-ai-home-ai-settings-screen-mcp-placeholder-and-usa.md) AI home, AI settings screen, MCP placeholder and usage log columns | I-33, I-34, I-36 |
+| 8.6a | DONE (D-152). Memory watchdog beside every heavy job (BL-086, added 8 Dec 2026 by the owner, right after I-37 and ahead of BL-082, not part of the generated plan; no issue file yet) | I-37 |
+| 8.6b | Cut the local layout run's memory use and remove the pending CI allowance (BL-083, MEDIUM, size S, added 7 Dec 2026 by the owner, D-147, not part of the generated plan; no issue file yet) | I-37 |
+| 8.7 | DONE (D-153). Capture pairs for organization setup and accept invitation from a seeded token (BL-082, LOW, size S, added 7 Dec 2026 by the owner, after I-37, not part of the generated plan; no issue file yet) | I-37 |
 
 ## Stage 9: stage/9-settings
 
@@ -282,6 +289,7 @@ flowchart LR
 | [I-33](I-33-bring-your-own-ai-key-provider-per-workspace-test.md) | 8 | L | I-25 | 5 | 4 | 0 | Bring your own AI key: provider per workspace, test connection, no cross fallback |
 | [I-34](I-34-ai-settings-backend-feature-switches-and-limits-to.md) | 8 | L | I-31, I-33 | 4 | 7 | 0 | AI settings backend: feature switches and limits, tone and language, instructions, data sent, health |
 | [I-35](I-35-explainable-ai-why-inputs-used-and-confidence-on-e.md) | 8 | M | I-28, I-31, I-32 | 1 | 0 | 0 | Explainable AI: why, inputs used and confidence on every suggestion |
+| [I-98](I-98-several-tabs-share-one-session-refresh.md) | 8 | S | I-35 | 0 | 0 | 0 | Several tabs share one session refresh (BL-077) |
 | [I-36](I-36-ask-qa-pilot-panel-ai-icon-ctrl-k-chat-proposal-ca.md) | 8 | L | I-28, I-31, I-32, I-34, I-35 | 3 | 0 | 2 | Ask QA Pilot panel: AI icon, Ctrl+K, chat, proposal cards, Instructions and Setup tabs |
 | [I-37](I-37-ai-home-ai-settings-screen-mcp-placeholder-and-usa.md) | 8 | L | I-33, I-34, I-36 | 2 | 1 | 2 | AI home, AI settings screen, MCP placeholder and usage log columns |
 | [I-38](I-38-data-driven-permissions-roles-and-permission-keys.md) | 9 | L | gate | 1 | 3 | 0 | Data driven permissions: roles and permission keys in the database |
@@ -426,19 +434,19 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 
 | Issue | Status |
 |---|---|
-| I-25 | Planned |
-| I-26 | Planned |
-| I-27 | Planned |
-| I-28 | Planned |
-| I-29 | Planned |
-| I-30 | Planned |
-| I-31 | Planned |
-| I-32 | Planned |
-| I-33 | Planned |
-| I-34 | Planned |
-| I-35 | Planned |
-| I-36 | Planned |
-| I-37 | Planned |
+| I-25 | Built (30 Nov 2026), CI pending |
+| I-26 | Built (30 Nov 2026), CI pending |
+| I-27 | Built (30 Nov 2026), CI pending |
+| I-28 | Built (1 Dec 2026), CI pending |
+| I-29 | Built (1 Dec 2026), CI pending |
+| I-30 | Built (7 Dec 2026), CI pending |
+| I-31 | Built (1 Dec 2026), CI pending |
+| I-32 | Built (1 Dec 2026), CI pending |
+| I-33 | Built (1 Dec 2026), CI pending |
+| I-34 | Built (1 Dec 2026), CI pending |
+| I-35 | Built (2 Dec 2026) |
+| I-36 | Built (7 Dec 2026), layout pending CI |
+| I-37 | Built (8 Dec 2026), layout pending CI |
 | I-38 | Planned |
 | I-39 | Planned |
 | I-40 | Planned |

@@ -10,6 +10,7 @@ import {
   IconRelease,
   IconReport,
   IconRun,
+  IconSpark,
   IconSuite,
   IconUsers,
 } from "@/components/icons";
@@ -30,6 +31,7 @@ export const NAV: { group: string | null; items: NavItem[] }[] = [
     items: [
       { key: "dashboard", label: "Dashboard", path: "dashboard", icon: IconDash },
       { key: "projects", label: "Projects", path: "projects", icon: IconFolder },
+      { key: "ai", label: "AI home", path: "ai", icon: IconSpark },
     ],
   },
   {

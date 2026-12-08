@@ -1,6 +1,6 @@
 # I-33 Stage 8: Bring your own AI key: provider per workspace, test connection, no cross fallback
 
-**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.2 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.2 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built (1 Dec 2026), CI pending
 
 ## Goal and requirement IDs
 
@@ -94,6 +94,22 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 1 Dec 2026, D-132)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-088 | `source` on every `ai_usage` row (migration 0018) and in API-147 and API-244; `test_a_workspace_without_a_key_uses_the_default_ai_and_the_row_says_so`, `test_setup_names_the_source_and_the_last_four`. The default chain (Gemini then Groq, D-087) is unchanged and still tested in `test_ai_fallback.py`; offline CI stays on the mock (D-086). The labelling text and the daily limit display are the settings screen, I-37. |
+| REQ-089 | `test_saving_a_key_stores_it_encrypted_and_shows_only_the_last_four` (four providers), `test_only_the_org_admin_may_use_the_provider_endpoints` (four roles, 403 `forbidden`), `test_invalid_input_is_a_422_and_nothing_is_saved` (11 cases), `test_a_bad_or_blocked_base_url_is_422_on_save_and_nothing_is_stored` (14 cases), `test_loopback_is_allowed_in_development_and_refused_in_production`; `test_url_guard.py` for the address rules. |
+| REQ-090 | `key_enc` is AES 256 GCM ciphertext (`test_saving_a_key...`, `test_the_canary_key_is_in_no_response_log_audit_event_or_usage_row`: responses of save, read, test, chat, setup, usage, audit events, errors and delete, the captured logs, every audit row and the usage rows), delete clears the ciphertext (`test_delete_removes_the_ciphertext_and_returns_to_the_default_ai`), replace is a new write, `test_org_b_can_not_use_org_a_s_key`. |
+| REQ-091 | `test_the_saved_key_is_tested_and_the_result_is_kept_and_audited`, `test_a_failed_test_is_422_with_a_safe_reason_and_no_secret` (`http_401`, `http_404`, `timeout`, `http_429`), `test_recorded_provider_answers_become_safe_reasons` (401, 403, 404, 429, 500, 503, 302 against a fake server), `test_a_provider_that_echoes_the_key_never_puts_it_in_the_answer`, `test_the_test_makes_one_call_with_a_ten_second_limit_and_costs_nothing` (no usage row), `test_a_slow_provider_is_a_timeout_reason`. |
+| REQ-092 | `test_a_failing_own_key_ends_in_the_manual_fallback_and_never_reaches_the_default_ai` (recording fake), `test_real_http_failure_of_the_own_key_sends_nothing_to_the_default_providers` (two fake servers: the default server gets no request after a 401 and after two 503s), `test_the_server_chain_is_never_behind_a_workspace_key_even_when_it_is_fully_configured`, `test_a_key_that_cannot_be_decrypted_fails_to_the_manual_fallback_not_to_the_default_ai`, `test_after_the_key_is_deleted_the_workspace_is_served_by_the_default_ai_again`. |
+| SSRF | `test_url_guard.py`: private, loopback, link local, metadata and shared IPv4, IPv6 and IPv4 mapped, names, a DNS answer that is private (also mixed), http, userinfo, a name that moves after the check (`test_a_call_goes_to_the_address_that_was_checked...`), a redirect is not followed, `test_a_call_to_a_base_url_that_became_private_is_refused_at_call_time`. |
+| API-250 to API-253 | Contract tests (`test_contract.py`: 401 and cross tenant 404 for all four, permission matrix `ai.provider.manage`), the T set in `test_ai_provider_api.py`, 33 Postman requests with happy, invalid, unauthorized, forbidden and cross tenant cases. |
+
+Checks: ruff and mypy clean (187 files), pytest 2291 passed, Newman 682 requests and 1189 assertions with 0 failures (after `--scenario baseline --reset --yes`), frontend lint, typecheck and build pass (only the generated contract changed), conventions guard checked 9, skipped 203 of 212.
+
+Migration 0018 (table `workspace_ai_settings`, `ai_usage.source`) round trips on the development database (downgrade to 0017, upgrade to head, `alembic check` finds no drift). Not done here by design: the settings screen (I-37), per feature switches (I-34). Local test runs use the scripted stand in of test mode for the own provider (D-132), the real HTTP path is covered with fake servers on 127.0.0.1.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

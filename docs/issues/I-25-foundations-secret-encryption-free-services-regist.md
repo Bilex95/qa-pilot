@@ -1,6 +1,6 @@
 # I-25 Stage 8: Foundations: secret encryption, free services register, backup and restore
 
-**Stage:** 8 | **Size:** M (medium, about 3 hours) | **Batch:** 8.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** M (medium, about 3 hours) | **Batch:** 8.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built, CI pending
 
 ## Goal and requirement IDs
 
@@ -79,6 +79,16 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 30 Nov 2026, D-115)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-208 | `backend/app/core/crypto/__init__.py` (AES 256 GCM, key id as associated data, old keys for rotation); tests in `backend/app/core/tests/test_crypto.py`: round trip, unicode and empty, wrong key, tampered ciphertext, relabelled key id, garbage input, rotation with `reencrypt`, invalid key and key id, production refuses to start without the key, test environment works without a key, settings repr hides keys, canary helper catches response, log, audit, base64 and hex leaks, encrypting does not log. `.env.example` has an empty value and the generation command. Canary helper `app/core/canary.py` for later issues. |
+| REQ-215 | `docs/FREE_SERVICES.md` (each service, free limits, card, free alternative); `scripts/check-free-only.sh` runs in the CI Secret scan job (passes now; the patterns were checked against a sample violation). |
+| REQ-217 | `scripts/db-backup.*`, `db-restore.*`, `backup-restore-test.*`; `docs/BACKUP_AND_RESTORE.md` (encryption key must be restored too); the proof run: `PASS: 26 tables, 6430 rows equal after restore into an empty database`, also a CI step. `docker-compose.yml` uses `name: ${COMPOSE_PROJECT_NAME:-qa-pilot}`; README warns about two checkouts (BL-046). |
+
+Checks: ruff clean, mypy 168 files clean, pytest 1940 passed on the mock AI provider (D-086; 20 new tests, the three production tests that start the app now set a key), frontend lint, typecheck and build PASS (no frontend change), Newman and layout not run (no endpoint or screen changed). No migration, no new endpoint, so no Postman, OpenAPI or seed change. Note: `py-checks.sh` hung twice behind its `| tail` pipe on this machine while the same pytest run directly finished in 3 minutes; the run used the identical environment flags.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

@@ -2,6 +2,7 @@
 # Use it inside with-wsl.ps1 so Docker stays up:
 #   & <repo>\scripts\with-wsl.ps1 -Up <repo>\scripts\migration-check.ps1 0010
 param([Parameter(Mandatory = $true)][string]$Previous)
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
 $root = Split-Path -Parent $PSScriptRoot
 $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
 $drive = $root.Substring(0, 1).ToLower()
