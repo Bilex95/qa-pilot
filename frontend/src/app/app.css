@@ -386,6 +386,8 @@
   .ai-facts dt { color: var(--text-3); }
   .ai-facts dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
   .ai-facts .mono { font-size: 1em; white-space: normal; }
+  /* the request log's model and fallback code: 0.92em of a 13px cell is 11.96px, under the 12px floor */
+  .t td.small .mono { font-size: 1em; }
   .ai-dots { font-family: var(--font-mono); }
   .ai-counter { font-size: var(--fs-xs); color: var(--text-3); text-align: right; }
   .ai-saved { font-size: var(--fs-sm); color: var(--text-2); }
@@ -426,6 +428,8 @@
   .ai-ph p { margin: 0; }
   .ai-ph .ai-ph-sub { font-size: var(--fs-sm); color: var(--text-2); margin: 4px 0 var(--sp-2); }
   @media (max-width: 1024px) {
+    /* the radio itself is the 44px touch target, as for .gen-case checkboxes (D-035) */
+    .ai-choice input { width: 44px; height: 44px; margin: 0; }
     .ai-hero { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .ai-choices { grid-template-columns: minmax(0, 1fr); }
   }
