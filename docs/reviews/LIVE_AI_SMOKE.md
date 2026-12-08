@@ -55,3 +55,10 @@ Documented only, not tested (no key). Free model `google/gemma-4-31b-it:free` (2
 
 ## Not covered
 Anthropic and OpenAI were not run. OpenRouter was not run. No cost data: the free tiers have no price, so the cost column is `n/a`. Results are from one day and one network; free tier speed and limits move.
+
+## Stage 8 (8 Dec 2026, commit `97b9f1b`)
+One run on the final code (I-37). Gemini `gemini-3.5-flash-lite`, set by a temporary compose override (removed afterwards); a fallback provider was configured in the environment and was not needed.
+
+Pass: 6 of 6, no failures. That is five model calls answered by Gemini plus the local duplicate check. Median 3.2 s, slowest 29.8 s (Triage), 3,257 tokens in and 1,067 out. Test Case Generator took two attempts on Gemini.
+
+The script was run with `node` directly, because `scripts/e2e.ps1` switches the backend to the mock provider. Ask QA Pilot (API-236) was not run: the script has no step for it and adding one needs code.
