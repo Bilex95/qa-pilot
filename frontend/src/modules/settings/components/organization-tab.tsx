@@ -157,7 +157,7 @@ function AiPanel({ org }: { org: OrgDetail }) {
           )}
         </Field>
         <Banner kind="info">
-          The model is chosen in the server environment (AI_PROVIDER). Prompt text is never stored.
+          The provider, feature switches and limits are on the AI tab. Prompt text is never stored.
         </Banner>
         <div>
           <Button type="submit" variant="primary" disabled={save.isPending}>

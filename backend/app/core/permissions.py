@@ -82,6 +82,26 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     "ai.release_summary": LEADS,
     "ai.usage_read": LEADS,
     "ai.configure": ADMIN_ONLY,
+    "ai.provider.manage": ADMIN_ONLY,  # own key, test connection, delete (REQ-089 to REQ-091)
+    # Ask QA Pilot (D-090, D-130): `ai.ask` is the full chat (proposal cards arrive with I-32), `ai.ask_read` is the chat with read
+    # tools only and is also held by Viewers. `ai.setup.read` shows the AI source; a Viewer sees the source only, never usage.
+    "ai.ask": NOT_VIEWER,
+    "ai.ask_read": ALL,
+    # Proposal cards (D-097, D-134): creating one needs the key of the action it proposes as well, and confirming checks that key again
+    # at confirm time. A Viewer holds neither, so a Viewer never has a card.
+    "ai.proposal.create": NOT_VIEWER,
+    "ai.proposal.confirm": NOT_VIEWER,
+    "ai.setup.read": ALL,
+    "ai.home.read": ALL,  # the AI home (REQ-084); the waiting cards in it are the caller's own, so a Viewer has none
+    # Standing instructions (REQ-082, D-136): the workspace one is edited by Org Admin and QA Lead, a personal one by every role that
+    # may use AI (not a Viewer). `ai.data_sent.read` shows the table of fields sent to the model: Org Admin and QA Lead.
+    "ai.instructions.workspace": LEADS,
+    "ai.instructions.personal": NOT_VIEWER,
+    "ai.data_sent.read": LEADS,
+    # 3.7 System (REQ-212, D-105): provider health, scheduler and queue state
+    "system.health.read": ADMIN_ONLY,
+    # 3.8 Personal (every role; the endpoints act on the caller's own row only, REQ-123)
+    "appearance.manage_own": ALL,
 }
 
 

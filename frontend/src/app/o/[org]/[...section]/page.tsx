@@ -17,6 +17,17 @@ export default function SectionPage() {
   const { section } = useParams<{ section: string[] }>();
   const org = useOrg();
   const key = section[0] ?? "";
+  // The guide centre is a later release; the MCP card of Settings, AI already links to it (REQ-096).
+  if (key === "guide" && section.length === 1) {
+    return (
+      <>
+        <div className="page-head"><div className="grow"><h1>Guide</h1></div></div>
+        <EmptyState icon={IconCompass} title="The guide is on its way">
+          The guide centre arrives in a later release. It will explain how to connect QA Pilot from Claude or ChatGPT through MCP.
+        </EmptyState>
+      </>
+    );
+  }
   const item = NAV.flatMap((g) => g.items).find((i) => i.path === key);
   if (!item || section.length > 1) return <NotFoundScreen home={`/o/${encodeURIComponent(org.slug)}/dashboard`} />;
   if (item.requires && !can(org.role, item.requires)) {

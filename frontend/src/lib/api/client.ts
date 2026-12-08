@@ -13,7 +13,7 @@ async function authFetch(input: Request): Promise<Response> {
   if (token) input.headers.set("Authorization", `Bearer ${token}`);
   const res = await fetch(input);
   if (res.status !== 401 || !token) return res;
-  const fresh = await refreshAccessToken();
+  const fresh = await refreshAccessToken(token);
   if (!fresh) return res;
   retry.headers.set("Authorization", `Bearer ${fresh}`);
   return fetch(retry);

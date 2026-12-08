@@ -12,7 +12,7 @@ from app.modules.ai.domain.provider import ProviderError
 from app.modules.ai.tests.test_ai_features_api import O, Scripted, ask, code, environment, usage_rows
 from app.modules.bugs.tests.test_bugs_api import make_bug, make_project
 
-KEYS = {"severity", "priority", "component", "component_id", "reason", "confidence", "fallback", "usage_id"}
+KEYS = {"severity", "priority", "component", "component_id", "reason", "confidence", "fallback", "usage_id", "why", "inputs_used"}
 ALLOWED = ["org_admin", "qa_lead", "qa_engineer"]
 
 
@@ -156,7 +156,7 @@ def test_two_invalid_answers_give_no_suggestion_and_an_invalid_output_row(client
     bad = '{"severity": "urgent", "priority": "p9", "reason": "x", "confidence": "sure"}'
     monkeypatch.setattr(service, "get_provider", lambda settings=None: Scripted(bad, bad))
     got = triage(client, world.a, {"bug_id": bug["id"]}).json()
-    assert got["fallback"] is True and (got["severity"], got["priority"], got["component_id"], got["confidence"]) == (None, None, None, None)
+    assert got["fallback"] is True and (got["severity"], got["priority"], got["component_id"], got["confidence"]) == (None, None, None, "low")  # no suggestion to be sure about (REQ-085)
     assert "yourself" in got["reason"]
     assert [r.status for r in usage_rows(db, world.a)] == ["invalid_output"]
 

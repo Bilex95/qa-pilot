@@ -15,7 +15,7 @@ O = "/api/v1/orgs"
 ALLOWED = ["org_admin", "qa_lead", "qa_engineer", "developer"]
 NOTES = "Checkout total goes up after changing the address in prod\n1. Open the cart\n2. Apply SAVE10\n3. Change the address"
 WRITER_KEYS = {"title", "description", "steps_to_reproduce", "expected_result", "actual_result", "environment", "environment_id", "component",
-               "component_id", "suggested_severity", "missing_information", "fallback", "usage_id"}
+               "component_id", "suggested_severity", "missing_information", "fallback", "usage_id", "why", "inputs_used", "confidence"}
 
 
 def code(r) -> str:  # type: ignore[no-untyped-def]
@@ -208,7 +208,7 @@ def test_the_mock_names_the_first_exception_and_the_error_lines(client, db, worl
     r = ask(client, world.a, "explain-log", {"log": LOG})
     assert r.status_code == 200, r.text
     got = r.json()
-    assert set(got) == {"summary", "likely_cause", "key_lines", "error_type", "fallback", "usage_id"} and got["fallback"] is False
+    assert set(got) == {"summary", "likely_cause", "key_lines", "error_type", "fallback", "usage_id", "why", "inputs_used", "confidence"} and got["fallback"] is False
     assert got["error_type"] == "KeyError" and "KeyError" in got["summary"] and got["key_lines"] == ["KeyError: 'order_id'", "ERROR request failed"]
     (row,) = usage_rows(db, world.a)
     assert (row.feature, row.status) == ("explain_log", "ok")

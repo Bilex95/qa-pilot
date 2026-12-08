@@ -44,8 +44,8 @@ export function LineChart({ points, label, w = 640, h = 220 }: { points: { date:
       <path d={path((p) => p.closed)} fill="none" stroke="var(--series-2)" strokeWidth="2" strokeLinejoin="round" strokeDasharray="6 3" />
       {last ? (
         <>
-          <circle cx={x(n - 1)} cy={y(last.opened)} r="4" fill="var(--series-1)" stroke="#fff" strokeWidth="2" />
-          <circle cx={x(n - 1)} cy={y(last.closed)} r="4" fill="var(--series-2)" stroke="#fff" strokeWidth="2" />
+          <circle cx={x(n - 1)} cy={y(last.opened)} r="4" fill="var(--series-1)" stroke="var(--card)" strokeWidth="2" />
+          <circle cx={x(n - 1)} cy={y(last.closed)} r="4" fill="var(--series-2)" stroke="var(--card)" strokeWidth="2" />
           <text x={x(n - 1) + 10} y={y(last.opened) + 4}>Opened {last.opened}</text>
           <text x={x(n - 1) + 10} y={y(last.closed) + (crowded ? 18 : 4)}>Closed {last.closed}</text>
         </>

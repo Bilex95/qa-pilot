@@ -12,7 +12,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const i = process.argv.indexOf('--base');
-const BASE = i > -1 ? process.argv[i + 1] : 'http://localhost:3000';
+const BASE = i > -1 ? process.argv[i + 1] : `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`;
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
   || (existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(/^SEED_USER_PASSWORD=(.*)$/m)?.[1] ?? '').trim() : '');

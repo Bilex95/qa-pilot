@@ -7,6 +7,7 @@ import { StatusBadge } from "@/modules/bugs/components/bug-badges";
 import { useAiEnabled, useOrg } from "@/modules/shell/org-context";
 
 import { useDebounced, useDuplicates } from "../hooks";
+import { AiExplanation } from "./ai-explanation";
 
 const MIN_TITLE = 8;
 const WAIT_MS = 600;
@@ -42,6 +43,7 @@ export function DuplicatesBox({ projectId, projectName, title, actualResult }: {
           </span>
         </div>
       ))}
+      {found.data ? <AiExplanation why={found.data.why} inputs_used={found.data.inputs_used} confidence={found.data.confidence} /> : null}
     </div>
   );
 }

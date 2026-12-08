@@ -5,6 +5,7 @@ import { useState, type ReactNode } from "react";
 
 import { ToastProvider } from "@/components/ui/toast";
 import { isApiError } from "@/lib/api/errors";
+import { AppearanceProvider } from "@/lib/preferences/provider";
 import { SessionProvider } from "@/lib/session/session-provider";
 
 export function Providers({ children }: { children: ReactNode }) {
@@ -22,7 +23,9 @@ export function Providers({ children }: { children: ReactNode }) {
   return (
     <QueryClientProvider client={client}>
       <SessionProvider>
-        <ToastProvider>{children}</ToastProvider>
+        <ToastProvider>
+          <AppearanceProvider>{children}</AppearanceProvider>
+        </ToastProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

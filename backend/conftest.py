@@ -31,6 +31,13 @@ PASSWORD = "Correct-horse-42"
 _HASH = hash_password(PASSWORD)  # computed once; argon2 is slow on purpose
 
 
+@pytest.fixture(autouse=True)
+def ai_test_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    """A workspace's own AI provider is a stand in in every test, however pytest was started (D-133): CI runs a plain `pytest -q`, the
+    local scripts also set QAP_TEST_MODE. The stand in is never on in production (`factory.stub_enabled` checks that too)."""
+    monkeypatch.setenv("QAP_TEST_MODE", "1")
+
+
 @pytest.fixture(scope="session")
 def engine():  # type: ignore[no-untyped-def]
     url = get_settings().database_url

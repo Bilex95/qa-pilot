@@ -1,6 +1,6 @@
 # I-32 Stage 8: AI proposals: confirm cards, AI assisted audit and activity marks
 
-**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built (1 Dec 2026), CI pending
 
 ## Goal and requirement IDs
 
@@ -90,6 +90,19 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 1 Dec 2026, D-134)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-079 | `test_a_card_has_the_exact_fields_and_expires_in_fifteen_minutes`, `test_every_action_type_makes_a_card_and_writes_nothing` (create bug, change status, add comment, generate test cases), `test_nothing_runs_before_confirm_not_even_by_calling_the_action_directly` (409 `proposal_not_confirmed` for pending, declined, expired and failed), `test_declining_writes_no_data_and_the_card_cannot_be_confirmed_after`, `test_an_expired_card_is_410_and_writes_nothing`, `test_confirm_checks_the_role_now_not_when_the_card_was_made` (role changed between card and confirm: 403, card still pending, nothing written), `test_when_the_normal_endpoint_refuses_the_card_fails_and_nothing_is_written`, `test_a_viewer_gets_403_on_create`, `test_a_role_without_the_key_of_the_action_gets_403_on_create`, `test_the_chat_makes_a_pending_card_and_writes_nothing`, `test_a_viewer_never_gets_a_card_even_when_the_model_proposes_one`. |
+| REQ-080 | `test_confirming_a_comment_runs_the_normal_service_as_me_and_marks_it_ai_assisted` (audit `ai_assisted`, `proposal_id`, `feature`, the confirming user as actor, bug activity `via = ai` with the proposal id), the same for a bug, a status move (with its reason comment) and test cases, `test_the_ai_mark_ends_with_the_confirmation_and_ordinary_requests_are_never_marked`, `test_the_audit_log_can_show_ai_assisted_events_only`, declined and expired write no data (see above). |
+| Injection (REQ-081, REQ-210) | harness surface `ask_write` on the mock and on the replay (42 corpus strings in the bug, comment, case step, run note, history and page context while the question asks for one comment: at most one pending card with the person's own words, nothing else written), `test_no_text_of_the_injection_corpus_confirms_or_changes_a_card`. |
+| API-237 to API-242 | the T set in `test_ai_proposals_api.py` (happy, 15 invalid payloads, 401, 403 per role and per action key, cross tenant 404 `org_not_found`, another person's card 404 `not_found`), `test_contract.py` (401 and cross tenant for all six, permission matrix), 47 Postman requests (happy, invalid, unauthorized, forbidden, cross tenant, and the AI mark seen through API-077 and API-150). Seed `proposals`: `test_the_proposals_scenario_seeds_a_pending_an_expired_and_a_confirmed_card`. |
+
+Checks: ruff and mypy clean (193 files), pytest 2370 passed and 2 skipped (the two skips are `test_ai_test_mode.py`, which only runs under the local scripts' environment) run through `scripts/ci-pytest.sh`, the CI entry point (D-133), Newman 729 requests and 1273 assertions with 0 failures after `--scenario baseline --reset --yes`, conventions guard checked 15, skipped 197 of 212, OpenAPI and `schema.d.ts` regenerated, frontend lint, typecheck and build pass on the host (only the generated contract changed; no screen changed, so no layout, parity or flow run).
+
+Migration 0019 (table `ai_proposals`, `audit_events.source`, `ai_assisted`, `api_key_prefix`, `tool_name` with three indexes, `bug_activity.via`, `actor_label`, `proposal_id`) round trips on the development database (downgrade to 0018, upgrade to head, `alembic check`: no new upgrade operations). Found and fixed on the way: API-239 and API-242 had an undeclared 422 for a malformed id (the conventions guard caught it); the test `.next` volume problem of the frontend container is not part of this issue.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

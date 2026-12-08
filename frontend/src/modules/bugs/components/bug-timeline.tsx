@@ -13,6 +13,7 @@ import { api, unwrap } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
 import { can } from "@/lib/permissions";
 import { useSession } from "@/lib/session/session-provider";
+import { AiMark } from "@/modules/ai/components/ai-mark";
 import { useOrg } from "@/modules/shell/org-context";
 
 import { useActivity, useComments, useRefreshBug, type BugActivity, type BugComment, type BugDetail } from "../detail-hooks";
@@ -108,8 +109,9 @@ export function BugTimeline({ bug }: { bug: BugDetail }) {
   const failed = comments.isError || (tab === "all" && activity.isError);
   const entries: Entry[] = [
     ...(comments.data?.pages.flatMap((p) => p.items) ?? []).map((c): Entry => ({ kind: "comment", at: c.created_at, id: c.id, comment: c })),
-    // A "commented" entry is the comment itself, which is shown in full above: the event list skips it
-    ...(tab === "all" ? (activity.data?.pages.flatMap((p) => p.items) ?? []).filter((a) => a.kind !== "commented")
+    // A "commented" entry is the comment itself, which is shown in full above: the event list skips it, unless the comment came from a
+    // confirmed AI card, whose mark only the event carries (REQ-080)
+    ...(tab === "all" ? (activity.data?.pages.flatMap((p) => p.items) ?? []).filter((a) => a.kind !== "commented" || a.via === "ai")
       .map((a): Entry => ({ kind: "event", at: a.created_at, id: a.id, event: a })) : []),
   ].sort((a, b) => (a.at < b.at ? 1 : a.at > b.at ? -1 : 0));
   const more = (comments.hasNextPage ?? false) || (tab === "all" && (activity.hasNextPage ?? false));
@@ -149,6 +151,7 @@ export function BugTimeline({ bug }: { bug: BugDetail }) {
                   <span className="event-dot"><IconChevron style={{ transform: "rotate(-90deg)" }} /></span>
                   <div className="small" style={{ overflowWrap: "anywhere" }}>
                     <b>{a.actor_name}</b> <ActivityText entry={a} />{" "}
+                    {a.via === "ai" ? <><AiMark />{" "}</> : null}
                     <span className="muted" title={new Date(a.created_at).toLocaleString()}>{timeAgo(a.created_at)}</span>
                   </div>
                 </li>

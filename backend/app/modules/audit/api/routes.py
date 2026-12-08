@@ -34,9 +34,10 @@ def list_audit_events(
     entity_type: Annotated[str | None, Query(max_length=40)] = None,
     date_from: Annotated[datetime | None, Query(alias="from")] = None,
     date_to: Annotated[datetime | None, Query(alias="to")] = None,
+    ai_assisted: Annotated[bool | None, Query(description="true: only actions a person confirmed from an AI proposal")] = None,
 ) -> Page[AuditEventOut]:
     rows, total = service.list_events(db, ctx.org_id, params, action=action, actor_id=actor_id,
-                                      entity_type=entity_type, date_from=date_from, date_to=date_to)
+                                      entity_type=entity_type, date_from=date_from, date_to=date_to, ai_assisted=ai_assisted)
     targets = {r.id: service.target_user_id(r) for r in rows}
     wanted = {r.actor_id for r in rows if r.actor_id} | {t for t in targets.values() if t}
     names = {uid: u.full_name for uid, u in auth.get_users_by_ids(db, list(wanted)).items()}  # users stay after removal

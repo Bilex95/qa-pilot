@@ -10,15 +10,25 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { revokeResetLinks } from './revoke-reset-links.mjs';
+import { audit } from './lib/layout-audit.mjs';
+import { askStates } from './lib/ask-states.mjs';
+import { aiStates } from './lib/ai-states.mjs';
+import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const API = arg('--api', 'http://localhost:8000');
 const SHOTS = arg('--shots', null);
 const ONLY = arg('--only', null)?.split(',') ?? null; // run only these viewport labels (comma separated), for debugging and for the CI shards
 const wanted = (v) => !ONLY || ONLY.includes(v.label);
 const TRACE = process.argv.includes('--trace');
+const ASK_ONLY = process.argv.includes('--ask-only'); // only the signed out screens, the dashboard and the I-36 states
+// Colour mode, theme and density (I-27). The mode is the emulated prefers-color-scheme (the account choice stays `system`, so this also
+// exercises system mode); theme and density are saved on the Org Admin account for the run and put back at the end.
+const MODE = arg('--mode', 'light');
+const THEME = arg('--theme', null);
+const DENSITY = arg('--density', null);
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
   || (existsSync(envFile) ? (readFileSync(envFile, 'utf8').match(/^SEED_USER_PASSWORD=(.*)$/m)?.[1] ?? '').trim() : '');
@@ -42,6 +52,14 @@ const VIEWPORTS = [
   { label: '1280-zoom200', width: 640, height: 400, scale: 2 },
   { label: '1920-zoom200', width: 960, height: 540, scale: 2 },
 ];
+// A width that matches nothing (an unquoted PowerShell `390,1440` arrives as "390 1440" or as two arguments) would check nothing or only
+// half of what was asked for: refuse before anything is started
+const stray = ONLY && process.argv[process.argv.indexOf('--only') + 2];
+const unknown = (ONLY ?? []).filter((label) => !VIEWPORTS.some((v) => v.label === label));
+if (process.argv.includes('--only') && (!ONLY || unknown.length || (stray && !stray.startsWith('--')))) {
+  console.log(`FAIL: --only needs one comma separated list of known widths (got "${unknown.join(', ')}"${stray && !stray.startsWith('--') ? ` and "${stray}"` : ''})`);
+  process.exit(2);
+}
 const TOUCH_MAX = 1024; // 44 px targets at or below this CSS width (D-035)
 const POPUP_MARGIN = 4;
 
@@ -353,69 +371,7 @@ async function signInAs(page, email) {
   await page.waitForURL('**/o/lumen/dashboard');
 }
 
-// Runs inside the page. Returns a list of problems.
-const audit =({ checkTargets, popupSelector, margin }) => {
-  const W = document.documentElement.clientWidth, H = document.documentElement.clientHeight;
-  const out = [];
-  const visible = (e) => {
-    if (e.closest('.sr-only, .skip, nextjs-portal')) return false;
-    const s = getComputedStyle(e);
-    if (s.display === 'none' || s.visibility === 'hidden' || Number(s.opacity) === 0) return false;
-    const r = e.getBoundingClientRect();
-    return r.width > 0 && r.height > 0;
-  };
-  const fits = (e) => { const r = e.getBoundingClientRect(); return r.left >= -1 && r.right <= W + 1; };
-  const contained = (e) => {
-    for (let p = e.parentElement; p && p !== document.body; p = p.parentElement) {
-      if (['auto', 'scroll'].includes(getComputedStyle(p).overflowX) && fits(p)) return true;
-    }
-    return false;
-  };
-  const name = (e) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : ''} "${(e.innerText || e.value || e.getAttribute('aria-label') || '').trim().slice(0, 28)}"`;
-
-  const over = document.documentElement.scrollWidth - W;
-  if (over > 0) out.push(`page scrolls sideways by ${over}px`);
-  const all = [...document.querySelectorAll('body *')].filter(visible);
-  for (const e of all) {
-    if (fits(e) || contained(e)) continue;
-    const parent = e.parentElement;
-    if (parent && parent !== document.body && !fits(parent) && !contained(parent)) continue;
-    const r = e.getBoundingClientRect();
-    out.push(`outside the screen: ${name(e)} spans ${Math.round(r.left)} to ${Math.round(r.right)} of ${W}`);
-  }
-  for (const e of all) {
-    const s = getComputedStyle(e);
-    if (!e.innerText || !e.innerText.trim()) continue;
-    if (s.textOverflow === 'ellipsis') continue; // deliberate truncation (rule 4)
-    if (!['hidden', 'clip'].includes(s.overflowX) && !['hidden', 'clip'].includes(s.overflowY)) continue;
-    if (e.closest('.sk, .progress, .track')) continue;
-    if (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) out.push(`text clipped: ${name(e)}`);
-  }
-  for (const e of all) {
-    const own = [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
-    if (own && parseFloat(getComputedStyle(e).fontSize) < 12) out.push(`text smaller than 12px: ${name(e)}`);
-  }
-  if (checkTargets) {
-    const inSentence = (a) => a.tagName === 'A' && getComputedStyle(a).display === 'inline' && a.closest('p, li, .hint, .sub, .banner, .err');
-    for (const e of document.querySelectorAll('a[href], button, input, select, textarea, summary, [role="tab"], [role="menuitem"]')) {
-      if (!visible(e) || e.type === 'hidden' || inSentence(e) || e.closest('nextjs-portal')) continue;
-      const r = e.getBoundingClientRect();
-      if (r.height < 43.5 || r.width < 43.5) out.push(`tap target ${Math.round(r.width)}x${Math.round(r.height)}: ${name(e)}`);
-    }
-  }
-  if (popupSelector) {
-    const pops = [...document.querySelectorAll(popupSelector)].filter(visible);
-    if (!pops.length) out.push(`popup ${popupSelector} did not open`);
-    for (const p of pops) {
-      const r = p.getBoundingClientRect();
-      if (r.left < margin || r.top < margin - 1 || r.right > W - margin || r.bottom > H - margin) {
-        out.push(`popup cut off or touching the edge: ${name(p)} at ${Math.round(r.left)},${Math.round(r.top)} to ${Math.round(r.right)},${Math.round(r.bottom)} in ${W}x${H}`);
-      }
-    }
-  }
-  return out;
-};
-
+// The in page audit lives in lib/layout-audit.mjs so the negative tests run the same code on a fixture page
 // Fill a field and confirm the value stuck. Typed text that disappears (for example a page that mounts twice
 // after a navigation) is a real bug, so every retry is recorded as a problem; the retry only lets the run go on.
 const fillRetries = [];
@@ -474,9 +430,20 @@ async function cleanupAll() { // runs once, at the end and also when the run sto
   await removeBugFixture().catch((e) => console.log(`note: could not remove the bug fixture: ${e.message}`));
   await removeLabelFixture().catch((e) => console.log(`note: could not remove the label fixture: ${e.message}`));
   await removeInviteFixture().catch((e) => console.log(`note: could not revoke the invitation fixture: ${e.message}`));
+  if (THEME || DENSITY) await setAdminAppearance({ theme: null, density: 'comfortable' }).catch((e) => console.log(`note: could not restore the appearance choice: ${e.message}`));
+}
+async function setAdminAppearance(changes) {
+  const login = await fetch(`${API}/api/v1/auth/login`, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ email: 'amara@lumenfreight.test', password: PW }) });
+  if (!login.ok) throw new Error(`appearance sign in failed with ${login.status}`);
+  const { access_token: token } = await login.json();
+  const res = await fetch(`${API}/api/v1/auth/me/preferences`, { method: 'PUT', headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+    body: JSON.stringify(changes) });
+  if (!res.ok) throw new Error(`appearance save failed with ${res.status}`);
 }
 process.on('uncaughtException', async (e) => { console.log(`FAIL: ${String(e.message || e).split(/\r?\n/)[0]}`); await cleanupAll(); process.exit(1); });
 process.on('SIGINT', async () => { await cleanupAll(); process.exit(130); });
+if (THEME || DENSITY) await setAdminAppearance({ ...(THEME ? { theme: THEME } : {}), ...(DENSITY ? { density: DENSITY } : {}) });
 let browser = await chromium.launch();
 { // warm up every route once so first compiles do not disturb the checks
   const warm = await browser.newPage();
@@ -497,7 +464,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   if (started % BATCH === 0) { if (browser) await browser.close(); browser = await chromium.launch(); }
   started++;
   const touch = vp.width <= TOUCH_MAX;
-  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale, reducedMotion: 'reduce' });
+  const ctx = await browser.newContext({ viewport: { width: vp.width, height: vp.height }, deviceScaleFactor: vp.scale, reducedMotion: 'reduce', colorScheme: MODE });
   const page = await ctx.newPage();
   page.setDefaultTimeout(120_000);
   if (process.env.QA_LAYOUT_INJECT_WIPE === '1') {
@@ -557,6 +524,24 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.waitForSelector('h1');
   await check('/o/lumen/dashboard', { shot: 'dashboard' });
 
+  // I-36: the Ask QA Pilot panel and the proposal card, every state (a popup flush with the right edge, the full screen below 1025 px)
+  step = 'the Ask QA Pilot panel states';
+  await askStates(page, BASE, (where, slug) => check(where, { popup: '#ai-drawer', shot: slug, margin: 0 }));
+  // I-37: the AI home and Settings, AI, every state
+  step = 'the AI home and AI settings states';
+  await aiStates(page, BASE, async (where, slug, popup) => {
+    await check(where, { shot: slug, ...(popup ? { popup } : {}) });
+    // The audit forgives anything inside a sideways scroll box, so it cannot see a long name stretching the request log (D-044,
+    // BL-085). With the log stacked (up to 640 px) or on a wide screen (from 1280 px) the log must need no sideways scroll at all.
+    if (vp.width > 640 && vp.width < 1280) return;
+    const over = await page.evaluate(() => [...document.querySelectorAll('[aria-label="Request log"]')].map((e) => e.scrollWidth - e.clientWidth).filter((n) => n > 1));
+    if (over.length) note(vp, where, [`the request log is ${over[0]}px wider than its card: long text must wrap`]);
+  });
+  // a local run of the changed screens only (never a gate marker: layout-check.ps1 does not pass the flag)
+  if (ASK_ONLY) { if (errors.length) note(vp, 'page errors', errors); await ctx.close(); continue; }
+  await go(page, '/o/lumen/dashboard');
+  await page.waitForSelector('h1');
+
   // Every popup: org switcher, user menu, mobile navigation drawer
   step = 'open the workspace menu';
   await page.click('.org-switch');
@@ -566,6 +551,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.click('.user-btn');
   await check('user menu', { popup: '.menu', shot: 'user-menu' });
   await page.keyboard.press('Escape');
+  // I-28: the notifications sheet (the bell slot of the top bar); it sits flush with the right edge like the drawer on the left
+  step = 'open the notifications sheet';
+  await page.click('button[data-slot="notifications"]');
+  await page.waitForSelector('.sheet');
+  await check('notifications sheet', { popup: '.sheet', shot: 'notifications-sheet', margin: 0 });
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.sheet', { state: 'detached' });
   if (await page.isVisible('.menu-toggle')) {
     step = 'open the navigation drawer';
     await page.click('.menu-toggle');
@@ -796,9 +788,11 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.unroute(writerUrl);
   await check('new bug: AI draft in the form', { shot: 'bug-new-ai' });
   step = 'explain the log';
-  await page.click('details summary');
-  await page.click('details button:has-text("Explain this log")');
-  await page.waitForSelector('details .suggest');
+  // the draft's own "What it looked at" disclosure comes first in the page, so name the log disclosure
+  const logDetails = 'details:has(> summary:text-is("Explain this log"))';
+  await page.click(`${logDetails} > summary`);
+  await page.click(`${logDetails} button:has-text("Explain this log")`);
+  await page.waitForSelector(`${logDetails} .suggest`);
   await check('new bug: AI draft and an explained log', { shot: 'bug-new-ai-explained' });
   step = 'show a suggestion that failed';
   await go(page, '/o/lumen/bugs/new');
@@ -1071,6 +1065,11 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.waitForSelector('.ai-panel .suggest');
   await page.unroute(triageUrl);
   await check('bug detail: AI triage suggestion', { shot: 'bug-detail-triage' });
+  // The explanation (I-35, REQ-085): why, the confidence meter with its word, and what it looked at, closed and open
+  step = 'open what the AI looked at';
+  await page.waitForSelector('.ai-panel .ai-explain .ai-conf b');
+  await page.locator('.ai-panel .ai-inputs summary').click();
+  await check('bug detail: AI triage explanation, what it looked at open', { shot: 'bug-detail-triage-explained' });
   await page.locator('.ai-panel').getByRole('button', { name: 'Discard' }).click();
   await page.waitForSelector('.ai-panel :text("Discarded.")');
   await check('bug detail: AI triage discarded', { shot: 'bug-detail-triage-discarded' });
@@ -1079,11 +1078,25 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.route(triageUrl, (route) => route.request().method() === 'OPTIONS'
     ? route.fulfill({ status: 204, headers: triageCors })
     : route.fulfill({ status: 200, contentType: 'application/json', headers: triageCors, body: JSON.stringify({
-      severity: null, priority: null, component: null, component_id: null, reason: 'The assistant could not suggest a triage.', confidence: null,
+      severity: null, priority: null, component: null, component_id: null, reason: 'The assistant could not suggest a triage.', confidence: 'low',
+      why: 'The assistant could not give a suggestion, so nothing is explained.', inputs_used: ['bug_title'],
       fallback: true, usage_id: '00000000-0000-4000-8000-000000000000' }) }));
   await page.getByRole('button', { name: 'Suggest again' }).click();
   await page.waitForSelector('.ai-panel .suggest[role="status"]');
   await check('bug detail: AI triage failed', { shot: 'bug-detail-triage-failed' });
+  await page.unroute(triageUrl);
+  // The longest explanation the server can send: a 240 character why with an unbroken word and twenty inputs of 60 characters
+  step = 'show the longest explanation';
+  await page.route(triageUrl, (route) => route.request().method() === 'OPTIONS'
+    ? route.fulfill({ status: 204, headers: triageCors })
+    : route.fulfill({ status: 200, contentType: 'application/json', headers: triageCors, body: JSON.stringify({
+      severity: 'high', priority: 'p2', component: null, component_id: null, reason: 'A long explanation test.',
+      why: `${'w'.repeat(118)} ${'x'.repeat(121)}`, inputs_used: Array.from({ length: 20 }, (_, i) => `field_${i}_`.padEnd(60, 'z')), confidence: 'high',
+      fallback: false, usage_id: '00000000-0000-4000-8000-000000000000' }) }));
+  await page.getByRole('button', { name: 'Suggest again' }).click();
+  await page.waitForSelector('.ai-panel .ai-explain .ai-conf b');
+  await page.locator('.ai-panel .ai-inputs summary').click();
+  await check('bug detail: AI triage longest explanation', { shot: 'bug-detail-triage-explained-long' });
   await page.unroute(triageUrl);
   step = 'open the steps editor';
   await page.getByRole('button', { name: 'Edit steps to reproduce' }).click();
@@ -1314,7 +1327,9 @@ for (const vp of VIEWPORTS.filter(wanted)) {
     : route.fulfill({ status: 200, contentType: 'application/json', headers: sumCors, body: JSON.stringify({
       headline: `Do not ship yet: 1 open Critical bug ${'Averyveryverylongunbrokenword'.repeat(6)}`, summary: 'A long template summary. '.repeat(20),
       top_risks: ['WEB-1: A risk with a long title that has to wrap inside the panel on a narrow screen', 'No test runs linked'],
-      recommendation: 'do_not_ship', readiness: 'blocked', fallback: true, usage_id: '00000000-0000-4000-8000-000000000000' }) }));
+      recommendation: 'do_not_ship', readiness: 'blocked', fallback: true, usage_id: '00000000-0000-4000-8000-000000000000',
+      // since I-35 every answer carries the explanation (a served fallback is always low, with the feature's fixed sentence)
+      why: 'The model gave no usable answer, so this is the fixed summary of the release facts.', inputs_used: ['release_name', 'readiness_reasons'], confidence: 'low' }) }));
   await page.getByRole('button', { name: 'Draft again' }).click();
   await page.waitForSelector('.ai-panel .suggest p[role="status"]');
   await check('release: summary fallback', { shot: 'release-summary-fallback' });
@@ -1356,10 +1371,12 @@ for (const vp of VIEWPORTS.filter(wanted)) {
     const rows = empty ? [] : ['ok', 'fallback', 'rate_limited', 'error'].map((status, i) => ({
       id: `00000000-0000-4000-8000-00000000000${i}`, user_id: `00000000-0000-4000-8000-00000000010${i}`, user_name: i === 0 ? longName : 'Sam Lee',
       feature: ['bug_writer', 'triage', 'test_cases', 'release_summary'][i], provider: 'mock', model: 'mock-1', status, input_tokens: 1200, output_tokens: 400,
-      latency_ms: 1800, outcome: i === 0 ? 'accepted' : null, created_at: new Date(Date.now() - 3_600_000 * (i + 1)).toISOString() }));
+      latency_ms: 1800, outcome: i === 0 ? 'accepted' : null, attempts: i + 1, fallback_reason: i === 1 ? 'http_503' : null, source: i === 3 ? 'own_key' : 'default',
+      created_at: new Date(Date.now() - 3_600_000 * (i + 1)).toISOString() }));
     return summary
       ? { provider: 'mock', model: 'mock-1', ai_enabled: true, daily_limit: 500, used_today: empty ? 0 : 37, totals_by_feature: totals }
-      : { items: rows, page: 1, page_size: 10, total: empty ? 0 : 23 };
+      : { items: rows, page: 1, page_size: 10, total: empty ? 0 : 23,
+        health: empty ? null : { status: 'degraded', provider: 'gemini', detail_code: 'timeout', fix: 'The provider did not answer in time or was busy. Nothing needs to change unless this continues.', last_call_at: null, last_test_at: null } };
   };
   const usageRoute = (mode) => async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: usageCors });
@@ -1572,9 +1589,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await go(page, '/o/lumen/settings');
   await page.waitForSelector('[role=tab]');
   const leadTabs = (await page.locator('[role=tab]').allInnerTexts()).map((t) => t.trim()).join('|');
-  if (leadTabs !== 'Labels|My profile') note(vp, 'settings (QA Lead)', [`the QA Lead sees the tabs "${leadTabs}" instead of Labels and My profile`]);
+  if (leadTabs !== 'Labels|AI|My profile') note(vp, 'settings (QA Lead)', [`the QA Lead sees the tabs "${leadTabs}" instead of Labels, AI and My profile`]);
   await page.waitForSelector('table.t .label-chip');
   await check('/o/lumen/settings (QA Lead)', { shot: 'settings-lead' });
+  step = 'open AI settings as the QA Lead';
+  await go(page, '/o/lumen/settings/ai');
+  await page.waitForSelector('[data-panel="data-sent"] table');
+  await check('/o/lumen/settings/ai (QA Lead, read only)', { shot: 'settings-ai-lead' });
 
   // The Developer: severity and priority are disabled on the New bug form (D-032); the Viewer cannot report bugs
   await signInAs(page, 'diego@lumenfreight.test');
@@ -1648,6 +1669,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   const viewerTabs = (await page.locator('[role=tab]').allInnerTexts()).map((t) => t.trim()).join('|');
   if (viewerTabs !== 'My profile') note(vp, 'settings (Viewer)', [`the Viewer sees the tabs "${viewerTabs}" instead of only My profile`]);
   await check('/o/lumen/settings (Viewer)', { shot: 'settings-viewer' });
+  step = 'open AI settings and the AI home as the Viewer';
+  await go(page, '/o/lumen/settings/ai');
+  await page.waitForSelector('text=You do not have access to AI settings');
+  await check('/o/lumen/settings/ai (Viewer, no access)', { shot: 'settings-ai-denied' });
+  await go(page, '/o/lumen/guide');
+  await page.waitForSelector('text=The guide is on its way');
+  await check('/o/lumen/guide (placeholder)', { shot: 'guide' });
   step = 'open the board as the Viewer';
   await go(page, '/o/lumen/board');
   await page.waitForSelector('article.card');
@@ -1718,10 +1746,12 @@ for (const vp of VIEWPORTS.filter(wanted)) {
 if (browser) await browser.close();
 await cleanupAll();
 
+console.log(`Mode ${MODE}, theme ${THEME ?? 'default'}, density ${DENSITY ?? 'default'}`);
 console.log(`Checked ${screens} screen and popup states at ${VIEWPORTS.filter(wanted).map((v) => v.label).join(', ')}`);
 if (problems.size) {
   console.log(`FAIL: ${problems.size} problem(s)`);
   for (const [k, labels] of problems) console.log(`  - [${labels.join(', ')}] ${k}`);
   process.exit(1);
 }
+requireChecked(screens, 'screen and popup states');
 console.log('PASS: nothing outside the screen, no popup cut off, no clipped or tiny text, 44 px targets on touch widths');

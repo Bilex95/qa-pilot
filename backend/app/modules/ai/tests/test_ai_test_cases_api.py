@@ -13,7 +13,7 @@ from app.modules.ai.tests.test_ai_features_api import O, Scripted, ask, code, us
 from app.modules.bugs.tests.test_bugs_api import make_project
 from app.modules.testing.tests.test_suites_api import make_suite
 
-KEYS = {"cases", "coverage_notes", "fallback", "usage_id"}
+KEYS = {"cases", "coverage_notes", "fallback", "usage_id", "why", "inputs_used", "confidence"}
 CASE_KEYS = {"title", "case_type", "preconditions", "steps", "priority", "tags"}
 ALLOWED = ["org_admin", "qa_lead", "qa_engineer"]
 STORY = ("As a shopper I can pay for my cart\n- A valid card completes the payment\n- The order total includes shipping\n"

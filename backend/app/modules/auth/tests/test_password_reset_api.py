@@ -8,6 +8,7 @@ from datetime import datetime, timedelta
 import pytest
 from sqlalchemy import select
 
+from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.security import token_hash
 from app.modules.audit.infrastructure.models import AuditEvent
@@ -52,7 +53,7 @@ def test_admin_creates_a_link_with_the_token_in_the_fragment(client, db, world) 
     r, token = link(client, world)
     assert r.status_code == 201, r.text
     body = r.json()
-    assert body["reset_url"] == f"http://localhost:3000/reset-password#{token}" and len(token) >= 40
+    assert body["reset_url"] == f"{get_settings().frontend_origin}/reset-password#{token}" and len(token) >= 40
     assert "?" not in body["reset_url"] and token not in body["reset_url"].split("#", 1)[0]
     expires = utcnow() + timedelta(minutes=60)
     assert abs((expires - datetime.fromisoformat(body["expires_at"])).total_seconds()) < 30  # one hour

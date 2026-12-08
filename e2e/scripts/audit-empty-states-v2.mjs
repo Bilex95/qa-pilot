@@ -7,6 +7,7 @@
 import { chromium } from 'playwright';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const html = pathToFileURL(resolve(root, 'design/reference/approved-v2.html')).href;
@@ -51,4 +52,5 @@ const bad = all.filter(r => !r.ok);
 console.log(`pages ${pages}, boxes found ${all.length}, with a sentence and a next step ${all.length - bad.length}, failing ${bad.length}`);
 for (const r of bad) console.log(` - ${r.sc}/${r.state}: "${r.title}" (${[...new Set(r.why)].join(', ')})`);
 for (const p of problems) console.log(` ! ${p}`);
+requireChecked(pages, 'pages');
 process.exit(bad.length || problems.length ? 1 : 0);
