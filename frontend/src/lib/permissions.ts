@@ -41,6 +41,8 @@ const MATRIX = {
   "ai.release_summary": LEADS,
   "ai.usage_read": LEADS,
   "ai.configure": ADMIN,
+  "ai.provider.manage": ADMIN,
+  "ai.data_sent.read": LEADS,
   "ai.instructions.workspace": LEADS,
   "ai.instructions.personal": NOT_VIEWER,
   "ai.proposal.create": NOT_VIEWER,

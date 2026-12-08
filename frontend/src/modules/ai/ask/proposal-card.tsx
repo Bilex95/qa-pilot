@@ -78,10 +78,15 @@ function useTimeLeft(expiresAt: string, running: boolean): number {
 const LIFETIME_MS = 15 * 60_000;
 
 /** The proposal card (SCR-24): nothing changes until the person presses Confirm. */
-export function ProposalCard({ proposal }: { proposal: Proposal }) {
+export function ProposalCard({ proposal, onChange }: { proposal: Proposal; onChange?: (next: Proposal) => void }) {
   const org = useOrg();
   const client = useQueryClient();
-  const { setCard, results } = useAsk();
+  const { setCard: keep, results } = useAsk();
+  // The chat keeps its own copy of the card; a card shown elsewhere (the AI home) is told through `onChange`.
+  const setCard = (next: Proposal, result?: CardResult) => {
+    keep(next, result);
+    onChange?.(next);
+  };
   const p = proposal.payload as Payload;
   const bug = useCardBug(text(p.bug_id) || null);
   const project = useCardProject(text(p.project_id) || null);

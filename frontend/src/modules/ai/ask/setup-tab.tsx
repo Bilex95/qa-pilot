@@ -70,7 +70,7 @@ export function SetupTab() {
             {admin ? (
               <>
                 <p className="small">Switch AI on or off and set the daily limit in Settings, AI.</p>
-                <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/settings?tab=org`}>Open Settings, AI</Link>
+                <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/settings/ai`}>Open Settings, AI</Link>
               </>
             ) : (
               <p className="small">Only an Org Admin can change the AI. Ask {s.who_to_ask.join(", ") || "an Org Admin"}.</p>

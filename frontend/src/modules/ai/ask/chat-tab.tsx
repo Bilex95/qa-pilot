@@ -104,7 +104,7 @@ export function ChatTab() {
               ? "Switch it on in Settings, AI. Until then nothing is sent to any model."
               : `Ask ${who || "an Org Admin"}${who ? " (Org Admin)" : ""} to switch it on in Settings, AI. Nothing is sent to any model until then.`}
           </p>
-          {admin ? <Link className="btn primary" href={`${base}/settings?tab=org`}>Open Settings, AI</Link> : null}
+          {admin ? <Link className="btn primary" href={`${base}/settings/ai`}>Open Settings, AI</Link> : null}
         </div>
       </div>
     );

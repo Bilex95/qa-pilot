@@ -4,27 +4,21 @@ import Link from "next/link";
 import { useState } from "react";
 
 import { IconLock, IconMeter, IconSpark } from "@/components/icons";
-import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { Banner, EmptyState, ErrorState, LoadingPanel } from "@/components/ui/feedback";
 import { Select } from "@/components/ui/field";
 import { isApiError } from "@/lib/api/errors";
 import { can, ROLE_NAMES } from "@/lib/permissions";
-import { timeAgo } from "@/modules/bugs/schemas";
 import { useOrg } from "@/modules/shell/org-context";
 
-import { useUsageLog, useUsageSummary, type UsageRow } from "./hooks";
+import { HealthBanner } from "./components/health-banner";
+import { seconds, UsageLogTable } from "./components/usage-log-table";
+import { useUsageLog, useUsageSummary } from "./hooks";
+import { FEATURE_NAMES } from "./labels";
 
-const FEATURES: Record<UsageRow["feature"], string> = {
-  bug_writer: "Bug Writer", explain_log: "Explain log", triage: "Triage", duplicates: "Duplicate check",
-  test_cases: "Test case generator", release_summary: "Release summary",
-  ask: "Ask QA Pilot",
-};
-const OUTCOMES = { accepted: "Accepted", edited: "Edited", discarded: "Discarded" } as const;
 const RANGES = [["30", "Last 30 days"], ["7", "Last 7 days"]] as const;
 const DAY = 86_400_000;
 const iso = (d: Date) => d.toISOString().slice(0, 10);
-const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 const num = (n: number) => n.toLocaleString("en-US");
 
 /**
@@ -80,7 +74,7 @@ export function UsagePage() {
   }
 
   const s = summary.data;
-  const order = Object.keys(FEATURES);
+  const order = Object.keys(FEATURE_NAMES);
   const rows = [...s.totals_by_feature].sort((a, b) => order.indexOf(a.feature) - order.indexOf(b.feature));
   const calls = rows.reduce((n, r) => n + r.calls, 0);
   if (calls === 0 && log.data.total === 0) {
@@ -106,6 +100,7 @@ export function UsagePage() {
   return (
     <>
       {head}
+      <HealthBanner health={log.data.health} href={`/o/${encodeURIComponent(org.slug)}/settings/ai`} link="Open Settings, AI" />
       <section className="readout" aria-label="Key numbers">
         <div><div className="num">{s.used_today}</div><div className="cap">Requests today</div><div className="sub">Limit {num(s.daily_limit)} per day</div></div>
         <div><div className="num">{num(calls)}</div><div className="cap">Requests, {days} days</div></div>
@@ -130,7 +125,7 @@ export function UsagePage() {
             <tbody>
               {rows.map((r) => (
                 <tr key={r.feature}>
-                  <td className="title-cell"><b>{FEATURES[r.feature]}</b></td>
+                  <td className="title-cell"><b>{FEATURE_NAMES[r.feature]}</b></td>
                   <td data-label="Requests">{num(r.calls)}</td>
                   <td data-label="Input tokens">{num(r.input_tokens)}</td>
                   <td data-label="Output tokens">{num(r.output_tokens)}</td>
@@ -144,28 +139,7 @@ export function UsagePage() {
       </section>
       <section className="panel" style={{ marginTop: 16 }}>
         <div className="panel-head"><h2>Recent requests</h2></div>
-        <div className="table-wrap">
-          <table className="t stackable">
-            <thead><tr><th>When</th><th>Person</th><th>Feature</th><th>Result</th><th>Tokens</th><th>Time</th><th>Outcome</th></tr></thead>
-            <tbody>
-              {log.data.items.map((r) => (
-                <tr key={r.id}>
-                  <td data-label="When" className="small">{timeAgo(r.created_at)}</td>
-                  <td data-label="Person">
-                    {r.user_id && r.user_name ? <span className="who"><Avatar id={r.user_id} name={r.user_name} /><span>{r.user_name}</span></span> : <span className="muted">Removed user</span>}
-                  </td>
-                  <td data-label="Feature">{FEATURES[r.feature]}</td>
-                  <td data-label="Result">
-                    <span className={`badge ${r.status === "ok" ? "ready" : "at_risk"}`}>{r.status === "ok" ? "OK" : r.status === "fallback" ? "Fallback used" : r.status === "rate_limited" ? "Limit reached" : "Failed"}</span>
-                  </td>
-                  <td data-label="Tokens">{num(r.input_tokens + r.output_tokens)}</td>
-                  <td data-label="Time">{seconds(r.latency_ms)}</td>
-                  <td data-label="Outcome" className="small">{r.outcome ? OUTCOMES[r.outcome] : <span className="muted">None</span>}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+        <UsageLogTable rows={log.data.items} full />
         <div className="pager">
           <span className="grow" role="status">{log.data.items.length ? `Showing ${first} to ${last} of ${log.data.total}` : "No requests in this range"}</span>
           <Button size="sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Previous</Button>
