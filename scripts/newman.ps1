@@ -1,6 +1,7 @@
 # Runs Newman inside WSL as one session (see scripts/newman.sh, I-24). Usage: powershell -File scripts/newman.ps1
 & (Join-Path $PSScriptRoot 'mem-floor.ps1')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath; exit $LASTEXITCODE }
 $root = Split-Path -Parent $PSScriptRoot
 $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
 $drive = $root.Substring(0, 1).ToLower()

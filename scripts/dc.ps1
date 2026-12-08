@@ -9,6 +9,11 @@
 #   powershell -File scripts/dc.ps1 exec backend pytest -q
 #   powershell -File scripts/dc.ps1 down
 # Plain equivalent anywhere Docker is on the PATH: docker compose <args> (or sh scripts/dc.sh <args> for the check)
+# Subcommands that start work run under the memory watchdog (BL-086); down, stop, ps and logs always run
+if (-not $env:QAP_MEM_WATCH -and (@($args) | Where-Object { $_ -in 'up', 'build', 'run', 'exec' })) {
+    & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -ArgList $args
+    exit $LASTEXITCODE
+}
 $root = Split-Path -Parent $PSScriptRoot
 $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
 $drive = $root.Substring(0, 1).ToLower()

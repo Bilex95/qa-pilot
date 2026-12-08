@@ -4,6 +4,7 @@
 # Pass script names (without .mjs) to run only those.
 param([Parameter(ValueFromRemainingArguments = $true)][string[]]$Only)
 
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location (Join-Path $root 'e2e')
 # The backend runs on the mock AI provider for the whole run and is restored afterwards, .env untouched (D-086).

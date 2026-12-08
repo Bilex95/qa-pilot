@@ -7,8 +7,10 @@ param([Parameter(Mandatory = $true)][string]$Name, [string]$Only = '', [int]$Bat
 $root = Split-Path -Parent $PSScriptRoot
 $shots = Join-Path $root "e2e\parity\stage4\$Name"
 New-Item -ItemType Directory -Force $shots | Out-Null
-& wsl.exe --shutdown
+if (-not $env:QAP_MEM_WATCH) { & wsl.exe --shutdown }
 Start-Sleep -Seconds 5
+# after the shutdown has freed WSL's memory, and before anything heavy: run the rest under the watchdog (BL-086)
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
 $os = Get-CimInstance Win32_OperatingSystem
 [Console]::Error.WriteLine(('layout-check: free memory {0:N1} GB of {1:N1} GB' -f ($os.FreePhysicalMemory / 1MB), ($os.TotalVisibleMemorySize / 1MB)))
 $check = Join-Path $root 'e2e\scripts\check-app-layout.mjs'

@@ -8,6 +8,7 @@
 # The version 1 checks stay in scripts/validate-design.ps1.
 # Usage from the repo root:  powershell -ExecutionPolicy Bypass -File scripts/validate-design-v2.ps1 [-Quick]
 param([switch]$Quick)
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 Set-Location $root

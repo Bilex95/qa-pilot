@@ -7,6 +7,7 @@ param([switch]$Build, [Parameter(Mandatory = $true, ValueFromRemainingArguments 
 
 & (Join-Path $PSScriptRoot 'mem-floor.ps1')
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
 
 $root = Split-Path -Parent $PSScriptRoot
 $distro = if ($env:QAP_WSL_DISTRO) { $env:QAP_WSL_DISTRO } else { 'Ubuntu' }
