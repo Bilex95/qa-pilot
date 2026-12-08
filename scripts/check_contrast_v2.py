@@ -107,10 +107,29 @@ def expand(spec, surfaces):
     return surfaces if spec == "$surfaces" else spec
 
 
+def option(name: str, default: str | None = None) -> str | None:
+    """`--name value` from the command line."""
+    if name in sys.argv:
+        i = sys.argv.index(name)
+        if i + 1 < len(sys.argv):
+            return sys.argv[i + 1]
+    return default
+
+
 def main() -> int:
+    """Default: the shipped version 2 tokens and pairs, report design/CONTRAST_V2.md. `--app` adds the app only tokens
+    (design/v2/app-tokens.css) to the token source and checks design/v2/app-contrast-pairs.json (report CONTRAST_V2_APP.md).
+    `--tokens FILE`, `--pairs FILE` and `--report FILE` (or `--no-report`) let a test point the script at other files."""
     quiet = "--quiet" in sys.argv
-    rules = parse_rules(TOKENS.read_text(encoding="utf-8"))
-    data = json.loads(PAIRS.read_text(encoding="utf-8"))
+    app = "--app" in sys.argv
+    tokens_file = Path(option("--tokens") or TOKENS)
+    pairs_file = Path(option("--pairs") or (ROOT / "design" / "v2" / "app-contrast-pairs.json" if app else PAIRS))
+    report_file = Path(option("--report") or (ROOT / "design" / "CONTRAST_V2_APP.md" if app else REPORT))
+    css = tokens_file.read_text(encoding="utf-8")
+    if app:
+        css += "\n" + (ROOT / "design" / "v2" / "app-tokens.css").read_text(encoding="utf-8")
+    rules = parse_rules(css)
+    data = json.loads(pairs_file.read_text(encoding="utf-8"))
     surfaces = data["surfaces"]
     failures: list[str] = []
     summary: dict[tuple[str, str], list[int]] = {}
@@ -153,10 +172,12 @@ def main() -> int:
     ]
     for (theme, mode), (p, t) in summary.items():
         head.append(f"| {theme} | {mode} | {p} of {t} | {worst[(theme, mode)][1]} |")
-    REPORT.write_text("\n".join(head + lines) + "\n", encoding="utf-8")
+    if "--no-report" not in sys.argv:
+        report_file.write_text("\n".join(head + lines) + "\n", encoding="utf-8")
 
     for (theme, mode), (p, t) in summary.items():
         print(f"{theme:7} {mode:5} {p}/{t} pairs pass   tightest: {worst[(theme, mode)][1]}")
+    print(f"TOTAL {sum(p for p, _ in summary.values())} of {sum(t for _, t in summary.values())} pairs")
     if failures:
         if not quiet:
             for f in failures:

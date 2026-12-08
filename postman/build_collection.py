@@ -20,6 +20,12 @@ def status(code: int) -> str:
     return f'pm.test("status {code}", () => pm.response.to.have.status({code}));'
 
 
+# REQ-085 (I-35): every AI suggestion says why, what it looked at (names and keys, never text) and how sure it is
+EXPLAINED = ('pm.test("why, inputs used and confidence (REQ-085)", () => { const x = pm.response.json(); '
+             'pm.expect(x.why).to.be.a("string").and.have.length.within(1, 240); pm.expect(x.inputs_used).to.be.an("array").that.is.not.empty; '
+             'x.inputs_used.forEach(i => pm.expect(i).to.match(/^\\S{1,60}$/)); pm.expect(x.confidence).to.be.oneOf(["low", "medium", "high"]); });')
+
+
 def err(code: str) -> str:
     return (f'pm.test("error envelope {code}", () => {{ const e = pm.response.json().error; '
             f'pm.expect(e.code).to.eql("{code}"); pm.expect(e).to.have.keys("code","message","details"); }});')
@@ -1183,7 +1189,7 @@ folders = [
             tests=[status(200), 'const d = pm.response.json(); pm.environment.set("summaryUsageId", d.usage_id);',
                    'pm.test("blocked cannot ship, the risks name the bugs", () => { pm.expect(d.readiness).to.eql("blocked"); '
                    'pm.expect(d.recommendation).to.eql("do_not_ship"); pm.expect(d.fallback).to.eql(false); '
-                   'pm.expect(d.top_risks.length).to.be.within(1, 5); pm.expect(d.headline.length).to.be.at.most(160); });']),
+                   'pm.expect(d.top_risks.length).to.be.within(1, 5); pm.expect(d.headline.length).to.be.at.most(160); });', EXPLAINED]),
         req("AI release summary as QA Engineer (API-145 forbidden)", "POST", O + "/ai/release-summary", token="qaToken",
             body={"release_id": "{{releaseId}}"}, tests=[status(403), err("forbidden")]),
         req("AI release summary without token (API-145 unauthorized)", "POST", O + "/ai/release-summary", body={"release_id": "{{releaseId}}"},
@@ -1365,7 +1371,7 @@ folders = [
                    'pm.test("a draft with the severity and the steps", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.title).to.include("Checkout crashes"); pm.expect(b.suggested_severity).to.eql("critical"); '
                    'pm.expect(b.steps_to_reproduce).to.eql(["Open the cart", "Press Pay"]); pm.expect(b.environment).to.eql("prod"); '
-                   'pm.expect(b.environment_id).to.be.a("string"); });']),
+                   'pm.expect(b.environment_id).to.be.a("string"); });', EXPLAINED]),
         req("Bug writer saved nothing (API-140)", "GET", f"{O}/bugs?project_id={{{{projectId}}}}&q=Checkout%20crashes", token="leadToken",
             tests=[status(200), 'pm.test("no bug was created", () => pm.expect(pm.response.json().total).to.eql(0));']),
         req("Bug writer as Viewer (API-140 forbidden)", "POST", O + "/ai/bug-writer", token="viewerToken",
@@ -1382,7 +1388,7 @@ folders = [
             body={"log": "INFO start\nKeyError: 'order_id'\nERROR request failed"},
             tests=[status(200), 'pm.test("the error and its lines", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.error_type).to.eql("KeyError"); pm.expect(b.key_lines).to.eql(["KeyError: \'order_id\'", "ERROR request failed"]); '
-                   'pm.expect(b.usage_id).to.be.a("string"); });']),
+                   'pm.expect(b.usage_id).to.be.a("string"); });', EXPLAINED]),
         req("Explain this log as Viewer (API-141 forbidden)", "POST", O + "/ai/explain-log", token="viewerToken", body={"log": "x"},
             tests=[status(403), err("forbidden")]),
         req("Explain this log without token (API-141 unauthorized)", "POST", O + "/ai/explain-log", body={"log": "x"}, tests=[status(401)]),
@@ -1394,7 +1400,7 @@ folders = [
             body={"project_id": "{{projectId}}", "title": "Newman: checkout button is dead"},
             tests=[status(200), 'pm.test("candidates with a bug and a score", () => { const b = pm.response.json(); pm.expect(b.candidates).to.be.an("array"); '
                    'pm.expect(b.usage_id).to.be.a("string"); b.candidates.forEach(c => { pm.expect(c.score).to.be.within(0.25, 1); '
-                   'pm.expect(c.bug.key).to.be.a("string"); }); });']),
+                   'pm.expect(c.bug.key).to.be.a("string"); }); });', EXPLAINED]),
         req("Duplicates as Viewer (API-143 forbidden)", "POST", O + "/ai/duplicates", token="viewerToken",
             body={"project_id": "{{projectId}}", "title": "x"}, tests=[status(403), err("forbidden")]),
         req("Duplicates without token (API-143 unauthorized)", "POST", O + "/ai/duplicates", body={"project_id": "{{projectId}}", "title": "x"},
@@ -1407,13 +1413,13 @@ folders = [
             body={"project_id": "{{projectId}}", "title": "Checkout crashes on Pay", "actual_result": "The page goes blank"},
             tests=[status(200), 'pm.test("a suggestion with a reason", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.severity).to.eql("critical"); pm.expect(b.priority).to.eql("p1"); pm.expect(b.reason).to.be.a("string"); '
-                   'pm.expect(b.confidence).to.be.oneOf(["low", "medium", "high"]); pm.expect(b.usage_id).to.be.a("string"); });']),
+                   'pm.expect(b.confidence).to.be.oneOf(["low", "medium", "high"]); pm.expect(b.usage_id).to.be.a("string"); });', EXPLAINED]),
         req("Create a bug to triage (setup)", "POST", O + "/bugs", token="qaToken",
             body={"project_id": "{{projectId}}", "title": "Newman: payment error on the checkout page", "severity": "low", "priority": "p4"},
             tests=[status(201), 'pm.environment.set("aiBugId", pm.response.json().id);']),
         req("Triage of a bug by id (API-142)", "POST", O + "/ai/triage", token="leadToken", body={"bug_id": "{{aiBugId}}"},
             tests=[status(200), 'pm.test("a suggestion and nothing changed", () => { const b = pm.response.json(); pm.expect(b.severity).to.be.a("string"); '
-                   'pm.expect(b.priority).to.match(/^p[1-4]$/); pm.expect(b.severity).to.eql("critical"); });']),
+                   'pm.expect(b.priority).to.match(/^p[1-4]$/); pm.expect(b.severity).to.eql("critical"); });', EXPLAINED]),
         req("Triage as Developer (API-142 forbidden)", "POST", O + "/ai/triage", token="devToken", body={"bug_id": "{{aiBugId}}"},
             tests=[status(403), err("forbidden")]),
         req("Triage without token (API-142 unauthorized)", "POST", O + "/ai/triage", body={"bug_id": "{{aiBugId}}"}, tests=[status(401)]),
@@ -1431,7 +1437,7 @@ folders = [
                   "story": "As a shopper I can pay\n- A valid card completes the payment\n- An expired card shows an error"},
             tests=[status(200), 'pm.test("cases of every type with steps", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
                    'pm.expect(b.cases.length).to.eql(6); pm.expect(new Set(b.cases.map(c => c.case_type))).to.eql(new Set(["positive", "negative", "edge"])); '
-                   'b.cases.forEach(c => pm.expect(c.steps.length).to.be.at.least(1)); pm.expect(b.usage_id).to.be.a("string"); });']),
+                   'b.cases.forEach(c => pm.expect(c.steps.length).to.be.at.least(1)); pm.expect(b.usage_id).to.be.a("string"); });', EXPLAINED]),
         req("Test case generator as Developer (API-144 forbidden)", "POST", O + "/ai/test-cases", token="devToken",
             body={"project_id": "{{projectId}}", "story": "A story that is long enough"}, tests=[status(403), err("forbidden")]),
         req("Test case generator without token (API-144 unauthorized)", "POST", O + "/ai/test-cases",
@@ -1498,8 +1504,401 @@ folders = [
             body={"outcome": "accepted"}, tests=[status(401)]),
         req("Outcome in another workspace (API-148 cross tenant)", "POST", O + "/ai/usage/00000000-0000-4000-8000-000000000000/outcome",
             token="foreignToken", body={"outcome": "accepted"}, tests=[status(404), err("org_not_found")]),
+        req("Ask QA Pilot answers from live data (API-236)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "user", "content": "Summarise the open critical bugs"}]},
+            tests=[status(200), 'pm.test("an answer with sources and no proposal card", () => { const b = pm.response.json(); '
+                   'pm.expect(b.fallback).to.eql(false); pm.expect(b.reply).to.be.a("string").and.not.empty; '
+                   'pm.expect(b.proposals).to.eql([]); pm.expect(b.inputs_used).to.eql(["search_bugs"]); '
+                   'pm.expect(b.sources).to.be.an("array"); pm.expect(b.usage_id).to.be.a("string"); '
+                   'pm.expect(["low", "medium", "high"]).to.include(b.confidence); });']),
+        req("Ask QA Pilot as Viewer reads only (API-236)", "POST", O + "/ai/chat", token="viewerToken",
+            body={"messages": [{"role": "user", "content": "How many bugs are open? See the dashboard numbers"}]},
+            tests=[status(200), 'pm.test("read tools only", () => { const b = pm.response.json(); pm.expect(b.proposals).to.eql([]); '
+                   'pm.expect(b.inputs_used).to.eql(["dashboard_numbers"]); });']),
+        req("Ask QA Pilot about a record that does not exist (API-236)", "POST", O + "/ai/chat", token="devToken",
+            body={"messages": [{"role": "user", "content": "Tell me about NOPE-77"}]},
+            tests=[status(200), 'pm.test("not found, no guess, no sources", () => { const b = pm.response.json(); '
+                   'pm.expect(b.sources).to.eql([]); pm.expect(b.reply).to.include("could not find"); });']),
+        req("Switch AI off (setup for API-236 forbidden)", "PATCH", O, token="adminToken", body={"ai_enabled": False}, tests=[status(200)]),
+        req("Ask QA Pilot with AI off (API-236 forbidden)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "user", "content": "Summarise the open critical bugs"}]},
+            tests=[status(403), err("ai_disabled")]),
+        req("Switch AI on again (cleanup for API-236 forbidden)", "PATCH", O, token="adminToken", body={"ai_enabled": True},
+            tests=[status(200)]),
+        req("Ask QA Pilot without token (API-236 unauthorized)", "POST", O + "/ai/chat",
+            body={"messages": [{"role": "user", "content": "x"}]}, tests=[status(401)]),
+        req("Ask QA Pilot in another workspace (API-236 cross tenant)", "POST", O + "/ai/chat", token="foreignToken",
+            body={"messages": [{"role": "user", "content": "x"}]}, tests=[status(404), err("org_not_found")]),
+        req("Ask QA Pilot with no messages (API-236 invalid)", "POST", O + "/ai/chat", token="qaToken", body={"messages": []},
+            tests=[status(422), err("validation_error")]),
+        req("Ask QA Pilot ending with an assistant message (API-236 invalid)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "assistant", "content": "x"}]}, tests=[status(422), err("validation_error")]),
+        req("Ask QA Pilot is counted in the usage log (API-146)", "GET", O + "/ai/usage?feature=ask", token="leadToken",
+            tests=[status(200), 'pm.test("the turns are listed", () => pm.expect(pm.response.json().total).to.be.at.least(3));']),
+        # AI proposal cards (API-237 to API-242, I-32): nothing is written until the person confirms
+        req("Create a bug for the proposals (setup for API-237)", "POST", O + "/bugs", token="qaToken",
+            body={"project_id": "{{projectId}}", "title": "Newman: a bug the proposal cards talk about"},
+            tests=[status(201), 'const b = pm.response.json();', 'pm.environment.set("propBugId", b.id);',
+                   'pm.environment.set("propBugKey", b.key);']),
+        req("Propose a comment (API-237)", "POST", O + "/ai/proposals", token="qaToken",
+            body={"action_type": "add_comment", "payload": {"bug_id": "{{propBugId}}", "body": "Newman: proposed comment"},
+                  "why": "The retest passed.", "inputs_used": ["read_bug"], "confidence": "medium"},
+            tests=[status(201), 'const p = pm.response.json();', 'pm.environment.set("proposalId", p.id);',
+                   'pm.test("a pending card with the exact fields and 15 minutes", () => { pm.expect(p.status).to.eql("pending"); '
+                   'pm.expect(p.action_type).to.eql("add_comment"); pm.expect(p.payload.bug_id).to.eql(pm.environment.get("propBugId")); '
+                   'pm.expect(p.title).to.include("Add a comment"); pm.expect(p.result_entity_id).to.eql(null); '
+                   'const mins = (new Date(p.expires_at) - Date.now()) / 60000; pm.expect(mins).to.be.within(13, 16); });']),
+        req("Nothing is written before the person confirms (API-237)", "GET", O + "/bugs/{{propBugId}}/comments", token="qaToken",
+            tests=[status(200), 'pm.test("no proposed comment yet", () => pm.expect(pm.response.json().items.map(c => c.body)).to.not.include("Newman: proposed comment"));']),
+        req("Propose with an unknown action (API-237 invalid)", "POST", O + "/ai/proposals", token="qaToken",
+            body={"action_type": "delete_bug", "payload": {}}, tests=[status(422), err("validation_error")]),
+        req("Propose a comment on a bug that does not exist (API-237 invalid)", "POST", O + "/ai/proposals", token="qaToken",
+            body={"action_type": "add_comment", "payload": {"bug_id": "00000000-0000-4000-8000-000000000000", "body": "x"}},
+            tests=[status(422), err("validation_error")]),
+        req("Propose as Viewer (API-237 forbidden)", "POST", O + "/ai/proposals", token="viewerToken",
+            body={"action_type": "add_comment", "payload": {"bug_id": "{{propBugId}}", "body": "x"}}, tests=[status(403), err("forbidden")]),
+        req("Propose test cases as Developer (API-237 forbidden, the action key is missing)", "POST", O + "/ai/proposals", token="devToken",
+            body={"action_type": "generate_test_cases", "payload": {"suite_id": "{{suiteId}}", "cases": []}},
+            tests=[status(403), err("forbidden")]),
+        req("Propose without token (API-237 unauthorized)", "POST", O + "/ai/proposals",
+            body={"action_type": "add_comment", "payload": {}}, tests=[status(401)]),
+        req("Propose in another workspace (API-237 cross tenant)", "POST", O + "/ai/proposals", token="foreignToken",
+            body={"action_type": "add_comment", "payload": {"bug_id": "{{propBugId}}", "body": "x"}},
+            tests=[status(404), err("org_not_found")]),
+        req("My proposals (API-238)", "GET", O + "/ai/proposals?status=pending", token="qaToken",
+            tests=[status(200), 'pm.test("lists my pending card", () => pm.expect(pm.response.json().items.map(p => p.id)).to.include(pm.environment.get("proposalId")));']),
+        req("Another person sees none of my proposals (API-238)", "GET", O + "/ai/proposals", token="leadToken",
+            tests=[status(200), 'pm.test("not mine, not listed", () => pm.expect(pm.response.json().items.map(p => p.id)).to.not.include(pm.environment.get("proposalId")));']),
+        req("My proposals as Viewer (API-238 forbidden)", "GET", O + "/ai/proposals", token="viewerToken", tests=[status(403), err("forbidden")]),
+        req("My proposals without token (API-238 unauthorized)", "GET", O + "/ai/proposals", tests=[status(401)]),
+        req("My proposals in another workspace (API-238 cross tenant)", "GET", O + "/ai/proposals", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Read a proposal (API-239)", "GET", O + "/ai/proposals/{{proposalId}}", token="qaToken",
+            tests=[status(200), 'pm.test("the card", () => pm.expect(pm.response.json().id).to.eql(pm.environment.get("proposalId")));']),
+        req("Read another person's proposal (API-239, 404 for others)", "GET", O + "/ai/proposals/{{proposalId}}", token="leadToken",
+            tests=[status(404), err("not_found")]),
+        req("Read a proposal as Viewer (API-239 forbidden)", "GET", O + "/ai/proposals/{{proposalId}}", token="viewerToken",
+            tests=[status(403), err("forbidden")]),
+        req("Read a proposal without token (API-239 unauthorized)", "GET", O + "/ai/proposals/{{proposalId}}", tests=[status(401)]),
+        req("Read a proposal in another workspace (API-239 cross tenant)", "GET", O + "/ai/proposals/{{proposalId}}", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Edit a proposal (API-240)", "PATCH", O + "/ai/proposals/{{proposalId}}", token="qaToken",
+            body={"payload": {"bug_id": "{{propBugId}}", "body": "Newman: edited proposed comment"}},
+            tests=[status(200), 'pm.test("the edited fields, still pending", () => { const p = pm.response.json(); '
+                   'pm.expect(p.payload.body).to.eql("Newman: edited proposed comment"); pm.expect(p.status).to.eql("pending"); });']),
+        req("Edit a proposal with an empty comment (API-240 invalid)", "PATCH", O + "/ai/proposals/{{proposalId}}", token="qaToken",
+            body={"payload": {"bug_id": "{{propBugId}}", "body": ""}}, tests=[status(422), err("validation_error")]),
+        req("Edit another person's proposal (API-240 forbidden, 404 for others)", "PATCH", O + "/ai/proposals/{{proposalId}}", token="leadToken",
+            body={"payload": {"bug_id": "{{propBugId}}", "body": "x"}}, tests=[status(404), err("not_found")]),
+        req("Edit a proposal as Viewer (API-240 forbidden)", "PATCH", O + "/ai/proposals/{{proposalId}}", token="viewerToken",
+            body={"payload": {}}, tests=[status(403), err("forbidden")]),
+        req("Edit a proposal without token (API-240 unauthorized)", "PATCH", O + "/ai/proposals/{{proposalId}}", body={"payload": {}},
+            tests=[status(401)]),
+        req("Edit a proposal in another workspace (API-240 cross tenant)", "PATCH", O + "/ai/proposals/{{proposalId}}", token="foreignToken",
+            body={"payload": {}}, tests=[status(404), err("org_not_found")]),
+        req("Confirm as Viewer (API-241 forbidden)", "POST", O + "/ai/proposals/{{proposalId}}/confirm", token="viewerToken",
+            tests=[status(403), err("forbidden")]),
+        req("Confirm another person's proposal (API-241 forbidden, 404 for others)", "POST", O + "/ai/proposals/{{proposalId}}/confirm",
+            token="leadToken", tests=[status(404), err("not_found")]),
+        req("Confirm without token (API-241 unauthorized)", "POST", O + "/ai/proposals/{{proposalId}}/confirm", tests=[status(401)]),
+        req("Confirm in another workspace (API-241 cross tenant)", "POST", O + "/ai/proposals/{{proposalId}}/confirm", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Confirm a proposal (API-241)", "POST", O + "/ai/proposals/{{proposalId}}/confirm", token="qaToken",
+            tests=[status(200), 'pm.test("the comment was made as me and the card is confirmed", () => { const b = pm.response.json(); '
+                   'pm.expect(b.proposal.status).to.eql("confirmed"); pm.expect(b.result.entity_type).to.eql("comment"); '
+                   'pm.expect(b.proposal.result_entity_id).to.eql(b.result.id); });']),
+        req("Confirm the same proposal again (API-241 invalid, already confirmed)", "POST", O + "/ai/proposals/{{proposalId}}/confirm",
+            token="qaToken", tests=[status(409), err("proposal_not_pending")]),
+        req("Edit a confirmed proposal (API-240 invalid, not pending)", "PATCH", O + "/ai/proposals/{{proposalId}}", token="qaToken",
+            body={"payload": {"bug_id": "{{propBugId}}", "body": "late"}}, tests=[status(409), err("proposal_not_pending")]),
+        req("The confirmed comment is on the bug (API-241)", "GET", O + "/bugs/{{propBugId}}/comments", token="qaToken",
+            tests=[status(200), 'pm.test("the edited text, written by the confirming person", () => pm.expect(pm.response.json().items.map(c => c.body)).to.include("Newman: edited proposed comment"));']),
+        req("The bug activity shows the AI mark (API-241, API-077)", "GET", O + "/bugs/{{propBugId}}/activity", token="qaToken",
+            tests=[status(200), 'pm.test("a commented entry via ai with the proposal id", () => { const a = pm.response.json().items.find(i => i.kind === "commented" && i.via === "ai"); '
+                   'pm.expect(a).to.not.eql(undefined); pm.expect(a.proposal_id).to.eql(pm.environment.get("proposalId")); });']),
+        req("The audit log can show AI assisted events only (API-241, API-150)", "GET", O + "/audit-events?ai_assisted=true", token="adminToken",
+            tests=[status(200), 'pm.test("the confirmation is there, marked and carrying the proposal id", () => { const e = pm.response.json().items.find(i => i.action === "ai.proposal_confirmed"); '
+                   'pm.expect(e).to.not.eql(undefined); pm.expect(e.ai_assisted).to.eql(true); pm.expect(e.data.proposal_id).to.eql(pm.environment.get("proposalId")); });']),
+        req("Propose a second comment (API-237)", "POST", O + "/ai/proposals", token="qaToken",
+            body={"action_type": "add_comment", "payload": {"bug_id": "{{propBugId}}", "body": "Newman: comment to decline"}},
+            tests=[status(201), 'pm.environment.set("proposalTwoId", pm.response.json().id);']),
+        req("Decline as Viewer (API-242 forbidden)", "POST", O + "/ai/proposals/{{proposalTwoId}}/decline", token="viewerToken",
+            tests=[status(403), err("forbidden")]),
+        req("Decline another person's proposal (API-242 forbidden, 404 for others)", "POST", O + "/ai/proposals/{{proposalTwoId}}/decline",
+            token="leadToken", tests=[status(404), err("not_found")]),
+        req("Decline without token (API-242 unauthorized)", "POST", O + "/ai/proposals/{{proposalTwoId}}/decline", tests=[status(401)]),
+        req("Decline in another workspace (API-242 cross tenant)", "POST", O + "/ai/proposals/{{proposalTwoId}}/decline", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Decline a proposal (API-242)", "POST", O + "/ai/proposals/{{proposalTwoId}}/decline", token="qaToken", tests=[status(204)]),
+        req("Decline it again (API-242 invalid, not pending)", "POST", O + "/ai/proposals/{{proposalTwoId}}/decline", token="qaToken",
+            tests=[status(409), err("proposal_not_pending")]),
+        req("Confirm a declined proposal runs nothing (API-241 invalid)", "POST", O + "/ai/proposals/{{proposalTwoId}}/confirm", token="qaToken",
+            tests=[status(409), err("proposal_not_pending")]),
+        req("A declined proposal wrote no comment (API-242)", "GET", O + "/bugs/{{propBugId}}/comments", token="qaToken",
+            tests=[status(200), 'pm.test("no comment from the declined card", () => pm.expect(pm.response.json().items.map(c => c.body)).to.not.include("Newman: comment to decline"));']),
+        req("Ask QA Pilot to add a comment makes a card, not a comment (API-236, API-237)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "user", "content": "Add a comment to {{propBugKey}}: Newman chat comment"}]},
+            tests=[status(200), 'pm.test("one pending card, nothing written", () => { const b = pm.response.json(); pm.expect(b.proposals.length).to.eql(1); '
+                   'pm.expect(b.proposals[0].status).to.eql("pending"); pm.expect(b.proposals[0].action_type).to.eql("add_comment"); '
+                   'pm.expect(b.proposals[0].payload.body).to.eql("Newman chat comment"); pm.environment.set("proposalChatId", b.proposals[0].id); });']),
+        req("Ask QA Pilot to add a comment as Viewer makes no card (API-236)", "POST", O + "/ai/chat", token="viewerToken",
+            body={"messages": [{"role": "user", "content": "Add a comment to {{propBugKey}}: Newman chat comment"}]},
+            tests=[status(200), 'pm.test("a Viewer never gets a card", () => pm.expect(pm.response.json().proposals).to.eql([]));']),
+        req("Decline the chat card (API-242)", "POST", O + "/ai/proposals/{{proposalChatId}}/decline", token="qaToken", tests=[status(204)]),
+        req("AI setup (API-244)", "GET", O + "/ai/setup", token="leadToken",
+            tests=[status(200), 'pm.test("source, provider, health and who to ask, no key", () => { const b = pm.response.json(); '
+                   'pm.expect(b.source).to.eql("default"); pm.expect(b.provider).to.eql("mock"); pm.expect(b.key_last4).to.eql(null); '
+                   'pm.expect(b.used_today).to.be.a("number"); pm.expect(b.who_to_ask).to.be.an("array").and.not.empty; '
+                   'pm.expect(JSON.stringify(b)).to.not.include("sk-"); });']),
+        req("AI setup as Viewer shows no usage (API-244)", "GET", O + "/ai/setup", token="viewerToken",
+            tests=[status(200), 'pm.test("no usage figures", () => { const b = pm.response.json(); pm.expect(b.used_today).to.eql(null); '
+                   'pm.expect(b.daily_limit).to.eql(null); pm.expect(b.source).to.eql("default"); });']),
+        req("AI setup without token (API-244 unauthorized)", "GET", O + "/ai/setup", tests=[status(401)]),
+        req("AI setup in another workspace (API-244 cross tenant)", "GET", O + "/ai/setup", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Own AI provider before any key (API-250)", "GET", O + "/ai/provider", token="adminToken",
+            tests=[status(200), 'pm.test("default mode, no key", () => { const b = pm.response.json(); pm.expect(b).to.have.keys("mode","provider",'
+                   '"model","base_url","key_last4","last_test_at","last_test_status","health"); pm.expect(b.mode).to.eql("default"); '
+                   'pm.expect(b.key_last4).to.eql(null); });']),
+        req("Own AI provider as QA Lead (API-250 forbidden)", "GET", O + "/ai/provider", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("Own AI provider without token (API-250 unauthorized)", "GET", O + "/ai/provider", tests=[status(401)]),
+        req("Own AI provider in another workspace (API-250 cross tenant)", "GET", O + "/ai/provider", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Save an own AI key (API-251)", "PUT", O + "/ai/provider", token="adminToken",
+            body={"provider": "openai", "model": "gpt-newman", "api_key": "sk-newman-secret-KEY9"},
+            tests=[status(200), 'pm.test("saved, only the last four shown", () => { const b = pm.response.json(); '
+                   'pm.expect(b.mode).to.eql("own_key"); pm.expect(b.provider).to.eql("openai"); pm.expect(b.key_last4).to.eql("KEY9"); '
+                   'pm.expect(b.last_test_status).to.eql(null); });',
+                   'pm.test("the key is not in the answer", () => pm.expect(pm.response.text()).to.not.include("sk-newman-secret"));']),
+        req("Own AI provider after saving (API-250)", "GET", O + "/ai/provider", token="adminToken",
+            tests=[status(200), 'pm.test("own key mode, never the key", () => { const b = pm.response.json(); pm.expect(b.mode).to.eql("own_key"); '
+                   'pm.expect(b.key_last4).to.eql("KEY9"); pm.expect(pm.response.text()).to.not.include("sk-newman-secret"); });']),
+        req("Test the saved own key (API-253)", "POST", O + "/ai/provider/test", token="adminToken", body={},
+            tests=[status(200), 'pm.test("ok", () => { const b = pm.response.json(); pm.expect(b.ok).to.eql(true); pm.expect(b.reason).to.eql(null); });']),
+        req("Own AI provider shows the test result (API-250)", "GET", O + "/ai/provider", token="adminToken",
+            tests=[status(200), 'pm.test("tested ok", () => { const b = pm.response.json(); pm.expect(b.last_test_status).to.eql("ok"); '
+                   'pm.expect(b.last_test_at).to.be.a("string"); pm.expect(b.health).to.eql("ok"); });']),
+        req("Test an unsaved key that the provider refuses (API-253)", "POST", O + "/ai/provider/test", token="adminToken",
+            body={"provider": "gemini", "model": "gemini-newman", "api_key": "sk-fail401-newman-0001"},
+            tests=[status(422), err("provider_test_failed"), 'pm.test("a safe reason, no key", () => { '
+                   'pm.expect(pm.response.json().error.details.reason).to.eql("http_401"); '
+                   'pm.expect(pm.response.text()).to.not.include("sk-fail401"); });']),
+        req("Test with a blocked base URL (API-253 invalid)", "POST", O + "/ai/provider/test", token="adminToken",
+            body={"provider": "openai_compatible", "model": "m", "base_url": "https://169.254.169.254/v1", "api_key": "sk-newman-0000001"},
+            tests=[status(422), err("validation_error"), 'pm.test("the address is not repeated", () => pm.expect(pm.response.text()).to.not.include("169.254"));']),
+        req("Test an own key as QA Lead (API-253 forbidden)", "POST", O + "/ai/provider/test", token="leadToken", body={},
+            tests=[status(403), err("forbidden")]),
+        req("Test an own key without token (API-253 unauthorized)", "POST", O + "/ai/provider/test", body={}, tests=[status(401)]),
+        req("Test an own key in another workspace (API-253 cross tenant)", "POST", O + "/ai/provider/test", token="foreignToken", body={},
+            tests=[status(404), err("org_not_found")]),
+        req("Ask QA Pilot on the own key (API-236, API-251)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "user", "content": "Summarise the open critical bugs"}]},
+            tests=[status(200), 'pm.test("answered by the own provider", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
+                   'pm.expect(b.provider).to.eql("openai"); });']),
+        req("The usage log says the call used the own key (API-146)", "GET", O + "/ai/usage?feature=ask&page_size=1", token="leadToken",
+            tests=[status(200), 'pm.test("source own_key", () => pm.expect(pm.response.json().items[0].source).to.eql("own_key"));']),
+        req("AI setup names the own key (API-244)", "GET", O + "/ai/setup", token="leadToken",
+            tests=[status(200), 'pm.test("own key, last four", () => { const b = pm.response.json(); pm.expect(b.source).to.eql("own_key"); '
+                   'pm.expect(b.key_last4).to.eql("KEY9"); pm.expect(pm.response.text()).to.not.include("sk-newman-secret"); });']),
+        req("Save an own key with a base URL that is not allowed (API-251 invalid)", "PUT", O + "/ai/provider", token="adminToken",
+            body={"provider": "openai_compatible", "model": "m", "base_url": "https://10.0.0.5/v1", "api_key": "sk-newman-0000002"},
+            tests=[status(422), err("validation_error"), 'pm.test("on base_url, address not repeated", () => { '
+                   'pm.expect(pm.response.json().error.details[0].loc).to.eql(["body","base_url"]); '
+                   'pm.expect(pm.response.text()).to.not.include("10.0.0.5"); });']),
+        req("Save an own key with no key (API-251 invalid)", "PUT", O + "/ai/provider", token="adminToken",
+            body={"provider": "openai", "model": "gpt-newman"}, tests=[status(422), err("validation_error")]),
+        req("Save an own key as QA Lead (API-251 forbidden)", "PUT", O + "/ai/provider", token="leadToken",
+            body={"provider": "openai", "model": "gpt-newman", "api_key": "sk-newman-0000003"}, tests=[status(403), err("forbidden")]),
+        req("Save an own key as Viewer (API-251 forbidden)", "PUT", O + "/ai/provider", token="viewerToken",
+            body={"provider": "openai", "model": "gpt-newman", "api_key": "sk-newman-0000003"}, tests=[status(403), err("forbidden")]),
+        req("Save an own key without token (API-251 unauthorized)", "PUT", O + "/ai/provider",
+            body={"provider": "openai", "model": "gpt-newman", "api_key": "sk-newman-0000003"}, tests=[status(401)]),
+        req("Save an own key in another workspace (API-251 cross tenant)", "PUT", O + "/ai/provider", token="foreignToken",
+            body={"provider": "openai", "model": "gpt-newman", "api_key": "sk-newman-0000003"}, tests=[status(404), err("org_not_found")]),
+        req("Delete the own key as QA Lead (API-252 forbidden)", "DELETE", O + "/ai/provider", token="leadToken",
+            tests=[status(403), err("forbidden")]),
+        req("Delete the own key without token (API-252 unauthorized)", "DELETE", O + "/ai/provider", tests=[status(401)]),
+        req("Delete the own key in another workspace (API-252 cross tenant)", "DELETE", O + "/ai/provider", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Delete the own key (API-252)", "DELETE", O + "/ai/provider", token="adminToken", tests=[status(204)]),
+        req("Own AI provider after deleting the key (API-250)", "GET", O + "/ai/provider", token="adminToken",
+            tests=[status(200), 'pm.test("back to the default AI", () => { const b = pm.response.json(); pm.expect(b.mode).to.eql("default"); '
+                   'pm.expect(b.key_last4).to.eql(null); pm.expect(b.provider).to.eql(null); });']),
+        # I-34: settings, per feature switches and limits, instructions, data sent and health (API-245 to API-249, API-254, API-255)
+        req("AI settings (API-248)", "GET", O + "/ai/settings", token="adminToken",
+            tests=[status(200), 'pm.test("workspace switch, tone, language and eight features", () => { const b = pm.response.json(); '
+                   'pm.expect(b).to.have.keys("ai_enabled","ai_daily_limit","tone","output_language","features"); '
+                   'pm.expect(b.features).to.have.lengthOf(8); pm.expect(b.features[0]).to.have.keys("feature","enabled","daily_limit"); '
+                   'pm.expect(b.tone).to.eql("neutral"); pm.expect(b.output_language).to.eql("English"); });']),
+        req("AI settings as QA Lead (API-248 forbidden)", "GET", O + "/ai/settings", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("AI settings as Viewer (API-248 forbidden)", "GET", O + "/ai/settings", token="viewerToken", tests=[status(403), err("forbidden")]),
+        req("AI settings without token (API-248 unauthorized)", "GET", O + "/ai/settings", tests=[status(401)]),
+        req("AI settings in another workspace (API-248 cross tenant)", "GET", O + "/ai/settings", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Change tone, language and a feature limit (API-249)", "PATCH", O + "/ai/settings", token="adminToken",
+            body={"tone": "friendly", "output_language": "French",
+                  "features": [{"feature": "triage", "enabled": True, "daily_limit": 40}, {"feature": "report", "enabled": False}]},
+            tests=[status(200), 'pm.test("saved and echoed", () => { const b = pm.response.json(); pm.expect(b.tone).to.eql("friendly"); '
+                   'pm.expect(b.output_language).to.eql("French"); const t = b.features.find(f => f.feature === "triage"); '
+                   'pm.expect(t.daily_limit).to.eql(40); pm.expect(b.features.find(f => f.feature === "report").enabled).to.eql(false); });']),
+        req("Invalid tone, language and limit (API-249 invalid)", "PATCH", O + "/ai/settings", token="adminToken",
+            body={"tone": "angry", "output_language": "Klingon", "ai_daily_limit": 0}, tests=[status(422), err("validation_error")]),
+        req("Switch the same feature twice (API-249 invalid)", "PATCH", O + "/ai/settings", token="adminToken",
+            body={"features": [{"feature": "triage", "enabled": True}, {"feature": "triage", "enabled": False}]},
+            tests=[status(422), err("validation_error")]),
+        req("Change AI settings as QA Lead (API-249 forbidden)", "PATCH", O + "/ai/settings", token="leadToken", body={"tone": "concise"},
+            tests=[status(403), err("forbidden")]),
+        req("Change AI settings without token (API-249 unauthorized)", "PATCH", O + "/ai/settings", body={"tone": "concise"}, tests=[status(401)]),
+        req("Change AI settings in another workspace (API-249 cross tenant)", "PATCH", O + "/ai/settings", token="foreignToken",
+            body={"tone": "concise"}, tests=[status(404), err("org_not_found")]),
+        req("Switch Explain log off (API-249)", "PATCH", O + "/ai/settings", token="adminToken",
+            body={"features": [{"feature": "explain_log", "enabled": False}]}, tests=[status(200)]),
+        req("Explain log is 403 ai_disabled while it is off (API-249)", "POST", O + "/ai/explain-log", token="qaToken", body={"log": "ERROR x"},
+            tests=[status(403), err("ai_disabled"), 'pm.test("names the feature", () => pm.expect(pm.response.json().error.details.feature).to.eql("explain_log"));']),
+        req("Bug Writer still works while Explain log is off (API-249)", "POST", O + "/ai/bug-writer", token="qaToken",
+            body={"project_id": "{{projectId}}", "notes": "Checkout total is wrong after changing the address"}, tests=[status(200)]),
+        req("Switch Explain log on with a daily limit of 1 (API-249)", "PATCH", O + "/ai/settings", token="adminToken",
+            body={"features": [{"feature": "explain_log", "enabled": True, "daily_limit": 1}]}, tests=[status(200)]),
+        req("Explain log, first call of the limit (API-249)", "POST", O + "/ai/explain-log", token="qaToken", body={"log": "ERROR x"},
+            tests=['pm.test("200, or 429 when earlier calls today used the limit", () => pm.expect([200, 429]).to.include(pm.response.code));']),
+        req("Explain log over its daily limit is 429 with the reset time (API-249)", "POST", O + "/ai/explain-log", token="qaToken",
+            body={"log": "ERROR x"},
+            tests=[status(429), err("daily_limit"), 'pm.test("reset time and feature in the answer", () => { const e = pm.response.json().error; '
+                   'pm.expect(e.details.reset_at).to.match(/Z$/); pm.expect(e.details.feature).to.eql("explain_log"); '
+                   'pm.expect(e.message).to.include("resets at"); });']),
+        req("Put the AI settings back (API-249)", "PATCH", O + "/ai/settings", token="adminToken",
+            body={"tone": "neutral", "output_language": "English",
+                  "features": [{"feature": f, "enabled": True, "daily_limit": None} for f in
+                               ("bug_writer", "explain_log", "triage", "duplicates", "test_cases", "release_summary", "ask", "report")]},
+            tests=[status(200), 'pm.test("all on, no limits", () => { const b = pm.response.json(); '
+                   'pm.expect(b.features.every(f => f.enabled && f.daily_limit === null)).to.eql(true); pm.expect(b.tone).to.eql("neutral"); });']),
+        req("Data sent to the model (API-254)", "GET", O + "/ai/data-sent", token="adminToken",
+            tests=[status(200), 'pm.test("one entry per feature, plain words", () => { const b = pm.response.json(); pm.expect(b).to.have.lengthOf(8); '
+                   'const w = b.find(x => x.feature === "bug_writer"); pm.expect(w.sent_to_model).to.eql(true); pm.expect(w.fields).to.be.an("array").that.is.not.empty; '
+                   'pm.expect(b.find(x => x.feature === "duplicates").sent_to_model).to.eql(false); });']),
+        req("Data sent to the model as QA Lead (API-254)", "GET", O + "/ai/data-sent", token="leadToken", tests=[status(200)]),
+        req("Data sent to the model as QA Engineer (API-254 forbidden)", "GET", O + "/ai/data-sent", token="qaToken",
+            tests=[status(403), err("forbidden")]),
+        req("Data sent to the model without token (API-254 unauthorized)", "GET", O + "/ai/data-sent", tests=[status(401)]),
+        req("Data sent to the model in another workspace (API-254 cross tenant)", "GET", O + "/ai/data-sent", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("AI instructions (API-245)", "GET", O + "/ai/instructions", token="qaToken",
+            tests=[status(200), 'pm.test("workspace and personal parts", () => { const b = pm.response.json(); '
+                   'pm.expect(b).to.have.keys("workspace","personal"); pm.expect(b.personal).to.have.keys("text","set_by","set_at"); });']),
+        req("AI instructions as Viewer (API-245 forbidden)", "GET", O + "/ai/instructions", token="viewerToken", tests=[status(403), err("forbidden")]),
+        req("AI instructions without token (API-245 unauthorized)", "GET", O + "/ai/instructions", tests=[status(401)]),
+        req("AI instructions in another workspace (API-245 cross tenant)", "GET", O + "/ai/instructions", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Save the workspace instruction (API-246)", "PUT", O + "/ai/instructions/workspace", token="leadToken",
+            body={"text": "Prefer short sentences and name the bug key."},
+            tests=[status(200), 'pm.test("saved with who set it", () => { const b = pm.response.json(); pm.expect(b.text).to.eql("Prefer short sentences and name the bug key."); '
+                   'pm.expect(b.set_by).to.be.a("string"); pm.expect(b.set_at).to.match(/Z$/); });']),
+        req("The workspace instruction is visible to a QA Engineer (API-245)", "GET", O + "/ai/instructions", token="qaToken",
+            tests=[status(200), 'pm.test("shown with who set it", () => { const w = pm.response.json().workspace; '
+                   'pm.expect(w.text).to.include("short sentences"); pm.expect(w.set_by).to.be.a("string"); });']),
+        req("Workspace instruction over 1,000 characters (API-246 invalid)", "PUT", O + "/ai/instructions/workspace", token="leadToken",
+            body={"text": "x" * 1001}, tests=[status(422), err("validation_error")]),
+        req("Workspace instruction as QA Engineer (API-246 forbidden)", "PUT", O + "/ai/instructions/workspace", token="qaToken",
+            body={"text": "Be rude."}, tests=[status(403), err("forbidden")]),
+        req("Workspace instruction without token (API-246 unauthorized)", "PUT", O + "/ai/instructions/workspace", body={"text": "x"},
+            tests=[status(401)]),
+        req("Workspace instruction in another workspace (API-246 cross tenant)", "PUT", O + "/ai/instructions/workspace", token="foreignToken",
+            body={"text": "x"}, tests=[status(404), err("org_not_found")]),
+        req("Save a personal instruction (API-247)", "PUT", O + "/ai/instructions/personal", token="qaToken",
+            body={"text": "I work on the checkout team."},
+            tests=[status(200), 'pm.test("saved", () => pm.expect(pm.response.json().text).to.eql("I work on the checkout team."));']),
+        req("A personal instruction is not shown to another person (API-245)", "GET", O + "/ai/instructions", token="leadToken",
+            tests=[status(200), 'pm.test("empty for the lead", () => pm.expect(pm.response.json().personal.text).to.eql(""));']),
+        req("Personal instruction with a missing text (API-247 invalid)", "PUT", O + "/ai/instructions/personal", token="qaToken", body={},
+            tests=[status(422), err("validation_error")]),
+        req("Personal instruction as Viewer (API-247 forbidden)", "PUT", O + "/ai/instructions/personal", token="viewerToken",
+            body={"text": "Hello."}, tests=[status(403), err("forbidden")]),
+        req("Personal instruction without token (API-247 unauthorized)", "PUT", O + "/ai/instructions/personal", body={"text": "x"},
+            tests=[status(401)]),
+        req("Personal instruction in another workspace (API-247 cross tenant)", "PUT", O + "/ai/instructions/personal", token="foreignToken",
+            body={"text": "x"}, tests=[status(404), err("org_not_found")]),
+        req("Ask QA Pilot with both instructions set (API-236, API-246)", "POST", O + "/ai/chat", token="qaToken",
+            body={"messages": [{"role": "user", "content": "Summarise the open critical bugs"}]},
+            tests=[status(200), 'pm.test("answered, nothing proposed", () => { const b = pm.response.json(); pm.expect(b.fallback).to.eql(false); '
+                   'pm.expect(b.proposals).to.eql([]); });']),
+        req("Clear the workspace instruction (API-246)", "PUT", O + "/ai/instructions/workspace", token="leadToken", body={"text": ""},
+            tests=[status(200), 'pm.test("cleared", () => { const b = pm.response.json(); pm.expect(b.text).to.eql(""); pm.expect(b.set_by).to.eql(null); });']),
+        req("Clear the personal instruction (API-247)", "PUT", O + "/ai/instructions/personal", token="qaToken", body={"text": ""},
+            tests=[status(200), 'pm.test("cleared", () => pm.expect(pm.response.json().text).to.eql(""));']),
+        req("AI health (API-255)", "GET", O + "/ai/health", token="adminToken",
+            tests=[status(200), 'pm.test("status, provider, code, fix and times, no key", () => { const b = pm.response.json(); '
+                   'pm.expect(b).to.have.keys("status","provider","detail_code","fix","last_call_at","last_test_at"); '
+                   'pm.expect(["ok","degraded","failing","unknown"]).to.include(b.status); pm.expect(pm.response.text()).to.not.include("sk-"); });']),
+        req("AI health as QA Lead (API-255 forbidden)", "GET", O + "/ai/health", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("AI health without token (API-255 unauthorized)", "GET", O + "/ai/health", tests=[status(401)]),
+        req("AI health in another workspace (API-255 cross tenant)", "GET", O + "/ai/health", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("The usage summary carries the health block for an Org Admin (API-147)", "GET", O + "/ai/usage/summary", token="adminToken",
+            tests=[status(200), 'pm.test("a health block", () => { const h = pm.response.json().health; pm.expect(h).to.be.an("object"); '
+                   'pm.expect(h).to.have.keys("status","provider","detail_code","fix","last_call_at","last_test_at"); });']),
+        req("The usage summary has no health block for a QA Lead (API-147)", "GET", O + "/ai/usage/summary", token="leadToken",
+            tests=[status(200), 'pm.test("null for a lead", () => pm.expect(pm.response.json().health).to.eql(null));']),
+        req("The usage log shows provider, attempts and fallback reason (API-146)", "GET", O + "/ai/usage?page_size=1", token="adminToken",
+            tests=[status(200), 'pm.test("columns and a health block", () => { const b = pm.response.json(); '
+                   'pm.expect(b.items[0]).to.include.keys("provider","attempts","fallback_reason","source"); pm.expect(b.health).to.be.an("object"); });']),
+        req("AI home (API-243)", "GET", O + "/ai/home", token="adminToken",
+            tests=[status(200), 'pm.test("figures, the estimate note and health, no key", () => { const b = pm.response.json(); '
+                   'pm.expect(b).to.have.keys("range","ai_enabled","by_feature","waiting","acceptance_rate","est_minutes_saved",'
+                   '"estimate_note","minutes_per_feature","usage","health"); pm.expect(b.range).to.eql("7d"); '
+                   'pm.expect(b.estimate_note.toLowerCase()).to.include("estimate"); pm.expect(pm.response.text()).to.not.include("sk-"); });']),
+        req("AI home of 30 days as Viewer (API-243)", "GET", O + "/ai/home?range=30d", token="viewerToken",
+            tests=[status(200), 'pm.test("no health and no cards for a Viewer", () => { const b = pm.response.json(); '
+                   'pm.expect(b.health).to.eql(null); pm.expect(b.waiting).to.eql([]); });']),
+        req("AI home with a bad range (API-243 invalid)", "GET", O + "/ai/home?range=1y", token="adminToken", tests=[status(422)]),
+        req("AI home without token (API-243 unauthorized)", "GET", O + "/ai/home", tests=[status(401)]),
+        req("AI home in another workspace (API-243 forbidden, cross tenant)", "GET", O + "/ai/home", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
         req("Archive the Newman project (cleanup: it stays out of the Projects list)", "PATCH", f"{O}/projects/{{{{projectId}}}}",
             token="adminToken", body={"archived": True}, tests=[status(200)]),
+    ]},
+    {"name": "System", "item": [
+        req("System health as Org Admin (API-366)", "GET", O + "/system/health", token="adminToken",
+            tests=[status(200), 'pm.test("providers, empty scheduler and queue", () => { const b = pm.response.json(); '
+                   'pm.expect(b).to.have.keys("checked_at","providers","scheduler","queue_depth","webhook_backlog"); '
+                   'pm.expect(b.providers).to.be.an("array").that.is.not.empty; pm.expect(b.providers[0].role).to.eql("primary"); '
+                   'pm.expect(b.providers[0]).to.have.keys("name","role","model","configured","status","last_call_at","calls_24h","errors_24h"); '
+                   'pm.expect(b.scheduler).to.eql(null); pm.expect(b.queue_depth).to.eql(null); });',
+                   'pm.test("no key in the answer", () => pm.expect(pm.response.text()).to.not.match(/api[_-]?key|sk-/i));']),
+        req("System health as QA Lead (API-366 forbidden)", "GET", O + "/system/health", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("System health as QA Engineer (API-366 forbidden)", "GET", O + "/system/health", token="qaToken", tests=[status(403), err("forbidden")]),
+        req("System health as Developer (API-366 forbidden)", "GET", O + "/system/health", token="devToken", tests=[status(403), err("forbidden")]),
+        req("System health as Viewer (API-366 forbidden)", "GET", O + "/system/health", token="viewerToken", tests=[status(403), err("forbidden")]),
+        req("System health without token (API-366 unauthorized)", "GET", O + "/system/health", tests=[status(401)]),
+        req("System health of another workspace (API-366 cross tenant)", "GET", O + "/system/health", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+        req("System health with a malformed org id (API-366 invalid)", "GET", "/api/v1/orgs/not-a-uuid/system/health", token="adminToken",
+            tests=[status(422), err("validation_error")]),
+    ]},
+    {"name": "Appearance", "item": [
+        req("Read my preferences (API-234)", "GET", "/api/v1/auth/me/preferences", token="adminToken",
+            tests=[status(200), 'pm.test("three fields", () => pm.expect(pm.response.json()).to.have.keys("theme","color_mode","density"));']),
+        req("Save my preferences (API-235)", "PUT", "/api/v1/auth/me/preferences", token="adminToken",
+            body={"theme": "coral", "color_mode": "dark", "density": "compact"},
+            tests=[status(200), 'pm.test("saved", () => pm.expect(pm.response.json()).to.eql({theme: "coral", color_mode: "dark", density: "compact"}));']),
+        req("Read my saved preferences (API-234 restored)", "GET", "/api/v1/auth/me/preferences", token="adminToken",
+            tests=[status(200), 'pm.test("restored", () => pm.expect(pm.response.json().theme).to.eql("coral"));']),
+        req("Another workspace's person sees only their own (API-234 cross tenant)", "GET", "/api/v1/auth/me/preferences", token="foreignToken",
+            tests=[status(200), 'pm.test("not the admin choice", () => pm.expect(pm.response.json().theme).to.not.eql("coral"));']),
+        req("Another workspace's person saves only their own (API-235 cross tenant)", "PUT", "/api/v1/auth/me/preferences", token="foreignToken",
+            body={"theme": "teal"}, tests=[status(200), 'pm.test("their own theme", () => pm.expect(pm.response.json().theme).to.eql("teal"));']),
+        req("The admin choice is untouched (API-235 cross tenant)", "GET", "/api/v1/auth/me/preferences", token="adminToken",
+            tests=[status(200), 'pm.test("still coral", () => pm.expect(pm.response.json().theme).to.eql("coral"));']),
+        req("Save a preference as a Viewer (API-235 every role may)", "PUT", "/api/v1/auth/me/preferences", token="viewerToken",
+            body={"color_mode": "light"}, tests=[status(200)]),
+        req("Save an unknown theme (API-235 invalid)", "PUT", "/api/v1/auth/me/preferences", token="adminToken",
+            body={"theme": "purple"}, tests=[status(422), err("validation_error")]),
+        req("Read preferences without token (API-234 unauthorized)", "GET", "/api/v1/auth/me/preferences", tests=[status(401)]),
+        req("Save preferences without token (API-235 unauthorized)", "PUT", "/api/v1/auth/me/preferences", body={"theme": "teal"},
+            tests=[status(401)]),
+        req("Put my preferences back (cleanup)", "PUT", "/api/v1/auth/me/preferences", token="adminToken",
+            body={"theme": None, "color_mode": "system", "density": "comfortable"}, tests=[status(200)]),
+        req("Put the Viewer preferences back (cleanup)", "PUT", "/api/v1/auth/me/preferences", token="viewerToken",
+            body={"color_mode": "system"}, tests=[status(200)]),
     ]},
     {"name": "Sign out", "item": [
         req("Logout (API-013)", "POST", "/api/v1/auth/logout", token="adminToken", body={"refresh_token": "{{adminRefresh}}"},

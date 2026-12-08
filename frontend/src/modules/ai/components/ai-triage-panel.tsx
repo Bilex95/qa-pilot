@@ -14,9 +14,9 @@ import { PRIORITY_OPTIONS, SEVERITY_NAME } from "@/modules/bugs/schemas";
 import { useOrg } from "@/modules/shell/org-context";
 
 import { useAiOutcome, useTriage, type Outcome, type TriageSuggestion } from "../hooks";
+import { AiExplanation } from "./ai-explanation";
 
 const FALLBACK_TEXT = "AI could not produce a suggestion. You can set severity, priority and component yourself.";
-const CONFIDENCE: Record<string, string> = { low: "Low", medium: "Medium", high: "High" };
 const PRIORITY_NAME = Object.fromEntries(PRIORITY_OPTIONS.map(([k, l]) => [k, l.split(" ")[0]])) as Record<string, string>;
 
 type Shown = { suggestion: TriageSuggestion; decided: Outcome | null };
@@ -109,9 +109,9 @@ export function AiTriagePanel({ panel }: { panel: ReturnType<typeof useTriagePan
               <dt>Severity</dt><dd>{s.severity ? <SeverityBadge severity={s.severity} /> : "None"}</dd>
               <dt>Priority</dt><dd>{s.priority ? <PriorityTag priority={s.priority} /> : "None"}</dd>
               <dt>Component</dt><dd style={{ overflowWrap: "anywhere" }}>{s.component ?? "None"}</dd>
-              <dt>Confidence</dt><dd>{s.confidence ? CONFIDENCE[s.confidence] : "None"}</dd>
             </dl>
             <p className="reason" style={{ overflowWrap: "anywhere" }}>{s.reason}</p>
+            <AiExplanation why={s.why} inputs_used={s.inputs_used} confidence={s.confidence} />
             {shown?.decided ? (
               <p className="small muted" style={{ marginTop: 12 }}>
                 {shown.decided === "accepted" ? "Applied." : shown.decided === "edited" ? "Kept for editing." : "Discarded."}

@@ -2,6 +2,7 @@
 # docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d --build
 services:
   backend:
+    image: ${COMPOSE_PROJECT_NAME:-qa-pilot}-backend-prod
     build:
       context: ./backend
       target: prod
@@ -12,11 +13,14 @@ services:
       APP_ENV: production
 
   frontend:
+    image: ${COMPOSE_PROJECT_NAME:-qa-pilot}-frontend-prod
     build:
       context: ./frontend
       target: prod
       args:
         NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    # without this the dev `command` of docker-compose.yml is inherited and the production image would run the dev server script (D-145)
+    command: ["node", "server.js"]
     volumes: !reset []
     environment:
       APP_ENV: production

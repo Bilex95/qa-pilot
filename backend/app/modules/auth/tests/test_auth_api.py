@@ -112,7 +112,7 @@ def _age_rotation(db, seconds: int) -> None:  # type: ignore[no-untyped-def]
 def test_refresh_reuse_revokes_every_session(client, db) -> None:
     first = _login(client, db)
     second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
-    _age_rotation(db, 60)  # past the 30 second grace window
+    _age_rotation(db, 60)  # past the 20 second grace window
     client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]})  # reuse of a rotated token
     assert client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).status_code == 401
     assert db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
@@ -131,13 +131,74 @@ def test_lost_rotation_inside_reuse_interval_keeps_the_session(client, db) -> No
     assert not db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
 
 
-def test_reuse_after_the_successor_was_used_is_refused_without_ending_sessions(client, db) -> None:
+def test_older_link_of_a_chain_inside_the_window_is_answered_from_the_head(client, db) -> None:
+    """Several tabs (D-142): tab B already used the successor, tab C still carries the first token. Inside the
+    window C gets a fresh pair from the head of the chain and nobody is signed out."""
     first = _login(client, db)
     second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
     third = client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).json()  # successor used
     replay = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]})
-    assert replay.status_code == 401 and code(replay) == "invalid_refresh_token"
+    assert replay.status_code == 200
     assert client.post(f"{URL}/refresh", json={"refresh_token": third["refresh_token"]}).status_code == 200
+    assert not db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
+
+
+def test_older_link_of_a_chain_outside_the_window_is_reuse(client, db) -> None:
+    first = _login(client, db)
+    second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
+    third = client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).json()
+    _age_rotation(db, 60)
+    assert client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).status_code == 401
+    assert db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
+    assert client.post(f"{URL}/refresh", json={"refresh_token": third["refresh_token"]}).status_code == 401
+
+
+def _clock(monkeypatch, offset: list[float]) -> None:  # type: ignore[no-untyped-def]
+    """The service clock is the real one plus a settable offset, so the window edge is tested without sleeping."""
+    from app.core import db as core_db
+    from app.modules.auth.application import service
+
+    base = core_db.utcnow()
+    monkeypatch.setattr(service, "utcnow", lambda: base + timedelta(seconds=offset[0]))
+
+
+def test_reuse_just_inside_the_grace_window_is_accepted(client, db, monkeypatch) -> None:
+    from app.core.config import get_settings
+
+    grace = get_settings().refresh_grace_seconds
+    assert 5 <= grace <= 30
+    offset = [0.0]
+    _clock(monkeypatch, offset)
+    first = _login(client, db, "edgein@example.test")
+    client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]})  # rotated at offset 0
+    offset[0] = grace - 0.001
+    again = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]})
+    assert again.status_code == 200
+    assert not db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
+
+
+def test_reuse_just_outside_the_grace_window_revokes_the_family(client, db, monkeypatch) -> None:
+    from app.core.config import get_settings
+
+    grace = get_settings().refresh_grace_seconds
+    offset = [0.0]
+    _clock(monkeypatch, offset)
+    first = _login(client, db, "edgeout@example.test")
+    second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
+    offset[0] = grace  # exactly at the edge is already outside
+    again = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]})
+    assert again.status_code == 401
+    assert db.scalar(select(AuditEvent).where(AuditEvent.action == "auth.refresh_reuse_detected"))
+    assert client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).status_code == 401
+
+
+def test_logout_ends_the_chain_for_older_links(client, db) -> None:
+    first = _login(client, db, "chainout@example.test")
+    second = client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).json()
+    h = {"Authorization": f"Bearer {second['access_token']}"}
+    client.post(f"{URL}/logout", json={"refresh_token": second["refresh_token"]}, headers=h)
+    assert client.post(f"{URL}/refresh", json={"refresh_token": first["refresh_token"]}).status_code == 401
+    assert client.post(f"{URL}/refresh", json={"refresh_token": second["refresh_token"]}).status_code == 401
 
 
 def test_logged_out_token_cannot_use_the_reuse_interval(client, db) -> None:

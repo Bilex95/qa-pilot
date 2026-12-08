@@ -21,7 +21,8 @@ refuse() {
 
 case "${1:-}" in
   on)
-    docker compose -f docker-compose.yml -f docker-compose.test.yml up -d --wait backend || exit 1
+    # The test overlay is added to whatever compose files the caller already uses (CI sets COMPOSE_FILE for the production frontend build)
+    COMPOSE_FILE="${COMPOSE_FILE:-docker-compose.yml}:docker-compose.test.yml" docker compose up -d --wait backend || exit 1
     docker compose exec -T backend python -c "$CHECK" || refuse
     echo "AI: mock (test mode, .env untouched)"
     ;;

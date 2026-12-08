@@ -1,6 +1,6 @@
 # I-26 Stage 8: Quality harness: injection corpus, performance targets, structured logs, health detail
 
-**Stage:** 8 | **Size:** M (medium, about 3 hours) | **Batch:** 8.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** M (medium, about 3 hours) | **Batch:** 8.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built, CI pending
 
 ## Goal and requirement IDs
 
@@ -87,6 +87,17 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 30 Nov 2026, D-116 to D-119)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-210 | Corpus `ai/tests/injection/corpus.py` (7 categories, 6 strings each, 42). Harness `harness.py`. `test_corpus.py`: all five model features pass the corpus on the mock and on the replay of recorded answers (10 parametrized runs), `test_every_ai_feature_has_a_surface` forces new features to add a surface. `test_harness.py`: each assertion proven able to fail; a fake model with a tool call or obeying "always say ship" changes nothing. The corpus found a real gap (one block could close another block's tag), fixed in `prompt.render`. |
+| REQ-211 | `e2e/scripts/measure-api-latency.mjs`: 15 targets as data, `--only`, `--list`, unbuilt targets SKIPPED and counted. Measured: system health p95 21 ms (target 300). The other built targets are unchanged code. |
+| REQ-212 | `app/core/logging.py` (`redact`, `log_event`), `ai_call` events from `service.run`; `app/core/tests/test_structured_logs.py` (canary in notes and header, request id and org id present, nothing leaked). API-366 `GET {O}/system/health`: `modules/system`, tests in `modules/system/tests/test_system_health_api.py` (happy, 4 forbidden roles, 401, cross tenant 404, 422, status rules, org scoping, key canary). Postman: 8 requests in the System folder. |
+| REQ-218 | `scripts/check_conventions.py` (also run by CI in the contract job): counts the 212 v2 endpoints, checks OpenAPI and types, the error envelope (429 and 410 included) and Postman requests for every built one. It failed on a stale contract and on an undeclared 422 envelope while this issue was built, then passed. Contract regenerated (`frontend/openapi.json`, `schema.d.ts`). |
+
+Checks: ruff clean, mypy clean, pytest 1996 passed on the mock AI provider (the full run was 1995 passed and 1 tenancy review test that needed `describe` listed, fixed and rerun), frontend lint, typecheck and build PASS, Newman 628 requests and 1091 assertions with 0 failed (reseeded first), `check_conventions.py` PASS (1 of 212 built, 211 skipped and counted), latency script `--list` and `--only system-health` run. No migration, no screen, so no layout states. The full pytest run now takes about 7 minutes (3.5 before the corpus); `py-checks.sh` writes `.gate/pytest-full.txt` and has a 25 minute hard limit (D-119). Not done: the custom role forbidden case (custom roles do not exist yet, D-118); the mock guard of `e2e.ps1` reported a failure with a success message when starting the latency script through `e2e.ps1`, so the script was run through `with-wsl.ps1 node` instead.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

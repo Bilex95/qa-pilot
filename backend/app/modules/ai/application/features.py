@@ -2,14 +2,15 @@
 asks `service.run`, and maps the answer to ids the project really has: the model can never invent an id (AI_SPEC 2.7). Nothing is saved."""
 
 import uuid
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
+from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.core.errors import NotFound, Unprocessable
 from app.modules.ai.application import service
-from app.modules.ai.domain import heuristics, release_summary, similarity
-from app.modules.ai.domain.prompt import block
+from app.modules.ai.domain import explain, heuristics, release_summary, similarity
+from app.modules.ai.domain.prompt import Block, block
 from app.modules.ai.domain.rules import max_tokens_for
 from app.modules.ai.infrastructure import mock_features  # noqa: F401  (registers the mock answers)
 from app.modules.ai.schemas.features import (
@@ -46,9 +47,30 @@ from app.modules.testing.application import runs as testing
 BUG_WRITER_TASK = (
     "You are a senior QA engineer. Turn the notes into a clear, reproducible bug report. Be factual and do not invent details that are not "
     "implied; if something is unknown, say so in the field or list it as missing information. Pick the environment and the component only "
-    "from the lists given, or leave them empty."
+    "from the lists given, or leave them empty." + explain.EXPLAIN_TASK
 )
-EXPLAIN_LOG_TASK = "Explain what this log shows for a QA engineer. Identify the error, the likely cause and the most relevant lines."
+EXPLAIN_LOG_TASK = ("Explain what this log shows for a QA engineer. Identify the error, the likely cause and the most relevant lines."
+                    + explain.EXPLAIN_TASK)
+WHY_BUG_WRITER = "Drafted from your notes, the log if you added one, and the components and environments of the project."
+WHY_BUG_WRITER_FALLBACK = "The assistant could not help, so this is your own text in the form."
+WHY_EXPLAIN_LOG = "Read from the log you pasted."
+WHY_TRIAGE = "Judged from the bug text and the components of the project."
+WHY_TEST_CASES = "Written from your story and the components of the project."
+WHY_RELEASE = "Written from the release numbers, its open urgent bugs and its test runs."
+WHY_DUPLICATES = "Compared by word overlap with the open bugs of the project."
+WHY_FALLBACK = "The assistant could not give a suggestion, so nothing is explained."
+
+
+def _explained(db: Session, org: service.Organization, got: service.AIResult[Any], blocks: Sequence[Block], default_why: str,
+               extra: Sequence[str] = ()) -> explain.Explanation:
+    """The why, the inputs used and the confidence of one suggestion (REQ-085): what the model gave, checked against what the server
+    sent, with the server's own words where it gave nothing. Only the level goes to the usage row."""
+    allowed = [*extra, *(b.tag for b in blocks if b.text.strip())]
+    value = got.value
+    found = explain.explain(why=value.why, inputs_used=value.inputs_used, confidence=value.confidence, allowed=allowed,
+                            default_why=default_why, sources=[b.text for b in blocks], fallback=got.fallback)
+    service.note_confidence(db, org.id, got.usage_id, found.confidence)
+    return found
 
 
 def _bad_project(message: str) -> Unprocessable:
@@ -93,9 +115,11 @@ def bug_writer(db: Session, org: service.Organization, user_id: uuid.UUID, body:
     got = service.run(db, org, user_id, feature="bug_writer", task=BUG_WRITER_TASK, blocks=blocks, output_model=BugDraftSuggestion,
                       fallback=fallback, max_tokens=max_tokens_for("bug_writer"))
     v = got.value
+    why = _explained(db, org, got, blocks, WHY_BUG_WRITER_FALLBACK if got.fallback else WHY_BUG_WRITER)
     environment, environment_id = _named(v.environment, environments)
     component, component_id = _named(v.component, components)
     return BugWriterOut(
+        why=why.why, inputs_used=why.inputs_used, confidence=why.confidence,
         title=v.title, description=v.description, steps_to_reproduce=list(v.steps_to_reproduce), expected_result=v.expected_result,
         actual_result=v.actual_result, environment=environment, environment_id=environment_id, component=component,
         component_id=component_id, suggested_severity=v.suggested_severity, missing_information=list(v.missing_information),
@@ -106,7 +130,7 @@ TRIAGE_TASK = (
     "Suggest severity, priority and component for this bug. Severity is user impact: critical means data loss, a crash, a security or "
     "payment problem or no workaround; high means a main function is broken; medium means a function is impaired with a workaround; low "
     "means cosmetic. Priority is fixing urgency: p1 urgent, p2 high, p3 normal, p4 low. Pick the component only from the list given, or "
-    "leave it empty. Give a short reason a person can check."
+    "leave it empty. Give a short reason a person can check." + explain.EXPLAIN_TASK
 )
 
 
@@ -136,23 +160,25 @@ def triage(db: Session, org: service.Organization, user_id: uuid.UUID, body: Tri
               block("project_components", "\n".join(components)),
               block("component_descriptions", "\n".join(f"{n}: {d}" for n, d in notes.items()))]
     fallback = TriageAnswer.model_construct(severity="medium", priority="p3", component=None,
-                                            reason="No suggestion is available right now.", confidence="low")
+                                            reason="No suggestion is available right now.", why="", inputs_used=[], confidence="low")
     got = service.run(db, org, user_id, feature="triage", task=TRIAGE_TASK, blocks=blocks, output_model=TriageAnswer, fallback=fallback,
                       max_tokens=max_tokens_for("triage"))
+    found = _explained(db, org, got, blocks, WHY_FALLBACK if got.fallback else WHY_TRIAGE,
+                       extra=[bug.key] if body.bug_id is not None else [])
     if got.fallback:
         reason = "The assistant could not suggest a triage. Set severity, priority and component yourself."
-        return TriageOut(severity=None, priority=None, component=None, component_id=None, reason=reason, confidence=None, fallback=True,
-                         usage_id=got.usage_id)
+        return TriageOut(severity=None, priority=None, component=None, component_id=None, reason=reason, why=found.why,
+                         inputs_used=found.inputs_used, confidence=found.confidence, fallback=True, usage_id=got.usage_id)
     v = got.value
     component, component_id = _named(v.component, components)
     return TriageOut(severity=v.severity, priority=v.priority, component=component, component_id=component_id, reason=v.reason,
-                     confidence=v.confidence, fallback=False, usage_id=got.usage_id)
+                     why=found.why, inputs_used=found.inputs_used, confidence=found.confidence, fallback=False, usage_id=got.usage_id)
 
 
 TEST_CASES_TASK = (
     "Write test cases that cover positive, negative and edge scenarios for this story. Each case has a title, preconditions, steps with "
     "expected results, and a type. Do not duplicate cases. Use the type positive for the expected flow, negative for invalid input or a "
-    "refused action, and edge for limits and unusual input. Give priority p1 to p4 and at most five short tags."
+    "refused action, and edge for limits and unusual input. Give priority p1 to p4 and at most five short tags." + explain.EXPLAIN_TASK
 )
 CASE_TYPES = ("positive", "negative", "edge")
 
@@ -181,23 +207,25 @@ def generate_test_cases(db: Session, org: service.Organization, user_id: uuid.UU
     project = _project(db, org.id, body.project_id)
     components = [c.name for c in projects.list_components(db, org.id, project.id)]
     blocks = [block("story", body.story), block("project_components", "\n".join(components)), block("case_count", str(body.count))]
-    fallback = GeneratedTestCases.model_construct(cases=[], coverage_notes="")
+    fallback = GeneratedTestCases.model_construct(cases=[], coverage_notes="", why="", inputs_used=[], confidence=None)
     got = service.run(db, org, user_id, feature="test_cases", task=TEST_CASES_TASK, blocks=blocks, output_model=GeneratedTestCases,
                       fallback=fallback, max_tokens=max_tokens_for("test_cases", body.count), check=_type_gap(body.count))
+    found = _explained(db, org, got, blocks, WHY_FALLBACK if got.fallback else WHY_TEST_CASES)
     if got.fallback:
         return GenerateCasesOut(cases=[], coverage_notes="AI could not produce test cases. You can write them yourself.", fallback=True,
-                                usage_id=got.usage_id)
+                                why=found.why, inputs_used=found.inputs_used, confidence=found.confidence, usage_id=got.usage_id)
     picked = _pick(list(got.value.cases), body.count)
     out = [GeneratedCaseOut(title=c.title, case_type=c.case_type, preconditions=c.preconditions, priority=c.priority, tags=list(c.tags),
                             steps=[GeneratedStepOut(action=s.action, expected=s.expected) for s in c.steps]) for c in picked]
-    return GenerateCasesOut(cases=out, coverage_notes=got.value.coverage_notes, fallback=False, usage_id=got.usage_id)
+    return GenerateCasesOut(cases=out, coverage_notes=got.value.coverage_notes, fallback=False, why=found.why,
+                            inputs_used=found.inputs_used, confidence=found.confidence, usage_id=got.usage_id)
 
 
 RELEASE_SUMMARY_TASK = (
     "Write a short, plain English release risk summary for non technical stakeholders. Use only the numbers provided. Do not speculate "
     "beyond them. The headline states the verdict in one line; the summary is a few sentences; top_risks lists up to five concrete risks "
     "taken from the open bugs and the readiness reasons; recommendation is ship, ship_with_caution or do_not_ship and must agree with the "
-    "readiness: a blocked release is never ship."
+    "readiness: a blocked release is never ship." + explain.EXPLAIN_TASK
 )
 
 
@@ -231,11 +259,15 @@ def release_readiness_summary(db: Session, org: service.Organization, user_id: u
             return f"recommendation: a {facts.readiness} release cannot be recommended as {answer.recommendation}"
         return None
 
-    got = service.run(db, org, user_id, feature="release_summary", task=RELEASE_SUMMARY_TASK, blocks=release_summary.to_blocks(facts),
+    blocks = release_summary.to_blocks(facts)
+    got = service.run(db, org, user_id, feature="release_summary", task=RELEASE_SUMMARY_TASK, blocks=blocks,
                       output_model=ReleaseSummaryAnswer, fallback=fallback, max_tokens=max_tokens_for("release_summary"), check=agrees)
     v = got.value
+    found = _explained(db, org, got, blocks, "A template from the release numbers, written without the assistant."
+                       if got.fallback else WHY_RELEASE, extra=[b.key for b in facts.bugs])
     return ReleaseSummarySuggestion(headline=v.headline, summary=v.summary, top_risks=list(v.top_risks), recommendation=v.recommendation,
-                                    readiness=facts.readiness, fallback=got.fallback, usage_id=got.usage_id)  # type: ignore[arg-type]
+                                    readiness=facts.readiness, fallback=got.fallback, why=found.why, inputs_used=found.inputs_used,
+                                    confidence=found.confidence, usage_id=got.usage_id)  # type: ignore[arg-type]
 
 
 def explain_log(db: Session, org: service.Organization, user_id: uuid.UUID, body: ExplainLogIn) -> LogExplanationOut:
@@ -245,8 +277,11 @@ def explain_log(db: Session, org: service.Organization, user_id: uuid.UUID, body
     got = service.run(db, org, user_id, feature="explain_log", task=EXPLAIN_LOG_TASK, blocks=[data], output_model=LogExplanationAnswer,
                       fallback=fallback, max_tokens=max_tokens_for("explain_log"))
     v = got.value
+    found = _explained(db, org, got, [data], "The assistant could not read the log, so only the lines with an error word are shown."
+                       if got.fallback else WHY_EXPLAIN_LOG)
     return LogExplanationOut(summary=v.summary, likely_cause=v.likely_cause, key_lines=list(v.key_lines), error_type=v.error_type,
-                             fallback=got.fallback, usage_id=got.usage_id)
+                             fallback=got.fallback, why=found.why, inputs_used=found.inputs_used, confidence=found.confidence,
+                             usage_id=got.usage_id)
 
 
 def duplicates(db: Session, org: service.Organization, user_id: uuid.UUID, body: DuplicatesIn) -> DuplicatesOut:
@@ -258,6 +293,10 @@ def duplicates(db: Session, org: service.Organization, user_id: uuid.UUID, body:
     by_id = {b.id: b for b in pool}
     summaries = bugs.summaries(db, org.id, [by_id[c.bug_id] for c in found])
     usage_id = service.log_local(db, org, user_id, "duplicates")
+    level = explain.duplicate_confidence(found[0].score if found else None)
+    service.note_confidence(db, org.id, usage_id, level)
+    fields = ["title", *(f for f, v in (("actual_result", body.actual_result), ("steps", body.steps)) if v)]
+    inputs = explain.clean_inputs(None, [*fields, *(s.key for s in summaries)])
     return DuplicatesOut(candidates=[DuplicateCandidateOut(bug=s, score=c.score) for s, c in zip(summaries, found, strict=True)],
-                         usage_id=usage_id)
+                         why=WHY_DUPLICATES, inputs_used=inputs, confidence=level, usage_id=usage_id)
 

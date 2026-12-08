@@ -12,6 +12,7 @@ import { chromium } from 'playwright';
 import { AxeBuilder } from '@axe-core/playwright';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const html = pathToFileURL(resolve(root, 'design/reference/approved-v2.html')).href;
@@ -180,4 +181,5 @@ if (failures.length) {
   console.log(`(${failures.length} total, ${seen.size} distinct; pass --all to list every one)`);
   process.exit(1);
 }
+requireChecked(pages, 'pages');
 console.log(`RENDER CHECK PASSED: ${pages} pages, ${axeRuns} axe scans, 0 problems`);

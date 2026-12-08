@@ -7,12 +7,13 @@ import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
-const base = process.argv[2] || 'http://localhost:3000';
+const base = process.argv[2] || `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`;
 const env = Object.fromEntries(readFileSync(resolve(root, '.env'), 'utf8').split(/\r?\n/)
   .filter((l) => l && !l.startsWith('#') && l.includes('=')).map((l) => [l.slice(0, l.indexOf('=')), l.slice(l.indexOf('=') + 1)]));
 const PW = env.SEED_USER_PASSWORD;
 if (!PW) { console.error('SEED_USER_PASSWORD missing in .env'); process.exit(2); }
-const out = resolve(root, 'e2e/parity'); mkdirSync(out, { recursive: true });
+// not e2e/parity: those PNGs are tracked and locked, a run must not rewrite them (BL-079); the gate marker also needs a clean tree
+const out = resolve(root, 'e2e/parity-out'); mkdirSync(out, { recursive: true });
 
 const checks = [];
 const check = (ok, msg) => { checks.push([ok, msg]); console.log(`${ok ? 'ok  ' : 'FAIL'} ${msg}`); };

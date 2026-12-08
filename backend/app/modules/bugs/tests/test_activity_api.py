@@ -52,7 +52,9 @@ def test_a_new_bug_starts_with_a_created_entry_by_its_reporter(client, world, bu
     first = page["items"][0]
     assert first["actor_id"] == str(world.a.users["qa_engineer"].id) and first["actor_name"] == "qa_engineer a"
     assert first["field"] is None and first["old_value"] is None and first["new_value"] is None
-    assert set(first) == {"id", "kind", "actor_id", "actor_name", "field", "old_value", "new_value", "created_at"}
+    assert set(first) == {"id", "kind", "actor_id", "actor_name", "field", "old_value", "new_value", "created_at", "via", "actor_label",
+                          "proposal_id"}
+    assert first["via"] == "ui" and first["actor_label"] is None and first["proposal_id"] is None  # API-077 change (REQ-080, I-32)
 
 
 @pytest.mark.parametrize("role", ALL_ROLES)

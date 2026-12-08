@@ -97,6 +97,23 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 - [ ] Evidence in the stage review; no automatic merge
 - [ ] Stage 8 review file `docs/reviews/STAGE_8_REVIEW.md` is written by the main session after this issue; the live smoke test on the free provider (Prompt 0 script) is run once on the final code.
 
+## Review (8 Dec 2026)
+
+**Built:** API-243 (`ai/application/home.py`), the AI home (`/o/{org}/ai`, in the navigation), Settings, AI (`/o/{org}/settings/ai`, a tab of the v1 settings), the MCP placeholder with a guide placeholder page, provider, attempts and fallback reason columns and the Org Admin health banner on AI usage, seed scenario `ai-usage`, and BL-084 (the Ask panel links). Decisions: D-150.
+
+**Evidence**
+* REQ-084: `test_ai_home_api.py` (known seeded rows equal the figures and API-147, every role, outsiders 404, empty, the caller's own waiting cards with their record, p95 under 300 ms with 5,000 rows); `check-ai-home-flow.mjs`.
+* REQ-096: `check-ai-settings-flow.mjs` (card text and guide link).
+* REQ-088 to REQ-095 screen side: `check-ai-settings-flow.mjs` (only the last 4 characters in the page after saving, test ok and http_401 with the health banner, delete, limit and tone saved, QA Lead read only, Viewer no access).
+* Layout, axe and tree: `e2e/scripts/lib/ai-states.mjs` (every state), plus QA Lead, Viewer and guide states; `check-keyboard.mjs` sections 4 and 5.
+* Parity: `e2e/scripts/capture-ai-home-parity.mjs` writes `e2e/parity/stage5/i37/`. Captured 8 Dec 2026 in five small batches (`--part`, `--only`) on the dev frontend with seed data and browser answered AI states, 29 screenshots, no watchdog stop (the first single run was stopped, BL-083). The first pictures showed the usage log overflowing with the very long test name; fixed the same day, with a layout assertion, and the 11 affected pictures captured again (BL-085).
+
+**Differences from the prototype** (D-150): per feature limit fields added; limit per person, calls per minute, "Saved by", "Never sent" column, suggested model name, per person meter and the Accept button in the waiting list are not there (Review opens the proposal card instead). The prototype file is unchanged.
+
+Accepted by the owner (8 Dec 2026): the per feature limit fields meet the Stage 8 brief ("per feature switches and daily limits"), so the prototype was incomplete there.
+
+**Gates:** see the table of `bash scripts/gate-report.sh` in the stage review; layout is pending CI (D-147).
+
 ## Brief for the issue-builder subagent (hand over exactly this)
 
 ```text

@@ -13,6 +13,9 @@ from sqlalchemy.orm import Session
 
 from app.core.db import utcnow
 from app.core.permissions import Role
+from app.modules.ai.application.proposals import service as proposals
+from app.modules.ai.infrastructure.models import AiProposal, AIUsage
+from app.modules.ai.schemas.proposals import ProposalIn
 from app.modules.bugs.application import detail as bug_detail
 from app.modules.bugs.application import service as bug_service
 from app.modules.bugs.application.service import Actor
@@ -218,6 +221,64 @@ def seed_domain(db: Session, scenario: str, org: SeedOrg, now: datetime | None =
             db, org.id, actor_id=people.id(people.lead), name=name, color=color).id
     for spec in data.projects:
         _seed_project(db, people, spec, labels, now)
+    if scenario == "proposals" and org.key == "lumen":
+        _seed_proposals(db, org, people, now)
+    if scenario == "ai-usage" and org.key == "lumen":
+        _seed_ai_usage(db, org, people, now)
+
+
+# (feature, days ago, outcomes): one usage row per entry of `outcomes`; None is a suggestion nobody decided on. With the 7 day range the
+# AI home shows 20 calls, 89% accepted and 47 estimated minutes; the 30 day range adds the release summary: 21, 90% and 62 (I-37 tests).
+AI_USAGE_ROWS: tuple[tuple[str, int, tuple[str | None, ...]], ...] = (
+    ("bug_writer", 0, ("accepted", "accepted", "accepted", "edited", "discarded", None)),
+    ("ask", 0, (None, None, None, None, None)),
+    ("triage", 2, ("accepted", "accepted", None, None)),
+    ("test_cases", 2, ("accepted", "edited")),
+    ("duplicates", 2, ("accepted", None, None)),
+    ("release_summary", 15, ("accepted",)),
+)
+
+
+def _seed_ai_usage(db: Session, org: SeedOrg, people: _People, now: datetime) -> None:
+    """Known usage and outcome rows for the AI home (I-37), plus one refused call that no figure may count. Seeding twice adds nothing."""
+    if db.scalar(select(func.count()).select_from(AIUsage).where(AIUsage.org_id == org.id)):
+        return
+    user_id = people.id(people.lead)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    def row(feature: str, days: int, outcome: str | None, status: str = "ok") -> AIUsage:
+        at = max(midnight, now - timedelta(minutes=5)) if days == 0 else now - timedelta(days=days)
+        return AIUsage(org_id=org.id, user_id=user_id, feature=feature, provider="mock", model="mock", status=status, input_tokens=100,
+                       output_tokens=40, latency_ms=800, outcome=outcome, created_at=at)
+
+    db.add_all([row(feature, days, outcome) for feature, days, outcomes in AI_USAGE_ROWS for outcome in outcomes])
+    db.add(row("bug_writer", 0, None, status="rate_limited"))
+    db.commit()
+
+
+def _seed_proposals(db: Session, org: SeedOrg, people: _People, now: datetime) -> None:
+    """Three AI proposal cards of Lumen's QA Engineer (I-32): pending, expired and confirmed. They go through the real services, so the
+    confirmed one has its comment, its AI marked bug activity and its AI assisted audit event. Seeding twice adds nothing."""
+    user_key = next(k for k, r in org.members if r == "qa_engineer")
+    user_id, role = people.id(user_key), people.roles[user_key]
+    if db.scalar(select(func.count()).select_from(AiProposal).where(AiProposal.org_id == org.id, AiProposal.user_id == user_id)):
+        return
+    bug = db.scalars(select(Bug).where(Bug.org_id == org.id, Bug.deleted_at.is_(None)).order_by(Bug.created_at, Bug.id)).first()
+    if bug is None:
+        return
+
+    def make(text: str, why: str) -> AiProposal:
+        body = ProposalIn.model_validate({"action_type": "add_comment", "payload": {"bug_id": str(bug.id), "body": text}, "why": why,
+                                          "inputs_used": ["read_bug"], "confidence": "medium"})
+        return proposals.create(db, org.id, user_id, role, body)
+
+    make("The fix is in build 2.4.1. Retested on staging: the button now opens the payment form.", "The retest in the last run passed.")
+    stale = make("This looks like a duplicate of an older report; worth a link.", "Two bugs share the same error text.")
+    stale.expires_at = now - timedelta(minutes=20)
+    stale.status = "expired"
+    done = make("Confirmed on Safari 17 as well.", "The reporter asked for a cross browser check.")
+    proposals.confirm(db, org.id, user_id, role, done.id)
+    db.commit()
 
 
 def counts(db: Session, scenario: str, orgs: list[SeedOrg]) -> Totals:

@@ -9,23 +9,29 @@
 #      (public profile email, or the verified list from gh api user/emails when the email is private)
 #   4. no .env file in any commit
 #   5. no secret patterns in any commit (matches are reported by commit and path only, never printed)
+#   6. branch mode only (D-141): every gate check (pytest, Newman, frontend, layout, axe, flows, conventions) has a clean marker for HEAD
+#      (scripts/gate-guard.sh; a documentation only change since the marker commit is allowed). A tag points at work already on main, so
+#      tag mode does not need markers. This check runs first and has no bypass flag or environment variable.
 # Never force pushes.
 #
-# Usage:  bash scripts/safe-push.sh [branch] [--dry-run]
+# Usage:  bash scripts/safe-push.sh [branch] [--dry-run | --check-gates]
 #         bash scripts/safe-push.sh --tag <tag> [--dry-run]
-#   branch     defaults to the current branch
-#   --tag      push one tag instead of a branch
-#   --dry-run  run every check, skip the push
+#   branch        defaults to the current branch
+#   --tag         push one tag instead of a branch
+#   --dry-run     run every check, skip the push
+#   --check-gates only verify the gate markers, then stop (no network, no push); it cannot loosen the real path
 set -euo pipefail
 
 REPO="Bilex95/qa-pilot"
 DRY_RUN=0
+CHECK_GATES=0
 BRANCH=""
 TAG=""
 fail() { echo "BLOCKED: $*"; exit 1; }
 while [ $# -gt 0 ]; do
   case "$1" in
     --dry-run) DRY_RUN=1 ;;
+    --check-gates) CHECK_GATES=1 ;;
     --tag) shift; [ $# -gt 0 ] || fail "--tag needs a tag name"; TAG="$1" ;;
     -*) fail "unknown option $1" ;;
     *) BRANCH="$1" ;;
@@ -33,6 +39,7 @@ while [ $# -gt 0 ]; do
   shift
 done
 [ -z "$TAG" ] || [ -z "$BRANCH" ] || fail "give a branch or --tag, not both"
+[ "$CHECK_GATES" -eq 0 ] || [ -z "$TAG" ] || fail "--check-gates applies to a branch, not a tag"
 
 # 1. what is being pushed
 if [ -n "$TAG" ]; then
@@ -50,6 +57,12 @@ else
   git rev-parse --verify --quiet "refs/heads/$BRANCH" >/dev/null || fail "local branch $BRANCH does not exist"
   REF="refs/heads/$BRANCH"
   echo "ok   branch $BRANCH"
+  # 1b. every gate check must have passed on this commit (D-141): markers written only by the scripts that run the checks. No bypass.
+  # The flows needed depend on what the push changes, measured against what origin already has (or main for a new branch).
+  if git rev-parse --verify --quiet "refs/remotes/origin/$BRANCH" >/dev/null; then GATE_BASE="refs/remotes/origin/$BRANCH"
+  else GATE_BASE="$(git merge-base refs/remotes/origin/main "$REF" 2>/dev/null || true)"; fi
+  bash "$(dirname "$0")/gate-guard.sh" check "$GATE_BASE" || fail "the gate checks are not met for ${REF#refs/heads/} (see the list above)"
+  if [ "$CHECK_GATES" -eq 1 ]; then echo "CHECK GATES: markers verified, nothing else run, nothing pushed"; exit 0; fi
 fi
 
 # 2. origin must be the expected repo

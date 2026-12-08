@@ -4,7 +4,7 @@ from datetime import datetime
 from sqlalchemy import select, update
 from sqlalchemy.orm import Session
 
-from app.modules.auth.infrastructure.models import PasswordReset, RefreshToken, User
+from app.modules.auth.infrastructure.models import PasswordReset, RefreshToken, User, UserPreference
 
 
 def get_user(db: Session, user_id: uuid.UUID) -> User | None:
@@ -19,6 +19,10 @@ def get_users(db: Session, ids: list[uuid.UUID]) -> dict[uuid.UUID, User]:
     if not ids:
         return {}
     return {u.id: u for u in db.scalars(select(User).where(User.id.in_(ids)))}
+
+
+def get_preferences(db: Session, user_id: uuid.UUID) -> UserPreference | None:
+    return db.scalar(select(UserPreference).where(UserPreference.user_id == user_id))
 
 
 def get_refresh_token(db: Session, token_hash: str) -> RefreshToken | None:

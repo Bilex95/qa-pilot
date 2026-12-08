@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 
-from sqlalchemy import Boolean, DateTime, ForeignKey, String
+from sqlalchemy import Boolean, CheckConstraint, DateTime, ForeignKey, String
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.core.db import Base, IdMixin, TimestampMixin
@@ -17,6 +17,23 @@ class User(IdMixin, TimestampMixin, Base):
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     # Set by a password change or a password reset. Access tokens issued before it are refused (D-055)
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class UserPreference(IdMixin, TimestampMixin, Base):
+    """Appearance choices of one person, across every workspace (platform data, REQ-064 to REQ-066). `theme` null means the
+    workspace default (indigo until the organisation settings arrive in Stage 9). No row means all defaults."""
+
+    __tablename__ = "user_preferences"
+    __table_args__ = (
+        CheckConstraint("theme IS NULL OR theme IN ('indigo', 'teal', 'coral')", name="theme"),
+        CheckConstraint("color_mode IN ('light', 'dark', 'system')", name="color_mode"),
+        CheckConstraint("density IN ('comfortable', 'compact')", name="density"),
+    )
+
+    user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), unique=True)
+    theme: Mapped[str | None] = mapped_column(String(16))
+    color_mode: Mapped[str] = mapped_column(String(8), default="system", server_default="system")
+    density: Mapped[str] = mapped_column(String(12), default="comfortable", server_default="comfortable")
 
 
 class PasswordReset(IdMixin, TimestampMixin, Base):
