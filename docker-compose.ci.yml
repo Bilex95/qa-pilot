@@ -3,6 +3,7 @@
 # Used by .github/actions/browser-stack through COMPOSE_FILE=docker-compose.yml:docker-compose.ci.yml
 services:
   frontend:
+    image: ${COMPOSE_PROJECT_NAME:-qa-pilot}-frontend-prod
     build:
       context: ./frontend
       target: prod

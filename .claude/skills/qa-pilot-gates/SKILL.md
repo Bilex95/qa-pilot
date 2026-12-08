@@ -23,11 +23,13 @@ description: Use when running checks, gates, commits or pushes in QA Pilot: how 
 * Never start a blocking foreground process. Use `docker compose up -d`, background dev servers, timeouts. Stop what you started.
 * A command failing 3 times with different fixes goes in `docs/BLOCKERS.md` with the exact error and fix steps; pick a fallback.
 
+Memory: one threshold, 1.5 GB free (owner, 7 Dec 2026, BL-083). Do not start a heavy job below it; stop a running one that drops below it, record it in BL-083 and report it. One heavy job at a time.
+
 ## Fixtures
 Every script that creates fixtures cleans them up in `finally`, including revoking reset links. Leftovers: `e2e/scripts/clean-layout-fixtures.mjs`; a reseed removes the rest.
 
 ## Commit and push
-Small conventional commits on `stage/<n>-<name>`. Push only with `bash scripts/safe-push.sh <branch>` (tags: `--tag <name>`). If it blocks on the commit email, stop and tell the human. Never force push, never push to main, never make the repo public. End of stage: PR into main, on APPROVED `gh pr merge --merge`, tag `stage-<n>-approved`.
+Small conventional commits on `stage/<n>-<name>`. Push only with `bash scripts/safe-push.sh <branch>` (tags: `--tag <name>`). The push also needs a clean gate marker for HEAD from each check (D-141): pytest, newman, frontend, layout (390 and 1440 at least), axe, flows (smoke-login plus the flows of the changed areas) and conventions. Only the scripts that run the checks write them (`.gate/markers/`, no hand edits, no bypass). `bash scripts/safe-push.sh <branch> --check-gates` lists what is missing; `bash scripts/gate-report.sh` prints the table every issue report quotes ("not run" when there is no marker). A documentation only follow up commit keeps the markers valid. Layout only may be pushed as pending CI (`bash scripts/gate-marker.sh pending layout`, D-147); the issue is NOT done until `bash scripts/ci-layout-status.sh <head>` passes and its job lines are quoted; red means fix and repeat. If it blocks on the commit email, stop and tell the human. Never force push, never push to main, never make the repo public. End of stage: PR into main, on APPROVED `gh pr merge --merge`, tag `stage-<n>-approved`.
 
 ## CI
 Never poll or wait for CI in the conversation. To be told when a run ends, start `bash scripts/wait-ci.sh <commit>` as a background monitor: it prints nothing until the run finishes, then `run <id> <conclusion>` and the failed job names (exit 0 green, 1 red, 2 not found or timed out). Otherwise push, continue, and check each run once later: `gh run list --branch <branch> --limit 5`, then `gh run view <id> --log-failed` (job logs: `gh api repos/Bilex95/qa-pilot/actions/jobs/<id>/logs`). Read only failure lines. Fix, push, check once again. Stop only if CI stays red after two honest fixes of the same failure.

@@ -1,5 +1,6 @@
 """Application settings read from the environment (.env in development)."""
 
+import os
 from functools import lru_cache
 from typing import Literal
 
@@ -24,9 +25,12 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 15
     refresh_token_days: int = 7
+    # How long a rotated refresh token still gets a pair from the head of its chain (tab races, slow round trips; D-142).
+    # Past it, a rotated token used again is reuse and ends every session of the user (D-010). Keep it short.
+    refresh_grace_seconds: int = Field(default=20, ge=5, le=30)
     invitation_days: int = 7
 
-    frontend_origin: str = "http://localhost:3000"
+    frontend_origin: str = "http://localhost:3001"
 
     upload_dir: str = "/data/uploads"
     max_upload_mb: int = 10
@@ -43,6 +47,11 @@ class Settings(BaseSettings):
     openai_compat_model: str = ""
     ai_user_rate_per_minute: int = 20
     ai_org_daily_limit_default: int = 500
+
+    # Stored secrets (D-095): base64 of 32 random bytes, a key id, and older keys kept readable for a rotation
+    secrets_encryption_key: str = Field(default="", repr=False)
+    secrets_encryption_key_id: str = "k1"
+    secrets_encryption_old_keys: str = Field(default="", repr=False)  # "id:base64,id:base64"
 
     seed_user_password: str = Field(default="", repr=False)
 
@@ -74,4 +83,10 @@ def get_settings() -> Settings:
         raise RuntimeError("JWT_SECRET is not set. Copy .env.example to .env and fill it in.")
     if settings.is_production and settings.database_url == DEV_DATABASE_URL:
         raise RuntimeError("DATABASE_URL is the development default. Set your own database credentials in production.")
+    if settings.is_production and os.environ.get("QAP_TEST_MODE"):
+        # The test mode swaps real AI providers for stand ins (D-086, D-133); it must never be on where real users are.
+        raise RuntimeError("QAP_TEST_MODE is set while APP_ENV=production. Unset it: it replaces the AI providers with stand ins.")
+    from app.core.crypto import validate_settings  # local import: the crypto module reads settings
+
+    validate_settings(settings)
     return settings

@@ -10,6 +10,7 @@ import { isApiError } from "@/lib/api/errors";
 import { RESULT_MAX, SEVERITY_OPTIONS, type NewBugValues } from "@/modules/bugs/schemas";
 
 import { useAiOutcome, useBugWriter, useExplainLog, type BugDraft, type LogExplanation, type Outcome } from "../hooks";
+import { AiExplanation } from "./ai-explanation";
 
 const NOTES_MAX = 12_000;
 const SEVERITY_NAME = Object.fromEntries(SEVERITY_OPTIONS) as Record<string, string>;
@@ -165,6 +166,7 @@ export function AiBugWriter({ projectId, values, setsSeverity, onFill, onRestore
               {suggestion.draft.missing_information.length ? (
                 <p className="reason"><b>Missing information:</b> {suggestion.draft.missing_information.join(" ")}</p>
               ) : null}
+              <AiExplanation why={suggestion.draft.why} inputs_used={suggestion.draft.inputs_used} confidence={suggestion.draft.confidence} />
               {suggestion.decided ? (
                 <p className="small muted">{suggestion.decided === "accepted" ? "Accepted." : suggestion.decided === "edited" ? "Kept for editing." : "Discarded."}</p>
               ) : (
@@ -201,6 +203,7 @@ export function AiBugWriter({ projectId, values, setsSeverity, onFill, onRestore
                           {explained.text.key_lines.map((l, i) => <li key={i}>{l}</li>)}
                         </ul>
                       ) : null}
+                      <AiExplanation why={explained.text.why} inputs_used={explained.text.inputs_used} confidence={explained.text.confidence} />
                     </>
                   )}
                   {explained.decided ? <p className="small muted">Added to the actual result.</p> : explained.text.fallback ? null : (

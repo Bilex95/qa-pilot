@@ -5,18 +5,8 @@ export function StatusBadge({ status }: { status: string }) {
   return <span className={`badge st st-${status}`}>{STATUS_NAME[status] ?? status}</span>;
 }
 
-export function SeverityBadge({ severity }: { severity: string }) {
-  return (
-    <span className={`badge sev-${severity}`}>
-      <span className="dot" />
-      {SEVERITY_NAME[severity] ?? severity}
-    </span>
-  );
-}
-
-export function PriorityTag({ priority }: { priority: string }) {
-  return <span className={`pri ${priority}`} title={`Priority ${priority.toUpperCase()}`}>{priority.toUpperCase()}</span>;
-}
+/** Severity and priority are one shared component (REQ-068); this file keeps the import path the screens already use. */
+export { PriorityTag, SeverityBadge } from "@/components/severity-badge";
 
 export function SlaBadge({ severity }: { severity: string }) {
   return (

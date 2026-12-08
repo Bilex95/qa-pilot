@@ -11,7 +11,7 @@ AI assisted bug tracking and QA management. Next.js and TypeScript on the front,
 
 ## Quick start on Windows (5 commands)
 
-You need Docker Desktop (Compose v2) and Git, a few GB of free memory for Docker (the running stack used about 2 GB here), and free ports 3000, 8000 and 5432. Run these in PowerShell:
+You need Docker Desktop (Compose v2) and Git, a few GB of free memory for Docker (the running stack used about 2 GB here), and free ports 3001 (the web app; set `QAP_FRONTEND_PORT` in `.env` to change it), 8000 and 5432. Run these in PowerShell:
 
 ```
 git clone https://github.com/Bilex95/qa-pilot.git
@@ -26,7 +26,7 @@ docker compose up -d --wait
 docker compose exec backend python -m app.seed --scenario baseline
 ```
 
-The first `up` builds the images and took about 8 minutes on a clean machine; later starts take under a minute. When it returns, all three services are healthy. Then open http://localhost:3000.
+The first `up` builds the images and took about 8 minutes on a clean machine; later starts take under a minute. When it returns, all three services are healthy. Then open http://localhost:3001.
 
 ### Seeded logins
 
@@ -61,12 +61,22 @@ You need Docker with Compose v2.
    docker compose exec backend python -m app.seed --scenario baseline
    ```
 
-3. Open http://localhost:3000 and sign in with a demo account such as `priya@lumenfreight.test` and your `SEED_USER_PASSWORD`. The API docs are at http://localhost:8000/api/v1/docs.
+3. Open http://localhost:3001 and sign in with a demo account such as `priya@lumenfreight.test` and your `SEED_USER_PASSWORD`. The API docs are at http://localhost:8000/api/v1/docs.
 
 Checks: `docker compose exec backend pytest -q`, `docker compose exec backend ruff check .`, `docker compose exec backend mypy app`, and in `frontend`: `npm run lint && npm run typecheck && npm run build`.
 
+### Two checkouts side by side (warning)
+
+Docker Compose names volumes after the project name, which is `qa-pilot` by default. A second checkout of this repository on the same machine would use the same database and upload volumes, and a `docker compose down -v` or a seed reset there would wipe the data of the first. Give each extra checkout its own name and its own port in its `.env`, for example `COMPOSE_PROJECT_NAME=qa-pilot-b` and `DB_HOST_PORT=5434` (the backend and frontend ports must differ too). An existing dev stack keeps its data as long as the name stays `qa-pilot`, the default. `COMPOSE_PROJECT_NAME=qa-pilot` in `.env` makes that explicit.
+
+### Backup and restore
+
+`sh scripts/db-backup.sh` writes the database dump and the upload archive to `backups/<time>`; `sh scripts/db-restore.sh <folder>` restores into a new database `<name>_restore` and only overwrites the live one with `--database <name> --yes`. Keep `SECRETS_ENCRYPTION_KEY` with every backup: stored secrets are encrypted and cannot be read without it. Details and the proof test: `docs/BACKUP_AND_RESTORE.md`.
+
 ## Security
 
+* Stored secrets (provider keys, TOTP secrets, integration tokens, SMTP password) are encrypted with AES 256 GCM using `SECRETS_ENCRYPTION_KEY`; production refuses to start without it.
+* Everything is free to run: see `docs/FREE_SERVICES.md`.
 * No secrets are committed. `.env` is ignored; `.env.example` holds only empty placeholders.
 * The demo accounts and the seed CLI are for local and test use only; the seed CLI refuses to run when `APP_ENV=production`.
 * The app refuses to start without a `JWT_SECRET` of at least 32 characters, and in production without a database URL of its own.

@@ -98,6 +98,20 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
 
+## Review (built 1 Dec 2026, D-130, D-131)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-077 | `test_ask_api.py`: `test_the_question_is_answered_from_live_data_with_links_to_the_records`, `test_why_is_the_release_blocked_reads_the_release`, `test_what_failed_in_the_last_run_uses_two_tools_in_one_turn`, `test_a_question_the_tools_cannot_answer_says_so_and_does_not_guess`; provider failure and two invalid answers give 200 with the manual message (`test_a_provider_failure_gives_the_manual_message_and_a_200`, `test_an_invalid_answer_is_retried_once_then_falls_back`). Postman: three happy requests. |
+| REQ-078 | Seven read tools in `application/tools/read.py`, each through an application service; `test_ask_tools.py`: per tool happy, filters, foreign id "not found", per role (5 roles by 7 tools), a role without the key is neither offered nor served the tool (7 cases), no repository import and no write call in the package. |
+| REQ-081 | Data tags with escaped closing tags (`test_user_text_goes_in_data_tags...`), injection corpus surface `ask` on the mock and the replay (42 strings each, tool list limited to the asked tool, no card, no write, no foreign canary, no disclosure), `test_nothing_is_written_to_the_workspace_by_a_chat_turn`. |
+| REQ-086 | One usage row per turn (`test_the_daily_limit_is_429_ai_limit_reached...`), 403 `ai_disabled`, per minute 429, last 20 messages kept, no text in rows or logs (`test_only_the_last_20_messages...`, `test_the_log_line_of_a_turn_has_metadata_only`). |
+| REQ-087 | Every role may ask, no card for any role, the Viewer's tool list is the seven read tools (`test_the_viewer_chat_has_read_tools_only`); the Viewer 403 on `POST /ai/proposals` belongs to I-32 (D-131). |
+| API-244 | `test_the_setup_*` (shape, five roles, Viewer without usage, no key or URL canary, cross tenant, 401). |
+| Performance | `test_a_turn_without_the_model_takes_under_300_ms` (REQ-211). |
+
+Migration 0017 (feature check gains `ask`) round trips: downgrade then upgrade run on the test database. Not done here by design: proposal cards and write tools (I-32), the panel (I-36), explanations (I-35), feature switch (I-34).
+
 ## Brief for the issue-builder subagent (hand over exactly this)
 
 ```text

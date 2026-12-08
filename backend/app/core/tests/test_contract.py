@@ -6,6 +6,7 @@ import uuid
 
 import pytest
 
+from app.core.config import get_settings
 from app.core.permissions import PERMISSIONS, Role, can
 from app.main import app
 
@@ -39,6 +40,7 @@ def test_openapi_lists_every_inventory_endpoint_built_so_far() -> None:
         ("POST", "/api/v1/auth/register"), ("POST", "/api/v1/auth/login"), ("POST", "/api/v1/auth/refresh"),
         ("POST", "/api/v1/auth/logout"), ("GET", "/api/v1/auth/me"), ("PATCH", "/api/v1/auth/me"),
         ("POST", "/api/v1/auth/me/password"),
+        ("GET", "/api/v1/auth/me/preferences"), ("PUT", "/api/v1/auth/me/preferences"),
         ("POST", "/api/v1/orgs"), ("GET", "/api/v1/orgs"), ("GET", "/api/v1/orgs/{org_id}"),
         ("PATCH", "/api/v1/orgs/{org_id}"), ("GET", "/api/v1/orgs/{org_id}/members"),
         ("PATCH", "/api/v1/orgs/{org_id}/members/{membership_id}"),
@@ -82,9 +84,20 @@ def test_openapi_lists_every_inventory_endpoint_built_so_far() -> None:
         ("GET", "/api/v1/orgs/{org_id}/reports/summary"), ("GET", "/api/v1/orgs/{org_id}/reports/bugs.csv"),
         ("POST", "/api/v1/orgs/{org_id}/ai/bug-writer"), ("POST", "/api/v1/orgs/{org_id}/ai/explain-log"),
         ("POST", "/api/v1/orgs/{org_id}/ai/duplicates"), ("POST", "/api/v1/orgs/{org_id}/ai/triage"),
-        ("POST", "/api/v1/orgs/{org_id}/ai/test-cases"),
+        ("POST", "/api/v1/orgs/{org_id}/ai/test-cases"), ("POST", "/api/v1/orgs/{org_id}/ai/chat"),
+        ("GET", "/api/v1/orgs/{org_id}/ai/setup"), ("GET", "/api/v1/orgs/{org_id}/ai/provider"),
+        ("PUT", "/api/v1/orgs/{org_id}/ai/provider"), ("DELETE", "/api/v1/orgs/{org_id}/ai/provider"),
+        ("POST", "/api/v1/orgs/{org_id}/ai/provider/test"),
+        ("POST", "/api/v1/orgs/{org_id}/ai/proposals"), ("GET", "/api/v1/orgs/{org_id}/ai/proposals"),
+        ("GET", "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}"), ("PATCH", "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}"),
+        ("POST", "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}/confirm"),
+        ("POST", "/api/v1/orgs/{org_id}/ai/proposals/{proposal_id}/decline"),
         ("GET", "/api/v1/orgs/{org_id}/ai/usage"), ("GET", "/api/v1/orgs/{org_id}/ai/usage/summary"),
         ("POST", "/api/v1/orgs/{org_id}/ai/usage/{usage_id}/outcome"),
+        ("GET", "/api/v1/orgs/{org_id}/ai/instructions"), ("PUT", "/api/v1/orgs/{org_id}/ai/instructions/workspace"),
+        ("PUT", "/api/v1/orgs/{org_id}/ai/instructions/personal"), ("GET", "/api/v1/orgs/{org_id}/ai/settings"),
+        ("PATCH", "/api/v1/orgs/{org_id}/ai/settings"), ("GET", "/api/v1/orgs/{org_id}/ai/data-sent"),
+        ("GET", "/api/v1/orgs/{org_id}/ai/health"),
     }
     assert expected <= routes, sorted(expected - routes)
 
@@ -135,9 +148,9 @@ def test_security_headers(client) -> None:
 
 
 def test_cors_allows_only_the_frontend_origin(client) -> None:
-    ok = client.options("/api/v1/auth/login", headers={"Origin": "http://localhost:3000",
-                                                        "Access-Control-Request-Method": "POST"})
-    assert ok.headers.get("access-control-allow-origin") == "http://localhost:3000"
+    origin = get_settings().frontend_origin  # the published frontend port is configurable (QAP_FRONTEND_PORT, D-146)
+    ok = client.options("/api/v1/auth/login", headers={"Origin": origin, "Access-Control-Request-Method": "POST"})
+    assert ok.headers.get("access-control-allow-origin") == origin
     bad = client.options("/api/v1/auth/login", headers={"Origin": "https://evil.example",
                                                          "Access-Control-Request-Method": "POST"})
     assert "access-control-allow-origin" not in bad.headers
@@ -153,7 +166,9 @@ MATRIX = {
     "attachment.upload": {A, L, Q, D}, "suite.manage": {A, L, Q}, "run.execute": {A, L, Q},
     "release.manage": {A, L}, "report.export": {A, L, Q, D, V}, "ai.bug_writer": {A, L, Q, D},
     "ai.triage": {A, L, Q}, "ai.test_cases": {A, L, Q}, "ai.release_summary": {A, L}, "ai.usage_read": {A, L},
-    "ai.configure": {A},
+    "ai.configure": {A}, "appearance.manage_own": {A, L, Q, D, V}, "ai.ask": {A, L, Q, D}, "ai.ask_read": {A, L, Q, D, V},
+    "ai.setup.read": {A, L, Q, D, V}, "ai.provider.manage": {A}, "ai.proposal.create": {A, L, Q, D}, "ai.proposal.confirm": {A, L, Q, D},
+    "ai.home.read": {A, L, Q, D, V},
 }
 
 

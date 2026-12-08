@@ -37,6 +37,7 @@ playwright-report/
 blob-report/
 playwright/.cache/
 e2e/parity/
+e2e/parity-out/
 e2e/parity/*.tmp
 
 # Newman output
@@ -65,4 +66,5 @@ Thumbs.db
 
 # local gate scratch files
 .gate/
+backups/
 e2e/ci-layout-shots/

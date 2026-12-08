@@ -24,10 +24,8 @@ from app.core.security import (
 )
 from app.modules.audit.application import service as audit
 from app.modules.auth.infrastructure import repository as repo
-from app.modules.auth.infrastructure.models import PasswordReset, RefreshToken, User
+from app.modules.auth.infrastructure.models import PasswordReset, RefreshToken, User, UserPreference
 from app.modules.orgs.domain.rules import mask_email
-
-REUSE_GRACE_SECONDS = 30
 
 
 @dataclass(frozen=True)
@@ -118,7 +116,18 @@ def refresh(db: Session, *, refresh_token: str, user_agent: str | None) -> Token
     now = utcnow()
     if current.revoked_at is not None:
         successor = repo.get_refresh_token_by_id(db, current.replaced_by_id) if current.replaced_by_id else None
-        recently_rotated = now - current.revoked_at < timedelta(seconds=REUSE_GRACE_SECONDS)
+        grace = timedelta(seconds=get_settings().refresh_grace_seconds)
+        recently_rotated = now - current.revoked_at < grace
+        # Several tabs (D-142): follow the chain of tokens rotated inside the window to its live head, so a request that
+        # carries an older link of the chain is still answered from the head instead of read as a second refresh.
+        hops = 0
+        while (recently_rotated and successor is not None and successor.revoked_at is not None and hops < 25
+               and now - successor.revoked_at < grace and successor.replaced_by_id):
+            nxt = repo.get_refresh_token_by_id(db, successor.replaced_by_id)
+            if nxt is None:
+                break
+            successor = nxt
+            hops += 1
         if successor is not None and recently_rotated and successor.revoked_at is None and successor.expires_at > now:
             # Reuse interval (D-039): the browser never stored the successor (a reload or navigation aborted the
             # response that carried it) or two tabs refreshed at once. The successor was never used, so continue
@@ -176,6 +185,36 @@ def update_profile(db: Session, user: User, *, full_name: str, org_ids: list[uui
     user.full_name = new_name
     db.commit()
     return user
+
+
+DEFAULT_PREFERENCES = {"theme": None, "color_mode": "system", "density": "comfortable"}
+
+
+def get_preferences(db: Session, user: User) -> dict[str, str | None]:
+    """The person's own appearance choices; defaults when they never saved any (API-234)."""
+    row = repo.get_preferences(db, user.id)
+    if row is None:
+        return dict(DEFAULT_PREFERENCES)
+    return {"theme": row.theme, "color_mode": row.color_mode, "density": row.density}
+
+
+def update_preferences(db: Session, user: User, changes: dict[str, str | None],
+                       org_ids: list[uuid.UUID] | None = None) -> dict[str, str | None]:
+    """Save only the fields in `changes` (API-235). The audit event lists what changed and never anything else."""
+    row = repo.get_preferences(db, user.id)
+    if row is None:
+        row = UserPreference(user_id=user.id, **DEFAULT_PREFERENCES)
+        db.add(row)
+    diff: dict[str, Any] = {}
+    for key, value in changes.items():
+        old = getattr(row, key)
+        if old != value:
+            diff[key] = {"from": old, "to": value}
+            setattr(row, key, value)
+    if diff:
+        _record_for_workspaces(db, "auth.preferences_updated", user, org_ids or [], diff)
+    db.commit()
+    return {"theme": row.theme, "color_mode": row.color_mode, "density": row.density}
 
 
 def change_password(db: Session, user: User, *, current_password: str, new_password: str,

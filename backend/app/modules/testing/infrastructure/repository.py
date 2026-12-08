@@ -59,6 +59,18 @@ def cases_query(org_id: uuid.UUID, suite_id: uuid.UUID, *, tag: str | None,
     return stmt.order_by(TestCase.number)
 
 
+def search_cases(db: Session, org_id: uuid.UUID, *, text: str | None, project_id: uuid.UUID | None,
+                 limit: int) -> list[tuple[TestCase, TestSuite]]:
+    """Cases of the workspace whose title contains `text` (any case), with their suite; deleted cases and suites are never found."""
+    stmt = (select(TestCase, TestSuite).join(TestSuite, TestSuite.id == TestCase.suite_id)
+            .where(TestCase.org_id == org_id, TestSuite.org_id == org_id, TestCase.deleted_at.is_(None), TestSuite.deleted_at.is_(None)))
+    if text:
+        stmt = stmt.where(TestCase.title.icontains(text, autoescape=True))
+    if project_id:
+        stmt = stmt.where(TestSuite.project_id == project_id)
+    return [(c, s) for c, s in db.execute(stmt.order_by(TestCase.number).limit(limit)).all()]
+
+
 def get_case(db: Session, org_id: uuid.UUID, case_id: uuid.UUID, *, lock: bool = False) -> TestCase | None:
     stmt = select(TestCase).where(TestCase.org_id == org_id, TestCase.id == case_id, TestCase.deleted_at.is_(None))
     return db.scalar(stmt.with_for_update() if lock else stmt)

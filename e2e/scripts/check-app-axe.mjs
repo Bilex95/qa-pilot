@@ -5,14 +5,17 @@
 // Reads SEED_USER_PASSWORD from ../.env or the environment and never prints it. Read only: it changes no data.
 // Fails when any screen has a violation (the Next.js development overlay is excluded: it is not part of the product).
 import { chromium } from 'playwright';
-import AxeBuilder from '@axe-core/playwright';
+import { axeViolations } from './lib/axe-scan.mjs';
+import { askStates } from './lib/ask-states.mjs';
+import { aiStates } from './lib/ai-states.mjs';
+import { requireChecked } from './lib/require-checked.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
-const BASE = arg('--base', 'http://localhost:3000');
+const BASE = arg('--base', `http://localhost:${process.env.QAP_FRONTEND_PORT || 3001}`);
 const API = arg('--api', 'http://localhost:8000') + '/api/v1';
 const envFile = resolve(root, '.env');
 const PW = process.env.SEED_USER_PASSWORD
@@ -51,36 +54,97 @@ const screens = [
   ['not found', '/o/lumen/nothing-here', 'text=Page not found'],
 ];
 
+// Light and dark mode (REQ-065, I-27): the mode is an emulated prefers-color-scheme with the account choice on `system`.
+// `--theme teal|coral` saves that theme on the Org Admin account for the run and puts it back at the end; `--modes light` runs one mode.
+const MODES = arg('--modes', 'light,dark').split(',');
+const THEME = arg('--theme', null);
+const savePrefs = (changes) => fetch(`${API}/auth/me/preferences`, { method: 'PUT',
+  headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` }, body: JSON.stringify(changes) });
+if (THEME) await savePrefs({ theme: THEME });
+
+// I-28 (REQ-072): the three themes are checked on the dashboard and the bug detail in both modes at 1440 (the other screens run in
+// the default theme); `--themes none` skips this part. Popups: the notifications sheet, and at 390 the navigation drawer.
+const THEME_SCREENS = new Set(['dashboard', 'bug detail']);
+const EXTRA_THEMES = arg('--themes', 'teal,coral').split(',').filter((t) => t && t !== 'none' && t !== THEME);
+
 const browser = await chromium.launch();
 let violations = 0;
+let scans = 0;
+async function scan(page, label, name) {
+  const found = await axeViolations(page);
+  scans += 1;
+  if (!found.length) { console.log(`ok   [${label}] ${name}`); return; }
+  for (const v of found) {
+    violations += 1;
+    console.log(`FAIL [${label}] ${name}: ${v.id} (${v.impact}) ${v.help}`);
+    for (const n of v.nodes.slice(0, 3)) console.log(`       ${n.target.join(' ')}  ${(n.failureSummary ?? '').split('\n')[1] ?? ''}`);
+  }
+}
+async function signedInPage(size, mode) {
+  const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce', colorScheme: mode });
+  const page = await ctx.newPage();
+  page.setDefaultTimeout(90_000);
+  await page.goto(`${BASE}/login`);
+  await page.waitForSelector('#l-email');
+  await page.waitForLoadState('networkidle');
+  for (let i = 0; i < 4; i++) { await page.fill('#l-email', email); await page.waitForTimeout(150); if ((await page.inputValue('#l-email')) === email) break; }
+  for (let i = 0; i < 4; i++) { await page.fill('#l-pass', PW); await page.waitForTimeout(150); if ((await page.inputValue('#l-pass')) === PW) break; }
+  await page.click('button[type=submit]');
+  await page.waitForURL('**/o/*/dashboard');
+  return { ctx, page };
+}
+async function visit(page, path, ready) {
+  await page.goto(`${BASE}${path}`);
+  await page.waitForSelector(ready);
+  await page.waitForLoadState('networkidle');
+}
 try {
-  for (const [vp, size] of [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844 }]]) {
-    const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce' });
-    const page = await ctx.newPage();
-    page.setDefaultTimeout(90_000);
-    await page.goto(`${BASE}/login`);
-    await page.waitForSelector('#l-email');
-    await page.waitForLoadState('networkidle');
-    for (let i = 0; i < 4; i++) { await page.fill('#l-email', email); await page.waitForTimeout(150); if ((await page.inputValue('#l-email')) === email) break; }
-    for (let i = 0; i < 4; i++) { await page.fill('#l-pass', PW); await page.waitForTimeout(150); if ((await page.inputValue('#l-pass')) === PW) break; }
-    await page.click('button[type=submit]');
-    await page.waitForURL('**/o/*/dashboard');
+  for (const [mode, [vp, size]] of MODES.flatMap((m) => [['1440', { width: 1440, height: 900 }], ['390', { width: 390, height: 844 }]].map((v) => [m, v]))) {
+    const { ctx, page } = await signedInPage(size, mode);
     for (const [name, path, ready] of screens) {
-      await page.goto(`${BASE}${path}`);
-      await page.waitForSelector(ready);
-      await page.waitForLoadState('networkidle');
-      const result = await new AxeBuilder({ page }).withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa']).exclude('nextjs-portal').analyze();
-      if (!result.violations.length) { console.log(`ok   [${vp}] ${name}`); continue; }
-      for (const v of result.violations) {
-        violations += 1;
-        console.log(`FAIL [${vp}] ${name}: ${v.id} (${v.impact}) ${v.help}`);
-        for (const n of v.nodes.slice(0, 3)) console.log(`       ${n.target.join(' ')}  ${(n.failureSummary ?? '').split('\n')[1] ?? ''}`);
-      }
+      await visit(page, path, ready);
+      await scan(page, `${mode} ${vp}`, name);
     }
+    // Popups of the shell: the notifications sheet, and the navigation drawer on a phone
+    await visit(page, '/o/lumen/dashboard', 'h1');
+    await page.click('button[data-slot="notifications"]');
+    await page.waitForSelector('.sheet');
+    await scan(page, `${mode} ${vp}`, 'notifications sheet');
+    await page.keyboard.press('Escape');
+    if (vp === '390') {
+      await page.click('.menu-toggle');
+      await page.waitForSelector('body.nav-open .sidebar');
+      await page.waitForTimeout(300);
+      await scan(page, `${mode} ${vp}`, 'navigation drawer');
+      await page.keyboard.press('Escape');
+    }
+    // I-35 (REQ-085): the AI explanation (why, the confidence meter with its word, what it looked at) with its list of inputs open
+    await visit(page, `/o/lumen/bugs/${bug.key}`, '.timeline');
+    await page.getByRole('button', { name: 'Suggest triage' }).click();
+    await page.waitForSelector('.ai-panel .ai-explain .ai-conf b');
+    await page.locator('.ai-panel .ai-inputs summary').click();
+    await scan(page, `${mode} ${vp}`, 'AI explanation');
+    // I-36: every state of the Ask QA Pilot panel and the proposal card
+    await askStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
+    // I-37: every state of the AI home and Settings, AI
+    await aiStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
     await ctx.close();
+  }
+  for (const theme of EXTRA_THEMES) {
+    await savePrefs({ theme });
+    for (const mode of MODES) {
+      const { ctx, page } = await signedInPage({ width: 1440, height: 900 }, mode);
+      for (const [name, path, ready] of screens.filter(([n]) => THEME_SCREENS.has(n))) {
+        await visit(page, path, ready);
+        await scan(page, `${theme} ${mode} 1440`, name);
+      }
+      await ctx.close();
+    }
   }
 } finally {
   await browser.close();
+  if (THEME || EXTRA_THEMES.length) await savePrefs({ theme: null });
 }
-console.log(violations ? `FAIL: ${violations} violation(s)` : 'PASS: no axe violations (WCAG 2.0 and 2.1 A and AA) on any screen at 1440 and 390 px');
+requireChecked(scans, 'scans');
+console.log(violations ? `FAIL: ${violations} violation(s) in ${scans} scans` : `PASS: no axe violations (WCAG 2.0 and 2.1 A and AA) in ${scans} scans: every screen at 1440 and 390 px in ${MODES.join(' and ')} mode${THEME ? `, theme ${THEME}` : ''}, the shell popups, and the dashboard and bug detail in ${EXTRA_THEMES.join(' and ') || 'no other'} theme`);
 process.exit(violations ? 1 : 0);

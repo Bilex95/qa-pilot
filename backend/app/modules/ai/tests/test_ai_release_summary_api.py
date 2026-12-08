@@ -14,7 +14,7 @@ from app.modules.ai.tests.test_ai_features_api import O, Scripted, ask, code, us
 from app.modules.bugs.tests.test_bugs_api import make_bug, make_project, set_bug
 from app.modules.releases.tests.test_releases_api import audit, fresh, make_release, severity_bug, url
 
-KEYS = {"headline", "summary", "top_risks", "recommendation", "readiness", "fallback", "usage_id"}
+KEYS = {"headline", "summary", "top_risks", "recommendation", "readiness", "fallback", "usage_id", "why", "inputs_used", "confidence"}
 ALLOWED = ["org_admin", "qa_lead"]
 REFUSED = ["qa_engineer", "developer", "viewer"]
 

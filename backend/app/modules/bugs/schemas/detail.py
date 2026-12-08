@@ -49,3 +49,6 @@ class ActivityOut(ApiModel):
     old_value: str | None
     new_value: str | None
     created_at: datetime
+    via: Literal["ui", "ai", "mcp", "api_key", "integration", "system"] = "ui"  # `ai`: a confirmed AI proposal (REQ-080)
+    actor_label: str | None = None
+    proposal_id: uuid.UUID | None = None

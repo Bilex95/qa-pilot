@@ -1,6 +1,6 @@
 # I-28 Stage 8: App shell and shared components in the v2 style, severity scale, AI gradient rule
 
-**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.2 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Planned
+**Stage:** 8 | **Size:** L (large, about half a day) | **Batch:** 8.2 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/8-design-and-ai` | **Status:** Built, CI pending
 
 ## Goal and requirement IDs
 
@@ -81,6 +81,19 @@ No new endpoint ids. Changes to existing endpoints are named in the scope and fo
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (built 1 Dec 2026, D-126 to D-128)
+
+| Requirement | Evidence |
+|---|---|
+| REQ-067 | `scripts/check_ai_gradient.py` passes on the product and fails on a planted gradient in a non AI rule, in a mixed selector list, and in a non AI component (`scripts/tests/test_shell_components.py`, 5 tests); runs in the CI frontend job. The gradient is on the top bar mark (`.ai-slot`); white on both stops 4.5:1 (pair `on-solid-ai-slot`, plus the locked `ai-on-gradient` and `ai-gradient-text`). `check-shell-flow.mjs` scans every painted element and finds the gradient only inside `.ai` elements. |
+| REQ-068 | One component `components/severity-badge.tsx` (re-exported by `bug-badges.tsx`) used by board, list, detail, release, reports, AI triage and the sign in sample; a Python test fails if a screen draws `sev-` markup itself. Word always printed; border 3:1 and text 4.5:1 in 6 of 6 theme and mode sets (app pairs 45 of 45 per set); the flow computes real contrast on the rendered badges in all 6 sets. |
+| REQ-071 | Shared `useFocusTrap` for Dialog, Sheet and the mobile drawer; flow asserts focus in, Tab and Shift+Tab trapped, Escape closes, focus returns to the opener for the bell sheet (1440 and 390) and the drawer (390); every top bar control and drawer link at least 44 px at 390; the layout check keeps the 44 px rule on touch widths and now covers the sheet. Reduced motion: sheet animation uses the motion tokens and the existing global reduced motion rule applies. |
+| REQ-072 | `check-app-layout.mjs`: new state "notifications sheet" (all widths, light and dark shards); `check-app-axe.mjs`: every screen at 1440 and 390 in both modes plus the sheet, the drawer, and dashboard and bug detail in teal and coral; `check-a11y-tree.mjs`: shell landmarks (banner, Main navigation, Sections, search, main, AI mark, bell), the sheet as a named modal dialog with focus in and back, `--mode dark`. CI is the judge. |
+
+Checks (all flows and the layout against the production build, D-129): frontend lint, typecheck and build PASS (gate.ps1 -Only frontend); `scripts/tests` 27 run, 26 passed, 1 skipped (needs the backend); contrast app pairs 270 of 270 (45 in each of 6 sets); appearance flow 40 of 40, shell flow 32 of 32, a11y tree PASS; axe 82 scans, 0 violations (every screen at 1440 and 390 in light and dark, the sheet and drawer, dashboard and bug detail in teal and coral), which also covers the dark screens CI shards would; layout 373 states at 390 and 1440 PASS after one fix (the board scrolled sideways because of the screen reader word in the priority tag, D-129). Backend untouched, so pytest and Newman were not rerun. Parity: five key screens captured in `design/review-i28/after-light` and `after-dark` for the owner; the locked baselines are not changed. The 12 other widths of the layout check run in CI. `check_conventions.py`: checked 3, skipped 209 of 212 (unchanged, no new endpoint; D-125).
+
+Not done here by design: the working AI button and panel (I-36), notification content (I-52), table, tab and card restyle (I-29, I-30), a JavaScript unit runner (BL-070).
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

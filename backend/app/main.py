@@ -16,6 +16,7 @@ from app.modules.dashboard.api.routes import router as dashboard_router
 from app.modules.orgs.api.routes import router as orgs_router
 from app.modules.projects.api.routes import router as projects_router
 from app.modules.releases.api.routes import router as releases_router
+from app.modules.system.api.routes import router as system_router
 from app.modules.testing.api.routes import router as testing_router
 
 API_PREFIX = "/api/v1"
@@ -56,6 +57,7 @@ def create_app() -> FastAPI:
     api.include_router(dashboard_router)
     api.include_router(ai_router)
     api.include_router(audit_router)
+    api.include_router(system_router)
     app.include_router(api)
     return app
 

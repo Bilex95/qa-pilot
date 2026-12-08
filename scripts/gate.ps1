@@ -6,6 +6,8 @@
 # Exit code: 0 when every part passed, 1 otherwise.
 param([ValidateSet('all', 'frontend', 'python', 'newman')][string]$Only = 'all')
 
+if (-not $env:QAP_MEM_WATCH) { & (Join-Path $PSScriptRoot 'mem-watch.ps1') -Script $PSCommandPath -Bound $PSBoundParameters; exit $LASTEXITCODE }
+
 $root = Split-Path -Parent $PSScriptRoot
 $gate = Join-Path $root '.gate'
 New-Item -ItemType Directory -Force $gate | Out-Null
