@@ -26,6 +26,8 @@ changes nothing; switch scenarios with `--reset --yes`.
 | `sla-breach` | 2 | 15 | 16 | 2 | 1 | 7 | 0 | 0 | 0 | 0 | Baseline people. One project with 7 bugs, 4 of them past their SLA (D-019): Critical 24 h, High 72 h. |
 | `release-blocked` | 2 | 15 | 16 | 2 | 1 | 5 | 1 | 9 | 1 | 1 | Baseline people. Release WEB 2.4.0 is Blocked by two open Critical bugs and a 63% pass rate (D-014), the two reasons the screens show. |
 | `multi-tenant` | 2 | 10 | 10 | 0 | 2 | 16 | 2 | 8 | 2 | 2 | Two organizations with one user per role each and nobody shared; the same small project in each, for isolation tests. |
+| `proposals` | 2 | 15 | 16 | 2 | 4 | 68 | 5 | 44 | 6 | 4 | Baseline, plus three AI proposal cards of Lumen's QA Engineer: one pending, one expired, one confirmed (its comment carries the AI mark). Cards are purged after 24 hours, so reseed to see them again. |
+| `ai-usage` | 2 | 15 | 16 | 2 | 4 | 68 | 5 | 44 | 6 | 4 | Baseline, plus known AI usage and outcome rows in Lumen Freight. The 7 day AI home shows 20 calls, 89% accepted and 47 estimated minutes saved; 30 days shows 21, 90% and 62. |
 
 ## Logins: `baseline`
 
@@ -71,4 +73,4 @@ changes nothing; switch scenarios with `--reset --yes`.
 | Tenant B (`tenant-b`) | Developer B | developer@tenant-b.test | developer |
 | Tenant B (`tenant-b`) | Viewer B | viewer@tenant-b.test | viewer |
 
-`sla-breach` and `release-blocked` use the same people as `baseline`.
+`sla-breach`, `release-blocked`, `proposals` and `ai-usage` use the same people as `baseline`.
