@@ -110,6 +110,8 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 
 **Differences from the prototype** (D-150): per feature limit fields added; limit per person, calls per minute, "Saved by", "Never sent" column, suggested model name, per person meter and the Accept button in the waiting list are not there (Review opens the proposal card instead). The prototype file is unchanged.
 
+Accepted by the owner (8 Dec 2026): the per feature limit fields meet the Stage 8 brief ("per feature switches and daily limits"), so the prototype was incomplete there.
+
 **Gates:** see the table of `bash scripts/gate-report.sh` in the stage review; layout is pending CI (D-147).
 
 ## Brief for the issue-builder subagent (hand over exactly this)

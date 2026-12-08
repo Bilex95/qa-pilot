@@ -446,6 +446,13 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Fix:** `scripts/check-e2e-deps.mjs` compares every locked package with the installed one. `ci-flows.sh` runs nothing when it fails, and `gate-marker.sh` writes no flows, axe or layout marker. Negative tests: `StaleBrowserDependencies`.
 * **App:** the button's visible text includes the shortcut hint, so its accessible name is now "Ask QA Pilot Ctrl K" (Cmd K sign on a Mac). The look is unchanged. Accepted by the owner (7 Dec 2026) as meeting REQ-075 and WCAG 2.5.3 Label in Name. The D-148 exception for an `aria-hidden` `kbd` in the tree check is removed.
 
+## D-152 Memory watchdog beside every heavy job, and no PASS for zero checked items (BL-086, 8 Dec 2026)
+* **Watchdog:** `scripts/mem-watch.ps1` runs a job in a child PowerShell with `mem-monitor.ps1` beside it (a sample every 2 s). Below the floor of `mem-floor.ps1` (asked with `-PrintFloor`), or when memory cannot be read, the monitor stops the job's process tree, then `mem-stop.sh` kills the Linux processes tagged `QAP_MEM_WATCH=<job>` and runs `docker stop` on the running containers of this Compose project only (never `down`, `rm` or `-v`; other projects are not listed). The exit code is 3 and gate markers written since the job started are removed.
+* **Record:** the event is written into the BL-083 row of `docs/BACKLOG.md`. That is a tracked file, so the tree is dirty afterwards and no clean marker can be made until it is committed. Accepted.
+* **Wired:** with-wsl, gate, prod-run, prod-flows, newman, layout-check (after its `wsl --shutdown`), py-checks, py-test, frontend-gate, run-flows, e2e, conventions, migration-check, pip-audit, api-types, backup-restore-test, validate-design, validate-design-v2, and dc.ps1 for `up`, `build`, `run`, `exec`. Nested scripts run under the outer watchdog. Not covered: a command typed outside these scripts (wrap it with `mem-watch.ps1 -Script <command> -ArgList ...`).
+* **Test seam:** `QAP_MEMWATCH_FAKE_FILE` gives a fake reading; it can only lower the real one, so it cannot switch the watchdog off.
+* **Zero checked:** the layout check refuses unknown or split `--only` widths, and layout, axe, mermaid and the version 2 prototype checks FAIL when they checked nothing (`e2e/scripts/lib/require-checked.mjs`).
+
 ## D-151 Standing permission to merge small Dependabot PRs into main (owner decision, 8 Dec 2026)
 * **Rule:** a Dependabot PR may be merged into `main` without asking when ALL of these are true: it changes only lock file or version lines, it is a patch or minor bump, every check is green, and it is not the stage review PR. Report the merge in the next report.
 * **Still the owner's:** major versions, code changes, failing checks, and everything else that lands on `main`.
@@ -458,6 +465,7 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Guide link:** the guide centre does not exist yet, so `/o/{org}/guide` shows an "on its way" placeholder (REQ-096).
 * **Organization tab:** its AI switch and limit stay until I-39; its note now points to the AI tab.
 * **Seed:** scenario `ai-usage` (known rows; the figures are asserted in `test_ai_home_api.py`).
+* **Owner:** Accepted by the owner (8 Dec 2026): the per feature limit fields meet the Stage 8 brief ("per feature switches and daily limits"), so the prototype was incomplete there.
 
 ## D-142 Several tabs share one session refresh (I-98, BL-077, owner order 2 Dec 2026)
 * **Cause (measured):** two tabs sharing the refresh cookie could still refresh at once. The server accepted the first old token inside the 30 s window only while its successor was unused. Once tab B had used the successor, tab C, still carrying the first token, was refused (401) and went to `/login` after its one retry.

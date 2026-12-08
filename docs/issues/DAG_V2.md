@@ -56,7 +56,7 @@ flowchart LR
 | 8.4c | Parity output fix (BL-079, MEDIUM, added 2 Dec 2026 by the owner, size S, after I-98, not part of the generated plan; no issue file yet): checks write screenshots to a gitignored folder instead of overwriting `e2e/parity/*.png` | I-98 |
 | 8.5 | [I-36](I-36-ask-qa-pilot-panel-ai-icon-ctrl-k-chat-proposal-ca.md) Ask QA Pilot panel: AI icon, Ctrl+K, chat, proposal cards, Instructions and Setup tabs | I-28, I-31, I-32, I-34, I-35 |
 | 8.6 | [I-37](I-37-ai-home-ai-settings-screen-mcp-placeholder-and-usa.md) AI home, AI settings screen, MCP placeholder and usage log columns | I-33, I-34, I-36 |
-| 8.6a | Memory watchdog beside every heavy job (BL-086, added 8 Dec 2026 by the owner, right after I-37 and ahead of BL-082, not part of the generated plan; no issue file yet) | I-37 |
+| 8.6a | DONE (D-152). Memory watchdog beside every heavy job (BL-086, added 8 Dec 2026 by the owner, right after I-37 and ahead of BL-082, not part of the generated plan; no issue file yet) | I-37 |
 | 8.6b | Cut the local layout run's memory use and remove the pending CI allowance (BL-083, MEDIUM, size S, added 7 Dec 2026 by the owner, D-147, not part of the generated plan; no issue file yet) | I-37 |
 | 8.7 | Capture pairs for organization setup and accept invitation from a seeded token (BL-082, LOW, size S, added 7 Dec 2026 by the owner, after I-37, not part of the generated plan; no issue file yet) | I-37 |
 
