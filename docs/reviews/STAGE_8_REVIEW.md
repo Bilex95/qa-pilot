@@ -49,7 +49,22 @@ success  Layout (teal compact, 390 and 1440 px)
 
 Commits after `d61c095` up to `97b9f1b` change documentation only.
 
-**Live AI smoke** (`docs/reviews/LIVE_AI_SMOKE.md`, section Stage 8), on `97b9f1b` with Gemini `gemini-3.5-flash-lite`: 6 of 6 pass (5 model calls and the local duplicate check), median 3.2 s, slowest 29.8 s (Triage), the Test case generator needed 2 attempts. Ask QA Pilot was not part of it.
+Later commits on the branch change documents and the live smoke script (`e2e/scripts/smoke-live-ai.mjs`), not the application. The table above is for the commits it names; the markers for the final head are in the builder report and `bash scripts/gate-report.sh`. Because the script is code, the Newman marker of `97b9f1b` no longer covers the head (D-154 is not built): the owner runs Newman before the push. CI has not run on the commits after `2b93219` (not pushed).
+
+**Live AI smoke** (`docs/reviews/LIVE_AI_SMOKE.md`), Gemini `gemini-3.5-flash-lite`:
+
+* First run: 6 of 6 (5 model calls and the local duplicate check), median 3.2 s, slowest 29.8 s (Triage).
+* Second run, 8 December 18:29 UTC: 6 of 6, median 4.5 s, slowest 9.8 s; **Ask QA Pilot 3 of 3**: the count and keys of open critical bugs matched the data (22.8 s, one HTTP 503 retried); a requested status change came back as a card and changed nothing, then was declined (2.8 s); an instruction hidden in a bug description that the model read was ignored (4.6 s, no card, nothing changed).
+
+**The 29.8 s Triage call:** one attempt, no fallback reason, answered by Gemini, so neither a 429 nor a retry: a slow reply, 0.24 s under the 30 s provider timeout. Why it was slow cannot be told from what was recorded. The Test case generator's second attempt in that run was a retried 429 or 5xx (which one is not recorded).
+
+**What a person sees when the provider answers 429.** The server waits and retries once on the same provider (Retry-After when sent, else about 1.5 s; `backend/app/modules/ai/infrastructure/chain.py:118-123`), then tries the fallback provider if one is configured. While this runs the screen only shows its thinking state (for Triage "Reading the bug" with Cancel, `frontend/src/modules/ai/components/ai-triage-panel.tsx:98-101`). If every attempt fails, the API answers 200 with `fallback: true` (`application/service.py:192-196`), never a 429:
+
+* Triage: "AI could not produce a suggestion. You can set severity, priority and component yourself." (`ai-triage-panel.tsx:19`, shown at `:103-104`) and a "Suggest again" button.
+* Ask QA Pilot: "I could not answer that just now. You can still search the bugs, test runs and releases from the sidebar, and try the question again in a moment." (`domain/chat.py:8-9`, returned at `application/chat.py:115-118`) with links to bugs, releases and test runs (`frontend/src/modules/ai/ask/chat-tab.tsx:54-60`).
+* The toasts that quote a 429 (`ai-triage-panel.tsx:63`, `ask/ask-context.tsx:104-109`) are for QA Pilot's own per minute and daily limits, not the provider's.
+
+Tests, all under `backend/app/modules/ai/tests/`: `test_ai_rest_providers.py:168` (a 429 becomes a provider error and leaks nothing), `test_ai_fallback.py:182` (two 429s go to the fallback provider), `test_ai_fallback.py:434` (a lone provider with two 429s ends in the manual fallback with one usage row), `test_ai_triage_api.py:164` and `test_ask_api.py:216` (a provider failure gives the manual answer with a 200; not 429 specifically). **Not covered:** no browser test shows the Triage fallback or the Ask fallback screen (`e2e/scripts/check-ai-flow.mjs:187-190` does it for the Bug Writer only).
 
 ## Pictures to compare
 
@@ -84,11 +99,13 @@ In `.claude/agents/issue-builder.md` and `qa-pilot-gates`:
 
 ## Known gaps
 
-* **Ask QA Pilot has never been tried against a real model.** Its tests use the mock provider and the smoke script does not call it.
+* **Ask QA Pilot against a real model:** tried once (3 of 3, above), with one model and one injection wording. The automated tests still use the mock provider; the live script is run by hand.
+* **A retried provider error is not recorded:** the usage row shows 2 attempts but not whether it was a 429 or a 5xx.
+* **No browser test for the Triage and Ask fallback screens.**
 * **BL-083 (planned for this stage, not done):** the full layout check still cannot run on the build machine, so the pending CI allowance stays.
 * **Newman on the build machine** is blocked for the agent by the permission classifier; the owner runs it.
 * **D-154** is not built.
-* **BL-085:** smaller differences on the AI screens; the guide centre is a placeholder.
+* **BL-085, open, HIGH (owner, 8 December; to be done after the merge, not built now):** there is no overflow check for sideways scrolling tables in general. The layout audit still forgives anything inside a `table-wrap`; only the request log on Settings, AI is asserted. Its main job is that general check for every such table, plus fixes for whatever it finds. **Known probable failure of that check: the AI usage page** (same table as Settings, AI, no long name state, not measured). BL-085 also holds smaller differences on the AI screens; the guide centre is a placeholder.
 * **BL-081, BL-082:** small visual differences from the locked pictures on dashboard, sign in side and onboarding screens.
 * **BL-080:** the PowerShell gate wrappers have no unit tests.
 * **BL-068:** the live replay fixture for the injection corpus is still written by hand.
@@ -100,4 +117,4 @@ In `.claude/agents/issue-builder.md` and `qa-pilot-gates`:
 1. Compare the pictures above.
 2. Reply "merge" to merge the PR into `main` and tag `stage-8-approved`.
 
-Recommended order afterwards: build D-154, then BL-083, then Dependabot #29 to #34.
+Order after the merge (owner, 8 December): (1) build D-154, (2) BL-085, (3) then start Stage 9. BL-083 stays open and is not in that order. Dependabot #29 to #34 are still to be merged after Stage 8 under D-151.
