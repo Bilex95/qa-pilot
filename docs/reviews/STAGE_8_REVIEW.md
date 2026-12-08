@@ -49,7 +49,7 @@ success  Layout (teal compact, 390 and 1440 px)
 
 Commits after `d61c095` up to `97b9f1b` change documentation only.
 
-Later commits on the branch change documents and the live smoke script (`e2e/scripts/smoke-live-ai.mjs`), not the application. The table above is for the commits it names; the markers for the final head are in the builder report and `bash scripts/gate-report.sh`. Because the script is code, the Newman marker of `97b9f1b` no longer covers the head (D-154 is not built): the owner runs Newman before the push. CI has not run on the commits after `2b93219` (not pushed).
+Later commits on the branch change documents and the live smoke script (`e2e/scripts/smoke-live-ai.mjs`), not the application. The table above is for the commits it names; the markers for the final head are in the builder report and `bash scripts/gate-report.sh`. Because the script is code, the Newman marker of `97b9f1b` no longer covers the head (D-154 is not built): the owner runs Newman before the push. CI is green on `2b93219`, the last pushed commit (runs 48127149573 and 48127099452); it has not run on the later commits (not pushed). Local gates passed on `7fad14a` (documents only after it): pytest 2582, frontend 4, axe 214, flows 11 (production build), conventions 23, layout pending CI.
 
 **Live AI smoke** (`docs/reviews/LIVE_AI_SMOKE.md`), Gemini `gemini-3.5-flash-lite`:
 
