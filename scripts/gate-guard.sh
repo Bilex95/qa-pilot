@@ -43,7 +43,7 @@ required_flows() {
     case "$f" in
       e2e/scripts/smoke-login.mjs|e2e/scripts/check-signout.mjs|e2e/scripts/check-*-flow.mjs|e2e/scripts/check-journeys.mjs|e2e/scripts/check-keyboard.mjs|e2e/scripts/check-a11y-tree.mjs|e2e/scripts/check-link-encoding.mjs)
         n="${f#e2e/scripts/}"; add "${n%.mjs}" ;;
-      frontend/src/modules/ai/*|backend/app/modules/ai/*) add check-ai-flow check-ask-flow ;;
+      frontend/src/modules/ai/*|backend/app/modules/ai/*) add check-ai-flow check-ask-flow check-ai-home-flow check-ai-settings-flow ;;
       frontend/src/modules/auth/*) add check-signout check-reset-flow ;;
       frontend/src/lib/session/*|frontend/src/lib/api/client.ts|backend/app/modules/auth/*) add check-signout check-session-tabs-flow ;;
       frontend/src/modules/board/*) add check-board-flow ;;

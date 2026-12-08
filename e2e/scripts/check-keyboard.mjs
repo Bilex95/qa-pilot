@@ -94,6 +94,58 @@ try {
   await page.waitForSelector('.modal', { state: 'detached' });
   check(await opener.evaluate((el) => el === document.activeElement), 'focus did not return to New test run after Escape');
   log('dialog: focus inside, Tab and Shift+Tab stay inside, no serious axe finding, Escape closes and focus returns');
+
+  // 4. Settings, AI (I-37): every control is reached by Tab with a visible focus, and the delete key dialog keeps and returns the focus.
+  // The saved key is a browser side answer, so nothing is stored or deleted.
+  await page.route(/\/ai\/provider$/, async (route) => {
+    const headers = { 'access-control-allow-origin': route.request().headers().origin ?? '*', 'access-control-allow-credentials': 'true',
+      'access-control-allow-headers': 'authorization, content-type', 'access-control-allow-methods': 'GET' };
+    if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+    return route.fulfill({ status: 200, headers, contentType: 'application/json', body: JSON.stringify({ mode: 'own_key', provider: 'anthropic', model: 'a-model',
+      base_url: null, key_last4: 'f4k3', last_test_at: null, last_test_status: null, health: 'unknown' }) });
+  });
+  await page.goto(`${BASE}/o/lumen/settings/ai`);
+  await page.waitForSelector('[data-panel="features"]');
+  await page.waitForLoadState('networkidle');
+  await page.getByRole('tab', { name: 'AI' }).focus();
+  const reached = new Set();
+  const unringed = [];
+  for (let i = 0; i < 40; i++) {
+    await page.keyboard.press('Tab');
+    await page.waitForTimeout(120);
+    const f = await page.evaluate(focusInfo);
+    if (!f) continue;
+    reached.add(f.id || f.label);
+    if (!f.ring && ['input', 'select', 'textarea', 'button'].includes(f.tag)) unringed.push(f.id || f.label);
+  }
+  for (const id of ['sw-all', 'sw-bug_writer', 'lim-ws', 'ai-tone', 'ai-lang']) check(reached.has(id), `Tab never reaches #${id} on AI settings`);
+  check(unringed.length === 0, `no visible focus on AI settings: ${[...new Set(unringed)].slice(0, 6).join(', ')}`);
+  const remove = page.getByRole('button', { name: 'Delete key' });
+  await remove.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.modal');
+  for (let i = 0; i < 8; i++) {
+    await page.keyboard.press('Tab');
+    check(await page.evaluate(() => !!document.activeElement?.closest('.modal')), `Tab left the delete key dialog at press ${i + 1}`);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.modal', { state: 'detached' });
+  check(await remove.evaluate((el) => el === document.activeElement), 'focus did not return to Delete key after Escape');
+  log(`AI settings: ${reached.size} controls reached by Tab with a focus indicator; the delete key dialog keeps and returns focus`);
+
+  // 5. The AI home: its button opens the chat with the keyboard and Escape gives the focus back
+  await page.goto(`${BASE}/o/lumen/ai`);
+  await page.getByRole('heading', { name: 'AI home' }).waitFor();
+  await page.waitForLoadState('networkidle');
+  const chat = page.locator('.page-head .actions button');
+  await chat.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('#ai-drawer');
+  await page.waitForFunction(() => document.activeElement?.id === 'ai-q');
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('#ai-drawer', { state: 'detached' });
+  await page.waitForFunction(() => document.activeElement?.closest('.page-head'));
+  log('AI home: Enter opens the chat, Escape closes it and focus returns to the button');
   await ctx.close();
 } catch (e) {
   failed = true;

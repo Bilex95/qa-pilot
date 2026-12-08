@@ -222,7 +222,7 @@ jobs:
           - name: sign in, bugs, tests, board
             scripts: smoke-login check-signout check-session-tabs-flow check-bugs-flow check-tests-flow check-board-flow
           - name: bug detail, projects, runs, releases
-            scripts: check-bug-detail-flow check-projects-flow check-ai-flow check-ask-flow check-runs-flow check-run-save-flow check-releases-flow
+            scripts: check-bug-detail-flow check-projects-flow check-ai-flow check-ask-flow check-ai-home-flow check-ai-settings-flow check-runs-flow check-run-save-flow check-releases-flow
           - name: dashboard, settings, members, reset, axe
             scripts: check-dashboard-flow check-settings-flow check-members-flow check-reset-flow check-app-axe
           - name: critical journeys and keyboard

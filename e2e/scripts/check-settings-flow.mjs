@@ -160,10 +160,10 @@ async function main() {
     const admin = await ctxAdmin.newPage();
     await signIn(admin, 'amara@lumenfreight.test', PW);
     await openSettings(admin);
-    check(JSON.stringify(await tabs(admin)) === JSON.stringify(['Organization', 'Labels', 'Audit log', 'My profile']), `Org Admin tabs: ${await tabs(admin)}`);
+    check(JSON.stringify(await tabs(admin)) === JSON.stringify(['Organization', 'Labels', 'Audit log', 'AI', 'My profile']), `Org Admin tabs: ${await tabs(admin)}`);
     check((await activeTab(admin)) === 'Organization', 'Org Admin starts on Organization');
 
-    for (const [role, email, expected] of [['QA Lead', lead, ['Labels', 'My profile']], ['Viewer', viewer, ['My profile']]]) {
+    for (const [role, email, expected] of [['QA Lead', lead, ['Labels', 'AI', 'My profile']], ['Viewer', viewer, ['My profile']]]) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       await signIn(page, email, PW);

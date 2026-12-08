@@ -12,6 +12,7 @@ import { fileURLToPath } from 'node:url';
 import { revokeResetLinks } from './revoke-reset-links.mjs';
 import { audit } from './lib/layout-audit.mjs';
 import { askStates } from './lib/ask-states.mjs';
+import { aiStates } from './lib/ai-states.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
@@ -517,6 +518,9 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   // I-36: the Ask QA Pilot panel and the proposal card, every state (a popup flush with the right edge, the full screen below 1025 px)
   step = 'the Ask QA Pilot panel states';
   await askStates(page, BASE, (where, slug) => check(where, { popup: '#ai-drawer', shot: slug, margin: 0 }));
+  // I-37: the AI home and Settings, AI, every state
+  step = 'the AI home and AI settings states';
+  await aiStates(page, BASE, (where, slug, popup) => check(where, { shot: slug, ...(popup ? { popup } : {}) }));
   // a local run of the changed screens only (never a gate marker: layout-check.ps1 does not pass the flag)
   if (ASK_ONLY) { if (errors.length) note(vp, 'page errors', errors); await ctx.close(); continue; }
   await go(page, '/o/lumen/dashboard');
@@ -1351,10 +1355,12 @@ for (const vp of VIEWPORTS.filter(wanted)) {
     const rows = empty ? [] : ['ok', 'fallback', 'rate_limited', 'error'].map((status, i) => ({
       id: `00000000-0000-4000-8000-00000000000${i}`, user_id: `00000000-0000-4000-8000-00000000010${i}`, user_name: i === 0 ? longName : 'Sam Lee',
       feature: ['bug_writer', 'triage', 'test_cases', 'release_summary'][i], provider: 'mock', model: 'mock-1', status, input_tokens: 1200, output_tokens: 400,
-      latency_ms: 1800, outcome: i === 0 ? 'accepted' : null, created_at: new Date(Date.now() - 3_600_000 * (i + 1)).toISOString() }));
+      latency_ms: 1800, outcome: i === 0 ? 'accepted' : null, attempts: i + 1, fallback_reason: i === 1 ? 'http_503' : null, source: i === 3 ? 'own_key' : 'default',
+      created_at: new Date(Date.now() - 3_600_000 * (i + 1)).toISOString() }));
     return summary
       ? { provider: 'mock', model: 'mock-1', ai_enabled: true, daily_limit: 500, used_today: empty ? 0 : 37, totals_by_feature: totals }
-      : { items: rows, page: 1, page_size: 10, total: empty ? 0 : 23 };
+      : { items: rows, page: 1, page_size: 10, total: empty ? 0 : 23,
+        health: empty ? null : { status: 'degraded', provider: 'gemini', detail_code: 'timeout', fix: 'The provider did not answer in time or was busy. Nothing needs to change unless this continues.', last_call_at: null, last_test_at: null } };
   };
   const usageRoute = (mode) => async (route) => {
     if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers: usageCors });
@@ -1567,9 +1573,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await go(page, '/o/lumen/settings');
   await page.waitForSelector('[role=tab]');
   const leadTabs = (await page.locator('[role=tab]').allInnerTexts()).map((t) => t.trim()).join('|');
-  if (leadTabs !== 'Labels|My profile') note(vp, 'settings (QA Lead)', [`the QA Lead sees the tabs "${leadTabs}" instead of Labels and My profile`]);
+  if (leadTabs !== 'Labels|AI|My profile') note(vp, 'settings (QA Lead)', [`the QA Lead sees the tabs "${leadTabs}" instead of Labels, AI and My profile`]);
   await page.waitForSelector('table.t .label-chip');
   await check('/o/lumen/settings (QA Lead)', { shot: 'settings-lead' });
+  step = 'open AI settings as the QA Lead';
+  await go(page, '/o/lumen/settings/ai');
+  await page.waitForSelector('[data-panel="data-sent"] table');
+  await check('/o/lumen/settings/ai (QA Lead, read only)', { shot: 'settings-ai-lead' });
 
   // The Developer: severity and priority are disabled on the New bug form (D-032); the Viewer cannot report bugs
   await signInAs(page, 'diego@lumenfreight.test');
@@ -1643,6 +1653,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   const viewerTabs = (await page.locator('[role=tab]').allInnerTexts()).map((t) => t.trim()).join('|');
   if (viewerTabs !== 'My profile') note(vp, 'settings (Viewer)', [`the Viewer sees the tabs "${viewerTabs}" instead of only My profile`]);
   await check('/o/lumen/settings (Viewer)', { shot: 'settings-viewer' });
+  step = 'open AI settings and the AI home as the Viewer';
+  await go(page, '/o/lumen/settings/ai');
+  await page.waitForSelector('text=You do not have access to AI settings');
+  await check('/o/lumen/settings/ai (Viewer, no access)', { shot: 'settings-ai-denied' });
+  await go(page, '/o/lumen/guide');
+  await page.waitForSelector('text=The guide is on its way');
+  await check('/o/lumen/guide (placeholder)', { shot: 'guide' });
   step = 'open the board as the Viewer';
   await go(page, '/o/lumen/board');
   await page.waitForSelector('article.card');

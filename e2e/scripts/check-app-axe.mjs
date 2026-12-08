@@ -7,6 +7,7 @@
 import { chromium } from 'playwright';
 import { axeViolations } from './lib/axe-scan.mjs';
 import { askStates } from './lib/ask-states.mjs';
+import { aiStates } from './lib/ai-states.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -124,6 +125,8 @@ try {
     await scan(page, `${mode} ${vp}`, 'AI explanation');
     // I-36: every state of the Ask QA Pilot panel and the proposal card
     await askStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
+    // I-37: every state of the AI home and Settings, AI
+    await aiStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
     await ctx.close();
   }
   for (const theme of EXTRA_THEMES) {

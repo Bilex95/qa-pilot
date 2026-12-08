@@ -273,6 +273,14 @@ try {
   await page.locator('button[aria-label^="Reset password for"]').first().waitFor();
   await page.waitForLoadState('networkidle');
   await audit(page, 'Members');
+
+  // 7. The AI home and Settings, AI (I-37)
+  for (const [name, path, ready] of [['AI home', '/o/lumen/ai', '.page-head h1'], ['AI settings', '/o/lumen/settings/ai', '[data-panel="features"]']]) {
+    await page.goto(`${BASE}${path}`);
+    await page.locator(ready).first().waitFor();
+    await page.waitForLoadState('networkidle');
+    await audit(page, name);
+  }
   await ctx.close();
 } catch (e) {
   crashed = true;
