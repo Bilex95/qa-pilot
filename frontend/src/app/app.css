@@ -391,6 +391,8 @@
   /* a long unbroken person or model name wraps instead of stretching the request log past its card (D-044) */
   .request-log .who { max-width: 100%; min-width: 0; }
   .request-log .who > span:last-child, .request-log td[data-label="Provider"] > span { min-width: 0; overflow-wrap: anywhere; }
+  /* stacked rows leave about 156px at 320: the model name and fallback code (.mono is nowrap) have to break too */
+  @media (max-width: 767px) { .request-log .mono { white-space: normal; overflow-wrap: anywhere; } }
   .ai-dots { font-family: var(--font-mono); }
   .ai-counter { font-size: var(--fs-xs); color: var(--text-3); text-align: right; }
   .ai-saved { font-size: var(--fs-sm); color: var(--text-2); }
