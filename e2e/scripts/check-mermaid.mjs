@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { requireChecked } from './lib/require-checked.mjs';
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const dirs = ['docs/requirements', 'docs/issues'].map((d) => resolve(root, d));
 const blocks = dirs.flatMap((dir) => readdirSync(dir).filter(f => f.endsWith('.md')).flatMap(f =>
@@ -21,4 +22,5 @@ for (const b of blocks) {
 }
 await browser.close();
 if (bad) process.exit(1);
+requireChecked(blocks.length, 'Mermaid diagrams');
 console.log(`PASS: ${blocks.length} Mermaid diagrams render`);

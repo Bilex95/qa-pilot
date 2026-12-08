@@ -7,6 +7,7 @@
 import { chromium } from 'playwright';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const html = pathToFileURL(resolve(root, 'design/reference/approved-v2.html')).href;
@@ -90,4 +91,5 @@ for (const width of WIDTHS) for (const [vname, media, extra] of VARIANTS) {
 await browser.close();
 console.log(`reduced motion: ${pages} pages (${KEY.length} screens and states x ${VARIANTS.length} variants x ${WIDTHS.length} widths)`);
 if (failures.length) { console.log(`\nREDUCED MOTION CHECK FAILED: ${failures.length} problem(s)`); const seen = new Set(); for (const f of failures) { const k = f.replace(/^[^:]*: /, ''); if (!seen.has(k)) { console.log(' -', f); seen.add(k); } } process.exit(1); }
+requireChecked(pages, 'pages');
 console.log('REDUCED MOTION CHECK PASSED');

@@ -8,6 +8,7 @@ import { chromium } from 'playwright';
 import { axeViolations } from './lib/axe-scan.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
+import { requireChecked } from './lib/require-checked.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -144,5 +145,6 @@ try {
   await browser.close();
   if (THEME || EXTRA_THEMES.length) await savePrefs({ theme: null });
 }
+requireChecked(scans, 'scans');
 console.log(violations ? `FAIL: ${violations} violation(s) in ${scans} scans` : `PASS: no axe violations (WCAG 2.0 and 2.1 A and AA) in ${scans} scans: every screen at 1440 and 390 px in ${MODES.join(' and ')} mode${THEME ? `, theme ${THEME}` : ''}, the shell popups, and the dashboard and bug detail in ${EXTRA_THEMES.join(' and ') || 'no other'} theme`);
 process.exit(violations ? 1 : 0);

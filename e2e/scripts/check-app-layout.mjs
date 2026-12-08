@@ -13,6 +13,7 @@ import { revokeResetLinks } from './revoke-reset-links.mjs';
 import { audit } from './lib/layout-audit.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
+import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > -1 ? process.argv[i + 1] : fallback; };
@@ -51,6 +52,14 @@ const VIEWPORTS = [
   { label: '1280-zoom200', width: 640, height: 400, scale: 2 },
   { label: '1920-zoom200', width: 960, height: 540, scale: 2 },
 ];
+// A width that matches nothing (an unquoted PowerShell `390,1440` arrives as "390 1440" or as two arguments) would check nothing or only
+// half of what was asked for: refuse before anything is started
+const stray = ONLY && process.argv[process.argv.indexOf('--only') + 2];
+const unknown = (ONLY ?? []).filter((label) => !VIEWPORTS.some((v) => v.label === label));
+if (process.argv.includes('--only') && (!ONLY || unknown.length || (stray && !stray.startsWith('--')))) {
+  console.log(`FAIL: --only needs one comma separated list of known widths (got "${unknown.join(', ')}"${stray && !stray.startsWith('--') ? ` and "${stray}"` : ''})`);
+  process.exit(2);
+}
 const TOUCH_MAX = 1024; // 44 px targets at or below this CSS width (D-035)
 const POPUP_MARGIN = 4;
 
@@ -1737,4 +1746,5 @@ if (problems.size) {
   for (const [k, labels] of problems) console.log(`  - [${labels.join(', ')}] ${k}`);
   process.exit(1);
 }
+requireChecked(screens, 'screen and popup states');
 console.log('PASS: nothing outside the screen, no popup cut off, no clipped or tiny text, 44 px targets on touch widths');
