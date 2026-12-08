@@ -446,6 +446,11 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Fix:** `scripts/check-e2e-deps.mjs` compares every locked package with the installed one. `ci-flows.sh` runs nothing when it fails, and `gate-marker.sh` writes no flows, axe or layout marker. Negative tests: `StaleBrowserDependencies`.
 * **App:** the button's visible text includes the shortcut hint, so its accessible name is now "Ask QA Pilot Ctrl K" (Cmd K sign on a Mac). The look is unchanged. Accepted by the owner (7 Dec 2026) as meeting REQ-075 and WCAG 2.5.3 Label in Name. The D-148 exception for an `aria-hidden` `kbd` in the tree check is removed.
 
+## D-153 Organization setup and accept invitation pairs (BL-082, 8 Dec 2026)
+* **Seed:** a dedicated scenario `captures` (baseline plus `newcomer@no-workspace.test`, member of nothing). The invitation needs no new data: the baseline's pending invitations already have tokens derived from the seed password, so `capture-onboarding-pairs.mjs` derives nadia's, only previews it and never prints it.
+* **Pair:** the app picture (`design/review-i30/after-<mode>-<width>/`) against the locked `design/screenshots-v2/all-<width>-<mode>/`. No "before" picture: the screens were restyled in I-30, and building the older commit is not worth the memory.
+* **Capture runs:** dev frontend, one screen per run, the dev badge hidden. The I-37 parity capture ran in five runs on the same stack without a watchdog stop, so no stack restart was needed.
+
 ## D-152 Memory watchdog beside every heavy job, and no PASS for zero checked items (BL-086, 8 Dec 2026)
 * **Watchdog:** `scripts/mem-watch.ps1` runs a job in a child PowerShell with `mem-monitor.ps1` beside it (a sample every 2 s). Below the floor of `mem-floor.ps1` (asked with `-PrintFloor`), or when memory cannot be read, the monitor stops the job's process tree, then `mem-stop.sh` kills the Linux processes tagged `QAP_MEM_WATCH=<job>` and runs `docker stop` on the running containers of this Compose project only (never `down`, `rm` or `-v`; other projects are not listed). The exit code is 3 and gate markers written since the job started are removed.
 * **Record:** the event is written into the BL-083 row of `docs/BACKLOG.md`. That is a tracked file, so the tree is dirty afterwards and no clean marker can be made until it is committed. Accepted.

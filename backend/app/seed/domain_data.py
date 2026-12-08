@@ -259,6 +259,7 @@ BLOCKED = OrgData(
 
 DATA: dict[str, dict[str, OrgData]] = {
     "baseline": {"lumen": LUMEN, "harbor": HARBOR},
+    "captures": {"lumen": LUMEN, "harbor": HARBOR},
     "empty": {},
     "sla-breach": {"lumen": SLA},
     "release-blocked": {"lumen": BLOCKED},

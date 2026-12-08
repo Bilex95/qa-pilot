@@ -33,8 +33,8 @@ from app.seed.scenarios import (
     SeedOrg,
     expected_counts,
     orgs_for,
+    people_for,
     sid,
-    users_for,
 )
 
 
@@ -70,7 +70,7 @@ def seed(db: Session, scenario: str, password: str, *, domain: bool = True) -> N
     """People, workspaces and (unless `domain` is false, which tests that only need people use) the scenario's projects and bugs."""
     orgs: list[SeedOrg] = orgs_for(scenario)
     pw_hash: str | None = None
-    for su in users_for(orgs):
+    for su in people_for(scenario):
         user = db.get(User, su.id)
         clash = db.scalar(select(User).where(User.email == su.email, User.id != su.id))
         if clash:
@@ -122,7 +122,7 @@ def counts(db: Session, scenario: str) -> dict[str, int]:
     """Counts of the scenario's seeded rows actually present in the database."""
     orgs = orgs_for(scenario)
     org_ids = [o.id for o in orgs]
-    user_ids = [u.id for u in users_for(orgs)]
+    user_ids = [u.id for u in people_for(scenario)]
     membership_ids = [sid("membership", f"{o.key}:{k}") for o in orgs for k, _ in o.members]
     invitation_ids = [sid("invitation", f"{o.key}:{i.key}") for o in orgs for i in o.invitations]
 
@@ -171,7 +171,7 @@ def manifest() -> str:
         lines.append(f"| `{name}` | {c['organizations']} | {c['users']} | {c['memberships']} | {c['invitations']} | {c['projects']} | "
                      f"{c['bugs']} | {c['suites']} | {c['cases']} | {c['runs']} | {c['releases']} | {SCENARIO_NOTES[name]} |")
     for name, orgs in SCENARIOS.items():
-        if name in {"sla-breach", "release-blocked", "proposals", "ai-usage"}:
+        if name in {"sla-breach", "release-blocked", "proposals", "ai-usage", "captures"}:
             continue
         lines += ["", f"## Logins: `{name}`", "", "| Organization | Name | Email | Role |", "|---|---|---|---|"]
         for so in orgs:
@@ -180,7 +180,8 @@ def manifest() -> str:
                 lines.append(f"| {so.name} (`{so.slug}`) | {u.full_name} | {u.email} | {role} |")
             for inv in so.invitations:
                 lines.append(f"| {so.name} (`{so.slug}`) | pending invitation | {inv.email} | {inv.role} |")
-    lines += ["", "`sla-breach`, `release-blocked`, `proposals` and `ai-usage` use the same people as `baseline`.", ""]
+    lines += ["", "`sla-breach`, `release-blocked`, `proposals` and `ai-usage` use the same people as `baseline`; `captures` adds "
+              f"one person with no workspace, {USERS['newcomer'].email}.", ""]
     return "\n".join(lines)
 
 

@@ -6,7 +6,7 @@ from sqlalchemy import func, select
 from app.core.config import Settings
 from app.core.crypto import generate_key
 from app.modules.auth.infrastructure.models import User
-from app.seed.__main__ import SeedError, _guard, counts, main, manifest, reset, seed
+from app.seed.__main__ import SeedError, _guard, _invite_token, counts, main, manifest, reset, seed
 from app.seed.scenarios import SCENARIOS, expected_counts
 from conftest import make_user
 
@@ -57,6 +57,17 @@ def test_seeded_people_can_sign_in(client, db) -> None:
     me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"}).json()
     assert sorted((m["org"]["slug"], m["role"]) for m in me["memberships"]) == [("harbor", "viewer"),
                                                                               ("lumen", "qa_engineer")]
+
+
+def test_captures_has_a_person_without_a_workspace_and_a_repeatable_invitation(client, db) -> None:
+    seed(db, "captures", PW, domain=False)
+    r = client.post("/api/v1/auth/login", json={"email": "newcomer@no-workspace.test", "password": PW})
+    assert r.status_code == 200
+    me = client.get("/api/v1/auth/me", headers={"Authorization": f"Bearer {r.json()['access_token']}"}).json()
+    assert me["memberships"] == []
+    # the capture script derives the same token from the password, it is stored only as a hash
+    preview = client.post("/api/v1/invitations/preview", json={"token": _invite_token(PW, "lumen:nadia")})
+    assert preview.status_code == 200 and preview.json()["org_name"] == "Lumen Freight"
 
 
 def test_reset_only_removes_seeded_records(db) -> None:
