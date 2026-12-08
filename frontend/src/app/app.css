@@ -388,6 +388,9 @@
   .ai-facts .mono { font-size: 1em; white-space: normal; }
   /* the request log's model and fallback code: 0.92em of a 13px cell is 11.96px, under the 12px floor */
   .t td.small .mono { font-size: 1em; }
+  /* a long unbroken person or model name wraps instead of stretching the request log past its card (D-044) */
+  .request-log .who { max-width: 100%; min-width: 0; }
+  .request-log .who > span:last-child, .request-log td[data-label="Provider"] > span { min-width: 0; overflow-wrap: anywhere; }
   .ai-dots { font-family: var(--font-mono); }
   .ai-counter { font-size: var(--fs-xs); color: var(--text-3); text-align: right; }
   .ai-saved { font-size: var(--fs-sm); color: var(--text-2); }

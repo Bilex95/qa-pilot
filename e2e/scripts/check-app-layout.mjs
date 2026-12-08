@@ -529,7 +529,14 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await askStates(page, BASE, (where, slug) => check(where, { popup: '#ai-drawer', shot: slug, margin: 0 }));
   // I-37: the AI home and Settings, AI, every state
   step = 'the AI home and AI settings states';
-  await aiStates(page, BASE, (where, slug, popup) => check(where, { shot: slug, ...(popup ? { popup } : {}) }));
+  await aiStates(page, BASE, async (where, slug, popup) => {
+    await check(where, { shot: slug, ...(popup ? { popup } : {}) });
+    // The audit forgives anything inside a sideways scroll box, so it cannot see a long name stretching the request log (D-044,
+    // BL-085). With the log stacked (up to 640 px) or on a wide screen (from 1280 px) the log must need no sideways scroll at all.
+    if (vp.width > 640 && vp.width < 1280) return;
+    const over = await page.evaluate(() => [...document.querySelectorAll('[aria-label="Request log"]')].map((e) => e.scrollWidth - e.clientWidth).filter((n) => n > 1));
+    if (over.length) note(vp, where, [`the request log is ${over[0]}px wider than its card: long text must wrap`]);
+  });
   // a local run of the changed screens only (never a gate marker: layout-check.ps1 does not pass the flag)
   if (ASK_ONLY) { if (errors.length) note(vp, 'page errors', errors); await ctx.close(); continue; }
   await go(page, '/o/lumen/dashboard');

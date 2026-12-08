@@ -14,7 +14,7 @@ export const seconds = (ms: number) => `${(ms / 1000).toFixed(1)} s`;
 /** The request log (API-146), with who answered: provider, attempts and fallback reason. `full` adds tokens, time and outcome. */
 export function UsageLogTable({ rows, full = false }: { rows: UsageRow[]; full?: boolean }) {
   return (
-    <div className="table-wrap" tabIndex={0} role="region" aria-label="Request log">
+    <div className="table-wrap request-log" tabIndex={0} role="region" aria-label="Request log">
       <table className="t stackable">
         <thead>
           <tr>
