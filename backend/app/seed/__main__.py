@@ -171,7 +171,7 @@ def manifest() -> str:
         lines.append(f"| `{name}` | {c['organizations']} | {c['users']} | {c['memberships']} | {c['invitations']} | {c['projects']} | "
                      f"{c['bugs']} | {c['suites']} | {c['cases']} | {c['runs']} | {c['releases']} | {SCENARIO_NOTES[name]} |")
     for name, orgs in SCENARIOS.items():
-        if name in {"sla-breach", "release-blocked", "proposals"}:
+        if name in {"sla-breach", "release-blocked", "proposals", "ai-usage"}:
             continue
         lines += ["", f"## Logins: `{name}`", "", "| Organization | Name | Email | Role |", "|---|---|---|---|"]
         for so in orgs:
@@ -180,7 +180,7 @@ def manifest() -> str:
                 lines.append(f"| {so.name} (`{so.slug}`) | {u.full_name} | {u.email} | {role} |")
             for inv in so.invitations:
                 lines.append(f"| {so.name} (`{so.slug}`) | pending invitation | {inv.email} | {inv.role} |")
-    lines += ["", "`sla-breach`, `release-blocked` and `proposals` use the same people as `baseline`.", ""]
+    lines += ["", "`sla-breach`, `release-blocked`, `proposals` and `ai-usage` use the same people as `baseline`.", ""]
     return "\n".join(lines)
 
 

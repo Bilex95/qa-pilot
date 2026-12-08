@@ -9817,6 +9817,101 @@
         }
       }
     },
+    "/api/v1/orgs/{org_id}/ai/home": {
+      "get": {
+        "tags": [
+          "ai"
+        ],
+        "summary": "Get Ai Home",
+        "description": "What AI did in the last 7 or 30 days (UTC days): calls and outcomes by feature, the caller's cards waiting for approval, the\nacceptance rate, the estimated minutes saved (an estimate from a fixed table), today's use against the limit and, for an Org Admin,\nthe provider health.",
+        "operationId": "get_ai_home_api_v1_orgs__org_id__ai_home_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          },
+          {
+            "name": "range",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "7d",
+                "30d"
+              ],
+              "type": "string",
+              "default": "7d",
+              "title": "Range"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HomeOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{org_id}/ai/usage": {
       "get": {
         "tags": [
@@ -15478,6 +15573,152 @@
         ],
         "title": "HealthOut"
       },
+      "HomeFeatureOut": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "enum": [
+              "bug_writer",
+              "explain_log",
+              "triage",
+              "duplicates",
+              "test_cases",
+              "release_summary",
+              "ask"
+            ],
+            "title": "Feature"
+          },
+          "calls": {
+            "type": "integer",
+            "title": "Calls"
+          },
+          "accepted": {
+            "type": "integer",
+            "title": "Accepted"
+          },
+          "edited": {
+            "type": "integer",
+            "title": "Edited"
+          },
+          "discarded": {
+            "type": "integer",
+            "title": "Discarded"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature",
+          "calls",
+          "accepted",
+          "edited",
+          "discarded"
+        ],
+        "title": "HomeFeatureOut"
+      },
+      "HomeOut": {
+        "properties": {
+          "range": {
+            "type": "string",
+            "enum": [
+              "7d",
+              "30d"
+            ],
+            "title": "Range"
+          },
+          "ai_enabled": {
+            "type": "boolean",
+            "title": "Ai Enabled"
+          },
+          "by_feature": {
+            "items": {
+              "$ref": "#/components/schemas/HomeFeatureOut"
+            },
+            "type": "array",
+            "title": "By Feature"
+          },
+          "waiting": {
+            "items": {
+              "$ref": "#/components/schemas/WaitingOut"
+            },
+            "type": "array",
+            "title": "Waiting"
+          },
+          "acceptance_rate": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Acceptance Rate"
+          },
+          "est_minutes_saved": {
+            "type": "integer",
+            "title": "Est Minutes Saved"
+          },
+          "estimate_note": {
+            "type": "string",
+            "title": "Estimate Note"
+          },
+          "minutes_per_feature": {
+            "items": {
+              "$ref": "#/components/schemas/MinutesOut"
+            },
+            "type": "array",
+            "title": "Minutes Per Feature"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/HomeUsageOut"
+          },
+          "health": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/HealthOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "range",
+          "ai_enabled",
+          "by_feature",
+          "waiting",
+          "acceptance_rate",
+          "est_minutes_saved",
+          "estimate_note",
+          "minutes_per_feature",
+          "usage",
+          "health"
+        ],
+        "title": "HomeOut"
+      },
+      "HomeUsageOut": {
+        "properties": {
+          "used_today": {
+            "type": "integer",
+            "title": "Used Today"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "used_today",
+          "daily_limit"
+        ],
+        "title": "HomeUsageOut"
+      },
       "InstructionIn": {
         "properties": {
           "text": {
@@ -16251,6 +16492,25 @@
           "role"
         ],
         "title": "MembershipOut"
+      },
+      "MinutesOut": {
+        "properties": {
+          "feature": {
+            "type": "string",
+            "title": "Feature"
+          },
+          "minutes": {
+            "type": "integer",
+            "title": "Minutes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "feature",
+          "minutes"
+        ],
+        "title": "MinutesOut"
       },
       "MyOrgOut": {
         "properties": {
@@ -20951,6 +21211,74 @@
           "type"
         ],
         "title": "ValidationError"
+      },
+      "WaitingOut": {
+        "properties": {
+          "proposal_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Proposal Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "create_bug",
+              "change_bug_status",
+              "add_comment",
+              "generate_test_cases"
+            ],
+            "title": "Kind"
+          },
+          "title": {
+            "type": "string",
+            "title": "Title"
+          },
+          "entity_type": {
+            "type": "string",
+            "enum": [
+              "bug",
+              "project"
+            ],
+            "title": "Entity Type"
+          },
+          "entity_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Entity Ref"
+          },
+          "confidence": {
+            "type": "string",
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "title": "Confidence"
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Expires At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "proposal_id",
+          "kind",
+          "title",
+          "entity_type",
+          "entity_ref",
+          "confidence",
+          "expires_at"
+        ],
+        "title": "WaitingOut"
       },
       "WorkflowOut": {
         "properties": {

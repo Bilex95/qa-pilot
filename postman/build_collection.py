@@ -1841,6 +1841,18 @@ folders = [
         req("The usage log shows provider, attempts and fallback reason (API-146)", "GET", O + "/ai/usage?page_size=1", token="adminToken",
             tests=[status(200), 'pm.test("columns and a health block", () => { const b = pm.response.json(); '
                    'pm.expect(b.items[0]).to.include.keys("provider","attempts","fallback_reason","source"); pm.expect(b.health).to.be.an("object"); });']),
+        req("AI home (API-243)", "GET", O + "/ai/home", token="adminToken",
+            tests=[status(200), 'pm.test("figures, the estimate note and health, no key", () => { const b = pm.response.json(); '
+                   'pm.expect(b).to.have.keys("range","ai_enabled","by_feature","waiting","acceptance_rate","est_minutes_saved",'
+                   '"estimate_note","minutes_per_feature","usage","health"); pm.expect(b.range).to.eql("7d"); '
+                   'pm.expect(b.estimate_note.toLowerCase()).to.include("estimate"); pm.expect(pm.response.text()).to.not.include("sk-"); });']),
+        req("AI home of 30 days as Viewer (API-243)", "GET", O + "/ai/home?range=30d", token="viewerToken",
+            tests=[status(200), 'pm.test("no health and no cards for a Viewer", () => { const b = pm.response.json(); '
+                   'pm.expect(b.health).to.eql(null); pm.expect(b.waiting).to.eql([]); });']),
+        req("AI home with a bad range (API-243 invalid)", "GET", O + "/ai/home?range=1y", token="adminToken", tests=[status(422)]),
+        req("AI home without token (API-243 unauthorized)", "GET", O + "/ai/home", tests=[status(401)]),
+        req("AI home in another workspace (API-243 forbidden, cross tenant)", "GET", O + "/ai/home", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
         req("Archive the Newman project (cleanup: it stays out of the Projects list)", "PATCH", f"{O}/projects/{{{{projectId}}}}",
             token="adminToken", body={"archived": True}, tests=[status(200)]),
     ]},

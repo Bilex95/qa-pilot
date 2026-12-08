@@ -168,6 +168,7 @@ MATRIX = {
     "ai.triage": {A, L, Q}, "ai.test_cases": {A, L, Q}, "ai.release_summary": {A, L}, "ai.usage_read": {A, L},
     "ai.configure": {A}, "appearance.manage_own": {A, L, Q, D, V}, "ai.ask": {A, L, Q, D}, "ai.ask_read": {A, L, Q, D, V},
     "ai.setup.read": {A, L, Q, D, V}, "ai.provider.manage": {A}, "ai.proposal.create": {A, L, Q, D}, "ai.proposal.confirm": {A, L, Q, D},
+    "ai.home.read": {A, L, Q, D, V},
 }
 
 

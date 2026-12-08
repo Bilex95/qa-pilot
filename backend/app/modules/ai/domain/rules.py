@@ -106,3 +106,14 @@ def acceptance_rate(accepted: int, edited: int, discarded: int) -> int | None:
     if decided == 0:
         return None
     return int((100 * (accepted + edited) + decided // 2) // decided)  # rounded half up, like the pass rate
+
+
+# The AI home's estimate of time saved (REQ-084): minutes per accepted (or edited) suggestion, from the locked prototype and the guide.
+# It is an estimate, not a measurement. Chat answers have no accept step and count nothing. `report` has no usage rows yet.
+MINUTES_SAVED = {"bug_writer": 5, "triage": 2, "duplicates": 3, "test_cases": 10, "release_summary": 15, "explain_log": 5, "report": 20}
+UNRATED_FEATURES = frozenset({"duplicates", "ask"})  # left out of the acceptance rate (no real accept or reject step)
+ESTIMATE_NOTE = "An estimate, not a measurement: accepted suggestions multiplied by a fixed number of minutes per feature."
+
+
+def minutes_saved(used_by_feature: dict[str, int]) -> int:
+    return sum(count * MINUTES_SAVED.get(feature, 0) for feature, count in used_by_feature.items())

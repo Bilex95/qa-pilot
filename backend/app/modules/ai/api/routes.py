@@ -5,7 +5,7 @@ detector go through `application/service.run`."""
 import uuid
 from dataclasses import asdict
 from datetime import date
-from typing import Annotated
+from typing import Annotated, Literal
 
 from fastapi import APIRouter, Depends, Query, status
 
@@ -14,7 +14,7 @@ from app.core.pagination import Page, PageParams, page_params
 from app.core.permissions import Role
 from app.core.schemas import errors
 from app.modules.ai.application import chat as chat_service
-from app.modules.ai.application import features, health, instructions, integration, provider_settings, service, setup
+from app.modules.ai.application import features, health, home, instructions, integration, provider_settings, service, setup
 from app.modules.ai.application import settings as ai_settings
 from app.modules.ai.application.proposals import service as proposals
 from app.modules.ai.schemas.chat import ChatIn, ChatOut, SetupOut
@@ -32,6 +32,7 @@ from app.modules.ai.schemas.features import (
     TriageIn,
     TriageOut,
 )
+from app.modules.ai.schemas.home import HomeOut
 from app.modules.ai.schemas.proposals import ConfirmOut, ProposalIn, ProposalOut, ProposalStatus, ProposalUpdateIn
 from app.modules.ai.schemas.provider import ProviderIn, ProviderOut, ProviderTestIn, ProviderTestOut
 from app.modules.ai.schemas.settings import (
@@ -68,6 +69,7 @@ WorkspaceInstructor = Annotated[OrgContext, Depends(require("ai.instructions.wor
 PersonalInstructor = Annotated[OrgContext, Depends(require("ai.instructions.personal"))]
 ProposalCreator = Annotated[OrgContext, Depends(require("ai.proposal.create"))]
 ProposalReader = Annotated[OrgContext, Depends(require("ai.proposal.confirm"))]  # list, read, edit, confirm, decline: mine only
+HomeReader = Annotated[OrgContext, Depends(require("ai.home.read"))]  # every role (REQ-084)
 FEATURE_ERR = errors(401, 403, 404, 422, 429)
 
 
@@ -115,6 +117,14 @@ def find_duplicates(body: DuplicatesIn, db: DB, ctx: Duplicates) -> DuplicatesOu
 def _admin_health(db: DB, ctx: OrgContext) -> HealthOut | None:
     """The provider health block of API-146 and API-147: for an Org Admin only (REQ-094), never for a QA Lead."""
     return HealthOut(**asdict(health.view(db, ctx.org_id))) if ctx.role == Role.ORG_ADMIN else None
+
+
+@router.get("/orgs/{org_id}/ai/home", response_model=HomeOut, responses=errors(401, 403, 404, 422))
+def get_ai_home(db: DB, ctx: HomeReader, range_: Annotated[Literal["7d", "30d"], Query(alias="range")] = "7d") -> HomeOut:
+    """What AI did in the last 7 or 30 days (UTC days): calls and outcomes by feature, the caller's cards waiting for approval, the
+    acceptance rate, the estimated minutes saved (an estimate from a fixed table), today's use against the limit and, for an Org Admin,
+    the provider health."""
+    return home.view(db, ctx.org, ctx.user.id, ctx.role, range_)
 
 
 @router.get("/orgs/{org_id}/ai/usage", response_model=UsagePageOut, responses=errors(401, 403, 404, 422))

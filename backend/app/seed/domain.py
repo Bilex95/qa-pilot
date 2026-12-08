@@ -14,7 +14,7 @@ from sqlalchemy.orm import Session
 from app.core.db import utcnow
 from app.core.permissions import Role
 from app.modules.ai.application.proposals import service as proposals
-from app.modules.ai.infrastructure.models import AiProposal
+from app.modules.ai.infrastructure.models import AiProposal, AIUsage
 from app.modules.ai.schemas.proposals import ProposalIn
 from app.modules.bugs.application import detail as bug_detail
 from app.modules.bugs.application import service as bug_service
@@ -223,6 +223,37 @@ def seed_domain(db: Session, scenario: str, org: SeedOrg, now: datetime | None =
         _seed_project(db, people, spec, labels, now)
     if scenario == "proposals" and org.key == "lumen":
         _seed_proposals(db, org, people, now)
+    if scenario == "ai-usage" and org.key == "lumen":
+        _seed_ai_usage(db, org, people, now)
+
+
+# (feature, days ago, outcomes): one usage row per entry of `outcomes`; None is a suggestion nobody decided on. With the 7 day range the
+# AI home shows 20 calls, 89% accepted and 47 estimated minutes; the 30 day range adds the release summary: 21, 90% and 62 (I-37 tests).
+AI_USAGE_ROWS: tuple[tuple[str, int, tuple[str | None, ...]], ...] = (
+    ("bug_writer", 0, ("accepted", "accepted", "accepted", "edited", "discarded", None)),
+    ("ask", 0, (None, None, None, None, None)),
+    ("triage", 2, ("accepted", "accepted", None, None)),
+    ("test_cases", 2, ("accepted", "edited")),
+    ("duplicates", 2, ("accepted", None, None)),
+    ("release_summary", 15, ("accepted",)),
+)
+
+
+def _seed_ai_usage(db: Session, org: SeedOrg, people: _People, now: datetime) -> None:
+    """Known usage and outcome rows for the AI home (I-37), plus one refused call that no figure may count. Seeding twice adds nothing."""
+    if db.scalar(select(func.count()).select_from(AIUsage).where(AIUsage.org_id == org.id)):
+        return
+    user_id = people.id(people.lead)
+    midnight = now.replace(hour=0, minute=0, second=0, microsecond=0)
+
+    def row(feature: str, days: int, outcome: str | None, status: str = "ok") -> AIUsage:
+        at = max(midnight, now - timedelta(minutes=5)) if days == 0 else now - timedelta(days=days)
+        return AIUsage(org_id=org.id, user_id=user_id, feature=feature, provider="mock", model="mock", status=status, input_tokens=100,
+                       output_tokens=40, latency_ms=800, outcome=outcome, created_at=at)
+
+    db.add_all([row(feature, days, outcome) for feature, days, outcomes in AI_USAGE_ROWS for outcome in outcomes])
+    db.add(row("bug_writer", 0, None, status="rate_limited"))
+    db.commit()
 
 
 def _seed_proposals(db: Session, org: SeedOrg, people: _People, now: datetime) -> None:

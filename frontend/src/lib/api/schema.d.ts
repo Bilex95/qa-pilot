@@ -1282,6 +1282,28 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/ai/home": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Ai Home
+         * @description What AI did in the last 7 or 30 days (UTC days): calls and outcomes by feature, the caller's cards waiting for approval, the
+         *     acceptance rate, the estimated minutes saved (an estimate from a fixed table), today's use against the limit and, for an Org Admin,
+         *     the provider health.
+         */
+        get: operations["get_ai_home_api_v1_orgs__org_id__ai_home_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/ai/usage": {
         parameters: {
             query?: never;
@@ -2809,6 +2831,53 @@ export interface components {
             /** Last Test At */
             last_test_at: string | null;
         };
+        /** HomeFeatureOut */
+        HomeFeatureOut: {
+            /**
+             * Feature
+             * @enum {string}
+             */
+            feature: "bug_writer" | "explain_log" | "triage" | "duplicates" | "test_cases" | "release_summary" | "ask";
+            /** Calls */
+            calls: number;
+            /** Accepted */
+            accepted: number;
+            /** Edited */
+            edited: number;
+            /** Discarded */
+            discarded: number;
+        };
+        /** HomeOut */
+        HomeOut: {
+            /**
+             * Range
+             * @enum {string}
+             */
+            range: "7d" | "30d";
+            /** Ai Enabled */
+            ai_enabled: boolean;
+            /** By Feature */
+            by_feature: components["schemas"]["HomeFeatureOut"][];
+            /** Waiting */
+            waiting: components["schemas"]["WaitingOut"][];
+            /** Acceptance Rate */
+            acceptance_rate: number | null;
+            /** Est Minutes Saved */
+            est_minutes_saved: number;
+            /** Estimate Note */
+            estimate_note: string;
+            /** Minutes Per Feature */
+            minutes_per_feature: components["schemas"]["MinutesOut"][];
+            usage: components["schemas"]["HomeUsageOut"];
+            health: components["schemas"]["HealthOut"] | null;
+        };
+        /** HomeUsageOut */
+        HomeUsageOut: {
+            /** Used Today */
+            used_today: number;
+            /** Daily Limit */
+            daily_limit: number;
+        };
         /** InstructionIn */
         InstructionIn: {
             /** Text */
@@ -3130,6 +3199,13 @@ export interface components {
              */
             user_id: string;
             role: components["schemas"]["Role"];
+        };
+        /** MinutesOut */
+        MinutesOut: {
+            /** Feature */
+            feature: string;
+            /** Minutes */
+            minutes: number;
         };
         /** MyOrgOut */
         MyOrgOut: {
@@ -4757,6 +4833,38 @@ export interface components {
             input?: unknown;
             /** Context */
             ctx?: Record<string, never>;
+        };
+        /** WaitingOut */
+        WaitingOut: {
+            /**
+             * Proposal Id
+             * Format: uuid
+             */
+            proposal_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "create_bug" | "change_bug_status" | "add_comment" | "generate_test_cases";
+            /** Title */
+            title: string;
+            /**
+             * Entity Type
+             * @enum {string}
+             */
+            entity_type: "bug" | "project";
+            /** Entity Ref */
+            entity_ref: string | null;
+            /**
+             * Confidence
+             * @enum {string}
+             */
+            confidence: "low" | "medium" | "high";
+            /**
+             * Expires At
+             * Format: date-time
+             */
+            expires_at: string;
         };
         /** WorkflowOut */
         WorkflowOut: {
@@ -10872,6 +10980,67 @@ export interface operations {
             };
             /** @description Rate limited */
             429: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_ai_home_api_v1_orgs__org_id__ai_home_get: {
+        parameters: {
+            query?: {
+                range?: "7d" | "30d";
+            };
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HomeOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
                 headers: {
                     [name: string]: unknown;
                 };

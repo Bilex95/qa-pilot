@@ -92,6 +92,7 @@ PERMISSIONS: dict[str, frozenset[Role]] = {
     "ai.proposal.create": NOT_VIEWER,
     "ai.proposal.confirm": NOT_VIEWER,
     "ai.setup.read": ALL,
+    "ai.home.read": ALL,  # the AI home (REQ-084); the waiting cards in it are the caller's own, so a Viewer has none
     # Standing instructions (REQ-082, D-136): the workspace one is edited by Org Admin and QA Lead, a personal one by every role that
     # may use AI (not a Viewer). `ai.data_sent.read` shows the table of fields sent to the model: Org Admin and QA Lead.
     "ai.instructions.workspace": LEADS,
