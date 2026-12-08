@@ -464,7 +464,9 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Still the owner's:** major versions, code changes, failing checks, and everything else that lands on `main`.
 * **First merges:** #35 (minimatch 11.0.10, on the earlier one off approval) and #36 (cross-spawn 7.1.2, "merge 36"). `main` was then merged into `stage/8-design-and-ai`.
 
-## D-154 PROPOSED, not approved: carry the Newman marker across frontend only commits (owner asked for a proposal, 8 Dec 2026)
+## D-154 APPROVED, not yet built: carry the Newman marker across frontend only commits (owner approval, 8 Dec 2026)
+* **Owner conditions:** applies only when the diff since the last Newman pass touches no backend, API, migration, seed, postman or docker files; CI must still run its own API tests on every push; the gate report must say "Newman carried forward from <head>" (this wording replaces "carried from" below).
+* **Not applied to bb7d557:** the files qualified (`frontend/src/app/app.css` and docs), but the guard has no such rule yet and building it changes `scripts/`, which makes the marker stale. The owner runs Newman for that push.
 * **Why:** Newman calls the backend directly (`backend:8000`), never the frontend, and only the owner can run it on the build machine.
 * **Rule:** the Newman marker, and no other, stays valid when every file changed since it passed is under `frontend/src/**` or is documentation as D-141 defines it. The gate report shows it as "carried from <commit>", never as run at HEAD.
 * **Still stale after:** `frontend/package*.json`, frontend config or Dockerfiles, `backend/`, `postman/`, `scripts/`, `e2e/`, compose files, workflows and anything else. CI still runs Newman on every push.
