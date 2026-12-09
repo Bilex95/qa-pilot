@@ -64,3 +64,31 @@ export const audit = ({ checkTargets, popupSelector, margin }) => {
   }
   return out;
 };
+
+// BL-085, D-155: the audit above forgives anything inside a sideways scroll box, so a long unbroken name can stretch a table and no
+// check fails. This one looks at the scroll boxes themselves. Runs inside the page, self contained. Where the design wants no sideways
+// scroll (the stacked layout at 640 px and below, and 1280 px and above) a visible box whose content is wider than the box FAILS.
+// `exceptions` are CSS selectors of boxes that are deliberately sideways scrollers (D-155, SIDEWAYS_BY_DESIGN below); a box labelled
+// "scrolls sideways" counts too.
+// Returns { checked, skipped, problems }: `checked` is how many boxes were measured, so a run that found no box can be told from a clean one.
+export const SIDEWAYS_BY_DESIGN = ['.tabs', '.views', '.board'];
+export const scrollBoxes =({ exceptions }) => {
+  const W = document.documentElement.clientWidth;
+  const result = { checked: 0, skipped: 0, problems: [] };
+  const stacked = W <= 640 || W >= 1280; // the widths where the design says a table never scrolls sideways
+  const name = (e) => `${e.tagName.toLowerCase()}${e.className && typeof e.className === 'string' ? '.' + e.className.trim().split(/\s+/).join('.') : ''}`;
+  const sample = (e) => (e.innerText || '').trim().split(/\s+/).sort((a, b) => b.length - a.length)[0]?.slice(0, 30) ?? '';
+  for (const e of document.querySelectorAll('body *')) {
+    if (e.closest('.sr-only, nextjs-portal')) continue;
+    const s = getComputedStyle(e);
+    if (!['auto', 'scroll'].includes(s.overflowX)) continue;
+    const r = e.getBoundingClientRect();
+    if (s.display === 'none' || s.visibility === 'hidden' || r.width === 0 || r.height === 0) continue;
+    if (!stacked) { result.skipped++; continue; }
+    if ((exceptions || []).some((sel) => e.matches(sel)) || /scrolls sideways/i.test(e.getAttribute('aria-label') || '')) { result.skipped++; continue; }
+    result.checked++;
+    const over = e.scrollWidth - e.clientWidth;
+    if (over > 1) result.problems.push(`${name(e)} needs a sideways scroll (${over}px wider than its box, longest word "${sample(e)}"): long text must wrap`);
+  }
+  return result;
+};

@@ -10,7 +10,7 @@ import { existsSync, mkdirSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { revokeResetLinks } from './revoke-reset-links.mjs';
-import { audit } from './lib/layout-audit.mjs';
+import { audit, scrollBoxes, SIDEWAYS_BY_DESIGN } from './lib/layout-audit.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
 import { requireChecked } from './lib/require-checked.mjs';
@@ -459,6 +459,7 @@ let browser = await chromium.launch();
 await browser.close();
 browser = undefined;
 let screens = 0;
+let scrollChecked = 0, scrollSkipped = 0;
 let started = 0;
 for (const vp of VIEWPORTS.filter(wanted)) {
   if (started % BATCH === 0) { if (browser) await browser.close(); browser = await chromium.launch(); }
@@ -489,6 +490,11 @@ for (const vp of VIEWPORTS.filter(wanted)) {
     }
     const margin = opts.margin ?? POPUP_MARGIN;
     note(vp, where, await page.evaluate(audit, { checkTargets: touch, popupSelector: opts.popup ?? null, margin }));
+    // BL-085, D-155: every sideways scroll box must fit its content where the design says it does not scroll (see lib/layout-audit.mjs)
+    const boxes = await page.evaluate(scrollBoxes, { exceptions: SIDEWAYS_BY_DESIGN });
+    scrollChecked += boxes.checked;
+    scrollSkipped += boxes.skipped;
+    note(vp, where, boxes.problems);
     screens++;
     if (SHOTS && opts.shot) await page.screenshot({ path: resolve(SHOTS, `${opts.shot}-${vp.label}.png`) });
   };
@@ -530,12 +536,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   // I-37: the AI home and Settings, AI, every state
   step = 'the AI home and AI settings states';
   await aiStates(page, BASE, async (where, slug, popup) => {
-    await check(where, { shot: slug, ...(popup ? { popup } : {}) });
-    // The audit forgives anything inside a sideways scroll box, so it cannot see a long name stretching the request log (D-044,
-    // BL-085). With the log stacked (up to 640 px) or on a wide screen (from 1280 px) the log must need no sideways scroll at all.
-    if (vp.width > 640 && vp.width < 1280) return;
-    const over = await page.evaluate(() => [...document.querySelectorAll('[aria-label="Request log"]')].map((e) => e.scrollWidth - e.clientWidth).filter((n) => n > 1));
-    if (over.length) note(vp, where, [`the request log is ${over[0]}px wider than its card: long text must wrap`]);
+    await check(where, { shot: slug, ...(popup ? { popup } : {}) }); // check() also runs the general scroll box check (BL-085, D-155)
   });
   // a local run of the changed screens only (never a gate marker: layout-check.ps1 does not pass the flag)
   if (ASK_ONLY) { if (errors.length) note(vp, 'page errors', errors); await ctx.close(); continue; }
@@ -1754,4 +1755,7 @@ if (problems.size) {
   process.exit(1);
 }
 requireChecked(screens, 'screen and popup states');
+console.log(`Scroll boxes: ${scrollChecked} measured, ${scrollSkipped} left out (sideways scrollers by design, or between 641 and 1279 px)`);
+// a run that included a width where the rule applies must have found boxes to measure (the dashboard alone has tables), or it proved nothing
+if (VIEWPORTS.filter(wanted).some((v) => v.width <= 640 || v.width >= 1280)) requireChecked(scrollChecked, 'sideways scroll boxes');
 console.log('PASS: nothing outside the screen, no popup cut off, no clipped or tiny text, 44 px targets on touch widths');
