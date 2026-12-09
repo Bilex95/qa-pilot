@@ -471,6 +471,13 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Not applied to bb7d557:** the files qualified (`frontend/src/app/app.css` and docs), but the guard has no such rule yet and building it changes `scripts/`, which makes the marker stale. The owner runs Newman for that push.
 * **Why:** Newman calls the backend directly (`backend:8000`), never the frontend, and only the owner can run it on the build machine.
 * **Rule:** the Newman marker, and no other, stays valid when every file changed since it passed is under `frontend/src/**` or is documentation as D-141 defines it. The gate report shows it as "carried from <commit>", never as run at HEAD.
+
+## D-155 General sideways scroll box check, and the scrollers that stay (BL-085, 9 Dec 2026)
+* **Why:** the layout audit forgives anything inside a scroll box, so a long unbroken name could stretch a `table-wrap` and nothing failed (D-044).
+* **Rule:** `scrollBoxes` (`e2e/scripts/lib/layout-audit.mjs`) runs inside `check()` for every state the script walks. Every visible element with `overflow-x` auto or scroll must need no sideways scroll when the screen is 640 px wide or less (the stacked layout, which includes 200% zoom of 1280) or 1280 px or more. Between 641 and 1279 px a table may scroll (the design allows it there). It counts what it measured and the run FAILs when it measured nothing at those widths (D-152).
+* **Exceptions, by name (design `approved-v2.html` and the app CSS):** `.tabs` (tab strip, scrolls on a phone), `.views` (saved view strip), `.board` (kanban, scrolls by column), and any box whose label says "scrolls sideways" (the design's permission grid; not built yet). No table is an exception: every `table-wrap` table is `stackable` or fits (`.table-wrap { overflow-x: auto }` is only a safety net, line 457 of the prototype). The list is `SIDEWAYS_BY_DESIGN` in the same module, shared with the fixture runner.
+* **Tests:** `scripts/tests/test_negative_browser.py` (long name table fails at 320, 390, 640, 1280 and writes no marker; passes at 800; wrapping table passes and is counted; tab strip is left out; a page with no scroll box fails when one is required).
+* **Status:** the check is built. The measuring run on the real app did not finish (memory watchdog stop twice, BL-083), so the failing tables, their fixes and the extra long name states are still open under BL-085.
 * **Still stale after:** `frontend/package*.json`, frontend config or Dockerfiles, `backend/`, `postman/`, `scripts/`, `e2e/`, compose files, workflows and anything else. CI still runs Newman on every push.
 * **If approved:** build it in `gate-guard.sh` with tests that every other kind of change is refused. No marker is ever edited by hand.
 
