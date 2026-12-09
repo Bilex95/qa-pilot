@@ -179,6 +179,62 @@ class GateGuardTest(unittest.TestCase):
             self.assertEqual(code, 1, path)
             self.assertIn("STALE", out, path)
 
+    def test_d154_newman_alone_is_carried_over_frontend_src_commits_and_the_report_says_so(self):
+        self.write_all()
+        marker_commit = self.git("rev-parse", "HEAD").strip()[:7]
+        self.commit_file("frontend/src/modules/ai/components/a.tsx", "a\n", "feat(ai): ui")
+        self.commit_file("docs/DECISIONS.md", "d\n", "docs: decision")
+        code, out = self.check(self.base)
+        self.assertEqual(code, 1)
+        self.assertNotIn("newman: STALE", out)
+        self.assertEqual(out.count("STALE"), len(ALL) - 1)  # every other check stays stale
+        code, out = self.run_script("scripts/gate-report.sh")
+        self.assertRegex(out, rf"newman\s+pass \(5\), reseed ran, Newman carried forward from {marker_commit}")
+
+    def test_d154_with_every_other_check_current_the_guard_passes_and_prints_the_carry_note(self):
+        self.write_all()
+        marker_commit = self.git("rev-parse", "HEAD").strip()[:7]
+        self.commit_file("frontend/src/lib/format.ts", "export const a = 1;\n", "feat: ui")
+        for c in ALL:
+            if c != "newman":
+                self.marker("write", c, "5", {"layout": FULL_LAYOUT, "flows": "all"}.get(c, ""))
+        code, out = self.check(self.base)
+        self.assertEqual(code, 0, out)
+        self.assertIn(f"Newman carried forward from {marker_commit}", out)
+
+    def test_d154_any_other_kind_of_change_keeps_newman_stale(self):
+        paths = ("frontend/package.json", "frontend/package-lock.json", "frontend/next.config.mjs", "frontend/Dockerfile", "frontend/public/a.svg",
+                 "backend/app/x.py", "backend/alembic/versions/0001_x.py", "backend/app/seed/x.py", "postman/qa-pilot.postman_collection.json",
+                 "scripts/run-flows.ps1", "e2e/scripts/check-app-layout.mjs", "docker-compose.yml", "compose.override.yml",
+                 ".github/workflows/ci.yml", "CLAUDE.md", "docs/tool.py", "frontend/src/../../backend/y.py")
+        for path in paths:
+            self.tearDown()
+            self.setUp()
+            self.write_all()
+            self.commit_file("frontend/src/modules/ai/a.tsx", "a\n", "feat: ui")
+            self.commit_file(path, "changed\n", "chore: not frontend src")
+            code, out = self.check(self.base)
+            self.assertEqual(code, 1, path)
+            self.assertIn("newman: STALE", out, path)
+            self.assertNotRegex(self.run_script("scripts/gate-report.sh")[1], r"Newman carried forward", path)
+
+    def test_d154_never_carries_another_check_and_never_edits_the_marker(self):
+        self.write_all()
+        before = (self.repo / ".gate/markers/newman.marker").read_text()
+        self.commit_file("frontend/src/modules/ai/a.tsx", "a\n", "feat: ui")
+        code, out = self.check(self.base)
+        for c in ("pytest", "frontend", "layout", "axe", "flows", "conventions"):
+            self.assertIn(f"{c}: STALE", out)
+        self.assertEqual((self.repo / ".gate/markers/newman.marker").read_text(), before)
+
+    def test_d154_a_newman_marker_without_the_reseed_is_not_carried(self):
+        self.write_all()
+        marker = self.repo / ".gate/markers/newman.marker"
+        marker.write_text("".join(l for l in marker.read_text().splitlines(True) if not l.startswith("reseed=")))
+        self.commit_file("frontend/src/modules/ai/a.tsx", "a\n", "feat: ui")
+        code, out = self.check(self.base)
+        self.assertIn("newman: NO RESEED", out)
+
     def test_layout_must_cover_390_and_1440(self):
         self.write_all(layout="widths=390,1280")
         code, out = self.check(self.base)
@@ -368,6 +424,17 @@ class GateGuardTest(unittest.TestCase):
             self.assertEqual(self.ci_status(jobs)[0], 1, jobs)
         self.assertEqual(self.ci_status(["success"] * 8, run_sha="")[0], 1)
         self.assertEqual(self.ci_status(["success"] * 8, run_sha="0" * 40)[0], 1)
+
+    def test_screenshot_artifacts_keep_one_day_and_layout_uploads_only_on_failure(self):
+        workflow = (SCRIPTS.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
+        steps = workflow.split("      - name: ")
+        uploads = [s for s in steps if "actions/upload-artifact" in s]
+        self.assertEqual(len(uploads), 2)
+        for s in uploads:
+            self.assertIn("retention-days: 1\n", s)
+        layout = next(s for s in uploads if "layout-screenshots" in s)
+        self.assertIn("if: failure()", layout)
+        self.assertNotIn("always()", layout)
 
     def test_the_expected_number_of_layout_jobs_matches_the_workflow(self):
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
