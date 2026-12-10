@@ -2,7 +2,10 @@
 # nothing else meanwhile. Screenshots go to e2e/parity/stage4/<Name>.
 #   & <repo>\scripts\layout-check.ps1 -Name i11 > <repo>\.gate\layout-i11.txt 2>&1
 # Add -Only 1440 to run a single viewport label while debugging. The exit code is the check's.
-param([Parameter(Mandatory = $true)][string]$Name, [string]$Only = '', [int]$Batch = 3)
+# The check runs against the PRODUCTION frontend build, like the CI layout jobs (D-155): no page is compiled on first visit, so the run
+# needs far less memory. -Build rebuilds the production image first (needed after any change under frontend/). -Dev uses the dev server
+# instead (hot reload; heavier, and it prints some CSS values differently).
+param([Parameter(Mandatory = $true)][string]$Name, [string]$Only = '', [int]$Batch = 3, [switch]$Build, [switch]$Dev)
 
 $root = Split-Path -Parent $PSScriptRoot
 $shots = Join-Path $root "e2e\parity\stage4\$Name"
@@ -16,7 +19,13 @@ $extra = @('--batch', "$Batch")  # widths per browser: the retry after a memory 
 if ($Only) { $extra += @('--only', $Only) }
 $last = Join-Path $root '.gate\layout-last.txt'
 New-Item -ItemType Directory -Force (Split-Path $last) | Out-Null
-& (Join-Path $PSScriptRoot 'with-wsl.ps1') -Up node $check --shots $shots @extra 2>&1 | Tee-Object -FilePath $last
+if ($Dev) {
+    & (Join-Path $PSScriptRoot 'with-wsl.ps1') -Up node $check --shots $shots @extra 2>&1 | Tee-Object -FilePath $last
+}
+else {
+    $prod = @{ Build = [bool]$Build }
+    & (Join-Path $PSScriptRoot 'prod-run.ps1') @prod node $check --shots $shots @extra 2>&1 | Tee-Object -FilePath $last
+}
 $code = $LASTEXITCODE
 # Gate marker (D-141): a run that passes writes .gate/markers/layout.marker (states checked, widths run); a failed run removes it
 $gitBash = Join-Path (Split-Path (Split-Path (Get-Command git).Source)) 'bin\bash.exe'
