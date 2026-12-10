@@ -395,6 +395,26 @@
   @media (max-width: 767px) { .request-log .mono { white-space: normal; overflow-wrap: anywhere; } }
   /* BL-085: a long unbroken value (an id in the audit log) wraps inside a stacked cell instead of widening the row (measured: 5px at 320) */
   @media (max-width: 767px) { table.t.stackable td { overflow-wrap: anywhere; } table.t.stackable td > * { min-width: 0; } table.t.stackable td .mono { white-space: normal; overflow-wrap: anywhere; } }
+  /* BL-085: a long unbroken run name in a title cell (inline-flex link) wrapped nowhere and widened the table at 1280 (98px on a release, 145px on a project) */
+  .t td.title-cell { overflow-wrap: anywhere; }
+  .t td.title-cell a { display: inline-block; align-content: center; overflow-wrap: anywhere; }
+  .t td.title-cell .mono { white-space: normal; overflow-wrap: anywhere; }
+  /* the title column takes what the other columns leave and wraps inside it, so a long unbroken title cannot set the table's width (a narrow column beside a side panel) */
+  @media (min-width: 768px) { table.t.stackable td.title-cell { width: 100%; max-width: 0; } }
+  /* BL-085: beside the 360px side panel (1181 to 1439 px) the main column is under 720px: a stackable table with 8 columns (release bugs, 98px too wide) stacks like on a phone */
+  @media (min-width: 1181px) {
+    .split > .stack { container-type: inline-size; }
+    @container (max-width: 719px) {
+      table.t.stackable thead { display: none; }
+      table.t.stackable, table.t.stackable tbody, table.t.stackable tr, table.t.stackable td { display: block; width: 100%; max-width: none; }
+      table.t.stackable tr { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); }
+      table.t.stackable td { border: 0; padding: 3px 0; height: auto; display: flex; gap: var(--sp-3); align-items: center; overflow-wrap: anywhere; }
+      table.t.stackable td > * { min-width: 0; }
+      table.t.stackable td::before { content: attr(data-label); width: 96px; flex: none; font-size: var(--fs-xs); color: var(--ink-3); }
+      table.t.stackable td.title-cell::before, table.t.stackable td.no-label::before { display: none; }
+      table.t.stackable td.title-cell { padding-bottom: 6px; flex-direction: column; align-items: flex-start; gap: 2px; }
+    }
+  }
   /* BL-085: .mono is nowrap, so a pasted log in the AI draft textarea scrolled sideways (1651 to 1721px at 320, 390 and 1440): it wraps now */
   .textarea.mono { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ai-dots { font-family: var(--font-mono); }
