@@ -393,6 +393,10 @@
   .request-log .who > span:last-child, .request-log td[data-label="Provider"] > span { min-width: 0; overflow-wrap: anywhere; }
   /* stacked rows leave about 156px at 320: the model name and fallback code (.mono is nowrap) have to break too */
   @media (max-width: 767px) { .request-log .mono { white-space: normal; overflow-wrap: anywhere; } }
+  /* BL-085: a long unbroken value (an id in the audit log) wraps inside a stacked cell instead of widening the row (measured: 5px at 320) */
+  @media (max-width: 767px) { table.t.stackable td { overflow-wrap: anywhere; } table.t.stackable td > * { min-width: 0; } table.t.stackable td .mono { white-space: normal; overflow-wrap: anywhere; } }
+  /* BL-085: .mono is nowrap, so a pasted log in the AI draft textarea scrolled sideways (1651 to 1721px at 320, 390 and 1440): it wraps now */
+  .textarea.mono { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ai-dots { font-family: var(--font-mono); }
   .ai-counter { font-size: var(--fs-xs); color: var(--text-3); text-align: right; }
   .ai-saved { font-size: var(--fs-sm); color: var(--text-2); }

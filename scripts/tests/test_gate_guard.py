@@ -425,6 +425,13 @@ class GateGuardTest(unittest.TestCase):
         self.assertEqual(self.ci_status(["success"] * 8, run_sha="")[0], 1)
         self.assertEqual(self.ci_status(["success"] * 8, run_sha="0" * 40)[0], 1)
 
+    def test_layout_check_saves_its_result_file_as_utf8_so_the_marker_can_read_it(self):
+        text = (SCRIPTS / "layout-check.ps1").read_text(encoding="utf-8")
+        code_lines = "".join(l for l in text.splitlines(True) if not l.lstrip().startswith("#"))
+        self.assertNotIn("Tee-Object", code_lines)
+        self.assertIn("Add-Content -Path $last", text)
+        self.assertIn("-Encoding utf8", text)
+
     def test_screenshot_artifacts_keep_one_day_and_layout_uploads_only_on_failure(self):
         workflow = (SCRIPTS.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
         steps = workflow.split("      - name: ")

@@ -140,10 +140,10 @@ export function ReportsPage() {
             <details className="small" style={{ marginTop: 8 }}>
               <summary>Show as table</summary>
               <div className="table-wrap">
-                <table className="t">
+                <table className="t stackable">
                   <thead><tr><th>Day</th><th>Opened</th><th>Closed</th><th>Open at the end</th></tr></thead>
                   <tbody>
-                    {t.slice(-14).map((p) => <tr key={p.date}><td>{longDate(p.date)}</td><td>{p.opened}</td><td>{p.closed}</td><td>{p.open_total}</td></tr>)}
+                    {t.slice(-14).map((p) => <tr key={p.date}><td data-label="Day">{longDate(p.date)}</td><td data-label="Opened">{p.opened}</td><td data-label="Closed">{p.closed}</td><td data-label="Open at the end">{p.open_total}</td></tr>)}
                   </tbody>
                 </table>
               </div>
@@ -166,13 +166,13 @@ export function ReportsPage() {
         <section className="panel">
           <div className="panel-head"><h2>Open bugs per person</h2></div>
           <div className="table-wrap">
-            <table className="t">
+            <table className="t stackable">
               <thead><tr><th>Assignee</th><th>Open</th><th>Critical</th><th>Past SLA</th></tr></thead>
               <tbody>
                 {s.by_assignee.map((r) => (
                   <tr key={r.user_id ?? "none"}>
-                    <td style={{ overflowWrap: "anywhere" }}>{r.user_id ? r.name : <span className="muted">Unassigned</span>}</td>
-                    <td>{r.open}</td><td>{r.critical}</td><td>{r.sla_breached}</td>
+                    <td data-label="Assignee" style={{ overflowWrap: "anywhere" }}>{r.user_id ? r.name : <span className="muted">Unassigned</span>}</td>
+                    <td data-label="Open">{r.open}</td><td data-label="Critical">{r.critical}</td><td data-label="Past SLA">{r.sla_breached}</td>
                   </tr>
                 ))}
               </tbody>

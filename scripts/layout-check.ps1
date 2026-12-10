@@ -19,12 +19,15 @@ $extra = @('--batch', "$Batch")  # widths per browser: the retry after a memory 
 if ($Only) { $extra += @('--only', $Only) }
 $last = Join-Path $root '.gate\layout-last.txt'
 New-Item -ItemType Directory -Force (Split-Path $last) | Out-Null
+# The result file is UTF-8: Windows PowerShell 5.1 writes Tee-Object as UTF-16, which gate-marker.sh cannot grep (the run passed and no
+# marker was written, 10 Dec 2026). Each line is printed and appended as UTF-8.
+Set-Content -Path $last -Value '' -Encoding utf8
 if ($Dev) {
-    & (Join-Path $PSScriptRoot 'with-wsl.ps1') -Up node $check --shots $shots @extra 2>&1 | Tee-Object -FilePath $last
+    & (Join-Path $PSScriptRoot 'with-wsl.ps1') -Up node $check --shots $shots @extra 2>&1 | ForEach-Object { "$_"; Add-Content -Path $last -Value "$_" -Encoding utf8 }
 }
 else {
     $prod = @{ Build = [bool]$Build }
-    & (Join-Path $PSScriptRoot 'prod-run.ps1') @prod node $check --shots $shots @extra 2>&1 | Tee-Object -FilePath $last
+    & (Join-Path $PSScriptRoot 'prod-run.ps1') @prod node $check --shots $shots @extra 2>&1 | ForEach-Object { "$_"; Add-Content -Path $last -Value "$_" -Encoding utf8 }
 }
 $code = $LASTEXITCODE
 # Gate marker (D-141): a run that passes writes .gate/markers/layout.marker (states checked, widths run); a failed run removes it
