@@ -6,7 +6,7 @@
 import { chromium } from 'playwright';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
-import { audit } from './lib/layout-audit.mjs';
+import { audit, scrollBoxes, SIDEWAYS_BY_DESIGN } from './lib/layout-audit.mjs';
 import { axeViolations } from './lib/axe-scan.mjs';
 
 const [kind, file] = process.argv.slice(2);
@@ -23,7 +23,16 @@ try {
   await page.evaluate(() => document.fonts.ready);
   if (kind === 'layout') {
     const problems = await page.evaluate(audit, { checkTargets: width <= 1024, popupSelector: null, margin: 4 });
+    // the general scroll box check (BL-085, D-155), the same function and exception list as check-app-layout.mjs
+    const boxes = await page.evaluate(scrollBoxes, { exceptions: SIDEWAYS_BY_DESIGN });
+    problems.push(...boxes.problems);
     console.log(`Checked 1 screen and popup states at ${width}`);
+    console.log(`Scroll boxes: ${boxes.checked} measured, ${boxes.skipped} left out`);
+    // --need-scroll-boxes: a page that must hold a table; finding none proves nothing (D-152), so it fails instead of passing
+    if (process.argv.includes('--need-scroll-boxes') && boxes.checked === 0) {
+      console.log('FAIL: checked 0 sideways scroll boxes, nothing was proved');
+      process.exit(1);
+    }
     if (problems.length) {
       console.log(`FAIL: ${problems.length} problem(s)`);
       for (const p of problems) console.log(`  - ${p}`);

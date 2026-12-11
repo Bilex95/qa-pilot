@@ -24,12 +24,20 @@ REQUIRED = os.environ.get("QAP_REQUIRE_BROWSER_TESTS") == "1"
 PAGE = '<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Fixture</title>' \
        '<style>body{margin:0;font:16px/1.4 Arial,sans-serif;color:#111;background:#fff}{css}</style></head><body><main><h1>Fixture page</h1>{body}</main></body></html>'
 
+TABLE_CSS = ".table-wrap{overflow-x:auto}table{border-collapse:collapse}td{padding:4px 8px}"
+LONG_NAME = "Maximiliana" + "Featherstonehaugh" * 12  # one unbroken word, wider than a phone and than a 1280 px screen
+
 FIXTURES = {
     "clean": ("", '<p>Plain readable text.</p><button style="min-width:48px;min-height:48px">Go</button>'),
     "clipped-label": (".lab{width:40px;overflow:hidden;white-space:nowrap}", '<div class="lab">A label far too long for its box</div>'),
     "tiny-text": (".tiny{font-size:10px}", '<p class="tiny">Text under twelve pixels</p>'),
     "overflow": (".wide{width:1200px;height:20px;background:#ccc}", '<div class="wide">A block wider than the phone</div>'),
     "small-tap-target": ("button{height:20px;min-width:48px}", "<button>Go</button>"),
+    # BL-085, D-155: the general sideways scroll box check
+    "long-name-table": (TABLE_CSS, f'<div class="table-wrap"><table><tr><td>{LONG_NAME}</td><td>Open</td></tr></table></div>'),
+    "wrapping-table": (TABLE_CSS + "td{overflow-wrap:anywhere}", f'<div class="table-wrap"><table><tr><td>{LONG_NAME}</td><td>Open</td></tr></table></div>'),
+    "tab-strip-by-design": (TABLE_CSS, f'<div class="tabs" style="overflow-x:auto"><div style="width:900px;height:30px">A tab strip that scrolls</div></div>'
+                            f'<div class="table-wrap"><table><tr><td>Short</td><td>Open</td></tr></table></div>'),
     "low-contrast": ("p{color:#bbbbbb;background:#ffffff}", "<p>Light grey text on white, far below 4.5 to 1</p>"),
 }
 LAYOUT_EXPECT = {
@@ -61,8 +69,8 @@ class BrowserFixtures(Sandbox):
         for name, (css, body) in FIXTURES.items():
             self.add_file(f"fixtures/{name}.html", PAGE.replace("{css}", css).replace("{body}", body))
 
-    def fixture(self, kind, name, width=None):
-        args = [NODE, str(E2E / "scripts" / "check-fixture.mjs"), kind, str(self.repo / "fixtures" / f"{name}.html")]
+    def fixture(self, kind, name, width=None, extra=()):
+        args = [NODE, str(E2E / "scripts" / "check-fixture.mjs"), kind, str(self.repo / "fixtures" / f"{name}.html"), *extra]
         if width:
             args += ["--width", str(width)]
         r = subprocess.run(args, cwd=E2E, capture_output=True, text=True, timeout=120)
@@ -103,6 +111,42 @@ class BrowserFixtures(Sandbox):
         code, out = self.fixture("layout", "small-tap-target", width=1440)
         self.need_browser(code, out)
         self.assertEqual(code, 0, out)  # the same fixture that fails at 390 passes on a desktop width: the rule is the 44 px touch rule
+
+    # layout, sideways scroll boxes (BL-085, D-155)
+    def test_scroll_box_control_a_wrapping_table_passes_and_counts_the_box(self):
+        code, out = self.fixture("layout", "wrapping-table", width=390, extra=["--need-scroll-boxes"])
+        self.need_browser(code, out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("Scroll boxes: 1 measured", out)
+
+    def test_a_table_stretched_by_a_long_unbroken_name_fails_at_phone_and_wide_widths(self):
+        for width in (320, 390, 640, 1280):
+            with self.subTest(width=width):
+                code, out = self.fixture("layout", "long-name-table", width=width)
+                self.need_browser(code, out)
+                self.assertEqual(code, 1, out)
+                self.assertIn("needs a sideways scroll", out)
+                self.assertNotIn("PASS:", out)
+                self.plant_marker("layout")
+                self.assertFalse(self.marker_after("layout", code, out), "an overflowing table left a layout marker")
+
+    def test_a_table_may_scroll_between_641_and_1279_px(self):
+        code, out = self.fixture("layout", "long-name-table", width=800)
+        self.need_browser(code, out)
+        self.assertEqual(code, 0, out)  # the design lets a table scroll there; the same fixture fails at 640 and 1280
+
+    def test_a_scroller_by_design_is_left_out_and_named_boxes_still_count(self):
+        code, out = self.fixture("layout", "tab-strip-by-design", width=390, extra=["--need-scroll-boxes"])
+        self.need_browser(code, out)
+        self.assertEqual(code, 0, out)
+        self.assertIn("Scroll boxes: 1 measured, 1 left out", out)
+
+    def test_a_page_with_no_scroll_box_fails_when_one_was_required(self):
+        code, out = self.fixture("layout", "clean", width=390, extra=["--need-scroll-boxes"])
+        self.need_browser(code, out)
+        self.assertEqual(code, 1, out)
+        self.assertIn("checked 0 sideways scroll boxes", out)
+        self.assertNotIn("PASS:", out)
 
     # axe
     def test_axe_control_a_clean_page_passes_and_writes_a_marker(self):

@@ -30,6 +30,17 @@ docs_only() { # $1 = marker commit; true when every file changed from it to HEAD
   [ -z "$bad" ]
 }
 
+# D-154: the NEWMAN marker alone may be carried forward when every file changed since it passed is under frontend/src/ or is documentation
+# (the docs_only list). Anything else (frontend/package*.json, frontend config or Dockerfiles, backend/, postman/, scripts/, e2e/, compose
+# files, workflows, migrations, seed data) keeps it stale. Never applied to another check, never edits a marker; CI runs Newman on every push.
+frontend_only() { # $1 = marker commit
+  git merge-base --is-ancestor "$1" HEAD 2>/dev/null || return 1
+  files="$(git diff --name-only "$1" HEAD 2>/dev/null)" || return 1
+  [ -n "$files" ] || return 0
+  bad="$(printf '%s\n' "$files" | grep -Ev '^(frontend/src/.*|docs/.*\.md|PROGRESS\.md|design/review-[^/]+/.*)$' || true)"
+  [ -z "$bad" ]
+}
+
 # flow scripts the push needs, from the files it changes (base = what origin already has)
 required_flows() {
   base="${1:-}"
@@ -87,7 +98,9 @@ if [ "$mode" = "report" ]; then
     cm="$(field "$m" commit)"; n="$(field "$m" count)"; d="$(field "$m" dirty)"; st="pass ($n)"
     [ "$d" = "0" ] || st="not clean ($n, dirty tree)"
     if [ "$c" = "newman" ]; then if [ "$(field "$m" reseed)" = "ran" ]; then st="$st, reseed ran"; else st="$st, NO RESEED"; fi; fi
-    [ "$cm" = "$head" ] || st="$st, not HEAD"
+    if [ "$cm" != "$head" ]; then
+      if [ "$c" = "newman" ] && ! docs_only "$cm" && frontend_only "$cm"; then st="$st, Newman carried forward from ${cm:0:7}"; else st="$st, not HEAD"; fi
+    fi
     printf '%-12s %-26s %s\n' "$c" "$st" "${cm:0:7}"
   done
   exit 0
@@ -96,6 +109,7 @@ fi
 [ "$mode" = "check" ] || { echo "usage: gate-guard.sh check [base-ref] | report | docs-only <commit>"; exit 2; }
 base="${2:-}"
 problems=""
+carried=""
 add_problem() { problems="$problems  - $*
 "; }
 need_flows="$(required_flows "$base")"
@@ -131,7 +145,9 @@ for c in $CHECKS; do
   case "$n" in ''|*[!0-9]*|0) add_problem "$c: INVALID marker (pass count '$n')"; continue ;; esac
   if [ "$d" != "0" ]; then add_problem "$c: NOT CLEAN (written with uncommitted changes; commit first, then run the check again)"; continue; fi
   if [ "$cm" != "$head" ]; then
-    if ! docs_only "$cm"; then add_problem "$c: STALE (passed at ${cm:0:7}, HEAD is ${head:0:7}, and code changed since; run it again)"; continue; fi
+    if docs_only "$cm"; then :
+    elif [ "$c" = "newman" ] && frontend_only "$cm"; then carried="Newman carried forward from ${cm:0:7}"
+    else add_problem "$c: STALE (passed at ${cm:0:7}, HEAD is ${head:0:7}, and code changed since; run it again)"; continue; fi
   fi
   case "$c" in
     newman)
@@ -153,6 +169,7 @@ if [ -n "$problems" ]; then
   echo "Every check must pass on the committed tree (markers in .gate/markers, written only by the scripts that run the checks). No override exists."
   exit 1
 fi
+[ -z "$carried" ] || echo "note $carried (D-154: only frontend/src and documentation changed since; CI still runs Newman on this push)"
 total="$(echo $CHECKS | wc -w | tr -d ' ')"
 if [ "$pending_layout" = "1" ]; then
   echo "ok   gate markers: $(( total - 1 )) of $total present, clean and current at ${head:0:7}"
