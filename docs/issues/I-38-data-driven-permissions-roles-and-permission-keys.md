@@ -100,7 +100,7 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 
 **Known gaps:** record rules for custom roles (BL-091). The bug list p95 was not measured.
 
-**Checks not finished (11 Dec 2026):** the last full backend run before the final test edits gave 2730 passed, 45 failed, 2 skipped (all 45 were old tests of the previous signatures and of the old `/me` shape; they are updated). The rerun was stopped for low memory at 80 percent with no failure shown; ruff and mypy have no recorded result for the final tree. No gate marker exists for this commit. Rerun the python gate first, then Newman, flows, axe and conventions.
+**Checks not finished (11 Dec 2026):** the last full backend run before the final test edits gave 2730 passed, 45 failed, 2 skipped (all 45 were old tests of the previous signatures and of the old `/me` shape; they are updated). The rerun was stopped for low memory at 80 percent with no failure shown; ruff and mypy (203 files) passed in that stopped run on the final code. No pytest marker exists. Rerun the python gate first, then Newman, flows, axe and conventions.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 
