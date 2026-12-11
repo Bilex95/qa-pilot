@@ -1,12 +1,22 @@
 # Progress
 
-**Current stage:** Stage 7 approved and merged (30 Nov 2026); Stage 8, design system and AI front door, starting
-**Branch:** `stage/8-design-and-ai` (from main at 24166e6). Stages 4 to 7 are merged (tags `stage-4-approved`, `stage-7-approved`)
+**Current stage:** Stage 9, settings (started 11 Dec 2026)
+**Branch:** `stage/9-settings` (from main at 7adcad6). Stages 4 to 8 are merged (latest tag `stage-8-approved`)
 **Remote:** origin = github.com/Bilex95/qa-pilot (PUBLIC since 2026-11-25, keep it free of secrets and personal data). Push only with `bash scripts/safe-push.sh` (branch or `--tag`). Gate flow per D-034, D-036.
 
-## Resume here (updated 2026-12-08, token rules in CLAUDE.md)
+## Resume here (updated 2026-12-11, token rules in CLAUDE.md)
 
-**NOW (11 Dec 2026): Stage 8 is merged (PR #37, tag `stage-8-approved`). `stage/8-followups` (D-154 Newman carry forward, BL-085 overflow check and fixes, D-155) is pushed; at `95117fa` all local gates and CI run 48799379806 PASS (18 of 18 jobs, layout 8 of 8); BL-085 closed.** Next: the owner's word to open its PR into `main` and merge. Before any heavy job report free memory and the top programs. Then Stage 9 on `stage/9-settings` from updated `origin/main` (first item 9.1 = I-38 data driven permissions). Later: BL-087, 088, 089 (HIGH, before Stage 11B), BL-083 open. Dependabot #33 was closed (BL-090). The paragraphs below are history.
+**Merged state (11 Dec 2026):** Stage 8 (PR #37), the follow ups (PR #50: D-154 Newman carry forward, BL-085 overflow check, D-155) and cryptography 50.0.0 (PR #38) are on `main` at `7adcad6`; CI run 48819527828 18 of 18; no open Dependabot alerts.
+
+**Now:** Stage 9 on `stage/9-settings`. First item 9.1 = I-38 data driven permissions (`docs/issues/I-38-data-driven-permissions-roles-and-permission-keys.md`; read D-089, D-090, D-091, D-105). Do it alone first; whole pytest and Newman before anything builds on it.
+
+**Waiting, no merges yet (owner):** Dependabot #39 to #49.
+
+**Later:** BL-087, 088, 089 (HIGH, before Stage 11B); BL-083 open; BL-090 (do not merge main into Dependabot branches).
+
+**Memory:** before any heavy gate run report free memory and the top programs. Under 4 GB free with Chrome over 2 GB, close Chrome and tell the owner; never VS Code or Claude; floor 1.5 GB.
+
+## Earlier state (history)
 
 **I-37 built (D-150, BL-084 closed, BL-085 added):** API-243, AI home, Settings, AI, usage log columns, seed `ai-usage`. **NOT pushed:** the Newman gate was denied by the permission classifier (it reseeds the local database), so run `& scripts\gate.ps1 -Only newman`, `dc.ps1 down`, then safe push (layout pending CI, mark it again if HEAD's code changed). Not done until `bash scripts/ci-layout-status.sh <head>` passes. **Next:** the main session writes `docs/reviews/STAGE_8_REVIEW.md` (it must include the owner's acceptance of the I-37 per feature limit fields, D-150, 8 Dec 2026) and runs the live smoke test once; then BL-083 and BL-082. **BL-086 done (D-152):** heavy scripts run under `mem-watch.ps1`; zero checked items now fail. It is committed locally with the dependency bumps and D-151, not pushed: Newman is the missing gate (other gates passed at ff20651, layout pending CI). **8 Dec, later:** I-37 parity captured in batches (29 pictures), BL-082 done (D-153, seed `captures`), no script shuts WSL down (D-152). BL-083 is still open (DAG_V2 row 8.6b). I-36 and its CI fix (D-149) are green in CI (head ed05cc4, 18 of 18).
 
