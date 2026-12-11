@@ -95,7 +95,7 @@ function CaseForm({ existing, suites, projects }: { existing?: TestCaseFull; sui
   const toast = useToast();
   const wanted = useSearchParams().get("suite");
   const aiOn = useAiEnabled();
-  const editable = can(org.role, "case.manage");
+  const editable = can(org,"case.manage");
   const groups = groupSuites(suites, projects);
   const firstSuite = groups[0]?.suites[0];
   const [values, setValues] = useState<CaseValues>(() =>
@@ -266,7 +266,7 @@ function CaseForm({ existing, suites, projects }: { existing?: TestCaseFull; sui
       <div className="split">
         {form}
         <aside className="stack">
-          {can(org.role, "ai.test_cases") && aiOn ? (
+          {can(org,"ai.test_cases") && aiOn ? (
             <CaseGenerator projectId={suiteOf?.project_id} suiteId={values.suite_id} suiteName={suiteOf?.name ?? "the suite"}
               onEditFirst={existing ? undefined : (patch) => setValues((v) => ({ ...v, ...patch, steps: patch.steps ?? v.steps }))} />
           ) : !editable ? (

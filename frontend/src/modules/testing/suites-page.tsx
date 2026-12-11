@@ -33,7 +33,7 @@ export function SuitesPage() {
   const params = useSearchParams();
   const qc = useQueryClient();
   const toast = useToast();
-  const manage = can(org.role, "suite.manage");
+  const manage = can(org,"suite.manage");
   const suites = useSuites();
   const projects = useProjectList();
   const [creating, setCreating] = useState(false);

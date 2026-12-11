@@ -8,7 +8,7 @@ import { Select } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
-import { ROLE_NAMES, type Role } from "@/lib/permissions";
+import { ROLE_NAMES, type BuiltinRole } from "@/lib/permissions";
 import { useOrg } from "@/modules/shell/org-context";
 
 import { formatDate, ROLE_ORDER } from "../schemas";
@@ -69,7 +69,7 @@ function MemberRow({ member, manage, isMe, soleAdmin, onRemove, onResetPassword 
     : "You cannot change your own role.";
 
   const change = useMutation({
-    mutationFn: (role: Role) =>
+    mutationFn: (role: BuiltinRole) =>
       unwrap(api.PATCH("/api/v1/orgs/{org_id}/members/{membership_id}", {
         params: { path: { org_id: org.id, membership_id: member.membership_id } },
         body: { role },
@@ -103,12 +103,12 @@ function MemberRow({ member, manage, isMe, soleAdmin, onRemove, onResetPassword 
       </td>
       <td data-label="Email" className="small" style={{ overflowWrap: "anywhere" }}>{member.user.email ?? ""}</td>
       <td data-label="Role">
-        {manage ? (
+        {manage && member.role !== "custom" ? (
           <>
             <label className="sr-only" htmlFor={selectId}>Role for {name}</label>
             <Select id={selectId} style={{ width: "auto", minWidth: 150 }} value={shownRole}
               disabled={isMe || change.isPending} title={isMe ? note : undefined} aria-describedby={isMe ? noteId : undefined}
-              onChange={(e) => change.mutate(e.target.value as Role)}>
+              onChange={(e) => change.mutate(e.target.value as BuiltinRole)}>
               {ROLE_ORDER.map((r) => <option key={r} value={r}>{ROLE_NAMES[r]}</option>)}
             </Select>
             {isMe ? <span className="sr-only" id={noteId}>{note}</span> : null}

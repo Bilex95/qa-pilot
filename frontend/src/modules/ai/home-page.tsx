@@ -49,7 +49,7 @@ export function AiHomePage() {
     return <>{head}<ErrorState what="AI home" onRetry={() => void query.refetch()} requestId={isApiError(query.error) ? query.error.requestId : undefined} /></>;
   }
   const d = query.data;
-  const admin = can(org.role, "ai.configure");
+  const admin = can(org,"ai.configure");
   const banner = <HealthBanner health={d.health} href={`${base}/settings/ai`} link="Open Settings, AI" />;
   if (!d.ai_enabled) {
     return (
@@ -65,7 +65,7 @@ export function AiHomePage() {
   const total = d.by_feature.reduce((n, f) => n + f.calls, 0);
   const shown = Object.keys(open).length;
   if (total === 0 && d.waiting.length === 0 && shown === 0) {
-    const writer = can(org.role, "ai.bug_writer");
+    const writer = can(org,"ai.bug_writer");
     return (
       <>
         {head}
@@ -115,7 +115,7 @@ export function AiHomePage() {
         ))}
         {d.waiting.length === 0 && settled.length === 0 ? (
           <div className="panel-body small muted">
-            {can(org.role, "ai.proposal.create")
+            {can(org,"ai.proposal.create")
               ? "Nothing is waiting. A suggestion Ask QA Pilot makes for you appears here for 15 minutes."
               : "Nothing is waiting. Your role reads data and cannot approve changes."}
           </div>
@@ -142,7 +142,7 @@ export function AiHomePage() {
         <section className="panel">
           <div className="panel-head">
             <h2>{d.health ? "Usage and provider health" : "Usage"}</h2>
-            {can(org.role, "ai.usage_read") ? <Link className="btn sm" href={`${base}/ai-usage`}>Usage log</Link> : null}
+            {can(org,"ai.usage_read") ? <Link className="btn sm" href={`${base}/ai-usage`}>Usage log</Link> : null}
           </div>
           <div className="panel-body stack">
             <div className={`ai-meter${full ? " ai-full" : ""}`}>

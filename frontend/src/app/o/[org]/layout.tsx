@@ -30,7 +30,7 @@ function OrgGate({ children }: { children: ReactNode }) {
     );
   }
   return (
-    <OrgContext.Provider value={{ ...membership.org, role: membership.role }}>
+    <OrgContext.Provider value={{ ...membership.org, role: membership.role, permissions: membership.permissions }}>
       <AppShell>{children}</AppShell>
     </OrgContext.Provider>
   );

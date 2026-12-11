@@ -27,7 +27,7 @@ const num = (n: number) => n.toLocaleString("en-US");
  */
 export function UsagePage() {
   const org = useOrg();
-  const allowed = can(org.role, "ai.usage_read");
+  const allowed = can(org,"ai.usage_read");
   const [days, setDays] = useState<(typeof RANGES)[number][0]>("30");
   const [page, setPage] = useState(1);
   const to = new Date();

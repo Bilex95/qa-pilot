@@ -49,8 +49,8 @@ export function NewBugPage() {
   const projectId = values.project_id || projects.data?.items[0]?.id || "";
   const components = useComponents(projectId || undefined);
   const environments = useEnvironments(projectId || undefined);
-  const canCreate = can(org.role, "bug.create");
-  const setsSeverity = can(org.role, "bug.set_severity_priority");
+  const canCreate = can(org,"bug.create");
+  const setsSeverity = can(org,"bug.set_severity_priority");
   const aiOn = useAiEnabled();
   const titleRef = useRef<HTMLInputElement>(null);
   const [aiAssisted, setAiAssisted] = useState(false);
@@ -61,7 +61,7 @@ export function NewBugPage() {
   const fromResult = params.get("result");
   const draft = useQuery({
     queryKey: ["bug-draft", org.id, fromRun, fromResult],
-    enabled: !!fromRun && !!fromResult && can(org.role, "run.bug_from_failure"),
+    enabled: !!fromRun && !!fromResult && can(org,"run.bug_from_failure"),
     retry: false,
     staleTime: Number.POSITIVE_INFINITY,
     queryFn: () =>
@@ -84,7 +84,7 @@ export function NewBugPage() {
   const create = useMutation({
     mutationFn: (v: NewBugValues) =>
       unwrap(api.POST("/api/v1/orgs/{org_id}/bugs", {
-        params: { path: { org_id: org.id } }, body: { ...buildCreateBody(org.role, v, source), ai_assisted: aiAssisted },
+        params: { path: { org_id: org.id } }, body: { ...buildCreateBody(org, v, source), ai_assisted: aiAssisted },
       })),
     onSuccess: async (bug) => {
       await Promise.all([

@@ -1,8 +1,9 @@
 import { z } from "zod";
 
-import type { Role } from "@/lib/permissions";
+import type { BuiltinRole } from "@/lib/permissions";
 
-export const ROLE_ORDER = ["org_admin", "qa_lead", "qa_engineer", "developer", "viewer"] as const satisfies readonly Role[];
+// the roles that can be given to people here (custom roles arrive with I-40)
+export const ROLE_ORDER = ["org_admin", "qa_lead", "qa_engineer", "developer", "viewer"] as const satisfies readonly BuiltinRole[];
 
 /** Same limits as the API (InvitationIn). The server also checks that the person is not a member already. */
 export const inviteSchema = z.object({

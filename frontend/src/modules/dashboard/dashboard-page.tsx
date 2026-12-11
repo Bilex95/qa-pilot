@@ -59,7 +59,7 @@ export function DashboardPage() {
       <>
         {head}
         <EmptyState icon={IconDash} title="Nothing to measure yet"
-          action={can(org.role, "project.create") ? <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/projects`}><IconPlus />Create a project</Link> : undefined}>
+          action={can(org,"project.create") ? <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/projects`}><IconPlus />Create a project</Link> : undefined}>
           Create a project and report the first bug. Charts fill in as your team works.
         </EmptyState>
       </>

@@ -30,8 +30,9 @@ export function BugFiles({ bug }: { bug: BugDetail }) {
   const [removing, setRemoving] = useState<BugFile | null>(null);
   const [downloading, setDownloading] = useState<string | null>(null);
   const list = files.data ?? [];
-  const canUpload = can(org.role, "attachment.upload");
-  const mayRemove = (f: BugFile) => org.role === "org_admin" || org.role === "qa_lead" || (org.role !== "viewer" && f.uploaded_by_id === me?.user.id);
+  const canUpload = can(org, "attachment.upload");
+  // Org Admin and QA Lead remove any file, everyone else who may delete files only their own (record rule, D-157)
+  const mayRemove = (f: BugFile) => can(org, "attachment.delete") && (org.role === "org_admin" || org.role === "qa_lead" || f.uploaded_by_id === me?.user.id);
 
   const upload = useMutation({
     mutationFn: (file: File) =>

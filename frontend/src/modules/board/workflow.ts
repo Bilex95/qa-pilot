@@ -26,7 +26,7 @@ type Person = { role: Role | undefined; userId: string | undefined };
  * and its answer wins (D-025).
  */
 export function allowedTargets(workflow: Workflow | undefined, bug: Pick<BoardBug, "status" | "assignee_id">, who: Person): string[] {
-  if (!workflow || !who.role || who.role === "viewer") return [];
+  if (!workflow || !who.role || who.role === "viewer" || who.role === "custom") return []; // the table lists built in roles (D-157)
   if (who.role === "developer" && bug.assignee_id !== null && bug.assignee_id !== who.userId) return [];
   const role = who.role;
   return workflow.transitions.filter((t) => t.from === bug.status && t.roles.includes(role)).map((t) => t.to);

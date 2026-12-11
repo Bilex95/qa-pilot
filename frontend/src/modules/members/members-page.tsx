@@ -10,7 +10,7 @@ import { Input, Select } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { api, unwrap, type Schemas } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
-import { can, ROLE_NAMES, type Role } from "@/lib/permissions";
+import { can, ROLE_NAMES, type BuiltinRole } from "@/lib/permissions";
 import { useSession } from "@/lib/session/session-provider";
 import { useOrg } from "@/modules/shell/org-context";
 
@@ -41,11 +41,11 @@ export function MembersPage() {
   const { me } = useSession();
   const qc = useQueryClient();
   const toast = useToast();
-  const allowed = can(org.role, "member.list");
-  const manage = can(org.role, "member.update_role");
+  const allowed = can(org,"member.list");
+  const manage = can(org,"member.update_role");
   const [search, setSearch] = useState("");
   const q = useDebounced(search.trim(), 250);
-  const [roleFilter, setRoleFilter] = useState<"" | Role>("");
+  const [roleFilter, setRoleFilter] = useState<"" | BuiltinRole>("");
   const [inviting, setInviting] = useState(false);
   const [removing, setRemoving] = useState<Member | null>(null);
   const [resetting, setResetting] = useState<Member | null>(null);
@@ -129,7 +129,7 @@ export function MembersPage() {
               <Input id="m-q" className="search-f" type="search" placeholder="Search by name or email" value={search}
                 autoComplete="off" onChange={(e) => setSearch(e.target.value)} />
               <label className="sr-only" htmlFor="m-r">Role</label>
-              <Select id="m-r" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as "" | Role)}>
+              <Select id="m-r" value={roleFilter} onChange={(e) => setRoleFilter(e.target.value as "" | BuiltinRole)}>
                 <option value="">All roles</option>
                 {ROLE_ORDER.map((r) => <option key={r} value={r}>{ROLE_NAMES[r]}</option>)}
               </Select>

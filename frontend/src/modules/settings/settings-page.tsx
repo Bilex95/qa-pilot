@@ -36,9 +36,9 @@ export function SettingsPage({ area }: { area?: "ai" }) {
   const pathname = usePathname();
   const query = useSearchParams().get("tab");
   const asked = area ?? query;
-  const tabs = TABS.filter((t) => !t.requires || can(org.role, t.requires));
+  const tabs = TABS.filter((t) => !t.requires || can(org,t.requires));
   const active = (asked ? tabs.find((t) => t.key === asked) : tabs[0]) ?? tabs[tabs.length - 1]!;
-  const admin = can(org.role, "org.update_settings");
+  const admin = can(org,"org.update_settings");
   const home = `/o/${encodeURIComponent(org.slug)}/settings`;
   const go = (key: string) => {
     if (key === "ai") router.push(`${home}/ai`, { scroll: false });
@@ -46,7 +46,7 @@ export function SettingsPage({ area }: { area?: "ai" }) {
     else router.push(`${home}?tab=${encodeURIComponent(key)}`, { scroll: false });
   };
 
-  if (area === "ai" && !can(org.role, "ai.data_sent.read")) {
+  if (area === "ai" && !can(org,"ai.data_sent.read")) {
     return (
       <>
         <div className="page-head"><div className="grow"><h1>Settings</h1></div></div>

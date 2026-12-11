@@ -30,7 +30,7 @@ export default function SectionPage() {
   }
   const item = NAV.flatMap((g) => g.items).find((i) => i.path === key);
   if (!item || section.length > 1) return <NotFoundScreen home={`/o/${encodeURIComponent(org.slug)}/dashboard`} />;
-  if (item.requires && !can(org.role, item.requires)) {
+  if (item.requires && !can(org, item.requires)) {
     return (
       <EmptyState icon={IconLock} title={`You do not have access to ${item.label}`}>
         Your role is {ROLE_NAMES[org.role]}. Ask an Org Admin if you need access.

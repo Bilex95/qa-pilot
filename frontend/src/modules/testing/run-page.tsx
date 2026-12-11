@@ -97,7 +97,7 @@ function Loaded({ run, runRef, crumbs }: { run: Run; runRef: string; crumbs: Rea
   const [open, setOpen] = useState<string | null>(firstFailed?.id ?? null);
   const [confirm, setConfirm] = useState(false);
   const running = run.status === "in_progress";
-  const canRun = can(org.role, "run.execute") && running;
+  const canRun = can(org,"run.execute") && running;
   const counts = countsOf(run.results);
   const executed = counts.pass + counts.fail + counts.blocked + counts.skipped;
 
@@ -177,7 +177,7 @@ function Loaded({ run, runRef, crumbs }: { run: Run; runRef: string; crumbs: Rea
             {run.release_id ? <> Linked to <Link href={`/o/${encodeURIComponent(org.slug)}/releases/${encodeURIComponent(run.release_id)}`}>{run.release_name}</Link>.</> : null} Started by {run.created_by_name}.
           </p>
         </div>
-        {can(org.role, "run.complete") && running ? (
+        {can(org,"run.complete") && running ? (
           <div className="actions"><Button onClick={() => setConfirm(true)}>Complete run</Button></div>
         ) : null}
       </div>
@@ -239,7 +239,7 @@ function CaseRow({ run, result: r, open, canRun, onToggle, onSet, track }: {
   const [actual, setActual] = useState(r.actual_result);
   const [step, setStep] = useState<number | null>(r.failed_step_index); // what the person chose; every save sends both fields
   const failedStep = r.failed_step_index;
-  const canBug = can(org.role, "run.bug_from_failure");
+  const canBug = can(org,"run.bug_from_failure");
   const failed = r.result === "fail";
 
   // Text typed but not sent yet (the focus is still in the field). It is saved when the row goes away (a route change, going back) and,

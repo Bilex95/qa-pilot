@@ -89,7 +89,7 @@ function Loaded({ release, crumbs }: { release: Release; crumbs: React.ReactNode
   const toast = useToast();
   const refresh = useRefreshReleases();
   const [dialog, setDialog] = useState<"bugs" | "runs" | "edit" | "release" | "delete" | null>(null);
-  const canManage = can(org.role, "release.manage");
+  const canManage = can(org,"release.manage");
   const released = release.status === "released";
   const open = release.open_bug_count;
 
@@ -132,7 +132,7 @@ function Loaded({ release, crumbs }: { release: Release; crumbs: React.ReactNode
 
   const summary = release.ai_summary;
   const aiOn = useAiEnabled();
-  const canSummarise = can(org.role, "ai.release_summary") && aiOn;
+  const canSummarise = can(org,"ai.release_summary") && aiOn;
 
   return (
     <>

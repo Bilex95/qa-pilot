@@ -212,7 +212,7 @@ export function BugTimeline({ bug }: { bug: BugDetail }) {
           </Button>
         </div>
       ) : null}
-      {can(org.role, "comment.create") ? (
+      {can(org,"comment.create") ? (
         <form onSubmit={submit} className="stack" style={{ marginTop: 16 }} noValidate>
           <Field id="c-body" label="Add a comment" error={draftError} hint={`Plain text. ${draft.length} of ${COMMENT_MAX} characters.`}>
             {(aria) => (

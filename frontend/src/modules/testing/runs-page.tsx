@@ -29,7 +29,7 @@ export function RunsPage() {
   const [creating, setCreating] = useState(false);
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
   const runs = useRuns(page);
-  const canCreate = can(org.role, "run.create");
+  const canCreate = can(org,"run.create");
 
   const start = canCreate ? (
     <Button variant="primary" onClick={() => setCreating(true)}>

@@ -5,7 +5,7 @@ import { createContext, useContext } from "react";
 import type { Role } from "@/lib/permissions";
 import type { Me } from "@/lib/session/session-provider";
 
-export type CurrentOrg = Me["memberships"][number]["org"] & { role: Role };
+export type CurrentOrg = Me["memberships"][number]["org"] & { role: Role; permissions: readonly string[] };
 
 export const OrgContext = createContext<CurrentOrg | null>(null);
 

@@ -28,7 +28,7 @@ export function ProjectsPage() {
   const [creating, setCreating] = useState(false);
   const page = Math.max(1, Number.parseInt(params.get("page") ?? "1", 10) || 1);
   const projects = useProjectsPage(page);
-  const canCreate = can(org.role, "project.create");
+  const canCreate = can(org,"project.create");
 
   const create = canCreate ? (
     <Button variant="primary" onClick={() => setCreating(true)}>

@@ -87,7 +87,7 @@ function ProjectHead({ project, onEdit }: { project: Pick<Project, "name" | "key
         {project.description ? <p style={{ overflowWrap: "anywhere" }}>{project.description}</p> : null}
         {archived ? <p className="small muted">This project is archived. Its bugs and tests stay readable; it takes nothing new.</p> : null}
       </div>
-      {onEdit && can(org.role, "project.manage") && !archived ? <div className="actions"><Button onClick={onEdit}>Edit project</Button></div> : null}
+      {onEdit && can(org, "project.update") && !archived ? <div className="actions"><Button onClick={onEdit}>Edit project</Button></div> : null}
     </div>
   );
 }
@@ -113,7 +113,7 @@ function Loaded({ project, crumbs }: { project: ProjectDetail; crumbs: React.Rea
   const org = useOrg();
   const router = useRouter();
   const [dialog, setDialog] = useState<"edit" | "components" | "environments" | null>(null);
-  const canManage = can(org.role, "project.manage");
+  const canManage = can(org, "project.update");
   const bugs = useProjectBugs(project.id);
   const runs = useProjectRuns(project.id);
   const critical = project.critical_bug_count;
@@ -141,7 +141,7 @@ function Loaded({ project, crumbs }: { project: ProjectDetail; crumbs: React.Rea
                   <IconBug className="big" />
                   <h2>No bugs in {project.name}</h2>
                   <p>Bugs reported for this project will show up here.</p>
-                  {can(org.role, "bug.create") && !archived ? <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/bugs/new`}><IconPlus />Report bug</Link> : null}
+                  {can(org, "bug.create") && !archived ? <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/bugs/new`}><IconPlus />Report bug</Link> : null}
                 </div>
               )}
           </section>

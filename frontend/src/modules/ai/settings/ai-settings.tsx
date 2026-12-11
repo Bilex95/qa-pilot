@@ -26,7 +26,7 @@ import { SourcePanels } from "./source-panels";
  */
 export function AiSettings() {
   const org = useOrg();
-  return can(org.role, "ai.configure") ? <AdminView /> : <LeadView />;
+  return can(org,"ai.configure") ? <AdminView /> : <LeadView />;
 }
 
 function AdminView() {

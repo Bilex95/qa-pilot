@@ -94,11 +94,11 @@ function Loaded({ bug, crumbs }: { bug: BugDetail; crumbs: React.ReactNode }) {
   const workflow = useWorkflow();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const triage = useTriagePanel(bug);
-  const triageOn = useAiEnabled() && can(org.role, "ai.triage");
+  const triageOn = useAiEnabled() && can(org,"ai.triage");
   const who = { role: org.role, userId: me?.user.id };
   const targets = allowedTargets(workflow.data, bug, who);
   // Title, description and labels: anyone who may edit bugs; a Developer only on a bug they reported (D-006, API-063)
-  const canEdit = can(org.role, "bug.update_fields") && (org.role !== "developer" || bug.reporter_id === me?.user.id);
+  const canEdit = can(org,"bug.update_fields") && (org.role !== "developer" || bug.reporter_id === me?.user.id);
 
   const move = useMutation({
     mutationFn: (to: string) =>
@@ -157,7 +157,7 @@ function Loaded({ bug, crumbs }: { bug: BugDetail; crumbs: React.ReactNode }) {
               {TRANSITION_LABEL[t] ?? STATUS_NAME[t] ?? t}
             </Button>
           )) : <span className="small muted">{note}</span>}
-          {can(org.role, "bug.delete") ? (
+          {can(org,"bug.delete") ? (
             <Button variant="ghost" size="icon" aria-label="Delete bug" onClick={() => setConfirmDelete(true)}>
               <IconTrash />
             </Button>

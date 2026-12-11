@@ -70,10 +70,10 @@ export function BugDetailsPanel({ bug }: { bug: BugDetail }) {
   };
   const role = org.role;
   const mine = me?.user.id;
-  const canSevPri = can(role, "bug.set_severity_priority");
-  const canEdit = can(role, "bug.update_fields") && (role !== "developer" || bug.reporter_id === mine);
+  const canSevPri = can(org, "bug.set_severity_priority");
+  const canEdit = can(org, "bug.update_fields") && (role !== "developer" || bug.reporter_id === mine);
   const takesIt = role === "developer" && bug.assignee_id === null && !!mine; // a Developer takes an unassigned bug (D-006)
-  const canAssign = can(role, "bug.assign") && role !== "developer";
+  const canAssign = can(org, "bug.assign") && role !== "developer";
   const busy = patch.isPending;
 
   const people = (members.data?.items ?? []).filter((m) => m.role !== "viewer");

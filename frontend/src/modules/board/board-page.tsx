@@ -56,7 +56,7 @@ export function BoardPage() {
       })),
   });
   const who = { role: org.role, userId: me?.user.id };
-  const canMove = org.role !== "viewer";
+  const canMove = can(org, "bug.transition");
 
   const move = useMutation({
     mutationFn: ({ bug, to }: { bug: BoardBug; to: string }) =>
@@ -141,7 +141,7 @@ export function BoardPage() {
     );
   }
   if (data.columns.every((c) => c.total === 0)) {
-    const report = can(org.role, "bug.create") ? (
+    const report = can(org,"bug.create") ? (
       <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/bugs/new`}><IconPlus />Report bug</Link>
     ) : undefined;
     return (

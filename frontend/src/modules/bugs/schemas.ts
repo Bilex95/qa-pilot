@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import type { Schemas } from "@/lib/api/client";
-import { can, type Role } from "@/lib/permissions";
+import { can } from "@/lib/permissions";
 
 export type Bug = Schemas["BugSummaryOut"];
 export type ViewFilters = Schemas["SavedViewFilters"];
@@ -250,7 +250,7 @@ export function validateNewBug(v: NewBugValues): FieldErrors {
  * default values (D-032, D-050), so for them the keys are left out and the server forces Medium and P3. A release is only sent when
  * a run draft carries one, and the source run result only for a bug drafted from a failed step (I-07).
  */
-export function buildCreateBody(role: Role, v: NewBugValues, source?: { resultId: string; releaseId: string | null }): Schemas["BugCreateIn"] {
+export function buildCreateBody(who: { permissions: readonly string[] }, v: NewBugValues, source?: { resultId: string; releaseId: string | null }): Schemas["BugCreateIn"] {
   // The generated type marks the fields with server defaults as required, so the plain ones are always sent
   const body: Schemas["BugCreateIn"] = {
     project_id: v.project_id, title: v.title.trim(), description: "", expected_result: v.expected_result.trim(),
@@ -266,7 +266,7 @@ export function buildCreateBody(role: Role, v: NewBugValues, source?: { resultId
     body.source_run_result_id = source.resultId;
     if (source.releaseId) body.release_id = source.releaseId;
   }
-  if (can(role, "bug.set_severity_priority")) {
+  if (can(who, "bug.set_severity_priority")) {
     body.severity = v.severity;
     body.priority = v.priority;
   }

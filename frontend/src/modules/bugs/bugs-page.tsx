@@ -95,7 +95,7 @@ export function BugsPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps -- only react to a new result
   }, [data]);
 
-  const report = can(org.role, "bug.create") ? (
+  const report = can(org,"bug.create") ? (
     <Link className="btn primary" href={`/o/${encodeURIComponent(org.slug)}/bugs/new`}>
       <IconPlus />
       Report bug

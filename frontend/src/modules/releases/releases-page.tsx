@@ -31,7 +31,7 @@ export function ReleasesPage() {
   const releases = useReleases(page);
   const projects = useProjectList();
   const projectName = new Map((projects.data?.items ?? []).map((p) => [p.id, p.name]));
-  const canManage = can(org.role, "release.manage");
+  const canManage = can(org,"release.manage");
 
   const create = canManage ? (
     <Button variant="primary" onClick={() => setCreating(true)}>

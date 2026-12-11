@@ -82,8 +82,8 @@ export function ChatTab() {
   const setup = useSetup();
   const base = `/o/${encodeURIComponent(org.slug)}`;
   const scroll = useRef<HTMLDivElement>(null);
-  const viewer = !can(org.role, "ai.proposal.create");
-  const admin = can(org.role, "ai.configure");
+  const viewer = !can(org,"ai.proposal.create");
+  const admin = can(org,"ai.configure");
   const off = !org.ai_enabled || problem?.kind === "off";
   const blocked = problem?.kind === "rate" || problem?.kind === "limit";
 

@@ -77,7 +77,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             <div key={group ?? "main"} style={{ display: "contents" }}>
               {group ? <div className="nav-group">{group}</div> : null}
               {items
-                .filter((i) => !i.requires || can(org.role, i.requires))
+                .filter((i) => !i.requires || can(org,i.requires))
                 .map((i) => (
                   <Link key={i.key} href={`${base}/${i.path}`} aria-current={section === i.path ? "page" : undefined}>
                     <i.icon />
@@ -130,7 +130,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </form>
           <div className="header-spacer" />
           <div className="header-actions">
-            {can(org.role, "bug.create") ? (
+            {can(org,"bug.create") ? (
               <Link className="btn primary hide-sm" href={`${base}/bugs/new`}>
                 <IconPlus />
                 Report bug

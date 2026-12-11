@@ -11,7 +11,7 @@ import { Field, Input, Select } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { api, unwrap } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
-import { ROLE_NAMES, type Role } from "@/lib/permissions";
+import { ROLE_NAMES, type BuiltinRole as Role } from "@/lib/permissions";
 import { useOrg } from "@/modules/shell/org-context";
 
 import { inviteSchema, ROLE_ORDER } from "../schemas";

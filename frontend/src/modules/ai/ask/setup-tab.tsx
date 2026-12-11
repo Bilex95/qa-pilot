@@ -21,7 +21,7 @@ const HEALTH: Record<Setup["health"], [string, string]> = {
 export function SetupTab() {
   const org = useOrg();
   const query = useSetup();
-  const admin = can(org.role, "ai.configure");
+  const admin = can(org,"ai.configure");
   const s = query.data;
   const [word, detail] = s ? HEALTH[s.health] : ["", ""];
   const full = !!s && s.daily_limit !== null && s.used_today !== null && s.used_today >= s.daily_limit;

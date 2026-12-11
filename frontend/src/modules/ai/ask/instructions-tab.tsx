@@ -48,8 +48,8 @@ function Editor({ scope, saved, editable, label, hint }: {
 /** The Instructions tab (REQ-082): the workspace's standing instruction and my own. A Viewer has neither. */
 export function InstructionsTab() {
   const org = useOrg();
-  const allowed = can(org.role, "ai.instructions.personal");
-  const lead = can(org.role, "ai.instructions.workspace");
+  const allowed = can(org,"ai.instructions.personal");
+  const lead = can(org,"ai.instructions.workspace");
   const query = useInstructions(allowed);
   return (
     <div className="ai-scroll" role="region" aria-label="Instructions" tabIndex={0}>
