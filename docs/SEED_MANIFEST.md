@@ -29,6 +29,7 @@ changes nothing; switch scenarios with `--reset --yes`.
 | `proposals` | 2 | 15 | 16 | 2 | 4 | 68 | 5 | 44 | 6 | 4 | Baseline, plus three AI proposal cards of Lumen's QA Engineer: one pending, one expired, one confirmed (its comment carries the AI mark). Cards are purged after 24 hours, so reseed to see them again. |
 | `ai-usage` | 2 | 15 | 16 | 2 | 4 | 68 | 5 | 44 | 6 | 4 | Baseline, plus known AI usage and outcome rows in Lumen Freight. The 7 day AI home shows 20 calls, 89% accepted and 47 estimated minutes saved; 30 days shows 21, 90% and 62. |
 | `captures` | 2 | 16 | 16 | 2 | 4 | 68 | 5 | 44 | 6 | 4 | Baseline, plus `newcomer@no-workspace.test`, who belongs to no workspace, for the organization setup screen. The accept invitation screen uses the baseline's pending invitations (BL-082). |
+| `roles` | 2 | 15 | 16 | 2 | 4 | 68 | 5 | 44 | 6 | 4 | Baseline, plus the custom role Release reader (six keys, no members) in Lumen Freight, for the role screens. |
 
 ## Logins: `baseline`
 
@@ -74,4 +75,4 @@ changes nothing; switch scenarios with `--reset --yes`.
 | Tenant B (`tenant-b`) | Developer B | developer@tenant-b.test | developer |
 | Tenant B (`tenant-b`) | Viewer B | viewer@tenant-b.test | viewer |
 
-`sla-breach`, `release-blocked`, `proposals` and `ai-usage` use the same people as `baseline`; `captures` adds one person with no workspace, newcomer@no-workspace.test.
+`sla-breach`, `release-blocked`, `proposals`, `ai-usage` and `roles` use the same people as `baseline`; `captures` adds one person with no workspace, newcomer@no-workspace.test.

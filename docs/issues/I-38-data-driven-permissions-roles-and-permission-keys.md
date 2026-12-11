@@ -1,6 +1,6 @@
 # I-38 Stage 9: Data driven permissions: roles and permission keys in the database
 
-**Stage:** 9 | **Size:** L (large, about half a day) | **Batch:** 9.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/9-settings` | **Status:** Planned
+**Stage:** 9 | **Size:** L (large, about half a day) | **Batch:** 9.1 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/9-settings` | **Status:** Built, not pushed (Newman is the owner's gate)
 
 ## Goal and requirement IDs
 
@@ -85,6 +85,22 @@ Copied from `docs/requirements/API_INVENTORY.md` version 2 (`{O}` = `/api/v1/org
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (11 Dec 2026)
+
+**Built:** migration 0022 (`roles`, `role_permissions`, `role_id` on memberships and invitations, five built in roles per workspace, v1 `role` columns kept); every request check reads the role's keys from the database, loaded once per request (D-157, D-158); API-177, API-178, API-180; API-014 returns `role_id`, `permissions`, `status`, `is_owner`; the frontend `can()` reads those keys; seed scenario `roles`; Postman requests. No new screen, popup or state, so no new layout, axe, flow or parity entries.
+
+**Evidence for REQ-099** (all in `backend/app/modules/orgs/tests/`):
+* Keys stored and read: `test_a_new_workspace_gets_the_five_built_in_roles_with_their_keys`, `test_a_custom_role_does_exactly_what_its_keys_say`.
+* Built in sets equal the v1 matrix plus the new keys: `test_catalogue_equals_the_documented_matrix`, `test_migration_snapshot_equals_the_catalogue`.
+* Immutable (409 `builtin_role_immutable`): `test_built_in_roles_cannot_be_changed_or_deleted` (rule only; the edit endpoints arrive with I-40).
+* Every membership kept: `test_upgrade_backfills_every_membership_and_downgrade_runs` (on its own database; not run on `large-20k`, whose memberships are the baseline ones).
+* Existing forbidden and cross tenant tests pass unchanged; cached per request: `test_permissions_are_read_once_per_request`.
+* Role matrix harness (5 built in roles and a custom role with no keys): `test_settings_endpoints_follow_the_keys`, completed by I-56.
+
+**Known gaps:** record rules for custom roles (BL-091). The bug list p95 was not measured.
+
+**Checks not finished (11 Dec 2026):** the last full backend run before the final test edits gave 2730 passed, 45 failed, 2 skipped (all 45 were old tests of the previous signatures and of the old `/me` shape; they are updated). The rerun was stopped for low memory at 80 percent with no failure shown; ruff and mypy have no recorded result for the final tree. No gate marker exists for this commit. Rerun the python gate first, then Newman, flows, axe and conventions.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

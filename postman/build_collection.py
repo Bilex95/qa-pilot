@@ -164,6 +164,47 @@ folders = [
         req("Remove last admin (API-026 conflict)", "DELETE", f"{O}/members/{{{{adminMembershipId}}}}", token="adminToken",
             tests=[status(409), err("last_admin")]),
     ]},
+    {"name": "Roles", "item": [
+        req("Me has the keys of the role (API-014)", "GET", "/api/v1/auth/me", token="adminToken", tests=[
+            status(200),
+            'const m = pm.response.json().memberships.find(x => x.org.id === pm.environment.get("orgId"));',
+            'pm.test("role id, keys, status and owner", () => { pm.expect(m.role_id).to.be.a("string"); '
+            'pm.expect(m.permissions).to.include("role.manage"); pm.expect(m.status).to.eql("active"); pm.expect(m.is_owner).to.be.a("boolean"); });']),
+        req("List roles (API-177)", "GET", f"{O}/roles", token="leadToken", tests=[
+            status(200),
+            'const rows = pm.response.json();',
+            'pm.test("the five built in roles first", () => pm.expect(rows.slice(0, 5).map(r => r.key)).to.eql('
+            '["org_admin", "qa_lead", "qa_engineer", "developer", "viewer"]));',
+            'pm.environment.set("viewerRoleId", rows.find(r => r.key === "viewer").id);']),
+        req("List roles without token (API-177 unauthorized)", "GET", f"{O}/roles", tests=[status(401), err("unauthorized")]),
+        req("List roles as Viewer (API-177 forbidden)", "GET", f"{O}/roles", token="viewerToken", tests=[status(403), err("forbidden")]),
+        req("List roles of other org (API-177 cross tenant)", "GET", f"{F}/roles", token="adminToken", tests=[status(404), err("org_not_found")]),
+        req("Permission grid (API-178)", "GET", f"{O}/permissions", token="adminToken", tests=[
+            status(200),
+            'pm.test("keys with area and description", () => { const rows = pm.response.json(); '
+            'const r = rows.find(x => x.key === "member.remove"); pm.expect(r.reserved).to.be.true; pm.expect(r.held_by_me).to.be.true; '
+            'pm.expect(rows.every(x => x.area && x.description)).to.be.true; });']),
+        req("Permission grid without token (API-178 unauthorized)", "GET", f"{O}/permissions", tests=[status(401), err("unauthorized")]),
+        req("Permission grid as QA Lead (API-178 forbidden)", "GET", f"{O}/permissions", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("Permission grid of other org (API-178 cross tenant)", "GET", f"{F}/permissions", token="adminToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Read a role (API-180)", "GET", f"{O}/roles/{{{{viewerRoleId}}}}", token="adminToken", tests=[
+            status(200),
+            'pm.test("viewer keys", () => { const r = pm.response.json(); pm.expect(r.key).to.eql("viewer"); '
+            'pm.expect(r.is_builtin).to.be.true; pm.expect(r.permission_keys).to.include("bug.read"); '
+            'pm.expect(r.permission_keys).to.not.include("bug.create"); });']),
+        req("Read a role with a bad id (API-180 invalid)", "GET", f"{O}/roles/nope", token="adminToken",
+            tests=[status(422), err("validation_error")]),
+        req("Read an unknown role (API-180 not found)", "GET", f"{O}/roles/00000000-0000-4000-8000-000000000000", token="adminToken",
+            tests=[status(404), err("not_found")]),
+        req("Read a role without token (API-180 unauthorized)", "GET", f"{O}/roles/{{{{viewerRoleId}}}}", tests=[status(401), err("unauthorized")]),
+        req("Read a role as QA Engineer (API-180 forbidden)", "GET", f"{O}/roles/{{{{viewerRoleId}}}}", token="qaToken",
+            tests=[status(403), err("forbidden")]),
+        req("Read a role through other org path (API-180 cross tenant)", "GET", f"{F}/roles/{{{{viewerRoleId}}}}", token="adminToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Read our role as admin of the other org (API-180 cross tenant)", "GET", f"{O}/roles/{{{{viewerRoleId}}}}", token="foreignToken",
+            tests=[status(404), err("org_not_found")]),
+    ]},
     {"name": "Invitations", "item": [
         req("Invite (API-027)", "POST", f"{O}/invitations", token="adminToken",
             pre=['pm.environment.set("inviteEmail", `invitee.${Date.now()}@example.test`);'],
