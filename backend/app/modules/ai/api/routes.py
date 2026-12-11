@@ -11,7 +11,6 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.core.deps import DB, OrgContext, require
 from app.core.pagination import Page, PageParams, page_params
-from app.core.permissions import Role
 from app.core.schemas import errors
 from app.modules.ai.application import chat as chat_service
 from app.modules.ai.application import features, health, home, instructions, integration, provider_settings, service, setup
@@ -116,7 +115,7 @@ def find_duplicates(body: DuplicatesIn, db: DB, ctx: Duplicates) -> DuplicatesOu
 
 def _admin_health(db: DB, ctx: OrgContext) -> HealthOut | None:
     """The provider health block of API-146 and API-147: for an Org Admin only (REQ-094), never for a QA Lead."""
-    return HealthOut(**asdict(health.view(db, ctx.org_id))) if ctx.role == Role.ORG_ADMIN else None
+    return HealthOut(**asdict(health.view(db, ctx.org_id))) if ctx.can("system.health.read") else None
 
 
 @router.get("/orgs/{org_id}/ai/home", response_model=HomeOut, responses=errors(401, 403, 404, 422))
@@ -124,7 +123,7 @@ def get_ai_home(db: DB, ctx: HomeReader, range_: Annotated[Literal["7d", "30d"],
     """What AI did in the last 7 or 30 days (UTC days): calls and outcomes by feature, the caller's cards waiting for approval, the
     acceptance rate, the estimated minutes saved (an estimate from a fixed table), today's use against the limit and, for an Org Admin,
     the provider health."""
-    return home.view(db, ctx.org, ctx.user.id, ctx.role, range_)
+    return home.view(db, ctx.org, ctx.user.id, range_, show_health=ctx.can("system.health.read"))
 
 
 @router.get("/orgs/{org_id}/ai/usage", response_model=UsagePageOut, responses=errors(401, 403, 404, 422))
@@ -203,14 +202,14 @@ def chat(body: ChatIn, db: DB, ctx: Asker) -> ChatOut:
     model may read the workspace through read tools that run as the caller; the answer lists the records it used in `sources`.
     `fallback` is true (with a manual message) when the model could not answer. Counts as one AI call against the daily limit; 403
     `ai_disabled` when AI is off, 429 `ai_limit_reached` (with `reset_at`) when the day's calls are used."""
-    return chat_service.ask(db, ctx.org, ctx.user.id, ctx.role, body)
+    return chat_service.ask(db, ctx.org, ctx.user.id, ctx.grant, body)
 
 
 @router.get("/orgs/{org_id}/ai/setup", response_model=SetupOut, responses=errors(401, 403, 404, 422))
 def get_setup(db: DB, ctx: SetupReader) -> SetupOut:
     """Where this workspace's AI comes from: source, provider, model, health, today's use and who to ask. Never a key or a URL. A Viewer
     sees no usage figures."""
-    return setup.get_setup(db, ctx.org, ctx.role)
+    return setup.get_setup(db, ctx.org, show_usage=ctx.can("ai.ask"))
 
 
 @router.get("/orgs/{org_id}/ai/provider", response_model=ProviderOut, responses=errors(401, 403, 404, 422))
@@ -250,7 +249,7 @@ def create_proposal(body: ProposalIn, db: DB, ctx: ProposalCreator) -> ProposalO
     minutes. 403 `forbidden` when the role may not make the card or may not run the action (a Viewer never can)."""
     # a card of a switched off feature is not made (REQ-093); the default feature is the one `proposals.create` would choose
     service.check_feature(db, ctx.org, body.feature or ("test_cases" if body.action_type == "generate_test_cases" else "ask"))
-    return proposals.to_out(db, proposals.create(db, ctx.org_id, ctx.user.id, ctx.role, body))
+    return proposals.to_out(db, proposals.create(db, ctx.org_id, ctx.user.id, ctx.grant, body))
 
 
 @router.get("/orgs/{org_id}/ai/proposals", response_model=Page[ProposalOut], responses=errors(401, 403, 404, 422))
@@ -271,7 +270,7 @@ def get_proposal(proposal_id: uuid.UUID, db: DB, ctx: ProposalReader) -> Proposa
 def edit_proposal(proposal_id: uuid.UUID, body: ProposalUpdateIn, db: DB, ctx: ProposalReader) -> ProposalOut:
     """Change the fields of a pending card before confirming it. The whole payload is sent and checked again. 410 `proposal_expired`,
     409 `proposal_not_pending`."""
-    return proposals.to_out(db, proposals.edit(db, ctx.org_id, ctx.user.id, ctx.role, proposal_id, body.payload))
+    return proposals.to_out(db, proposals.edit(db, ctx.org_id, ctx.user.id, ctx.grant, proposal_id, body.payload))
 
 
 @router.post("/orgs/{org_id}/ai/proposals/{proposal_id}/confirm", response_model=ConfirmOut,
@@ -280,7 +279,7 @@ def confirm_proposal(proposal_id: uuid.UUID, db: DB, ctx: ProposalReader) -> Con
     """Confirm the card: the normal endpoint runs now, as you, with your role at this moment, and the audit event and the bug activity
     are marked AI assisted. 403 `forbidden` when your role may not do it, 410 `proposal_expired`, 409 `proposal_not_pending`, and the
     normal endpoint's own 409 or 422 (the card is then `failed` and nothing was written)."""
-    return proposals.confirm(db, ctx.org_id, ctx.user.id, ctx.role, proposal_id)
+    return proposals.confirm(db, ctx.org_id, ctx.user.id, ctx.grant, proposal_id)
 
 
 @router.post("/orgs/{org_id}/ai/proposals/{proposal_id}/decline", status_code=status.HTTP_204_NO_CONTENT,

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints, model_validator
 
-from app.core.permissions import Role
+from app.core.permissions import Role, RoleKey
 from app.core.schemas import ApiModel, Email, Name
 
 Password = Annotated[str, StringConstraints(min_length=1, max_length=128)]
@@ -52,7 +52,11 @@ class MeOrg(ApiModel):
 
 class MeMembership(ApiModel):
     org: MeOrg
-    role: Role
+    role: RoleKey
+    role_id: uuid.UUID
+    permissions: list[str] = Field(description="The permission keys of the role, sorted. Menus follow them; the API checks again.")
+    status: Literal["active"] = Field(description="Only active memberships are listed")
+    is_owner: bool = Field(description="True for the person who created the workspace, while an Org Admin")
 
 
 class MeInvitation(ApiModel):

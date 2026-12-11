@@ -5,6 +5,7 @@ from typing import Annotated
 from fastapi import APIRouter, Header, status
 
 from app.core.deps import DB, CurrentUser
+from app.core.permissions import Role
 from app.core.schemas import errors
 from app.modules.auth.application import service
 from app.modules.auth.schemas.auth import (
@@ -26,6 +27,7 @@ from app.modules.auth.schemas.auth import (
     TokensOut,
     UserOut,
 )
+from app.modules.orgs.application import roles
 from app.modules.orgs.application import service as orgs
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -63,7 +65,10 @@ def logout(body: RefreshIn, db: DB, user: CurrentUser) -> None:
 
 @router.get("/me", response_model=MeOut, responses=errors(401))
 def me(db: DB, user: CurrentUser) -> MeOut:
-    memberships = [MeMembership(org=MeOrg.model_validate(o), role=m.role) for o, m in orgs.memberships_for_user(db, user.id)]
+    memberships = [MeMembership(org=MeOrg.model_validate(o), role=m.role, role_id=m.role_id,
+                                permissions=sorted(roles.grant_for(db, m).permissions), status=m.status,
+                                is_owner=o.created_by_id == user.id and m.role == Role.ORG_ADMIN)
+                   for o, m in orgs.memberships_for_user(db, user.id)]
     member_org_ids = {mm.org.id for mm in memberships}
     invites = [MeInvitation(id=i.id, org_name=o.name, role=i.role, expires_at=i.expires_at)
                for i, o in orgs.pending_invitations_for_email(db, user.email) if o.id not in member_org_ids]

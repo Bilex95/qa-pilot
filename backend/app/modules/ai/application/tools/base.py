@@ -10,7 +10,7 @@ from typing import Any
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
-from app.core.permissions import Role
+from app.core.permissions import RoleKey, allows
 
 FIELD_CHARS = 300  # text of a record is cut to this before the model sees it
 RESULT_CHARS = 7000  # one tool result is at most this long; whole items are dropped from the end, so the JSON stays valid
@@ -31,7 +31,11 @@ class ToolContext:
     db: Session
     org_id: uuid.UUID
     user_id: uuid.UUID
-    role: Role
+    role: RoleKey
+    permissions: frozenset[str] | None = None  # the keys read from the database for this request
+
+    def can(self, action: str) -> bool:
+        return allows(self.permissions, self.role, action)
 
 
 @dataclass

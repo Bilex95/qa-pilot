@@ -2,7 +2,7 @@
 
 import os
 import uuid
-from collections.abc import Iterator
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
 
 import pytest
@@ -21,11 +21,11 @@ from sqlalchemy.orm import Session
 from alembic import command
 from app.core.config import get_settings
 from app.core.db import get_db
-from app.core.permissions import Role
+from app.core.permissions import CustomRole, Role
 from app.core.security import create_access_token, hash_password
 from app.main import app
 from app.modules.auth.infrastructure.models import User
-from app.modules.orgs.infrastructure.models import Membership, Organization
+from app.modules.orgs.infrastructure.models import Membership, Organization, OrgRole, RolePermission
 
 PASSWORD = "Correct-horse-42"
 _HASH = hash_password(PASSWORD)  # computed once; argon2 is slow on purpose
@@ -95,6 +95,18 @@ def make_org(db: Session, owner: User | None = None, slug: str | None = None, na
 
 def add_member(db: Session, org: Organization, user: User, role: Role) -> Membership:
     m = Membership(org_id=org.id, user_id=user.id, role=role, status="active")
+    db.add(m)
+    db.flush()
+    return m
+
+
+def add_custom_member(db: Session, org: Organization, user: User, keys: Iterable[str] = ()) -> Membership:
+    """A member holding a new custom role with exactly `keys` (none by default)."""
+    role = OrgRole(org_id=org.id, key=f"custom-{uuid.uuid4().hex[:8]}", name=f"Custom {uuid.uuid4().hex[:8]}", is_builtin=False)
+    db.add(role)
+    db.flush()
+    db.add_all([RolePermission(role_id=role.id, org_id=org.id, permission_key=key) for key in keys])
+    m = Membership(org_id=org.id, user_id=user.id, role=CustomRole.CUSTOM, role_id=role.id, status="active")
     db.add(m)
     db.flush()
     return m

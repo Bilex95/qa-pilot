@@ -7,7 +7,7 @@ from sqlalchemy import Select, func, select
 from sqlalchemy.orm import Session
 
 from app.core.readviews import users_view as u
-from app.modules.orgs.infrastructure.models import Invitation, Membership, Organization
+from app.modules.orgs.infrastructure.models import Invitation, Membership, Organization, OrgRole, RolePermission
 
 
 def get_org(db: Session, org_id: uuid.UUID) -> Organization | None:
@@ -42,6 +42,31 @@ def memberships_for_user(db: Session, user_id: uuid.UUID) -> list[tuple[Organiza
 def count_active_admins(db: Session, org_id: uuid.UUID) -> int:
     return int(db.scalar(select(func.count()).select_from(Membership).where(
         Membership.org_id == org_id, Membership.status == "active", Membership.role == "org_admin")) or 0)
+
+
+def role_permission_keys(db: Session, org_id: uuid.UUID, role_id: uuid.UUID) -> frozenset[str]:
+    return frozenset(db.scalars(select(RolePermission.permission_key).where(RolePermission.org_id == org_id,
+                                                                           RolePermission.role_id == role_id)))
+
+
+def list_roles(db: Session, org_id: uuid.UUID) -> list[OrgRole]:
+    return list(db.scalars(select(OrgRole).where(OrgRole.org_id == org_id).order_by(OrgRole.name)))
+
+
+def get_role(db: Session, org_id: uuid.UUID, role_id: uuid.UUID) -> OrgRole | None:
+    return db.scalar(select(OrgRole).where(OrgRole.org_id == org_id, OrgRole.id == role_id))
+
+
+def member_counts_by_role(db: Session, org_id: uuid.UUID) -> dict[uuid.UUID, int]:
+    stmt = (select(Membership.role_id, func.count()).where(Membership.org_id == org_id, Membership.status == "active")
+            .group_by(Membership.role_id))
+    return {role_id: int(n) for role_id, n in db.execute(stmt).all()}
+
+
+def permission_counts_by_role(db: Session, org_id: uuid.UUID) -> dict[uuid.UUID, int]:
+    stmt = (select(RolePermission.role_id, func.count()).where(RolePermission.org_id == org_id)
+            .group_by(RolePermission.role_id))
+    return {role_id: int(n) for role_id, n in db.execute(stmt).all()}
 
 
 def members_query(org_id: uuid.UUID, *, q: str | None, role: str | None) -> Select[Any]:

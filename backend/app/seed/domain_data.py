@@ -266,6 +266,7 @@ DATA: dict[str, dict[str, OrgData]] = {
     "multi-tenant": {"tenant_a": TENANT, "tenant_b": TENANT},
     "proposals": {"lumen": LUMEN, "harbor": HARBOR},  # the baseline data; the cards are added by seed_domain (I-32)
     "ai-usage": {"lumen": LUMEN, "harbor": HARBOR},  # the baseline data; the usage rows are added by seed_domain (I-37)
+    "roles": {"lumen": LUMEN, "harbor": HARBOR},  # the baseline data; the custom role is added with the workspace (I-38)
 }
 
 

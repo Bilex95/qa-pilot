@@ -9,7 +9,7 @@ from pydantic import BaseModel, ValidationError
 from sqlalchemy.orm import Session
 
 from app.core.errors import Conflict, NotFound, Unprocessable
-from app.core.permissions import Role
+from app.core.permissions import Grant
 from app.modules.ai.infrastructure.models import AiProposal
 from app.modules.bugs.application import detail as bug_detail
 from app.modules.bugs.application import service as bugs
@@ -94,14 +94,14 @@ def title_of(db: Session, org_id: uuid.UUID, action_type: str, payload: dict[str
     return text if len(text) <= TITLE_CHARS else text[:TITLE_CHARS - 3] + "..."
 
 
-def execute(db: Session, org_id: uuid.UUID, user_id: uuid.UUID, role: Role, proposal: AiProposal) -> tuple[str, uuid.UUID, int]:
+def execute(db: Session, org_id: uuid.UUID, user_id: uuid.UUID, grant: Grant, proposal: AiProposal) -> tuple[str, uuid.UUID, int]:
     """Run the proposal's action as the confirming person and return (entity type, entity id, how many were made). The services commit.
     Refuses anything that is not confirmed."""
     if proposal.status != "confirmed":
         raise Conflict("This proposal has not been confirmed, so nothing was run.", code="proposal_not_confirmed",
                        details={"status": proposal.status})
     payload = proposal.payload
-    actor = bugs.Actor(user_id=user_id, role=role)
+    actor = bugs.Actor(user_id=user_id, role=grant.role, permissions=grant.permissions)
     if proposal.action_type == "create_bug":
         bug = bugs.create_bug(db, org_id, actor, BugCreateIn.model_validate(payload))
         return "bug", bug.id, 1

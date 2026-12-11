@@ -8,7 +8,7 @@ to In progress then assigns it to them, D-006). A Viewer makes no move.
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.core.permissions import ADMIN, DEV, LEAD, QA, Role
+from app.core.permissions import ADMIN, DEV, LEAD, QA, Role, RoleKey
 
 LEADS_ONLY = frozenset({ADMIN, LEAD})
 WITH_QA = frozenset({ADMIN, LEAD, QA})
@@ -55,7 +55,7 @@ def targets_from(status: str) -> list[str]:
     return [t.to_status for t in TRANSITIONS if t.from_status == status]
 
 
-def can_move_this_bug(role: Role, *, assignee_is_me: bool, unassigned: bool) -> bool:
+def can_move_this_bug(role: RoleKey, *, assignee_is_me: bool, unassigned: bool) -> bool:
     """The record rule on top of the table: a Developer only moves a bug assigned to them or unassigned (D-006)."""
     if role is Role.VIEWER:
         return False
@@ -64,7 +64,7 @@ def can_move_this_bug(role: Role, *, assignee_is_me: bool, unassigned: bool) -> 
     return True
 
 
-def allowed_targets(status: str, role: Role, *, assignee_is_me: bool, unassigned: bool) -> list[str]:
+def allowed_targets(status: str, role: RoleKey, *, assignee_is_me: bool, unassigned: bool) -> list[str]:
     """What this person may do with a bug in `status`: the moves of the table their role has, none when the record rule
     refuses (a Developer and a bug assigned to someone else)."""
     if not can_move_this_bug(role, assignee_is_me=assignee_is_me, unassigned=unassigned):

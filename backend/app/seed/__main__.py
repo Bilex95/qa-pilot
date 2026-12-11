@@ -21,11 +21,12 @@ from app.core.config import Settings
 from app.core.db import get_sessionmaker, utcnow
 from app.core.security import hash_password, password_problem, token_hash, verify_password
 from app.modules.auth.infrastructure.models import User
-from app.modules.orgs.infrastructure.models import Invitation, Membership, Organization
+from app.modules.orgs.infrastructure.models import Invitation, Membership, Organization, OrgRole, RolePermission
 from app.seed.domain import counts as domain_counts
 from app.seed.domain import seed_domain
 from app.seed.scenarios import (
     ALL_ORGS,
+    CUSTOM_ROLES,
     LARGE_SCENARIOS,
     SCENARIO_NOTES,
     SCENARIOS,
@@ -101,6 +102,13 @@ def seed(db: Session, scenario: str, password: str, *, domain: bool = True) -> N
                 db.add(Membership(id=mid, org_id=so.id, user_id=USERS[user_key].id, role=role, status="active"))
             else:
                 m.role, m.status = role, "active"
+        for custom in CUSTOM_ROLES.get(scenario, ()) if so.key == "lumen" else ():
+            rid = sid("role", f"{so.key}:{custom.key}")
+            if db.get(OrgRole, rid) is None:
+                db.add(OrgRole(id=rid, org_id=so.id, key=custom.key, name=custom.name, description=custom.description,
+                               is_builtin=False, created_by_id=USERS[so.members[0][0]].id))
+                db.flush()
+                db.add_all([RolePermission(role_id=rid, org_id=so.id, permission_key=key) for key in custom.permissions])
         for inv in so.invitations:
             iid = sid("invitation", f"{so.key}:{inv.key}")
             row = db.get(Invitation, iid)
@@ -171,7 +179,7 @@ def manifest() -> str:
         lines.append(f"| `{name}` | {c['organizations']} | {c['users']} | {c['memberships']} | {c['invitations']} | {c['projects']} | "
                      f"{c['bugs']} | {c['suites']} | {c['cases']} | {c['runs']} | {c['releases']} | {SCENARIO_NOTES[name]} |")
     for name, orgs in SCENARIOS.items():
-        if name in {"sla-breach", "release-blocked", "proposals", "ai-usage", "captures"}:
+        if name in {"sla-breach", "release-blocked", "proposals", "ai-usage", "captures", "roles"}:
             continue
         lines += ["", f"## Logins: `{name}`", "", "| Organization | Name | Email | Role |", "|---|---|---|---|"]
         for so in orgs:
@@ -180,7 +188,7 @@ def manifest() -> str:
                 lines.append(f"| {so.name} (`{so.slug}`) | {u.full_name} | {u.email} | {role} |")
             for inv in so.invitations:
                 lines.append(f"| {so.name} (`{so.slug}`) | pending invitation | {inv.email} | {inv.role} |")
-    lines += ["", "`sla-breach`, `release-blocked`, `proposals` and `ai-usage` use the same people as `baseline`; `captures` adds "
+    lines += ["", "`sla-breach`, `release-blocked`, `proposals`, `ai-usage` and `roles` use the same people as `baseline`; `captures` adds "
               f"one person with no workspace, {USERS['newcomer'].email}.", ""]
     return "\n".join(lines)
 

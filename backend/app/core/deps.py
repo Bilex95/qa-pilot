@@ -11,11 +11,12 @@ from sqlalchemy.orm import Session
 
 from app.core.db import get_db
 from app.core.errors import Forbidden, NotFound, Unauthorized
-from app.core.permissions import Role, can
+from app.core.permissions import Grant, RoleKey, known
 from app.core.request_context import current as request_info
 from app.core.security import decode_access_token
 from app.modules.auth.application import service as auth
 from app.modules.auth.infrastructure.models import User
+from app.modules.orgs.application import roles
 from app.modules.orgs.application import service as orgs
 from app.modules.orgs.infrastructure.models import Membership, Organization
 
@@ -51,17 +52,22 @@ class OrgContext:
     org: Organization
     membership: Membership
     user: User
+    grant: Grant  # the role's keys from the database, read once for the request (REQ-099)
 
     @property
-    def role(self) -> Role:
-        return Role(self.membership.role)
+    def role(self) -> RoleKey:
+        return self.grant.role
+
+    @property
+    def permissions(self) -> frozenset[str]:
+        return self.grant.permissions
 
     @property
     def org_id(self) -> uuid.UUID:
         return self.org.id
 
     def can(self, action: str) -> bool:
-        return can(self.role, action)
+        return self.grant.can(action)
 
     def require(self, action: str) -> None:
         if not self.can(action):
@@ -76,7 +82,7 @@ def get_org_context(db: DB, user: CurrentUser,
         # Same answer whether the org exists or not (D-003)
         raise NotFound("Workspace not found.", code="org_not_found")
     request_info().org_id = str(org.id)
-    return OrgContext(org=org, membership=membership, user=user)
+    return OrgContext(org=org, membership=membership, user=user, grant=roles.grant_for(db, membership))
 
 
 Org = Annotated[OrgContext, Depends(get_org_context)]
@@ -84,7 +90,7 @@ Org = Annotated[OrgContext, Depends(get_org_context)]
 
 def require(action: str) -> Callable[[OrgContext], OrgContext]:
     """Route dependency: org context plus an action check from the permission matrix."""
-    can(Role.ORG_ADMIN, action)  # fail fast on unknown action keys at import time
+    known(action)  # fail fast on unknown action keys at import time
 
     def _dep(ctx: Org) -> OrgContext:
         ctx.require(action)

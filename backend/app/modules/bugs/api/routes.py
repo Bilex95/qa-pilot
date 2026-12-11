@@ -37,7 +37,7 @@ Read = Annotated[OrgContext, Depends(require("bug.read"))]
 
 
 def _actor(ctx: OrgContext) -> service.Actor:
-    return service.Actor(user_id=ctx.user.id, role=ctx.role)
+    return service.Actor(user_id=ctx.user.id, role=ctx.role, permissions=ctx.permissions)
 
 
 _summary_fields = service.summary_fields  # moved to the service so other modules can list bugs the same way (I-15)

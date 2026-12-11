@@ -4,8 +4,10 @@ from datetime import timedelta
 
 from sqlalchemy import select
 
+from app.core.permissions import builtin_keys
 from app.modules.audit.infrastructure.models import AuditEvent
 from app.modules.auth.infrastructure.models import RefreshToken
+from app.modules.orgs.infrastructure.models import OrgRole
 from conftest import PASSWORD, add_member, auth, make_org, make_user
 
 URL = "/api/v1/auth"
@@ -237,8 +239,10 @@ def test_me_lists_memberships_and_pending_invitations(client, db) -> None:
     org = make_org(db, slug="me-org", name="Me Org")
     add_member(db, org, u, "qa_lead")  # type: ignore[arg-type]
     body = client.get(f"{URL}/me", headers=auth(u)).json()
+    role_id = db.scalar(select(OrgRole.id).where(OrgRole.org_id == org.id, OrgRole.key == "qa_lead"))
     assert body["memberships"] == [{"org": {"id": str(org.id), "name": "Me Org", "slug": "me-org", "ai_enabled": True},
-                                    "role": "qa_lead"}]
+                                    "role": "qa_lead", "role_id": str(role_id), "permissions": sorted(builtin_keys("qa_lead")),
+                                    "status": "active", "is_owner": False}]
     assert body["pending_invitations"] == []
 
 

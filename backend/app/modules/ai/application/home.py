@@ -10,7 +10,6 @@ from sqlalchemy.orm import Session
 
 from app.core.db import utcnow
 from app.core.errors import NotFound
-from app.core.permissions import Role
 from app.modules.ai.application import health, service
 from app.modules.ai.application.proposals import actions
 from app.modules.ai.domain.rules import ESTIMATE_NOTE, MINUTES_SAVED, UNRATED_FEATURES, acceptance_rate, minutes_saved
@@ -54,7 +53,7 @@ def _waiting(db: Session, org_id: uuid.UUID, user_id: uuid.UUID) -> list[Waiting
     return out
 
 
-def view(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, range_: str) -> HomeOut:
+def view(db: Session, org: service.Organization, user_id: uuid.UUID, range_: str, *, show_health: bool) -> HomeOut:
     """The range is today and the days before it, in UTC (the same days the AI usage screen asks for)."""
     now = utcnow()
     since = now.replace(hour=0, minute=0, second=0, microsecond=0) - timedelta(days=RANGE_DAYS[range_] - 1)
@@ -72,4 +71,4 @@ def view(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role,
         minutes_per_feature=[MinutesOut(feature=f, minutes=m) for f, m in MINUTES_SAVED.items()],
         usage=HomeUsageOut(used_today=repo.calls_since(db, org.id, now.replace(hour=0, minute=0, second=0, microsecond=0)),
                            daily_limit=org.ai_daily_limit),
-        health=HealthOut(**asdict(health.view(db, org.id))) if role == Role.ORG_ADMIN else None)
+        health=HealthOut(**asdict(health.view(db, org.id))) if show_health else None)

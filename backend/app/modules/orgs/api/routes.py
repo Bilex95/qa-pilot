@@ -1,4 +1,5 @@
-"""Org, member and invitation endpoints API-020 to API-031 and the reset link endpoint API-151."""
+"""Org, member and invitation endpoints API-020 to API-031, the reset link endpoint API-151 and the role endpoints API-177, API-178 and
+API-180."""
 
 import uuid
 from typing import Annotated, Any, Literal
@@ -10,7 +11,7 @@ from app.core.errors import Unprocessable
 from app.core.pagination import Page, PageParams, page_params
 from app.core.permissions import Role
 from app.core.schemas import errors
-from app.modules.orgs.application import service
+from app.modules.orgs.application import roles, service
 from app.modules.orgs.infrastructure.models import Invitation
 from app.modules.orgs.schemas.orgs import (
     AcceptOut,
@@ -29,7 +30,10 @@ from app.modules.orgs.schemas.orgs import (
     OrgUpdateIn,
     OrgWithRoleOut,
     PasswordResetLinkOut,
+    PermissionOut,
+    RoleDetailOut,
     RoleIn,
+    RoleOut,
 )
 
 router = APIRouter(tags=["orgs"])
@@ -131,6 +135,31 @@ def preview_invitation(body: InvitationTokenIn, db: DB) -> InvitationPreviewOut:
 def accept_invitation(body: InvitationTokenIn, db: DB, user: CurrentUser) -> AcceptOut:
     org, m = service.accept_invitation(db, body.token, user_id=user.id, user_email=user.email)
     return AcceptOut(org=OrgOut.model_validate(org), membership=MembershipOut.model_validate(m))
+
+
+def _role_out[T: RoleOut](row: roles.RoleRow, cls: type[T] = RoleOut, **extra: Any) -> T:  # type: ignore[assignment]
+    return cls(id=row.role.id, key=row.role.key, name=row.role.name, is_builtin=row.role.is_builtin,
+               member_count=row.member_count, permission_count=row.permission_count, **extra)
+
+
+@router.get("/orgs/{org_id}/roles", response_model=list[RoleOut], responses=ORG_ERR)
+def list_roles(db: DB, ctx: Annotated[OrgContext, Depends(require("member.list"))]) -> list[RoleOut]:
+    """The built in roles and the custom roles of the workspace, with how many people hold each (API-177)."""
+    return [_role_out(r) for r in roles.list_roles(db, ctx.org_id)]
+
+
+@router.get("/orgs/{org_id}/permissions", response_model=list[PermissionOut], responses=ORG_ERR)
+def list_permissions(ctx: Annotated[OrgContext, Depends(require("role.manage"))]) -> list[PermissionOut]:
+    """Every permission key with its area and description: the grid of the role editor (API-178)."""
+    return [PermissionOut.model_validate(row) for row in roles.permission_grid(ctx.permissions)]
+
+
+@router.get("/orgs/{org_id}/roles/{role_id}", response_model=RoleDetailOut, responses=ORG_ERR)
+def get_role(role_id: uuid.UUID, db: DB,
+             ctx: Annotated[OrgContext, Depends(require("member.list"))]) -> RoleDetailOut:
+    """One role with its permission keys (API-180). A role of another workspace is 404."""
+    row, keys = roles.get_role(db, ctx.org_id, role_id)
+    return _role_out(row, RoleDetailOut, description=row.role.description, permission_keys=keys)
 
 
 @router.post("/orgs/{org_id}/members/{membership_id}/password-reset", status_code=status.HTTP_201_CREATED,

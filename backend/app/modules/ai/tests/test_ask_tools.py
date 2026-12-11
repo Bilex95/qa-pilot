@@ -8,8 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from app.core import permissions
-from app.core.permissions import Role
+from app.core.permissions import Grant, Role, builtin_keys
 from app.modules.ai.application import tools
 from app.modules.ai.application.tools import ToolContext
 from app.modules.ai.application.tools.base import RESULT_CHARS, serialise
@@ -166,21 +165,23 @@ def test_search_test_cases_finds_by_title_and_never_another_workspaces(db, world
 @pytest.mark.parametrize("tool", [t.name for t in TOOLS])
 def test_every_role_reads_with_every_tool_today(db, world, data, role, tool) -> None:
     """Every read permission is held by all five roles in this version, so every role gets all seven tools and each one works."""
-    assert tool in {t.name for t in tools.available(Role(role))}
+    assert tool in {t.name for t in tools.available(Grant.builtin(Role(role)))}
     args = {"ref": data["critical"]["key"]} if tool == "read_bug" else {"ref": "R-1"} if tool == "read_run_results" else {}
     result, got = call(db, world.a, tool, args, role=role)
     assert result.ok, (tool, got)
 
 
 @pytest.mark.parametrize(("tool", "permission"), [(t.name, t.permission) for t in TOOLS])
-def test_a_role_without_the_permission_is_not_offered_the_tool_and_cannot_call_it(db, world, data, monkeypatch, tool, permission) -> None:
-    """The model never receives a tool the role may not read (REQ-078): the list shrinks and a call by name is refused."""
-    monkeypatch.setitem(permissions.PERMISSIONS, permission, frozenset({Role.ORG_ADMIN}))
-    assert tool not in {t.name for t in tools.available(Role.VIEWER)}
-    assert tool in {t.name for t in tools.available(Role.ORG_ADMIN)}
+def test_a_role_without_the_permission_is_not_offered_the_tool_and_cannot_call_it(db, world, data, tool, permission) -> None:
+    """The model never receives a tool the caller may not read (REQ-078): the list shrinks and a call by name is refused."""
+    without = Grant(Role.VIEWER, builtin_keys(Role.VIEWER) - {permission})
+    assert tool not in {t.name for t in tools.available(without)}
+    assert tool in {t.name for t in tools.available(Grant.builtin(Role.ORG_ADMIN))}
     args = {"ref": data["critical"]["key"]} if tool == "read_bug" else {"ref": "R-1"} if tool == "read_run_results" else {}
-    result, got = call(db, world.a, tool, args, role="viewer")
-    assert not result.ok and got == {"error": "This tool is not available."} and result.records == ()
+    viewer = ToolContext(db=db, org_id=world.a.org.id, user_id=world.a.users[Role.VIEWER].id, role=without.role,
+                         permissions=without.permissions)
+    result = tools.dispatch(viewer, tool, args)
+    assert not result.ok and json.loads(result.text) == {"error": "This tool is not available."} and result.records == ()
     assert call(db, world.a, tool, args, role="org_admin")[0].ok
 
 

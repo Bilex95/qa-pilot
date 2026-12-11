@@ -21,7 +21,7 @@ def _admins(db: Session, org_id: uuid.UUID) -> list[str]:
     return [r.full_name for r in rows]
 
 
-def get_setup(db: Session, org: service.Organization, role: Role, settings: Settings | None = None) -> SetupOut:
+def get_setup(db: Session, org: service.Organization, *, show_usage: bool, settings: Settings | None = None) -> SetupOut:
     """`source` is `default` until a workspace can add its own key (Stage 9, REQ-083); `key_last4` is then null. A Viewer sees the
     source and the health only, no usage figures (D-090)."""
     s = settings or get_settings()
@@ -34,7 +34,6 @@ def get_setup(db: Session, org: service.Organization, role: Role, settings: Sett
         source, provider, last4 = "default", s.ai_provider, None
         _, model = factory.describe(s.ai_provider, s)
         status = service.provider_health(db, org.id, s)[0].status
-    show_usage = role != Role.VIEWER
     today = utcnow().replace(hour=0, minute=0, second=0, microsecond=0)
     return SetupOut(source=source, provider=provider, model=model, key_last4=last4,  # type: ignore[arg-type]
                     used_today=repo.calls_since(db, org.id, today) if show_usage else None,

@@ -4,7 +4,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, StringConstraints
 
-from app.core.permissions import Role
+from app.core.permissions import Role, RoleKey
 from app.core.schemas import ApiModel, Email
 
 OrgName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=80)]
@@ -31,14 +31,14 @@ class OrgOut(ApiModel):
 
 
 class OrgWithRoleOut(OrgOut):
-    my_role: Role
+    my_role: RoleKey
 
 
 class MembershipOut(ApiModel):
     id: uuid.UUID
     org_id: uuid.UUID
     user_id: uuid.UUID
-    role: Role
+    role: RoleKey
 
 
 class OrgCreatedOut(ApiModel):
@@ -48,7 +48,7 @@ class OrgCreatedOut(ApiModel):
 
 class MyOrgOut(ApiModel):
     org: OrgOut
-    role: Role
+    role: RoleKey
 
 
 class MemberUser(ApiModel):
@@ -60,7 +60,7 @@ class MemberUser(ApiModel):
 class MemberOut(ApiModel):
     membership_id: uuid.UUID
     user: MemberUser
-    role: Role
+    role: RoleKey
     joined_at: datetime
 
 
@@ -109,3 +109,25 @@ class InvitationPreviewOut(ApiModel):
 class AcceptOut(ApiModel):
     org: OrgOut
     membership: MembershipOut
+
+
+class RoleOut(ApiModel):
+    id: uuid.UUID
+    key: str = Field(description="The built in role key, or the custom role's own key")
+    name: str
+    is_builtin: bool
+    member_count: int = Field(description="Active members holding the role")
+    permission_count: int
+
+
+class RoleDetailOut(RoleOut):
+    description: str
+    permission_keys: list[str]
+
+
+class PermissionOut(ApiModel):
+    key: str
+    area: str
+    description: str
+    reserved: bool = Field(description="A custom role can never hold it")
+    held_by_me: bool

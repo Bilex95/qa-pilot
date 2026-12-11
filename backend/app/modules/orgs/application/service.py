@@ -116,7 +116,7 @@ def change_role(db: Session, org_id: uuid.UUID, membership_id: uuid.UUID, *, rol
         raise Conflict("The last Org Admin cannot be demoted. Make someone else an Org Admin first.",
                        code="last_admin")
     old = m.role
-    m.role = role
+    m.role = role  # role_id follows on flush (D-158)
     if old != role:
         audit.record(db, "member.role_changed", actor_id=actor_id, org_id=org_id, entity_type="membership",
                      entity_id=m.id, data={"user_id": str(m.user_id), "from": old, "to": role})

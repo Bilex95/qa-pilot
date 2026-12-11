@@ -7,10 +7,10 @@ import time
 import uuid
 
 import pytest
-from sqlalchemy import select
+from sqlalchemy import delete, select
 
 from app.core.config import get_settings
-from app.core.permissions import Role
+from app.core.permissions import Grant, Role
 from app.modules.ai.application import chat, service
 from app.modules.ai.domain.prompt import render
 from app.modules.ai.domain.provider import ProviderError, ProviderResult
@@ -18,6 +18,7 @@ from app.modules.ai.domain.rules import CHAT_MAX_TOOL_STEPS, CHAT_TURNS, Sliding
 from app.modules.ai.infrastructure.models import AIUsage
 from app.modules.ai.schemas.chat import ChatIn
 from app.modules.bugs.tests.test_bugs_api import make_bug, make_project
+from app.modules.orgs.infrastructure.models import OrgRole, RolePermission
 from app.modules.releases.tests.test_releases_api import make_release
 from app.modules.testing.tests.test_runs_api import make_run, mark
 from app.modules.testing.tests.test_suites_api import make_case, make_suite
@@ -291,10 +292,10 @@ def test_a_foreign_id_is_not_found_for_the_model_and_nothing_of_the_other_worksp
     assert CANARY not in json.dumps(got)
 
 
-def test_a_role_without_the_read_permission_gets_neither_the_tool_nor_its_data(client, world, data, scripted, monkeypatch) -> None:
-    from app.core import permissions
-
-    monkeypatch.setitem(permissions.PERMISSIONS, "test.read", frozenset({Role.ORG_ADMIN}))
+def test_a_role_without_the_read_permission_gets_neither_the_tool_nor_its_data(client, db, world, data, scripted) -> None:
+    role_id = db.scalar(select(OrgRole.id).where(OrgRole.org_id == world.a.org.id, OrgRole.key == "viewer"))
+    db.execute(delete(RolePermission).where(RolePermission.role_id == role_id, RolePermission.permission_key == "test.read"))
+    db.commit()
     provider = scripted(tool_step("list_test_runs"), answer_step("No access."))
     post(client, world.a, [say("What failed in the last run?")], role="viewer")
     assert "list_test_runs" not in provider.calls[0]["system"] and "search_bugs" in provider.calls[0]["system"]
@@ -371,7 +372,7 @@ def test_a_turn_without_the_model_takes_under_300_ms(client, db, world, data, sc
     scripted(tool_step("search_bugs", open=True), tool_step("dashboard_numbers"), tool_step("release_readiness"), answer_step("ok"))
     body = ChatIn.model_validate({"messages": [say(QUESTION)]})
     started = time.perf_counter()
-    out = chat.ask(db, world.a.org, world.a.users[Role.QA_ENGINEER].id, Role.QA_ENGINEER, body)
+    out = chat.ask(db, world.a.org, world.a.users[Role.QA_ENGINEER].id, Grant.builtin(Role.QA_ENGINEER), body)
     elapsed = (time.perf_counter() - started) * 1000
     assert out.fallback is False and out.inputs_used == ["search_bugs", "dashboard_numbers", "release_readiness"]
     assert elapsed < 300, f"{elapsed:.0f} ms"

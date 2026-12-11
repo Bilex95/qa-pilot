@@ -103,6 +103,22 @@ SCENARIOS: dict[str, list[SeedOrg]] = {
     "proposals": [LUMEN, HARBOR],  # baseline plus AI proposal cards of one QA Engineer: pending, expired, confirmed (I-32)
     "ai-usage": [LUMEN, HARBOR],  # baseline plus known AI usage and outcome rows for the AI home (I-37)
     "captures": [LUMEN, HARBOR],  # baseline plus one person with no workspace, for screen captures (BL-082)
+    "roles": [LUMEN, HARBOR],  # baseline plus one custom role of Lumen that nobody holds yet (I-38, used from I-40)
+}
+
+
+@dataclass(frozen=True)
+class SeedRole:
+    key: str
+    name: str
+    description: str
+    permissions: tuple[str, ...]
+
+
+# scenario -> custom roles of Lumen Freight
+CUSTOM_ROLES: dict[str, tuple[SeedRole, ...]] = {
+    "roles": (SeedRole("release_reader", "Release reader", "Reads releases and reports and comments on bugs",
+                       ("org.read", "project.read", "bug.read", "comment.create", "release.read", "report.read")),),
 }
 # People a scenario adds who are members of no organization
 LONE_USERS: dict[str, list[str]] = {"captures": ["newcomer"]}
@@ -130,6 +146,7 @@ SCENARIO_NOTES = {
                  "47 estimated minutes saved; 30 days shows 21, 90% and 62."),
     "captures": ("Baseline, plus `newcomer@no-workspace.test`, who belongs to no workspace, for the organization setup screen. The "
                  "accept invitation screen uses the baseline's pending invitations (BL-082)."),
+    "roles": "Baseline, plus the custom role Release reader (six keys, no members) in Lumen Freight, for the role screens.",
 }
 ALL_ORGS = [LUMEN, HARBOR, EMPTY, TENANT_A, TENANT_B]
 

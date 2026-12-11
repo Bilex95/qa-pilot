@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.db import utcnow
 from app.core.errors import Conflict, Forbidden, NotFound, Unprocessable
 from app.core.pagination import PageParams, paginate
-from app.core.permissions import Role, can
+from app.core.permissions import Role, RoleKey, allows
 from app.modules.audit.application import service as audit
 from app.modules.auth.application import service as auth
 from app.modules.bugs.application import hooks
@@ -44,7 +44,11 @@ LONG_TEXT = {"description", "steps_to_reproduce", "expected_result", "actual_res
 @dataclass(frozen=True)
 class Actor:
     user_id: uuid.UUID
-    role: Role
+    role: RoleKey  # for the record rules, which belong to the built in roles (D-157)
+    permissions: frozenset[str] | None = None  # the keys read from the database for this request
+
+    def can(self, action: str) -> bool:
+        return allows(self.permissions, self.role, action)
 
     @property
     def is_developer(self) -> bool:
@@ -236,7 +240,7 @@ def _check_refs(db: Session, org_id: uuid.UUID, project_id: uuid.UUID, values: d
 # Create -------------------------------------------------------------------
 
 def create_bug(db: Session, org_id: uuid.UUID, actor: Actor, body: BugCreateIn) -> Bug:
-    if (body.severity is not None or body.priority is not None) and not can(actor.role, "bug.set_severity_priority"):
+    if (body.severity is not None or body.priority is not None) and not actor.can("bug.set_severity_priority"):
         raise Forbidden("Your role cannot set severity or priority.",
                         details={"action": "bug.set_severity_priority", "role": actor.role.value})
     if body.assignee_id is not None and actor.is_developer and body.assignee_id != actor.user_id:
@@ -281,15 +285,15 @@ def _check_update_rights(actor: Actor, bug: Bug, changes: dict[str, Any]) -> Non
     """Every changed field is checked before anything is applied: one forbidden field rejects the whole request."""
     fields = sorted(FIELD_GROUP & changes.keys())
     if fields:
-        if not can(actor.role, "bug.update_fields"):
+        if not actor.can("bug.update_fields"):
             raise _forbidden(actor, fields, "Your role cannot edit bugs.")
         if actor.is_developer and bug.reporter_id != actor.user_id:
             raise _forbidden(actor, fields, "Developers can only edit bugs they reported.")
     sev = sorted(SEVERITY_GROUP & changes.keys())
-    if sev and not can(actor.role, "bug.set_severity_priority"):
+    if sev and not actor.can("bug.set_severity_priority"):
         raise _forbidden(actor, sev, "Your role cannot set severity or priority.")
     if "assignee_id" in changes:
-        if not can(actor.role, "bug.assign"):
+        if not actor.can("bug.assign"):
             raise _forbidden(actor, ["assignee_id"], "Your role cannot assign bugs.")
         if actor.is_developer and not (changes["assignee_id"] == actor.user_id and bug.assignee_id is None):
             raise _forbidden(actor, ["assignee_id"], "Developers can only assign an unassigned bug to themselves.")

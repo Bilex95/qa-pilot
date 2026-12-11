@@ -15,7 +15,7 @@ from sqlalchemy.orm import Session
 
 from app.core.errors import AppError, NotFound
 from app.core.pagination import PageParams
-from app.core.permissions import Role, can
+from app.core.permissions import Grant
 from app.modules.ai.application import instructions, service, tools
 from app.modules.ai.application.proposals import service as proposals
 from app.modules.ai.application.tools import Record, ToolContext
@@ -49,7 +49,7 @@ def _sources(seen: dict[tuple[str, str], Record], cited: Sequence[str]) -> list[
     return out
 
 
-def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, body: ChatIn, *, provider: AIProvider | None = None,
+def ask(db: Session, org: service.Organization, user_id: uuid.UUID, grant: Grant, body: ChatIn, *, provider: AIProvider | None = None,
         window: SlidingWindow | None = None) -> ChatOut:
     """Answer one question. Raises 403 `ai_disabled` and 429 (`rate_limited`, `ai_limit_reached`) before any model call. A model that
     fails or keeps answering with something invalid gives the manual fallback message (status 200, `fallback` true), never an error."""
@@ -64,11 +64,11 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
     earlier = rules.history_block([(m.role, m.content) for m in kept[:-1]])
     background: list[Block] = ([earlier] if earlier else []) + (
         [rules.page_block(body.page_context.route, body.page_context.entity_ref)] if body.page_context else [])
-    usable = tools.available(role)
-    may_propose = can(role, "ai.proposal.create")  # a Viewer reads only: no card, whatever the model answers (REQ-087)
+    usable = tools.available(grant)
+    may_propose = grant.can("ai.proposal.create")  # a Viewer reads only: no card, whatever the model answers (REQ-087)
     system = system_prompt(rules.task_for([(t.name, t.description) for t in usable], may_propose), style=style.style,
                            instructions=bool(style.blocks))
-    ctx = ToolContext(db=db, org_id=org.id, user_id=user_id, role=role)
+    ctx = ToolContext(db=db, org_id=org.id, user_id=user_id, role=grant.role, permissions=grant.permissions)
 
     steps: list[tuple[str, str, str]] = []  # (tool, arguments, result) of this turn
     used: list[str] = []
@@ -101,7 +101,7 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
             answer = step
             break
         if step.action == "propose":
-            text = _draft(db, org.id, role, step, drafts, may_propose)
+            text = _draft(db, org.id, grant, step, drafts, may_propose)
             steps.append(("propose", json.dumps({"action_type": step.action_type}, ensure_ascii=False)[:ARGS_CHARS], text))
             continue
         result = tools.dispatch(ctx, step.tool, step.args)
@@ -116,7 +116,7 @@ def ask(db: Session, org: service.Organization, user_id: uuid.UUID, role: Role, 
         service.note_confidence(db, org.id, row.id, "low")
         return ChatOut(reply=rules.FALLBACK_REPLY, sources=[], proposals=[], why="", inputs_used=used, confidence="low", usage_id=row.id,
                        provider=tally.provider, fallback=True)
-    cards = [_card(db, org.id, user_id, role, d, used, row.id) for d in drafts]
+    cards = [_card(db, org.id, user_id, grant, d, used, row.id) for d in drafts]
     # The why is the model's own sentence, cut to 240 characters and dropped when it repeats the question or a tool result word for
     # word (REQ-085): a model that quotes a private record cannot leak it through this field.
     why = explain.clean_why(answer.why, "Answered from the workspace data the tools returned.", [question.text, *(s[2] for s in steps)])
@@ -136,11 +136,12 @@ class Draft:
     confidence: str
 
 
-def _card(db: Session, org_id: uuid.UUID, user_id: uuid.UUID, role: Role, draft: Draft, used: list[str], usage_id: uuid.UUID) -> AiProposal:
+def _card(db: Session, org_id: uuid.UUID, user_id: uuid.UUID, grant: Grant, draft: Draft, used: list[str],
+          usage_id: uuid.UUID) -> AiProposal:
     """The pending card of a checked draft, linked to the usage row of the turn. `inputs_used` is the list of read tools, never text."""
     body = ProposalIn.model_validate({"action_type": draft.action_type, "payload": draft.payload, "feature": "ask", "why": draft.why,
                                       "inputs_used": used, "confidence": draft.confidence})
-    return proposals.create(db, org_id, user_id, role, body, ai_usage_id=usage_id, payload=draft.payload)
+    return proposals.create(db, org_id, user_id, grant, body, ai_usage_id=usage_id, payload=draft.payload)
 
 
 # The write actions the chat may propose. Test cases come from the generator (it knows the suite); the chat has no way to name one.
@@ -163,7 +164,7 @@ def _lookup(db: Session, org_id: uuid.UUID, payload: dict[str, Any]) -> dict[str
     return fields
 
 
-def _draft(db: Session, org_id: uuid.UUID, role: Role, step: AskStep, drafts: list[Draft], may_propose: bool) -> str:
+def _draft(db: Session, org_id: uuid.UUID, grant: Grant, step: AskStep, drafts: list[Draft], may_propose: bool) -> str:
     """Check one `propose` step and keep it. The answer for the model is one line of JSON that says a card was prepared or why it was not;
     it never contains the person's text. Nothing is written here."""
     def refuse(message: str) -> str:
@@ -176,7 +177,7 @@ def _draft(db: Session, org_id: uuid.UUID, role: Role, step: AskStep, drafts: li
     if len(drafts) >= MAX_PER_TURN:
         return refuse("Enough cards for one answer. Answer now.")
     try:
-        fields = proposals.prepare(db, org_id, role, str(step.action_type), _lookup(db, org_id, step.payload))
+        fields = proposals.prepare(db, org_id, grant, str(step.action_type), _lookup(db, org_id, step.payload))
     except NotFound:
         return refuse("That bug or project was not found.")
     except AppError as exc:
