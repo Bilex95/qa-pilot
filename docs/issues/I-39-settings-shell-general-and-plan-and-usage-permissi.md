@@ -114,6 +114,8 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 
 **Known gaps (BL-092):** other screens still format dates themselves; Postman has no 513 KB logo request; the SCR-77 deactivated and two factor variants have no route yet; accent tiles have no colour swatch; no pricing link or waitlist until I-91. Parity pictures are captured by `capture-settings-shell-parity.mjs` into `e2e/parity/stage9/i39/` and listed in the Stage 9 review.
 
+**Layout fixes after CI run 49012084267 (7 of 8 jobs red):** (1) the accent radios were 18 px: they are 44 px up to 1024 px, like the AI source choices (`.set-tile input`); (2) "See members" and "Open AI usage" sat in a `div`, so they were not inside a sentence: they are in a `p` now (the standing sentence exemption); (3) the settings column is 260 px narrower than the page, so the AI request log (a stackable table) was 132 px too wide at 1280: `.set-detail` is a container and the table stacks under 720 px of its own width (the BL-085 technique); (4) the step "open settings as the QA Lead" was a flow fault, not an app fault: under 768 px `/settings` is the list of areas and the area is hidden, so the flow now opens `/settings/fields` before it waits for the label table. No permission was changed: the QA Lead keeps Fields and templates, AI and Profile.
+
 **Checks:** see the gate table in the report. Newman not run (owner runs it once). Layout is pending CI; this issue is NOT done until `bash scripts/ci-layout-status.sh <head>` passes.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
