@@ -1,5 +1,4 @@
-"""Org, member and invitation endpoints API-020 to API-031, the reset link endpoint API-151 and the role endpoints API-177, API-178 and
-API-180."""
+"""Org, member and invitation endpoints API-020 to API-031, the reset link endpoint API-151 and the role endpoints API-177 to API-182."""
 
 import uuid
 from typing import Annotated, Any, Literal
@@ -37,9 +36,11 @@ from app.modules.orgs.schemas.orgs import (
     PasswordResetLinkOut,
     PermissionOut,
     PlanOut,
+    RoleCreateIn,
     RoleDetailOut,
     RoleIn,
     RoleOut,
+    RoleUpdateIn,
 )
 
 router = APIRouter(tags=["orgs"])
@@ -188,7 +189,8 @@ def accept_invitation(body: InvitationTokenIn, db: DB, user: CurrentUser) -> Acc
 
 
 def _role_out[T: RoleOut](row: roles.RoleRow, cls: type[T] = RoleOut, **extra: Any) -> T:  # type: ignore[assignment]
-    return cls(id=row.role.id, key=row.role.key, name=row.role.name, is_builtin=row.role.is_builtin,
+    return cls(id=row.role.id, key=row.role.key, name=row.role.name, description=row.role.description,
+               copied_from_key=row.role.copied_from_key, is_builtin=row.role.is_builtin,
                member_count=row.member_count, permission_count=row.permission_count, **extra)
 
 
@@ -209,7 +211,37 @@ def get_role(role_id: uuid.UUID, db: DB,
              ctx: Annotated[OrgContext, Depends(require("member.list"))]) -> RoleDetailOut:
     """One role with its permission keys (API-180). A role of another workspace is 404."""
     row, keys = roles.get_role(db, ctx.org_id, role_id)
-    return _role_out(row, RoleDetailOut, description=row.role.description, permission_keys=keys)
+    return _role_out(row, RoleDetailOut, permission_keys=keys)
+
+
+ROLE_WRITE_ERR = errors(401, 403, 404, 409, 422)
+
+
+@router.post("/orgs/{org_id}/roles", status_code=status.HTTP_201_CREATED, response_model=RoleDetailOut, responses=ROLE_WRITE_ERR)
+def create_role(body: RoleCreateIn, db: DB, ctx: Annotated[OrgContext, Depends(require("role.manage"))]) -> RoleDetailOut:
+    """A custom role (API-179). It never holds a key the caller does not hold (403 `role_exceeds_creator`); the keys reserved to Org
+    Admin are 422; the name is unique in the workspace (422)."""
+    row, keys = roles.create_role(db, ctx.org_id, ctx.user.id, ctx.permissions, name=body.name, description=body.description,
+                                  copied_from_key=body.copied_from_key, permission_keys=body.permission_keys)
+    return _role_out(row, RoleDetailOut, permission_keys=keys)
+
+
+@router.patch("/orgs/{org_id}/roles/{role_id}", response_model=RoleDetailOut, responses=ROLE_WRITE_ERR)
+def update_role(role_id: uuid.UUID, body: RoleUpdateIn, db: DB,
+                ctx: Annotated[OrgContext, Depends(require("role.manage"))]) -> RoleDetailOut:
+    """Rename, describe or change the keys of a custom role (API-181). The same creator limit applies to every key added or taken
+    away; the change applies on the next request of every member who holds the role. Built in roles are 409."""
+    changes = body.model_dump(exclude_none=True)
+    if not changes:
+        raise Unprocessable("Nothing to change.", details=[{"loc": ["body"], "msg": "Send at least one field."}])
+    row, keys = roles.update_role(db, ctx.org_id, ctx.user.id, ctx.permissions, role_id, changes=changes)
+    return _role_out(row, RoleDetailOut, permission_keys=keys)
+
+
+@router.delete("/orgs/{org_id}/roles/{role_id}", status_code=status.HTTP_204_NO_CONTENT, responses=ROLE_WRITE_ERR)
+def delete_role(role_id: uuid.UUID, db: DB, ctx: Annotated[OrgContext, Depends(require("role.manage"))]) -> None:
+    """Delete a custom role nobody holds (API-182): 409 `role_in_use` while a member holds it or an invitation can still use it."""
+    roles.delete_role(db, ctx.org_id, ctx.user.id, role_id)
 
 
 @router.post("/orgs/{org_id}/members/{membership_id}/password-reset", status_code=status.HTTP_201_CREATED,

@@ -179,14 +179,33 @@ class RoleOut(ApiModel):
     id: uuid.UUID
     key: str = Field(description="The built in role key, or the custom role's own key")
     name: str
+    description: str
+    copied_from_key: str | None = Field(description="The built in role a custom role was started from")
     is_builtin: bool
     member_count: int = Field(description="Active members holding the role")
     permission_count: int
 
 
 class RoleDetailOut(RoleOut):
-    description: str
     permission_keys: list[str]
+
+
+RoleName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=40)]
+RoleDescription = Annotated[str, StringConstraints(strip_whitespace=True, max_length=200)]
+PermissionKeys = Annotated[list[str], Field(max_length=300, description="Permission keys from API-178; none of the reserved ones")]
+
+
+class RoleCreateIn(ApiModel):
+    name: RoleName = Field(description="2 to 40 characters, unique in the workspace (not case sensitive)")
+    description: RoleDescription = ""
+    copied_from_key: Role | None = Field(default=None, description="A built in role to start from; its keys are used when `permission_keys` is not sent")
+    permission_keys: PermissionKeys | None = None
+
+
+class RoleUpdateIn(ApiModel):
+    name: RoleName | None = None
+    description: RoleDescription | None = None
+    permission_keys: PermissionKeys | None = Field(default=None, description="The full set the role holds after the change")
 
 
 class PermissionOut(ApiModel):

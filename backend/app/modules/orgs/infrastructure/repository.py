@@ -1,9 +1,11 @@
 """Org persistence. Every query on tenant data takes org_id (NFR-TEN-02)."""
 
 import uuid
+from collections.abc import Collection
+from datetime import datetime
 from typing import Any
 
-from sqlalchemy import Select, func, select
+from sqlalchemy import Select, delete, func, select, update
 from sqlalchemy.orm import Session
 
 from app.core.readviews import users_view as u
@@ -55,6 +57,36 @@ def list_roles(db: Session, org_id: uuid.UUID) -> list[OrgRole]:
 
 def get_role(db: Session, org_id: uuid.UUID, role_id: uuid.UUID) -> OrgRole | None:
     return db.scalar(select(OrgRole).where(OrgRole.org_id == org_id, OrgRole.id == role_id))
+
+
+def get_builtin_role(db: Session, org_id: uuid.UUID, key: str) -> OrgRole:
+    return db.scalars(select(OrgRole).where(OrgRole.org_id == org_id, OrgRole.key == key, OrgRole.is_builtin)).one()
+
+
+def role_name_taken(db: Session, org_id: uuid.UUID, name: str, *, except_id: uuid.UUID | None = None) -> bool:
+    stmt = select(func.count()).select_from(OrgRole).where(OrgRole.org_id == org_id, func.lower(OrgRole.name) == name.lower())
+    if except_id is not None:
+        stmt = stmt.where(OrgRole.id != except_id)
+    return bool(db.scalar(stmt))
+
+
+def replace_role_permissions(db: Session, org_id: uuid.UUID, role_id: uuid.UUID, keys: Collection[str]) -> None:
+    db.execute(delete(RolePermission).where(RolePermission.org_id == org_id, RolePermission.role_id == role_id))
+    db.add_all([RolePermission(org_id=org_id, role_id=role_id, permission_key=k) for k in sorted(keys)])
+
+
+def open_invitation_count(db: Session, org_id: uuid.UUID, role_id: uuid.UUID, now: datetime) -> int:
+    """Invitations that can still be accepted with this role."""
+    return int(db.scalar(select(func.count()).select_from(Invitation).where(
+        Invitation.org_id == org_id, Invitation.role_id == role_id, Invitation.accepted_at.is_(None),
+        Invitation.revoked_at.is_(None), Invitation.expires_at > now)) or 0)
+
+
+def release_role_history(db: Session, org_id: uuid.UUID, role_id: uuid.UUID, viewer_id: uuid.UUID) -> None:
+    """Rows of removed members and of invitations that can no longer be used still point at the role: they move to Viewer so the role
+    can go (both columns are written, a bulk update does not run the mapper rule of D-158)."""
+    for table in (Membership, Invitation):
+        db.execute(update(table).where(table.org_id == org_id, table.role_id == role_id).values(role="viewer", role_id=viewer_id))
 
 
 def member_counts_by_role(db: Session, org_id: uuid.UUID) -> dict[uuid.UUID, int]:

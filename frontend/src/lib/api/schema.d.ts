@@ -420,7 +420,12 @@ export interface paths {
          */
         get: operations["list_roles_api_v1_orgs__org_id__roles_get"];
         put?: never;
-        post?: never;
+        /**
+         * Create Role
+         * @description A custom role (API-179). It never holds a key the caller does not hold (403 `role_exceeds_creator`); the keys reserved to Org
+         *     Admin are 422; the name is unique in the workspace (422).
+         */
+        post: operations["create_role_api_v1_orgs__org_id__roles_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -461,10 +466,19 @@ export interface paths {
         get: operations["get_role_api_v1_orgs__org_id__roles__role_id__get"];
         put?: never;
         post?: never;
-        delete?: never;
+        /**
+         * Delete Role
+         * @description Delete a custom role nobody holds (API-182): 409 `role_in_use` while a member holds it or an invitation can still use it.
+         */
+        delete: operations["delete_role_api_v1_orgs__org_id__roles__role_id__delete"];
         options?: never;
         head?: never;
-        patch?: never;
+        /**
+         * Update Role
+         * @description Rename, describe or change the keys of a custom role (API-181). The same creator limit applies to every key added or taken
+         *     away; the change applies on the next request of every member who holds the role. Built in roles are 409.
+         */
+        patch: operations["update_role_api_v1_orgs__org_id__roles__role_id__patch"];
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/members/{membership_id}/password-reset": {
@@ -4469,6 +4483,23 @@ export interface components {
          * @enum {string}
          */
         Role: "org_admin" | "qa_lead" | "qa_engineer" | "developer" | "viewer";
+        /** RoleCreateIn */
+        RoleCreateIn: {
+            /**
+             * Name
+             * @description 2 to 40 characters, unique in the workspace (not case sensitive)
+             */
+            name: string;
+            /**
+             * Description
+             * @default
+             */
+            description: string;
+            /** @description A built in role to start from; its keys are used when `permission_keys` is not sent */
+            copied_from_key?: components["schemas"]["Role"] | null;
+            /** Permission Keys */
+            permission_keys?: string[] | null;
+        };
         /** RoleDetailOut */
         RoleDetailOut: {
             /**
@@ -4483,6 +4514,13 @@ export interface components {
             key: string;
             /** Name */
             name: string;
+            /** Description */
+            description: string;
+            /**
+             * Copied From Key
+             * @description The built in role a custom role was started from
+             */
+            copied_from_key: string | null;
             /** Is Builtin */
             is_builtin: boolean;
             /**
@@ -4492,8 +4530,6 @@ export interface components {
             member_count: number;
             /** Permission Count */
             permission_count: number;
-            /** Description */
-            description: string;
             /** Permission Keys */
             permission_keys: string[];
         };
@@ -4515,6 +4551,13 @@ export interface components {
             key: string;
             /** Name */
             name: string;
+            /** Description */
+            description: string;
+            /**
+             * Copied From Key
+             * @description The built in role a custom role was started from
+             */
+            copied_from_key: string | null;
             /** Is Builtin */
             is_builtin: boolean;
             /**
@@ -4524,6 +4567,18 @@ export interface components {
             member_count: number;
             /** Permission Count */
             permission_count: number;
+        };
+        /** RoleUpdateIn */
+        RoleUpdateIn: {
+            /** Name */
+            name?: string | null;
+            /** Description */
+            description?: string | null;
+            /**
+             * Permission Keys
+             * @description The full set the role holds after the change
+             */
+            permission_keys?: string[] | null;
         };
         /**
          * RunCountsOut
@@ -6911,6 +6966,78 @@ export interface operations {
             };
         };
     };
+    create_role_api_v1_orgs__org_id__roles_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleCreateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetailOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     list_permissions_api_v1_orgs__org_id__permissions_get: {
         parameters: {
             query?: never;
@@ -7012,6 +7139,146 @@ export interface operations {
             };
             /** @description Not found, or not a member of the org */
             404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_role_api_v1_orgs__org_id__roles__role_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_role_api_v1_orgs__org_id__roles__role_id__patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                role_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RoleUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RoleDetailOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
                 headers: {
                     [name: string]: unknown;
                 };
