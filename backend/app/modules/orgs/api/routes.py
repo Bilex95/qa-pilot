@@ -4,22 +4,27 @@ API-180."""
 import uuid
 from typing import Annotated, Any, Literal
 
-from fastapi import APIRouter, Depends, Path, Query, status
+from fastapi import APIRouter, Depends, Path, Query, Request, UploadFile, status
+from fastapi.responses import FileResponse
 
 from app.core.deps import DB, CurrentUser, OrgContext, require
-from app.core.errors import Unprocessable
+from app.core.errors import AppError, Unprocessable
 from app.core.pagination import Page, PageParams, page_params
 from app.core.permissions import Role
 from app.core.schemas import errors
-from app.modules.orgs.application import roles, service
+from app.modules.orgs.application import general, roles, service
+from app.modules.orgs.domain import general as general_rules
 from app.modules.orgs.infrastructure.models import Invitation
 from app.modules.orgs.schemas.orgs import (
     AcceptOut,
+    GeneralOut,
+    GeneralUpdateIn,
     InvitationCreatedOut,
     InvitationIn,
     InvitationOut,
     InvitationPreviewOut,
     InvitationTokenIn,
+    LogoOut,
     MemberOut,
     MembershipOut,
     MemberUser,
@@ -31,6 +36,7 @@ from app.modules.orgs.schemas.orgs import (
     OrgWithRoleOut,
     PasswordResetLinkOut,
     PermissionOut,
+    PlanOut,
     RoleDetailOut,
     RoleIn,
     RoleOut,
@@ -67,6 +73,50 @@ def update_org(body: OrgUpdateIn, db: DB, ctx: Annotated[OrgContext, Depends(req
     if not changes:
         raise Unprocessable("Nothing to change.", details=[{"loc": ["body"], "msg": "Send at least one field."}])
     return OrgOut.model_validate(service.update_org(db, ctx.org, actor_id=ctx.user.id, changes=changes))
+
+
+@router.patch("/orgs/{org_id}/settings/general", response_model=GeneralOut, responses=ORG_ERR)
+def update_general(body: GeneralUpdateIn, db: DB,
+                   ctx: Annotated[OrgContext, Depends(require("settings.general.update"))]) -> GeneralOut:
+    """Name, accent, time zone, date format and language (API-164). Only the fields sent change."""
+    changes = body.model_dump(exclude_none=True)
+    if not changes:
+        raise Unprocessable("Nothing to change.", details=[{"loc": ["body"], "msg": "Send at least one field."}])
+    return GeneralOut.model_validate(general.update_general(db, ctx.org, actor_id=ctx.user.id, changes=changes))
+
+
+@router.post("/orgs/{org_id}/settings/general/logo", response_model=LogoOut, responses=errors(401, 403, 404, 413, 415, 422))
+def upload_logo(request: Request, file: UploadFile, db: DB,
+                ctx: Annotated[OrgContext, Depends(require("settings.general.update"))]) -> LogoOut:
+    """Multipart form with one `file`: PNG, JPEG or WebP, at most 512 KB, checked by its first bytes (API-165)."""
+    limit = general_rules.MAX_LOGO_BYTES
+    declared = request.headers.get("content-length")
+    if declared and declared.isdigit() and int(declared) > limit + 1024 * 1024:
+        raise AppError("A logo can be at most 512 KB.", code="file_too_large", status_code=413, details={"max_bytes": limit})
+    data = file.file.read(limit + 1)
+    return LogoOut(logo_url=general.set_logo(db, ctx.org, actor_id=ctx.user.id, data=data))
+
+
+@router.delete("/orgs/{org_id}/settings/general/logo", status_code=status.HTTP_204_NO_CONTENT, responses=ORG_ERR)
+def delete_logo(db: DB, ctx: Annotated[OrgContext, Depends(require("settings.general.update"))]) -> None:
+    general.remove_logo(db, ctx.org, actor_id=ctx.user.id)
+
+
+LOGO_OK = {"description": "The logo image", "content": {"image/png": {}, "image/jpeg": {}, "image/webp": {}}}
+
+
+@router.get("/orgs/{org_id}/logo", response_model=None, responses={**errors(401, 403, 404), 200: LOGO_OK})
+def get_logo(ctx: Annotated[OrgContext, Depends(require("org.read"))]) -> FileResponse:
+    """The logo of the workspace for every member (API-167); `nosniff` and a private cache."""
+    path, content_type = general.open_logo(ctx.org)
+    headers = {"X-Content-Type-Options": "nosniff", "Cache-Control": "private, max-age=300"}
+    return FileResponse(path, media_type=content_type, headers=headers)
+
+
+@router.get("/orgs/{org_id}/plan", response_model=PlanOut, responses=ORG_ERR)
+def get_plan(db: DB, ctx: Annotated[OrgContext, Depends(require("settings.plan.read"))]) -> PlanOut:
+    """The plan with its listed limits (information only) and the usage of the workspace (API-170)."""
+    return PlanOut.model_validate(general.plan_usage(db, ctx.org))
 
 
 @router.get("/orgs/{org_id}/members", response_model=Page[MemberOut], responses=ORG_ERR)

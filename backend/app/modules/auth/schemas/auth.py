@@ -48,6 +48,10 @@ class MeOrg(ApiModel):
     name: str
     slug: str
     ai_enabled: bool
+    logo_url: str | None = None
+    accent_theme: Literal["indigo", "teal", "coral"] = "indigo"
+    time_zone: str = "UTC"
+    date_format: Literal["dmy", "mdy", "iso"] = "dmy"
 
 
 class MeMembership(ApiModel):

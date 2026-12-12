@@ -202,6 +202,10 @@ def get_comment(db: Session, org_id: uuid.UUID, comment_id: uuid.UUID, *, lock: 
     return db.scalar(stmt.with_for_update(of=Comment) if lock else stmt)
 
 
+def attachment_bytes(db: Session, org_id: uuid.UUID) -> int:
+    return int(db.scalar(select(func.coalesce(func.sum(Attachment.size_bytes), 0)).where(Attachment.org_id == org_id)) or 0)
+
+
 def attachments_of(db: Session, org_id: uuid.UUID, bug_id: uuid.UUID) -> list[Attachment]:
     return list(db.scalars(select(Attachment).where(Attachment.org_id == org_id, Attachment.bug_id == bug_id)
                            .order_by(Attachment.created_at, Attachment.id)))

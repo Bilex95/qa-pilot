@@ -240,7 +240,8 @@ def test_me_lists_memberships_and_pending_invitations(client, db) -> None:
     add_member(db, org, u, "qa_lead")  # type: ignore[arg-type]
     body = client.get(f"{URL}/me", headers=auth(u)).json()
     role_id = db.scalar(select(OrgRole.id).where(OrgRole.org_id == org.id, OrgRole.key == "qa_lead"))
-    assert body["memberships"] == [{"org": {"id": str(org.id), "name": "Me Org", "slug": "me-org", "ai_enabled": True},
+    assert body["memberships"] == [{"org": {"id": str(org.id), "name": "Me Org", "slug": "me-org", "ai_enabled": True,
+                                            "logo_url": None, "accent_theme": "indigo", "time_zone": "UTC", "date_format": "dmy"},
                                     "role": "qa_lead", "role_id": str(role_id), "permissions": sorted(builtin_keys("qa_lead")),
                                     "status": "active", "is_owner": False}]
     assert body["pending_invitations"] == []

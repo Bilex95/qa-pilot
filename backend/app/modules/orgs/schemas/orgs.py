@@ -22,12 +22,76 @@ class OrgUpdateIn(ApiModel):
     ai_daily_limit: Annotated[int, Field(ge=1, le=100_000)] | None = None
 
 
+AccentTheme = Literal["indigo", "teal", "coral"]
+DateFormat = Literal["dmy", "mdy", "iso"]
+Language = Literal["en", "de", "es"]
+
+
 class OrgOut(ApiModel):
     id: uuid.UUID
     name: str
     slug: str
     ai_enabled: bool
     ai_daily_limit: int
+    logo_url: str | None = Field(description="Authenticated logo address (API-167), null when there is no logo")
+    accent_theme: AccentTheme
+    time_zone: str
+    date_format: DateFormat
+    language: Language
+    plan: str
+
+
+class GeneralUpdateIn(ApiModel):
+    """Only the fields sent change (API-164). The logo has its own endpoints."""
+
+    name: OrgName | None = None
+    accent_theme: AccentTheme | None = None
+    time_zone: Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=64)] | None = None
+    date_format: DateFormat | None = None
+    language: Language | None = None
+
+
+class GeneralOut(ApiModel):
+    name: str
+    slug: str
+    logo_url: str | None
+    accent_theme: AccentTheme
+    time_zone: str
+    date_format: DateFormat
+    language: Language
+
+
+class LogoOut(ApiModel):
+    logo_url: str
+
+
+class PlanMembers(ApiModel):
+    count: int
+    suggested_limit: int
+
+
+class PlanAi(ApiModel):
+    today: int
+    last_30_days: int
+    daily_limit: int
+
+
+class PlanDisplay(ApiModel):
+    id: str
+    name: str
+    price: str
+    summary: str
+    includes: list[str]
+
+
+class PlanOut(ApiModel):
+    plan: str
+    plan_display: PlanDisplay
+    members: PlanMembers
+    ai: PlanAi
+    storage_mb: float = Field(description="Attachment bytes in MB, one decimal")
+    storage_guide_mb: int = Field(description="The suggested size, not a limit")
+    invoices: Literal["not_available"]
 
 
 class OrgWithRoleOut(OrgOut):

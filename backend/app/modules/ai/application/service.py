@@ -61,6 +61,12 @@ def _start_of_today(now: datetime) -> datetime:
     return now.astimezone(UTC).replace(hour=0, minute=0, second=0, microsecond=0)
 
 
+def usage_counts(db: Session, org_id: uuid.UUID) -> tuple[int, int]:
+    """Public contract for Plan and usage: calls that count against the daily limit today (UTC) and in the last 30 days."""
+    now = utcnow()
+    return repo.calls_since(db, org_id, _start_of_today(now)), repo.calls_since(db, org_id, now - timedelta(days=30))
+
+
 def _refuse(db: Session, org: Organization, user_id: uuid.UUID, feature: str, provider: AIProvider, message: str, code: str,
             retry_after: int, details: dict[str, object] | None = None) -> RateLimited:
     repo.add(db, org_id=org.id, user_id=user_id, feature=feature, provider=provider.name, model=provider.model, status="rate_limited",

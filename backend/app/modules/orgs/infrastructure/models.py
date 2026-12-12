@@ -36,6 +36,19 @@ class Organization(IdMixin, TimestampMixin, Base):
     ai_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     ai_daily_limit: Mapped[int] = mapped_column(Integer, default=500)
     created_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # General settings (I-39, REQ-104). The logo file sits on the upload volume under `logo_key` (never a public path).
+    logo_key: Mapped[str | None] = mapped_column(String(64))
+    logo_content_type: Mapped[str | None] = mapped_column(String(20))
+    accent_theme: Mapped[str] = mapped_column(String(16), default="indigo", server_default="indigo")
+    time_zone: Mapped[str] = mapped_column(String(64), default="UTC", server_default="UTC")
+    date_format: Mapped[str] = mapped_column(String(20), default="dmy", server_default="dmy")
+    language: Mapped[str] = mapped_column(String(8), default="en", server_default="en")
+    plan: Mapped[str] = mapped_column(String(20), default="solo_flight", server_default="solo_flight")
+
+    @property
+    def logo_url(self) -> str | None:
+        """The authenticated logo endpoint (API-167); the version in the query changes with the file so caches refresh."""
+        return f"/api/v1/orgs/{self.id}/logo?v={self.logo_key[:8]}" if self.logo_key else None
 
 
 class OrgRole(IdMixin, TimestampMixin, Base):

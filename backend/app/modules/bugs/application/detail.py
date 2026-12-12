@@ -96,6 +96,11 @@ def list_attachments(db: Session, org_id: uuid.UUID, bug_id: uuid.UUID) -> list[
     return repo.attachments_of(db, org_id, bug_id)
 
 
+def attachment_bytes(db: Session, org_id: uuid.UUID) -> int:
+    """Public contract for Plan and usage: the bytes held by the attachments of the workspace."""
+    return repo.attachment_bytes(db, org_id)
+
+
 def max_upload_bytes() -> int:
     return get_settings().max_upload_mb * 1024 * 1024
 
