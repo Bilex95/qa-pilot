@@ -127,7 +127,7 @@ export async function aiStates(page, base, visit) {
   reset();
   state.slow = 4000;
   await page.goto(`${base}/o/lumen/settings/ai`, { waitUntil: 'commit' });
-  await page.waitForSelector('h1:has-text("Settings")');
+  await page.waitForSelector('.set-shell');
   await page.waitForSelector('.sk');
   await visit('settings ai: loading', 'settings-ai-loading');
   await page.waitForSelector('[data-panel="features"]');

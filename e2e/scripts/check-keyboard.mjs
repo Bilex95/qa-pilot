@@ -107,7 +107,7 @@ try {
   await page.goto(`${BASE}/o/lumen/settings/ai`);
   await page.waitForSelector('[data-panel="features"]');
   await page.waitForLoadState('networkidle');
-  await page.getByRole('tab', { name: 'AI' }).focus();
+  await page.locator('.set-nav').getByRole('link', { name: 'AI', exact: true }).focus();
   const reached = new Set();
   const unringed = [];
   for (let i = 0; i < 40; i++) {

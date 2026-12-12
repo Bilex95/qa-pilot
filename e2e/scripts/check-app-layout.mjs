@@ -1716,7 +1716,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await check('/o/lumen/settings (Viewer)', { shot: 'settings-viewer' });
   step = 'open settings areas the Viewer may not use (SCR-77 inside the shell, nothing fetched)';
   const fetched = [];
-  page.on('request', (r) => { if (/\/(plan|audit-events|ai\/settings)(\?|$)/.test(r.url())) fetched.push(r.url()); });
+  page.on('request', (r) => { if (r.url().includes('/api/v1/') && /\/(plan|audit-events|ai\/settings)(\?|$)/.test(r.url())) fetched.push(r.url()); });
   await go(page, '/o/lumen/settings/ai');
   await page.waitForSelector('text=You do not have access to AI');
   await check('/o/lumen/settings/ai (Viewer, no access)', { shot: 'settings-ai-denied' });

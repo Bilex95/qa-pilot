@@ -182,7 +182,7 @@ async function main() {
       check(JSON.stringify(await tabs(page)) === JSON.stringify(expected), `${role} areas: ${await tabs(page)}`);
       for (const asked of ['audit', 'general', 'plan']) {
         const requests = [];
-        page.on('request', (r) => { if (/\/(audit-events|plan)(\?|$)|\/settings\/general/.test(r.url())) requests.push(r.url()); });
+        page.on('request', (r) => { if (r.url().includes('/api/v1/') && /\/(audit-events|plan)(\?|$)|\/settings\/general/.test(r.url())) requests.push(r.url()); });
         await openSettings(page, asked);
         await page.getByText('You do not have access to').waitFor();
         check((await page.locator('#p-name').count()) === 0 && (await page.locator('#g-name').count()) === 0, `${role}: /settings/${asked} showed the area's content`);
@@ -209,7 +209,7 @@ async function main() {
     await admin.waitForSelector('.set-save[data-state="saved"]');
     const general = (await api(O, { token: state.adminToken })).json;
     check(general.name === `${state.original.name} (flow i39)` && general.date_format === 'iso', `General was not saved: ${general.name}, ${general.date_format}`);
-    check(/\d{4}-\d{2}-\d{2}/.test(await (async () => { await admin.goto(`${BASE}/o/lumen/members`); await admin.waitForSelector('table.t tbody tr'); return admin.locator('table.t tbody').innerText(); })()), 'the date format ISO is not applied in the members list');
+    check(/\d{4}-\d{2}-\d{2}/.test(await (async () => { await admin.goto(`${BASE}/o/lumen/members`); await admin.waitForSelector('table.t tbody tr'); return admin.locator('table.t tbody').first().innerText(); })()), 'the date format ISO is not applied in the members list');
     log('General saved: the name and the date format, which the members list follows');
     const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
     await openSettings(admin, 'general');
