@@ -671,7 +671,8 @@ export interface paths {
         };
         /**
          * Get Workflow
-         * @description The nine statuses and every move with the roles that may make it. A Developer's moves also need the record rule.
+         * @description The nine statuses and every move with the permission key it needs and the built in roles that hold it. Without
+         *     `bug.transition_any` a move also needs the bug to be assigned to the person or to nobody.
          */
         get: operations["get_workflow_api_v1_orgs__org_id__bug_workflow_get"];
         put?: never;
@@ -5298,6 +5299,8 @@ export interface components {
              * @enum {string}
              */
             to: "new" | "triaged" | "in_progress" | "fixed" | "ready_for_retest" | "verified" | "closed" | "reopened" | "wont_fix";
+            /** Key */
+            key: string;
             /** Roles */
             roles: components["schemas"]["Role"][];
             /** Meaning */

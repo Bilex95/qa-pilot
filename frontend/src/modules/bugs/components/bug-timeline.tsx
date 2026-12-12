@@ -117,7 +117,7 @@ export function BugTimeline({ bug }: { bug: BugDetail }) {
   const more = (comments.hasNextPage ?? false) || (tab === "all" && (activity.hasNextPage ?? false));
   const loadingMore = comments.isFetchingNextPage || activity.isFetchingNextPage;
   const total = comments.data?.pages[0]?.total ?? bug.comment_count;
-  const canDeleteAny = org.role === "org_admin";
+  const canDeleteAny = can(org, "comment.delete_any");
 
   return (
     <>

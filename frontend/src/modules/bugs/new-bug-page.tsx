@@ -263,7 +263,7 @@ export function NewBugPage() {
                 <label htmlFor="n-asg">Assignee</label>
                 <Select id="n-asg" value={values.assignee_id} onChange={(e) => set({ assignee_id: e.target.value })}>
                   <option value="">Unassigned</option>
-                  {org.role !== "developer"
+                  {can(org, "bug.assign_any")
                     ? assignable.map((m) => <option key={m.user.id} value={m.user.id}>{m.user.full_name}</option>)
                     : me ? <option value={me.user.id}>Me ({me.user.full_name})</option> : null}
                 </Select>

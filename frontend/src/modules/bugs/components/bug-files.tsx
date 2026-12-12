@@ -32,7 +32,7 @@ export function BugFiles({ bug }: { bug: BugDetail }) {
   const list = files.data ?? [];
   const canUpload = can(org, "attachment.upload");
   // Org Admin and QA Lead remove any file, everyone else who may delete files only their own (record rule, D-157)
-  const mayRemove = (f: BugFile) => can(org, "attachment.delete") && (org.role === "org_admin" || org.role === "qa_lead" || f.uploaded_by_id === me?.user.id);
+  const mayRemove = (f: BugFile) => can(org, "attachment.delete") && (can(org, "attachment.delete_any") || f.uploaded_by_id === me?.user.id);
 
   const upload = useMutation({
     mutationFn: (file: File) =>

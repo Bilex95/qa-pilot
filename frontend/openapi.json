@@ -4624,7 +4624,7 @@
           "bugs"
         ],
         "summary": "Get Workflow",
-        "description": "The nine statuses and every move with the roles that may make it. A Developer's moves also need the record rule.",
+        "description": "The nine statuses and every move with the permission key it needs and the built in roles that hold it. Without\n`bug.transition_any` a move also needs the bug to be assigned to the person or to nobody.",
         "operationId": "get_workflow_api_v1_orgs__org_id__bug_workflow_get",
         "security": [
           {
@@ -22696,6 +22696,10 @@
             ],
             "title": "To"
           },
+          "key": {
+            "type": "string",
+            "title": "Key"
+          },
           "roles": {
             "items": {
               "$ref": "#/components/schemas/Role"
@@ -22713,6 +22717,7 @@
         "required": [
           "from",
           "to",
+          "key",
           "roles",
           "meaning"
         ],

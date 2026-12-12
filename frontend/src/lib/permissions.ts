@@ -1,8 +1,8 @@
 /**
  * What a person may do in the current workspace, used only to hide or disable controls. The keys come from API-014
  * (`permissions` of the membership, read from the database), so a custom role is handled like a built in one. The backend
- * enforces every rule again (docs/API_BOUNDARY.md rule 1). Record rules (a Developer's own bugs, deleting other people's
- * files) belong to the built in roles and stay role checks in the screens (D-157).
+ * enforces every rule again (docs/API_BOUNDARY.md rule 1). Record rules (own bugs only, assigning, other people's moves, deleting
+ * other people's comments and files) are keys too (`bug.update_any` and so on, D-160): no screen tests a role name for them.
  */
 export type BuiltinRole = "org_admin" | "qa_lead" | "qa_engineer" | "developer" | "viewer";
 export type Role = BuiltinRole | "custom";
@@ -24,11 +24,16 @@ export type Action =
   | "bug.update_fields"
   | "bug.assign"
   | "bug.transition"
+  | "bug.update_any" // edit bugs other people reported
+  | "bug.assign_any" // assign to anyone, not only yourself
+  | "bug.transition_any" // move bugs assigned to others
   | "bug.set_severity_priority"
   | "bug.delete"
   | "comment.create"
+  | "comment.delete_any"
   | "attachment.upload"
   | "attachment.delete"
+  | "attachment.delete_any"
   | "suite.manage"
   | "case.manage"
   | "run.create"

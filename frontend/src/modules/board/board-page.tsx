@@ -55,7 +55,7 @@ export function BoardPage() {
         params: { path: { org_id: org.id }, query: { project_id: project || undefined } },
       })),
   });
-  const who = { role: org.role, userId: me?.user.id };
+  const who = { role: org.role, permissions: org.permissions, userId: me?.user.id };
   const canMove = can(org, "bug.transition");
 
   const move = useMutation({

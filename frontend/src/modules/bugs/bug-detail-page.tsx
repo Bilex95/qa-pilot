@@ -95,10 +95,10 @@ function Loaded({ bug, crumbs }: { bug: BugDetail; crumbs: React.ReactNode }) {
   const [confirmDelete, setConfirmDelete] = useState(false);
   const triage = useTriagePanel(bug);
   const triageOn = useAiEnabled() && can(org,"ai.triage");
-  const who = { role: org.role, userId: me?.user.id };
+  const who = { role: org.role, permissions: org.permissions, userId: me?.user.id };
   const targets = allowedTargets(workflow.data, bug, who);
-  // Title, description and labels: anyone who may edit bugs; a Developer only on a bug they reported (D-006, API-063)
-  const canEdit = can(org,"bug.update_fields") && (org.role !== "developer" || bug.reporter_id === me?.user.id);
+  // Title, description and labels: anyone who may edit bugs; without `bug.update_any` only on a bug they reported (D-006, D-160)
+  const canEdit = can(org, "bug.update_fields") && (can(org, "bug.update_any") || bug.reporter_id === me?.user.id);
 
   const move = useMutation({
     mutationFn: (to: string) =>
@@ -131,7 +131,7 @@ function Loaded({ bug, crumbs }: { bug: BugDetail; crumbs: React.ReactNode }) {
   });
 
   const note = org.role === "viewer" ? "Viewers can comment but cannot change bugs."
-    : org.role === "developer" && bug.assignee_id !== null && bug.assignee_id !== me?.user.id ? "Only the assignee can move this bug."
+    : !can(org, "bug.transition_any") && bug.assignee_id !== null && bug.assignee_id !== me?.user.id ? "Only the assignee can move this bug."
     : "No status changes available.";
 
   return (

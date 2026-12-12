@@ -68,12 +68,11 @@ export function BugDetailsPanel({ bug }: { bug: BugDetail }) {
     environment_id: pending.environment_id !== undefined ? pending.environment_id : bug.environment_id,
     release_id: pending.release_id !== undefined ? pending.release_id : bug.release_id,
   };
-  const role = org.role;
   const mine = me?.user.id;
   const canSevPri = can(org, "bug.set_severity_priority");
-  const canEdit = can(org, "bug.update_fields") && (role !== "developer" || bug.reporter_id === mine);
-  const takesIt = role === "developer" && bug.assignee_id === null && !!mine; // a Developer takes an unassigned bug (D-006)
-  const canAssign = can(org, "bug.assign") && role !== "developer";
+  const canEdit = can(org, "bug.update_fields") && (can(org, "bug.update_any") || bug.reporter_id === mine);
+  const takesIt = can(org, "bug.assign") && !can(org, "bug.assign_any") && bug.assignee_id === null && !!mine; // a Developer takes an unassigned bug (D-006, D-160)
+  const canAssign = can(org, "bug.assign") && can(org, "bug.assign_any");
   const busy = patch.isPending;
 
   const people = (members.data?.items ?? []).filter((m) => m.role !== "viewer");
