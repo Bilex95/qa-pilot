@@ -8,7 +8,7 @@
 
 **Merged state (11 Dec 2026):** Stage 8 (PR #37), the follow ups (PR #50: D-154 Newman carry forward, BL-085 overflow check, D-155) and cryptography 50.0.0 (PR #38) are on `main` at `7adcad6`; CI run 48819527828 18 of 18; no open Dependabot alerts.
 
-**Now:** Stage 9 on `stage/9-settings`. 9.1 = I-38 data driven permissions is built and committed (D-157, D-158, BL-091; review in its issue file), NOT pushed and NOT fully gated (backend rerun stopped for low memory, BL-083). First rerun `& scripts\gate.ps1 -Only python`, then flows, axe, conventions; then the owner runs Newman (`& scripts\gate.ps1 -Only newman`, baseline seed), `bash scripts/safe-push.sh stage/9-settings` and one CI check. Nothing builds on it before that. Next after it: I-39 (settings shell).
+**Now:** Stage 9 on `stage/9-settings`. 9.1 = I-38 data driven permissions is built and committed (D-157, D-158, BL-091; review in its issue file), NOT pushed. Python gate passes on 2e5056f (pytest 2775, 12 Dec). BL-091 is a BLOCKER for I-40: no custom role can be created until record rules use permission keys. Remaining: frontend, flows, axe gates as needed; then the owner runs Newman (`& scripts\gate.ps1 -Only newman`, baseline seed), `bash scripts/safe-push.sh stage/9-settings` and one CI check. Nothing builds on it before that. Next after it: I-39 (settings shell).
 
 **Waiting, no merges yet (owner):** Dependabot #39 to #49.
 
