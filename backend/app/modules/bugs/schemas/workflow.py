@@ -23,7 +23,8 @@ class TransitionsOut(ApiModel):
 class WorkflowTransitionOut(ApiModel):
     from_status: Status = Field(serialization_alias="from")  # `from` is a Python keyword: the field is renamed, the JSON is not
     to_status: Status = Field(serialization_alias="to")
-    roles: list[Role]
+    key: str  # the permission key a role needs for this move (D-160); a custom role holding it may make the move
+    roles: list[Role]  # the built in roles that hold the key
     meaning: str
 
 

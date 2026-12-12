@@ -9,6 +9,7 @@ from sqlalchemy import create_engine, make_url, text
 
 from alembic import command
 from app.core.config import get_settings
+from app.core.permissions import builtin_keys
 
 ROLES = ("org_admin", "qa_lead", "qa_engineer", "developer", "viewer")
 
@@ -54,6 +55,10 @@ def test_upgrade_backfills_every_membership_and_downgrade_runs() -> None:
             per_role = conn.execute(text("SELECT r.key, count(*) FROM role_permissions p JOIN roles r ON r.id = p.role_id "
                                          "WHERE r.org_id = :org GROUP BY r.key"), {"org": orgs[0]}).all()
             assert {key for key, _ in per_role} == set(ROLES)
+            for role in ROLES:  # the keys after 0024 are the catalogue's, so existing workspaces behave like new ones (D-160)
+                got = {k for (k,) in conn.execute(text("SELECT p.permission_key FROM role_permissions p JOIN roles r ON r.id = p.role_id "
+                                                       "WHERE r.org_id = :org AND r.key = :key"), {"org": orgs[0], "key": role})}
+                assert got == builtin_keys(role), role
 
         command.downgrade(cfg, "0021")
         with engine.connect() as conn:

@@ -115,11 +115,12 @@ def get_board(
 
 @router.get("/orgs/{org_id}/bug-workflow", response_model=WorkflowOut, responses=errors(401, 403, 404))
 def get_workflow(ctx: Read) -> WorkflowOut:
-    """The nine statuses and every move with the roles that may make it. A Developer's moves also need the record rule."""
+    """The nine statuses and every move with the permission key it needs and the built in roles that hold it. Without
+    `bug.transition_any` a move also needs the bug to be assigned to the person or to nobody."""
     return WorkflowOut(
         statuses=list(STATUSES),  # type: ignore[arg-type]
         transitions=[WorkflowTransitionOut(from_status=t.from_status, to_status=t.to_status,  # type: ignore[arg-type]
-                                           roles=sorted(t.roles, key=list(Role).index), meaning=t.meaning)
+                                           key=t.key, roles=sorted(t.roles, key=list(Role).index), meaning=t.meaning)
                      for t in workflow.TRANSITIONS])
 
 

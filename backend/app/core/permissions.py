@@ -4,8 +4,9 @@ What a request may do is data: `orgs` stores the keys of every role in `role_per
 (`app.core.deps`). This module is the catalogue those rows come from: the keys, which built in role holds each one, and the line the
 grid shows for it. A custom role is any set of these keys, never one of the reserved ones.
 
-Record level rules (own records only, assignee only, Developer self assign) are not keys. They stay properties of the built in role
-and are enforced in the module services (D-157)."""
+Record level rules (own records only, assignee only, self assign, the moves of the workflow) are decided by keys too (D-160): a key
+that widens the rule (`bug.update_any`, `bug.assign_any`, `bug.transition_any`, `comment.delete_any`, `attachment.delete_any`) or
+names a family of workflow moves (`bug.transition_work`, `_qa`, `_lead`). No service tests a built in role name."""
 
 from collections.abc import Collection
 from dataclasses import dataclass
@@ -35,6 +36,7 @@ ALL = frozenset(Role)
 NOT_VIEWER = frozenset({ADMIN, LEAD, QA, DEV})
 QA_ROLES = frozenset({ADMIN, LEAD, QA})
 LEADS = frozenset({ADMIN, LEAD})
+WORKERS = frozenset({ADMIN, LEAD, DEV})
 ADMIN_ONLY = frozenset({ADMIN})
 
 ROLE_NAMES: dict[Role, str] = {ADMIN: "Org Admin", LEAD: "QA Lead", QA: "QA Engineer", DEV: "Developer", VIEW: "Viewer"}
@@ -109,12 +111,20 @@ KEYS: tuple[Key, ...] = (
            ("bug.set_severity_priority", QA_ROLES, "Set severity and priority"),
            ("bug.assign", NOT_VIEWER, "Assign bugs"),
            ("bug.transition", NOT_VIEWER, "Move bugs through the workflow"),
+           ("bug.update_any", QA_ROLES, "Edit bugs other people reported (without it, only your own)"),
+           ("bug.assign_any", QA_ROLES, "Assign bugs to anyone (without it, only yourself, on an unassigned bug)"),
+           ("bug.transition_any", QA_ROLES, "Move bugs assigned to others (without it, only your own or unassigned)"),
+           ("bug.transition_work", WORKERS, "Workflow moves of the fixing side: start, fix, hand back, deploy to test"),
+           ("bug.transition_qa", QA_ROLES, "Workflow moves of the testing side: triage, retest, verify, close, reopen"),
+           ("bug.transition_lead", LEADS, "Workflow moves of the leads: reject at triage, decide won't fix, back to triage"),
            ("bug.delete", LEADS, "Delete bugs"),
            ("comment.create", ALL, "Comment on bugs"),
            ("comment.update", ALL, "Edit own comments"),
            ("comment.delete", ALL, "Delete own comments"),
+           ("comment.delete_any", ADMIN_ONLY, "Delete anyone's comments"),
            ("attachment.upload", NOT_VIEWER, "Upload files"),
-           ("attachment.delete", NOT_VIEWER, "Delete files"),
+           ("attachment.delete", NOT_VIEWER, "Delete own files"),
+           ("attachment.delete_any", LEADS, "Delete anyone's files"),
            ("attachment.download", ALL, "Download files"),
            ("attachment.annotate", NOT_VIEWER, "Annotate images"),
            ("saved_view.manage", ALL, "Save bug list views")),

@@ -1,45 +1,51 @@
-"""The bug state machine (DOMAIN_MODEL section 4, D-005, D-006). Pure rules, no database.
+"""The bug state machine (DOMAIN_MODEL section 4, D-005, D-006, D-160). Pure rules, no database.
 
-One table says which move exists and which roles may make it: Org Admin and QA Lead may make every move, the other roles
-are listed per move. A Developer may only make a move on a bug assigned to them or on a bug nobody is assigned to (the move
-to In progress then assigns it to them, D-006). A Viewer makes no move.
+One table says which move exists and which permission key a role needs to make it. Three keys name the families of moves: the
+fixing side (`bug.transition_work`), the testing side (`bug.transition_qa`) and the leads (`bug.transition_lead`). Org Admin and
+QA Lead hold all three; QA Engineer and Developer hold one each. A role without `bug.transition_any` (the built in Developer) may
+only make a move on a bug assigned to them or on a bug nobody is assigned to (the move to In progress then assigns it to them,
+D-006). Without `bug.transition` (the Viewer) a role makes no move. A custom role gets exactly the moves of the keys it holds.
 """
 
+from collections.abc import Collection
 from dataclasses import dataclass
 from datetime import datetime
 
-from app.core.permissions import ADMIN, DEV, LEAD, QA, Role, RoleKey
+from app.core.permissions import PERMISSIONS, Role
 
-LEADS_ONLY = frozenset({ADMIN, LEAD})
-WITH_QA = frozenset({ADMIN, LEAD, QA})
-WITH_DEV = frozenset({ADMIN, LEAD, DEV})  # DEV is Role.DEVELOPER, the assignee rule is can_move_this_bug
+WORK, QA_SIDE, LEAD_SIDE = "bug.transition_work", "bug.transition_qa", "bug.transition_lead"
 
 
 @dataclass(frozen=True)
 class Transition:
     from_status: str
     to_status: str
-    roles: frozenset[Role]
+    key: str
     meaning: str
+
+    @property
+    def roles(self) -> frozenset[Role]:
+        """The built in roles that hold the key (what the workflow endpoint shows)."""
+        return PERMISSIONS[self.key]
 
 
 TRANSITIONS: tuple[Transition, ...] = (
-    Transition("new", "triaged", WITH_QA, "Severity and priority confirmed"),
-    Transition("new", "wont_fix", LEADS_ONLY, "Rejected at triage"),
-    Transition("triaged", "in_progress", WITH_DEV, "Work started"),
-    Transition("triaged", "wont_fix", LEADS_ONLY, "Decided not to fix"),
-    Transition("in_progress", "fixed", WITH_DEV, "Code fix done"),
-    Transition("in_progress", "triaged", WITH_DEV, "Handed back to backlog"),
-    Transition("fixed", "ready_for_retest", WITH_DEV, "Fix deployed to a test environment"),
-    Transition("fixed", "reopened", WITH_QA, "Fix found not to work before deploy"),
-    Transition("ready_for_retest", "verified", WITH_QA, "Retest passed"),
-    Transition("ready_for_retest", "reopened", WITH_QA, "Retest failed"),
-    Transition("verified", "closed", WITH_QA, "Done"),
-    Transition("verified", "reopened", WITH_QA, "Regression found"),
-    Transition("closed", "reopened", WITH_QA, "Came back"),
-    Transition("wont_fix", "reopened", LEADS_ONLY, "Decision reversed"),
-    Transition("reopened", "triaged", LEADS_ONLY, "Back to triage"),
-    Transition("reopened", "in_progress", WITH_DEV, "Work restarted"),
+    Transition("new", "triaged", QA_SIDE, "Severity and priority confirmed"),
+    Transition("new", "wont_fix", LEAD_SIDE, "Rejected at triage"),
+    Transition("triaged", "in_progress", WORK, "Work started"),
+    Transition("triaged", "wont_fix", LEAD_SIDE, "Decided not to fix"),
+    Transition("in_progress", "fixed", WORK, "Code fix done"),
+    Transition("in_progress", "triaged", WORK, "Handed back to backlog"),
+    Transition("fixed", "ready_for_retest", WORK, "Fix deployed to a test environment"),
+    Transition("fixed", "reopened", QA_SIDE, "Fix found not to work before deploy"),
+    Transition("ready_for_retest", "verified", QA_SIDE, "Retest passed"),
+    Transition("ready_for_retest", "reopened", QA_SIDE, "Retest failed"),
+    Transition("verified", "closed", QA_SIDE, "Done"),
+    Transition("verified", "reopened", QA_SIDE, "Regression found"),
+    Transition("closed", "reopened", QA_SIDE, "Came back"),
+    Transition("wont_fix", "reopened", LEAD_SIDE, "Decision reversed"),
+    Transition("reopened", "triaged", LEAD_SIDE, "Back to triage"),
+    Transition("reopened", "in_progress", WORK, "Work restarted"),
 )
 
 # Statuses that stop the SLA clock when they are entered (`resolved_at`), and the one that records `closed_at`
@@ -55,21 +61,21 @@ def targets_from(status: str) -> list[str]:
     return [t.to_status for t in TRANSITIONS if t.from_status == status]
 
 
-def can_move_this_bug(role: RoleKey, *, assignee_is_me: bool, unassigned: bool) -> bool:
-    """The record rule on top of the table: a Developer only moves a bug assigned to them or unassigned (D-006)."""
-    if role is Role.VIEWER:
+def can_move_this_bug(keys: Collection[str], *, assignee_is_me: bool, unassigned: bool) -> bool:
+    """The record rule on top of the table: no move without `bug.transition`; without `bug.transition_any` only a bug assigned to
+    the person or to nobody (D-006, D-160)."""
+    if "bug.transition" not in keys:
         return False
-    if role is Role.DEVELOPER:
+    if "bug.transition_any" not in keys:
         return assignee_is_me or unassigned
     return True
 
 
-def allowed_targets(status: str, role: RoleKey, *, assignee_is_me: bool, unassigned: bool) -> list[str]:
-    """What this person may do with a bug in `status`: the moves of the table their role has, none when the record rule
-    refuses (a Developer and a bug assigned to someone else)."""
-    if not can_move_this_bug(role, assignee_is_me=assignee_is_me, unassigned=unassigned):
+def allowed_targets(status: str, keys: Collection[str], *, assignee_is_me: bool, unassigned: bool) -> list[str]:
+    """What this person may do with a bug in `status`: the moves whose key they hold, none when the record rule refuses."""
+    if not can_move_this_bug(keys, assignee_is_me=assignee_is_me, unassigned=unassigned):
         return []
-    return [t.to_status for t in TRANSITIONS if t.from_status == status and role in t.roles]
+    return [t.to_status for t in TRANSITIONS if t.from_status == status and t.key in keys]
 
 
 def effects_of(to_status: str, now: datetime) -> dict[str, datetime | None]:

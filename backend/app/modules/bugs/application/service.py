@@ -17,7 +17,7 @@ from sqlalchemy.orm import Session
 from app.core.db import utcnow
 from app.core.errors import Conflict, Forbidden, NotFound, Unprocessable
 from app.core.pagination import PageParams, paginate
-from app.core.permissions import Role, RoleKey, allows
+from app.core.permissions import RoleKey, allows, builtin_keys
 from app.modules.audit.application import service as audit
 from app.modules.auth.application import service as auth
 from app.modules.bugs.application import hooks
@@ -44,15 +44,14 @@ LONG_TEXT = {"description", "steps_to_reproduce", "expected_result", "actual_res
 @dataclass(frozen=True)
 class Actor:
     user_id: uuid.UUID
-    role: RoleKey  # for the record rules, which belong to the built in roles (D-157)
+    role: RoleKey  # only reported back in error details; every rule below reads keys (D-160)
     permissions: frozenset[str] | None = None  # the keys read from the database for this request
 
     def can(self, action: str) -> bool:
         return allows(self.permissions, self.role, action)
 
-    @property
-    def is_developer(self) -> bool:
-        return self.role is Role.DEVELOPER
+    def keys(self) -> frozenset[str]:
+        return self.permissions if self.permissions is not None else builtin_keys(self.role)
 
 
 @dataclass(frozen=True)
@@ -243,8 +242,8 @@ def create_bug(db: Session, org_id: uuid.UUID, actor: Actor, body: BugCreateIn) 
     if (body.severity is not None or body.priority is not None) and not actor.can("bug.set_severity_priority"):
         raise Forbidden("Your role cannot set severity or priority.",
                         details={"action": "bug.set_severity_priority", "role": actor.role.value})
-    if body.assignee_id is not None and actor.is_developer and body.assignee_id != actor.user_id:
-        raise Forbidden("Developers can only assign a bug to themselves.",
+    if body.assignee_id is not None and not actor.can("bug.assign_any") and body.assignee_id != actor.user_id:
+        raise Forbidden("Your role can only assign a bug to yourself.",
                         details={"action": "bug.assign", "role": actor.role.value})
     try:
         project = projects.get_project(db, org_id, body.project_id)
@@ -287,16 +286,16 @@ def _check_update_rights(actor: Actor, bug: Bug, changes: dict[str, Any]) -> Non
     if fields:
         if not actor.can("bug.update_fields"):
             raise _forbidden(actor, fields, "Your role cannot edit bugs.")
-        if actor.is_developer and bug.reporter_id != actor.user_id:
-            raise _forbidden(actor, fields, "Developers can only edit bugs they reported.")
+        if not actor.can("bug.update_any") and bug.reporter_id != actor.user_id:
+            raise _forbidden(actor, fields, "Your role can only edit bugs you reported.")
     sev = sorted(SEVERITY_GROUP & changes.keys())
     if sev and not actor.can("bug.set_severity_priority"):
         raise _forbidden(actor, sev, "Your role cannot set severity or priority.")
     if "assignee_id" in changes:
         if not actor.can("bug.assign"):
             raise _forbidden(actor, ["assignee_id"], "Your role cannot assign bugs.")
-        if actor.is_developer and not (changes["assignee_id"] == actor.user_id and bug.assignee_id is None):
-            raise _forbidden(actor, ["assignee_id"], "Developers can only assign an unassigned bug to themselves.")
+        if not actor.can("bug.assign_any") and not (changes["assignee_id"] == actor.user_id and bug.assignee_id is None):
+            raise _forbidden(actor, ["assignee_id"], "Your role can only assign an unassigned bug to yourself.")
 
 
 def _jsonable(value: Any) -> Any:
@@ -398,9 +397,9 @@ def delete_bug(db: Session, org_id: uuid.UUID, actor: Actor, bug_id: uuid.UUID) 
 # Workflow (I-04, D-005, D-006, D-058) -------------------------------------
 
 def allowed_for(actor: Actor, bug: Bug) -> list[str]:
-    """The statuses this person may move this bug to: the moves of their role in the table, and for a Developer only on a bug
-    assigned to them or to nobody."""
-    return workflow.allowed_targets(bug.status, actor.role, assignee_is_me=bug.assignee_id == actor.user_id,
+    """The statuses this person may move this bug to: the moves whose key their role holds, and without `bug.transition_any` only on
+    a bug assigned to them or to nobody (D-160)."""
+    return workflow.allowed_targets(bug.status, actor.keys(), assignee_is_me=bug.assignee_id == actor.user_id,
                                     unassigned=bug.assignee_id is None)
 
 
@@ -414,7 +413,8 @@ def transition_bug(db: Session, org_id: uuid.UUID, actor: Actor, bug_id: uuid.UU
         raise Conflict(f"A bug cannot move from {bug.status} to {to_status}.", code="invalid_transition",
                        details={"from": bug.status, "to": to_status, "allowed": allowed})
     if to_status not in allowed:
-        why = ("Only the assignee can move this bug." if actor.is_developer and bug.assignee_id not in (None, actor.user_id)
+        why = ("Only the assignee can move this bug."
+               if not actor.can("bug.transition_any") and bug.assignee_id not in (None, actor.user_id)
                else "Your role cannot make this move.")
         raise Forbidden(why, details={"action": "bug.transition", "role": actor.role.value, "from": bug.status,
                                       "to": to_status})
@@ -426,7 +426,7 @@ def transition_bug(db: Session, org_id: uuid.UUID, actor: Actor, bug_id: uuid.UU
     for column, value in workflow.effects_of(to_status, now).items():
         setattr(bug, column, value)
     assigned = None
-    if to_status == "in_progress" and bug.assignee_id is None and actor.is_developer:
+    if to_status == "in_progress" and bug.assignee_id is None and not actor.can("bug.transition_any"):
         bug.assignee_id = actor.user_id  # starting work on an unassigned bug takes it (D-006)
         assigned = {"from": None, "to": str(actor.user_id)}
     data: dict[str, Any] = {"key": bug.key, "from": came_from, "to": to_status}

@@ -12,7 +12,6 @@ from app.core.config import get_settings
 from app.core.db import utcnow
 from app.core.errors import AppError, Conflict, Forbidden, NotFound, Unprocessable
 from app.core.pagination import PageParams, paginate
-from app.core.permissions import Role
 from app.modules.audit.application import service as audit
 from app.modules.auth.application import service as auth
 from app.modules.bugs.application.service import Actor
@@ -79,7 +78,7 @@ def edit_comment(db: Session, org_id: uuid.UUID, actor: Actor, comment_id: uuid.
 
 def delete_comment(db: Session, org_id: uuid.UUID, actor: Actor, comment_id: uuid.UUID) -> None:
     comment = _comment(db, org_id, comment_id)
-    if comment.author_id != actor.user_id and actor.role is not Role.ORG_ADMIN:
+    if comment.author_id != actor.user_id and not actor.can("comment.delete_any"):
         raise Forbidden("You can only delete your own comments.",
                         details={"action": "comment.delete", "role": actor.role.value})
     bug = _bug(db, org_id, comment.bug_id)
@@ -150,7 +149,7 @@ def _attachment(db: Session, org_id: uuid.UUID, attachment_id: uuid.UUID) -> Att
 
 def delete_attachment(db: Session, org_id: uuid.UUID, actor: Actor, attachment_id: uuid.UUID) -> None:
     attachment = _attachment(db, org_id, attachment_id)
-    if actor.role not in (Role.ORG_ADMIN, Role.QA_LEAD) and attachment.uploaded_by_id != actor.user_id:
+    if not actor.can("attachment.delete_any") and attachment.uploaded_by_id != actor.user_id:
         raise Forbidden("You can only delete files you uploaded.",
                         details={"action": "attachment.delete", "role": actor.role.value})
     bug = _bug(db, org_id, attachment.bug_id, lock=True)

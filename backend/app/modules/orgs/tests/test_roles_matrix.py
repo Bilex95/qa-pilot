@@ -31,16 +31,17 @@ MATRIX: dict[str, str] = {
         ai.instructions.personal"""), NOT_VIEWER),
     **dict.fromkeys(_keys("""bug.set_severity_priority suite.manage case.manage run.create run.execute run.complete run.bug_from_failure
         exploratory.manage requirement.link report.create_run report.edit_draft ai.triage ai.test_cases ai.report_draft
-        case.flaky_mark"""), QA_UP),
+        case.flaky_mark bug.update_any bug.assign_any bug.transition_any bug.transition_qa"""), QA_UP),
+    **dict.fromkeys(_keys("bug.transition_work"), "YYNYN"),
     **dict.fromkeys(_keys("""member.list invitation.list label.manage project.create project.update project.archive component.manage
         environment.manage bug.delete release.manage ai.release_summary ai.usage_read ai.instructions.workspace ai.data_sent.read
         settings.workflow.manage settings.fields.manage settings.sla.manage integration.read data.import report.create_release
         report.approve report.share report.schedule plan.manage milestone.manage requirement.manage sample.create
-        case.flaky_clear"""), LEADS),
+        case.flaky_clear bug.transition_lead attachment.delete_any"""), LEADS),
     **dict.fromkeys(_keys("""org.update_settings member.update_role member.remove member.reset_password invitation.create invitation.revoke
         audit.read ai.configure ai.provider.manage settings.general.update settings.security.manage settings.plan.read role.manage
         member.deactivate member.reset_mfa member.revoke_sessions system.health.read org.transfer_ownership audit.export
-        integration.manage apikey.manage data.export data.delete_workspace smtp.manage"""), ADMIN),
+        integration.manage apikey.manage data.export data.delete_workspace smtp.manage comment.delete_any"""), ADMIN),
 }
 
 
@@ -57,14 +58,20 @@ def test_catalogue_equals_the_documented_matrix() -> None:
     assert {"member.remove", "org.transfer_ownership", "data.delete_workspace"} == RESERVED
 
 
-def test_migration_snapshot_equals_the_catalogue() -> None:
-    path = Path(__file__).parents[4] / "alembic" / "versions" / "0022_roles_permissions.py"
-    spec = importlib.util.spec_from_file_location("migration_0022", path)
+def _migration(name: str, file: str):  # type: ignore[no-untyped-def]
+    spec = importlib.util.spec_from_file_location(name, Path(__file__).parents[4] / "alembic" / "versions" / file)
     assert spec and spec.loader
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
-    assert {r: set(keys) for r, keys in module.BUILTIN.items()} == {str(r): _expected(r) for r in Role}
-    assert all(len(keys) == len(set(keys)) for keys in module.BUILTIN.values())
+    return module
+
+
+def test_migration_snapshot_equals_the_catalogue() -> None:
+    """The frozen key sets of 0022 plus the keys 0024 added for the record rules (D-160) are the catalogue."""
+    first, added = _migration("migration_0022", "0022_roles_permissions.py"), _migration("migration_0024", "0024_record_rule_keys.py")
+    assert all(len(keys) == len(set(keys)) for keys in first.BUILTIN.values())
+    assert all(not set(first.BUILTIN[r]) & set(added.ADDED[r]) for r in first.BUILTIN)
+    assert {r: set(first.BUILTIN[r]) | set(added.ADDED[r]) for r in first.BUILTIN} == {str(r): _expected(r) for r in Role}
 
 
 def test_a_new_workspace_gets_the_five_built_in_roles_with_their_keys(db, world) -> None:
