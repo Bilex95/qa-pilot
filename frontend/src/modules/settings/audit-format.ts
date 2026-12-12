@@ -74,6 +74,16 @@ export function describeEvent(action: string, data: Data, target?: string | null
       return `${target ?? "A member"}: role ${show(data.from)} to ${show(data.to)}`;
     case "member.removed":
       return `Removed ${target ?? "a member"} from the workspace`;
+    case "role.created":
+      return `${text("name")}${Array.isArray(data.permission_keys) ? `, ${data.permission_keys.length} permissions` : ""}`;
+    case "role.updated": {
+      const added = Array.isArray(data.added) ? data.added.length : 0;
+      const removed = Array.isArray(data.removed) ? data.removed.length : 0;
+      const parts = [isChange(data.name) ? `renamed from ${show((data.name as { from: unknown }).from)}` : "", added ? `${added} added` : "", removed ? `${removed} removed` : ""];
+      return [text("role_name"), parts.filter(Boolean).join(", ")].filter(Boolean).join(": ");
+    }
+    case "role.deleted":
+      return text("name");
     case "invitation.created":
       return `${text("email")} as ${show(data.role)}`;
     case "invitation.accepted":

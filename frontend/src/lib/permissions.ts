@@ -13,6 +13,7 @@ export type Action =
   | "settings.general.update"
   | "settings.plan.read"
   | "member.list"
+  | "role.manage"
   | "member.update_role"
   | "member.reset_password"
   | "invitation.create"

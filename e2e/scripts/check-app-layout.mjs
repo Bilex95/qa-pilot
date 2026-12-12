@@ -1008,6 +1008,44 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await check('settings plan: error', { shot: 'settings-plan-error' });
   await page.unroute(planUrl);
 
+  // Roles (I-40, SCR-31, SCR-32): the lists and the compare grid, the editor (new, name error, built in), the delete dialog, loading, error
+  step = 'open Roles';
+  await go(page, '/o/lumen/settings/roles');
+  await page.waitForSelector('.set-rolelist li[data-role]');
+  await check('/o/lumen/settings/roles (default)', { shot: 'settings-roles' });
+  step = 'open the role editor (new role)';
+  await page.getByRole('button', { name: 'New role' }).first().click();
+  await page.waitForSelector('.modal.wide #re-name');
+  await check('role editor: new role', { popup: '.modal', shot: 'settings-role-editor', margin: 0 });
+  step = 'start from Developer and submit a name that is too short';
+  await page.selectOption('#re-from', { label: 'Developer' });
+  await page.fill('#re-name', 'x');
+  await page.click('button:has-text("Save role")');
+  await page.waitForSelector('#re-name-e');
+  await check('role editor: name error, copied from Developer', { popup: '.modal', shot: 'settings-role-editor-error', margin: 0 });
+  await page.keyboard.press('Escape');
+  step = 'open a built in role (read only)';
+  await page.locator('.set-rolelist li[data-role] button:has-text("View")').first().click();
+  await page.waitForSelector('.modal.wide');
+  await check('role editor: built in role, read only', { popup: '.modal', shot: 'settings-role-view', margin: 0 });
+  await page.keyboard.press('Escape');
+  step = 'show the Roles loading and error states';
+  const rolesUrl = /\/api\/v1\/orgs\/[^/]+\/roles$/;
+  await page.route(rolesUrl, async (route) => { await new Promise((r) => setTimeout(r, 3000)); await route.continue(); });
+  await page.goto(`${BASE}/o/lumen/settings/roles`, { waitUntil: 'commit' });
+  await page.waitForSelector('.set-detail .sk');
+  await check('settings roles: loading', { shot: 'settings-roles-loading' });
+  await page.waitForSelector('.set-rolelist li[data-role]');
+  await page.unroute(rolesUrl);
+  await page.route(rolesUrl, (route) => route.request().method() === 'OPTIONS'
+    ? route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': 'authorization,content-type,x-request-id', 'access-control-allow-methods': 'GET,OPTIONS' } })
+    : route.fulfill({ status: 500, contentType: 'application/json', headers: { ...cors, 'x-request-id': 'req-layout-i40' },
+      body: JSON.stringify({ error: { code: 'internal_error', message: 'Something went wrong on our side.', details: {} } }) }));
+  await page.goto(`${BASE}/o/lumen/settings/roles`, { waitUntil: 'commit' });
+  await page.waitForSelector('.set-detail .state-box.error');
+  await check('settings roles: error', { shot: 'settings-roles-error' });
+  await page.unroute(rolesUrl);
+
   step = 'open the Audit log area';
   const auditUrl = /\/api\/v1\/orgs\/[^/]+\/audit-events\?/;
   await go(page, '/o/lumen/settings/audit');
@@ -1634,7 +1672,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await go(page, '/o/lumen/settings');
   await page.waitForSelector('.set-nav a');
   const leadAreas = (await page.locator('.set-nav a').allInnerTexts()).map((t) => t.trim()).join('|');
-  if (leadAreas !== 'Fields and templates|AI|Profile, notifications and appearance') note(vp, 'settings (QA Lead)', [`the QA Lead sees the areas "${leadAreas}" instead of Fields and templates, AI and Profile`]);
+  if (leadAreas !== 'Roles|Fields and templates|AI|Profile, notifications and appearance') note(vp, 'settings (QA Lead)', [`the QA Lead sees the areas "${leadAreas}" instead of Roles, Fields and templates, AI and Profile`]);
   // under 768 px /settings is the list of areas and the area itself is hidden: open Fields and templates directly
   await go(page, '/o/lumen/settings/fields');
   await page.waitForSelector('table.t .label-chip');
@@ -1643,6 +1681,14 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await go(page, '/o/lumen/settings/ai');
   await page.waitForSelector('[data-panel="data-sent"] table');
   await check('/o/lumen/settings/ai (QA Lead, read only)', { shot: 'settings-ai-lead' });
+  step = 'open Roles as the QA Lead (read only, key list)';
+  await go(page, '/o/lumen/settings/roles');
+  await page.waitForSelector('.set-rolelist li[data-role]');
+  await check('/o/lumen/settings/roles (QA Lead, read only)', { shot: 'settings-roles-lead' });
+  await page.getByRole('button', { name: 'View Viewer permissions' }).click();
+  await page.waitForSelector('.modal .perm-keys li');
+  await check('role keys dialog (QA Lead)', { popup: '.modal', shot: 'settings-roles-lead-keys' });
+  await page.keyboard.press('Escape');
 
   // The Developer: severity and priority are disabled on the New bug form (D-032); the Viewer cannot report bugs
   await signInAs(page, 'diego@lumenfreight.test');

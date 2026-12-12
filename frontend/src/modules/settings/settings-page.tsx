@@ -17,9 +17,11 @@ import { ProfileTab } from "./components/profile-tab";
 import { GeneralSettings } from "./general-settings";
 import { PermissionDenied } from "./permission-denied";
 import { PlanSettings } from "./plan-settings";
+import { RolesSettings } from "./roles/roles-settings";
 
 const BODIES: Record<AreaId, () => ReactNode> = {
   general: () => <GeneralSettings />,
+  roles: () => <RolesSettings />,
   audit: () => <AuditTab />,
   plan: () => <PlanSettings />,
   fields: () => <LabelsTab />,

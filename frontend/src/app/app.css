@@ -547,4 +547,46 @@
     .set-shell.set-index > .set-detail { display: none; }
     .set-back { display: inline-flex; }
   }
+
+  /* ---- I-40: Roles and the permission grid (SCR-31, SCR-32; REQ-100, REQ-101) ---------------------------------------------------
+     Rules copied from components-settings.css of the locked prototype (approved-v2.html). */
+  .set-ro-banner { margin-bottom: var(--sp-4); }
+  .perm-t th.role, .perm-t td.ck { text-align: center; }
+  .perm-t tr.perm-area th { background: var(--sunken); color: var(--text); font-size: var(--fs-sm); text-transform: none; letter-spacing: 0; padding: var(--sp-2) var(--sp-3); text-align: left; }
+  .perm-t td.ck .yes { color: var(--success); font-weight: var(--fw-bold); }
+  .perm-t td.ck .no { color: var(--text-3); }
+  .perm-t tr.locked td { background: var(--sunken); }
+  .perm-t td.ck .checkbox { min-width: var(--target); justify-content: center; }
+  .perm-t td.pk { min-width: 220px; }
+  .perm-key { font-family: var(--font-mono); font-size: var(--fs-sm); font-weight: var(--fw-medium); overflow-wrap: anywhere; }
+  .perm-why { display: flex; gap: var(--sp-1); color: var(--text-2); font-size: var(--fs-xs); align-items: flex-start; }
+  .perm-why svg { width: 14px; height: 14px; flex: none; margin-top: 1px; }
+  .perm-mob { display: none; }
+  .perm-mob ul, .perm-keys { list-style: none; margin: 0; padding: 0; }
+  .perm-mob li { padding: var(--sp-3) 0; border-bottom: 1px solid var(--border); display: flex; flex-direction: column; gap: var(--sp-1); }
+  .perm-mob h3 { font-size: var(--fs-md); margin: var(--sp-4) 0 var(--sp-1); }
+  .perm-keys li { padding: var(--sp-1) 0; }
+  .set-rolelist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+  .set-rolelist li { display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border); }
+  .set-rolelist li:last-child { border-bottom: 0; }
+  .set-rolelist .grow { flex: 1; min-width: 200px; }
+  .set-lock { display: inline-flex; gap: 4px; align-items: center; font-size: var(--fs-xs); font-weight: var(--fw-bold); color: var(--text-2); border: 1px solid var(--border-strong); border-radius: var(--r-pill); padding: 2px 8px; }
+  .set-lock svg { width: 12px; height: 12px; }
+  .modal.wide { max-width: 1000px; display: flex; flex-direction: column; overflow: hidden; }
+  .modal.wide > .modal-head, .modal.wide > .modal-foot { flex: none; }
+  .modal.wide > .modal-foot { padding-top: var(--sp-4); border-top: 1px solid var(--border); }
+  .modal.wide > .modal-body { flex: 1; min-height: 0; overflow: auto; }
+  .modal.sheet-md { max-width: 560px; }
+  /* the checkbox itself is the 44px touch target on touch widths, as for the radios of the settings tiles (D-035) */
+  @media (max-width: 1024px) {
+    .perm-t .checkbox input, .perm-mob .checkbox input { width: 44px; height: 44px; margin: 0; }
+  }
+  @media (max-width: 767px) {
+    .perm-desk { display: none; }
+    .perm-mob { display: block; }
+    /* the editor is a full screen sheet */
+    .modal.wide { max-width: none; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
+    .modal.sheet-md { max-height: 100vh; border-radius: var(--r-lg); }
+    .modal-back:has(> .modal.wide) { padding: 0; }
+  }
 }
