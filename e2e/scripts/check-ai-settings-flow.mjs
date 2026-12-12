@@ -99,7 +99,7 @@ async function main() {
   try {
     const page = await signIn(browser, 'amara@lumenfreight.test');
     await page.goto(`${BASE}/o/lumen/settings`);
-    await page.getByRole('tab', { name: 'AI' }).click();
+    await page.locator('.set-nav').getByRole('link', { name: 'AI', exact: true }).click();
     await page.waitForURL('**/o/lumen/settings/ai');
     await page.waitForSelector('[data-panel="features"]');
     await page.waitForSelector('[data-panel="data-sent"] tbody tr');
@@ -142,12 +142,12 @@ async function main() {
     await ql.goto(`${BASE}/o/lumen/settings/ai`);
     await ql.waitForSelector('[data-panel="setup"]');
     await ql.waitForSelector('[data-panel="data-sent"] tbody tr');
-    check((await ql.locator('#settings-panel input, #settings-panel select, #settings-panel textarea').count()) === 0, 'a QA Lead has a control that changes the AI');
+    check((await ql.locator('.set-detail input, .set-detail select, .set-detail textarea').count()) === 0, 'a QA Lead has a control that changes the AI');
     log('a QA Lead sees the setup, the instruction and the data table, read only');
 
     const seen = await signIn(browser, viewer.email);
     await seen.goto(`${BASE}/o/lumen/settings/ai`);
-    await seen.waitForSelector('text=You do not have access to AI settings');
+    await seen.waitForSelector('text=You do not have access to AI');
     log('a Viewer has no access');
   } finally {
     await browser.close();

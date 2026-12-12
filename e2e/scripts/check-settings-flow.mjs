@@ -66,11 +66,12 @@ async function signIn(page, email, password) {
   await page.click('button[type=submit]');
   await page.waitForURL('**/o/lumen/dashboard');
 }
-const tabs = async (page) => (await page.locator('[role=tab]').allInnerTexts()).map((t) => t.trim());
-const activeTab = async (page) => (await page.locator('[role=tab][aria-selected=true]').innerText()).trim();
-async function openSettings(page, tab) {
-  await page.goto(`${BASE}/o/lumen/settings${tab ? `?tab=${tab}` : ''}`);
-  await page.waitForSelector('[role=tab]');
+const tabs = async (page) => (await page.locator('.set-nav a').allInnerTexts()).map((t) => t.trim());
+const activeTab = async (page) => (await page.locator('.set-nav a[aria-current=page]').innerText()).trim();
+// `area` is an area path (general, audit, profile...); `legacyTab` opens the old ?tab= address
+async function openSettings(page, area, legacyTab) {
+  await page.goto(`${BASE}/o/lumen/settings${area ? `/${area}` : legacyTab ? `?tab=${legacyTab}` : ''}`);
+  await page.waitForSelector('.set-nav a');
 }
 
 const state = { orgId: '', original: null, adminToken: '', labelId: '', membershipId: '', eventsInserted: false };
@@ -83,6 +84,14 @@ async function cleanup() {
     const ok = r.status === 200 && back.json.name === state.original.name && back.json.ai_enabled === state.original.ai_enabled
       && back.json.ai_daily_limit === state.original.ai_daily_limit;
     notes.push(ok ? 'workspace settings restored' : 'WORKSPACE SETTINGS NOT RESTORED');
+  }
+  if (state.general && state.adminToken) {
+    const r = await api(`/orgs/${state.orgId}/settings/general`, { method: 'PATCH', token: state.adminToken, body: state.general });
+    notes.push(r.status === 200 ? 'general settings restored' : 'GENERAL SETTINGS NOT RESTORED');
+  }
+  if (state.logoSet) {
+    const r = await api(`/orgs/${state.orgId}/settings/general/logo`, { method: 'DELETE', token: state.adminToken });
+    notes.push(`logo removed (${r.status})`);
   }
   if (state.labelId) {
     const r = await api(`/orgs/${state.orgId}/labels/${state.labelId}`, { method: 'DELETE', token: state.adminToken });
@@ -108,6 +117,7 @@ async function main() {
   const O = `/orgs/${state.orgId}`;
   const org = (await api(O, { token: state.adminToken })).json;
   state.original = { name: org.name, ai_enabled: org.ai_enabled, ai_daily_limit: org.ai_daily_limit };
+  state.general = { accent_theme: org.accent_theme, time_zone: org.time_zone, date_format: org.date_format, language: org.language };
   const members = (await api(`${O}/members?page_size=100`, { token: state.adminToken })).json.items;
   const byRole = (role) => members.find((m) => m.role === role && m.user.email.endsWith('@lumenfreight.test') && m.user.email !== 'amara@lumenfreight.test')?.user.email;
   const lead = byRole('qa_lead'); const viewer = byRole('viewer'); const developer = byRole('developer');
@@ -160,62 +170,66 @@ async function main() {
     const admin = await ctxAdmin.newPage();
     await signIn(admin, 'amara@lumenfreight.test', PW);
     await openSettings(admin);
-    check(JSON.stringify(await tabs(admin)) === JSON.stringify(['Organization', 'Labels', 'Audit log', 'AI', 'My profile']), `Org Admin tabs: ${await tabs(admin)}`);
-    check((await activeTab(admin)) === 'Organization', 'Org Admin starts on Organization');
+    const LABELS = { general: 'General', audit: 'Audit log', plan: 'Plan and usage', fields: 'Fields and templates', ai: 'AI', profile: 'Profile, notifications and appearance' };
+    check(JSON.stringify(await tabs(admin)) === JSON.stringify(Object.values(LABELS)), `Org Admin areas: ${await tabs(admin)}`);
+    check((await activeTab(admin)) === 'General', 'Org Admin starts on General');
 
-    for (const [role, email, expected] of [['QA Lead', lead, ['Labels', 'AI', 'My profile']], ['Viewer', viewer, ['My profile']]]) {
+    for (const [role, email, expected] of [['QA Lead', lead, [LABELS.fields, LABELS.ai, LABELS.profile]], ['Viewer', viewer, [LABELS.profile]]]) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       await signIn(page, email, PW);
       await openSettings(page);
-      check(JSON.stringify(await tabs(page)) === JSON.stringify(expected), `${role} tabs: ${await tabs(page)}`);
-      for (const asked of ['audit', 'org']) {
+      check(JSON.stringify(await tabs(page)) === JSON.stringify(expected), `${role} areas: ${await tabs(page)}`);
+      for (const asked of ['audit', 'general', 'plan']) {
+        const requests = [];
+        page.on('request', (r) => { if (/\/(audit-events|plan)(\?|$)|\/settings\/general/.test(r.url())) requests.push(r.url()); });
         await openSettings(page, asked);
-        check((await activeTab(page)) === 'My profile', `${role} asking for ?tab=${asked} should land on My profile, got ${await activeTab(page)}`);
-        check((await page.locator('#p-name').count()) === 1 && (await page.locator('#s-name').count()) === 0, `${role}: ?tab=${asked} showed another tab's content`);
+        await page.getByText('You do not have access to').waitFor();
+        check((await page.locator('#p-name').count()) === 0 && (await page.locator('#g-name').count()) === 0, `${role}: /settings/${asked} showed the area's content`);
+        check(requests.length === 0, `${role}: /settings/${asked} fetched data before saying no: ${requests}`);
+        page.removeAllListeners('request');
       }
+      await openSettings(page, null, 'org'); // the old address of the Organization tab, the role may not use General
+      await page.waitForURL('**/settings/profile');
       await ctx.close();
-      log(`${role} sees ${expected.join(' and ')}; ?tab=audit and ?tab=org fall back to My profile`);
+      log(`${role} sees ${expected.join(' and ')}; a forbidden area says so and fetches nothing; ?tab=org lands on Profile`);
     }
+    await openSettings(admin, null, 'audit');
+    await admin.waitForURL('**/settings/audit');
+    await openSettings(admin, null, 'labels');
+    await admin.waitForURL('**/settings/fields');
+    log('the old ?tab= addresses reach their areas');
 
-    // 5. Organization: name, AI switch and the daily limit (disabled and kept while AI is off)
-    await openSettings(admin, 'org');
-    await admin.waitForSelector('#s-name');
-    await fillStable(admin, '#s-name', `${state.original.name} (flow i11)`);
+    // 5. General: name, date format and the logo (the AI switch and limit live in the AI area, checked by check-ai-settings-flow)
+    await openSettings(admin, 'general');
+    await admin.waitForSelector('#g-name');
+    await fillStable(admin, '#g-name', `${state.original.name} (flow i39)`);
+    await admin.selectOption('#g-df', 'iso');
     await admin.click('button:has-text("Save changes")');
-    await admin.getByText('Settings saved').waitFor();
-    check((await api(O, { token: state.adminToken })).json.name === `${state.original.name} (flow i11)`, 'the workspace name was not saved');
-    log('the workspace name saved');
-
-    const limitBefore = String(state.original.ai_daily_limit);
-    await admin.waitForSelector('#s-ai');
-    if (!(await admin.isChecked('#s-ai'))) { await admin.click('label.switch'); await admin.click('button:has-text("Save AI settings")'); await admin.getByText('AI settings saved').waitFor(); }
-    await admin.click('label.switch'); // AI off
-    check(!(await admin.isChecked('#s-ai')), 'the switch did not turn off');
-    check(await admin.isDisabled('#s-lim'), 'the daily limit is not disabled while AI is off');
-    check((await admin.inputValue('#s-lim')) === limitBefore, 'the daily limit value was not kept while AI is off');
-    check((await admin.locator('#s-lim').count()) === 1 && await admin.locator('#s-lim').isVisible(), 'the daily limit must stay visible while AI is off');
-    await admin.click('button:has-text("Save AI settings")');
-    await admin.getByText('AI settings saved').waitFor();
-    const off = (await api(O, { token: state.adminToken })).json;
-    check(off.ai_enabled === false && off.ai_daily_limit === Number(limitBefore), `after AI off: ${off.ai_enabled}, limit ${off.ai_daily_limit}`);
-    const me = (await api('/auth/me', { token: state.adminToken })).json;
-    check(me.memberships.find((m) => m.org.id === state.orgId).org.ai_enabled === false, '/auth/me still says AI is on');
-    await admin.reload();
-    await admin.waitForSelector('#s-ai');
-    check(!(await admin.isChecked('#s-ai')) && await admin.isDisabled('#s-lim') && (await admin.inputValue('#s-lim')) === limitBefore, 'after a reload AI off, the limit disabled and kept');
-    log(`AI off: the limit field is disabled, visible and still ${limitBefore}; the API and /auth/me agree`);
-    await admin.click('label.switch'); // AI on again
-    check(!(await admin.isDisabled('#s-lim')), 'the limit stays disabled after AI is switched on');
-    await fillStable(admin, '#s-lim', '321');
-    await admin.click('button:has-text("Save AI settings")');
-    await admin.getByText('AI settings saved').waitFor();
-    const on = (await api(O, { token: state.adminToken })).json;
-    check(on.ai_enabled === true && on.ai_daily_limit === 321, `after AI on: ${on.ai_enabled}, limit ${on.ai_daily_limit}`);
-    await fillStable(admin, '#s-lim', '0');
-    await admin.click('button:has-text("Save AI settings")');
-    await admin.getByText('Use a number from 1 to 100000.').waitFor();
-    log('the limit saved (321) and 0 is refused with a message');
+    await admin.waitForSelector('.set-save[data-state="saved"]');
+    const general = (await api(O, { token: state.adminToken })).json;
+    check(general.name === `${state.original.name} (flow i39)` && general.date_format === 'iso', `General was not saved: ${general.name}, ${general.date_format}`);
+    check(/\d{4}-\d{2}-\d{2}/.test(await (async () => { await admin.goto(`${BASE}/o/lumen/members`); await admin.waitForSelector('table.t tbody tr'); return admin.locator('table.t tbody').innerText(); })()), 'the date format ISO is not applied in the members list');
+    log('General saved: the name and the date format, which the members list follows');
+    const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+    await openSettings(admin, 'general');
+    await admin.waitForSelector('#g-name');
+    await admin.setInputFiles('#g-logo-file', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>') });
+    await admin.getByText('SVG files and other types are refused').waitFor();
+    await admin.setInputFiles('#g-logo-file', { name: 'logo.png', mimeType: 'image/png', buffer: tinyPng });
+    await admin.click('button:has-text("Save changes")');
+    await admin.waitForSelector('.set-save[data-state="saved"]');
+    state.logoSet = true;
+    const withLogo = (await api(O, { token: state.adminToken })).json;
+    check(withLogo.logo_url && withLogo.logo_url.includes('/logo?v='), 'the logo was not saved');
+    await admin.waitForSelector('.org-badge img');
+    log('an SVG logo is refused, a PNG logo is saved and shows in the top bar');
+    const plan = (await api(`${O}/plan`, { token: state.adminToken })).json;
+    await openSettings(admin, 'plan');
+    await admin.waitForSelector('[data-stat="members"]');
+    check((await admin.locator('[data-stat="members"]').innerText()).includes(String(plan.members.count)), 'Plan and usage does not show the member count');
+    check((await admin.locator('[data-stat="invoices"]').innerText()).includes('not available yet'), 'Plan and usage does not say invoices are not available');
+    log(`Plan and usage shows ${plan.plan_display.name}, ${plan.members.count} members and invoices not available`);
 
     // 6. The person changes their name and password in the screen (their own session, on a new context)
     const ctxPerson = await browser.newContext({ viewport: { width: 1440, height: 900 } });
@@ -223,9 +237,9 @@ async function main() {
     await signIn(person, EMAIL, PASS_A);
     await person.click('button.user-btn');
     await person.click('a:has-text("My profile")');
-    await person.waitForURL('**/settings?tab=profile');
+    await person.waitForURL('**/settings/profile');
     await person.waitForSelector('#p-name');
-    check((await activeTab(person)) === 'My profile' && (await person.inputValue('#p-email')) === EMAIL && await person.isDisabled('#p-email'), 'the profile shows the email, read only');
+    check((await activeTab(person)) === 'Profile, notifications and appearance' && (await person.inputValue('#p-email')) === EMAIL && await person.isDisabled('#p-email'), 'the profile shows the email, read only');
     await fillStable(person, '#p-name', NAME2);
     await person.click('button:has-text("Save profile")');
     await person.getByText('Profile saved').waitFor();

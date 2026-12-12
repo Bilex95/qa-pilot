@@ -578,9 +578,9 @@ for (const vp of VIEWPORTS.filter(wanted)) {
 
   // Settings, Labels tab (I-02): default table with a 40 character name, the New label dialog and its error state
   step = 'open settings';
-  await go(page, '/o/lumen/settings?tab=labels');
+  await go(page, '/o/lumen/settings/fields');
   await page.waitForSelector('table.t .label-chip');
-  await check('/o/lumen/settings (labels)', { shot: 'settings-labels' });
+  await check('/o/lumen/settings/fields (labels)', { shot: 'settings-labels' });
   step = 'open the New label dialog';
   await page.click('button:has-text("New label")');
   await page.waitForSelector('.modal');
@@ -943,30 +943,74 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.unroute(genUrl);
 
   // Settings (I-11): Organization, Audit log and My profile as the Org Admin, with their error, loading and empty states
-  step = 'open the Organization tab';
+  // Settings shell (I-39, SCR-26, SCR-27, SCR-35): the index, General with its states, Plan and usage, the old tab address
+  step = 'open the Settings index';
   await go(page, '/o/lumen/settings');
-  await page.waitForSelector('#s-name');
-  await page.waitForSelector('#s-lim');
-  await check('/o/lumen/settings (Organization)', { shot: 'settings-org' });
-  step = 'turn AI off in the form (not saved)';
-  await page.click('label.switch');
-  if (!(await page.isDisabled('#s-lim')) || !(await page.isVisible('#s-lim'))) note(vp, 'settings (AI off)', ['the daily limit must be disabled and still visible while AI is off']);
-  await check('settings: AI off, daily limit disabled', { shot: 'settings-org-ai-off' });
+  await page.waitForSelector('.set-shell.set-index .set-nav a');
+  await check('/o/lumen/settings (index, list)', { shot: 'settings-shell' });
+  step = 'open a detail screen at 390 px (list, then detail)';
+  await go(page, '/o/lumen/settings/general');
+  await page.waitForSelector('#g-name');
+  await check('/o/lumen/settings/general (default)', { shot: 'settings-general' });
+  step = 'change the date format (dirty)';
+  await page.selectOption('#g-df', 'iso');
+  await page.waitForSelector('.set-save[data-state="dirty"]');
+  await check('settings general: unsaved changes', { shot: 'settings-general-dirty' });
+  step = 'pick a logo that is refused (SVG)';
+  await page.setInputFiles('#g-logo-file', { name: 'logo.svg', mimeType: 'image/svg+xml', buffer: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"></svg>') });
+  await page.waitForSelector('.set-logo .err');
+  await check('settings general: logo refused', { shot: 'settings-general-logo-error' });
+  step = 'pick a logo that is accepted';
+  const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');
+  await page.setInputFiles('#g-logo-file', { name: 'lumen-logo-2026.png', mimeType: 'image/png', buffer: tinyPng });
+  await page.waitForSelector('text=new, not saved yet');
+  await check('settings general: logo picked', { shot: 'settings-general-logo-picked' });
   step = 'submit a name that is too short';
-  await page.fill('#s-name', 'x');
+  await page.fill('#g-name', 'x');
   await page.click('button:has-text("Save changes")');
-  await page.waitForSelector('#s-name-e');
-  await check('settings: workspace name error', { shot: 'settings-org-error' });
-  step = 'enter a daily limit that is not allowed';
-  await page.click('label.switch');
-  await page.fill('#s-lim', '0');
-  await page.click('button:has-text("Save AI settings")');
-  await page.waitForSelector('#s-lim-e');
-  await check('settings: daily limit error', { shot: 'settings-org-limit-error' });
+  await page.waitForSelector('#g-name-e');
+  await check('settings general: workspace name error', { shot: 'settings-general-invalid' });
+  step = 'show the General loading and error states';
+  const orgUrl = /\/api\/v1\/orgs\/[0-9a-f-]{36}$/;
+  await page.route(orgUrl, async (route) => { await new Promise((r) => setTimeout(r, 3000)); await route.continue(); });
+  await page.goto(`${BASE}/o/lumen/settings/general`, { waitUntil: 'commit' });
+  await page.waitForSelector('.set-detail .sk');
+  await check('settings general: loading', { shot: 'settings-general-loading' });
+  await page.waitForSelector('#g-name');
+  await page.unroute(orgUrl);
+  await page.route(orgUrl, (route) => route.request().method() === 'OPTIONS'
+    ? route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': 'authorization,content-type,x-request-id', 'access-control-allow-methods': 'GET,OPTIONS' } })
+    : route.fulfill({ status: 500, contentType: 'application/json', headers: { ...cors, 'x-request-id': 'req-layout-i39' },
+      body: JSON.stringify({ error: { code: 'internal_error', message: 'Something went wrong on our side.', details: {} } }) }));
+  await page.goto(`${BASE}/o/lumen/settings/general`, { waitUntil: 'commit' });
+  await page.waitForSelector('.set-detail .state-box.error');
+  await check('settings general: error', { shot: 'settings-general-error' });
+  await page.unroute(orgUrl);
 
-  step = 'open the Audit log tab';
+  step = 'open Plan and usage';
+  await go(page, '/o/lumen/settings/plan');
+  await page.waitForSelector('[data-stat="storage"]');
+  await check('/o/lumen/settings/plan (default)', { shot: 'settings-plan' });
+  step = 'show the Plan loading and error states';
+  const planUrl = /\/api\/v1\/orgs\/[^/]+\/plan$/;
+  await page.route(planUrl, async (route) => { await new Promise((r) => setTimeout(r, 3000)); await route.continue(); });
+  await page.goto(`${BASE}/o/lumen/settings/plan`, { waitUntil: 'commit' });
+  await page.waitForSelector('.set-detail .sk');
+  await check('settings plan: loading', { shot: 'settings-plan-loading' });
+  await page.waitForSelector('[data-stat="storage"]');
+  await page.unroute(planUrl);
+  await page.route(planUrl, (route) => route.request().method() === 'OPTIONS'
+    ? route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': 'authorization,content-type,x-request-id', 'access-control-allow-methods': 'GET,OPTIONS' } })
+    : route.fulfill({ status: 500, contentType: 'application/json', headers: { ...cors, 'x-request-id': 'req-layout-i39b' },
+      body: JSON.stringify({ error: { code: 'internal_error', message: 'Something went wrong on our side.', details: {} } }) }));
+  await page.goto(`${BASE}/o/lumen/settings/plan`, { waitUntil: 'commit' });
+  await page.waitForSelector('.set-detail .state-box.error');
+  await check('settings plan: error', { shot: 'settings-plan-error' });
+  await page.unroute(planUrl);
+
+  step = 'open the Audit log area';
   const auditUrl = /\/api\/v1\/orgs\/[^/]+\/audit-events\?/;
-  await go(page, '/o/lumen/settings?tab=audit');
+  await go(page, '/o/lumen/settings/audit');
   await page.waitForSelector('table.t tbody tr');
   await check('settings: audit log', { shot: 'settings-audit' });
   step = 'filter the audit log to a range with no events';
@@ -980,8 +1024,8 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await check('settings: audit log, bad date range', { shot: 'settings-audit-range' });
   step = 'show the audit log loading and error states';
   await page.route(auditUrl, async (route) => { await new Promise((r) => setTimeout(r, 3000)); await route.continue(); });
-  await page.goto(`${BASE}/o/lumen/settings?tab=audit`, { waitUntil: 'commit' });
-  await page.waitForSelector('h1:has-text("Settings")');
+  await page.goto(`${BASE}/o/lumen/settings/audit`, { waitUntil: 'commit' });
+  await page.waitForSelector('h1:has-text("Audit log")');
   await page.waitForSelector('.sk');
   await check('settings: audit log loading', { shot: 'settings-audit-loading' });
   await page.waitForSelector('table.t tbody tr');
@@ -990,13 +1034,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
     ? route.fulfill({ status: 204, headers: { ...cors, 'access-control-allow-headers': 'authorization,content-type,x-request-id', 'access-control-allow-methods': 'GET,OPTIONS' } })
     : route.fulfill({ status: 500, contentType: 'application/json', headers: { ...cors, 'x-request-id': 'req-layout-i11' },
       body: JSON.stringify({ error: { code: 'internal_error', message: 'Something went wrong on our side.', details: {} } }) }));
-  await go(page, '/o/lumen/settings?tab=audit');
+  await go(page, '/o/lumen/settings/audit');
   await page.waitForSelector('.state-box.error');
   await check('settings: audit log error', { shot: 'settings-audit-error' });
   await page.unroute(auditUrl);
 
   step = 'open My profile';
-  await go(page, '/o/lumen/settings?tab=profile');
+  await go(page, '/o/lumen/settings/profile');
   await page.waitForSelector('#p-name');
   await check('settings: my profile', { shot: 'settings-profile' });
   step = 'submit the empty password form';
@@ -1588,9 +1632,9 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await check('/o/lumen/members (QA Lead, read only)', { shot: 'members-lead' });
   step = 'open settings as the QA Lead';
   await go(page, '/o/lumen/settings');
-  await page.waitForSelector('[role=tab]');
-  const leadTabs = (await page.locator('[role=tab]').allInnerTexts()).map((t) => t.trim()).join('|');
-  if (leadTabs !== 'Labels|AI|My profile') note(vp, 'settings (QA Lead)', [`the QA Lead sees the tabs "${leadTabs}" instead of Labels, AI and My profile`]);
+  await page.waitForSelector('.set-nav a');
+  const leadAreas = (await page.locator('.set-nav a').allInnerTexts()).map((t) => t.trim()).join('|');
+  if (leadAreas !== 'Fields and templates|AI|Profile, notifications and appearance') note(vp, 'settings (QA Lead)', [`the QA Lead sees the areas "${leadAreas}" instead of Fields and templates, AI and Profile`]);
   await page.waitForSelector('table.t .label-chip');
   await check('/o/lumen/settings (QA Lead)', { shot: 'settings-lead' });
   step = 'open AI settings as the QA Lead';
@@ -1667,13 +1711,22 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   step = 'open settings as the Viewer';
   await go(page, '/o/lumen/settings');
   await page.waitForSelector('#p-name');
-  const viewerTabs = (await page.locator('[role=tab]').allInnerTexts()).map((t) => t.trim()).join('|');
-  if (viewerTabs !== 'My profile') note(vp, 'settings (Viewer)', [`the Viewer sees the tabs "${viewerTabs}" instead of only My profile`]);
+  const viewerAreas = (await page.locator('.set-nav a').allInnerTexts()).map((t) => t.trim()).join('|');
+  if (viewerAreas !== 'Profile, notifications and appearance') note(vp, 'settings (Viewer)', [`the Viewer sees the areas "${viewerAreas}" instead of only Profile`]);
   await check('/o/lumen/settings (Viewer)', { shot: 'settings-viewer' });
-  step = 'open AI settings and the AI home as the Viewer';
+  step = 'open settings areas the Viewer may not use (SCR-77 inside the shell, nothing fetched)';
+  const fetched = [];
+  page.on('request', (r) => { if (/\/(plan|audit-events|ai\/settings)(\?|$)/.test(r.url())) fetched.push(r.url()); });
   await go(page, '/o/lumen/settings/ai');
-  await page.waitForSelector('text=You do not have access to AI settings');
+  await page.waitForSelector('text=You do not have access to AI');
   await check('/o/lumen/settings/ai (Viewer, no access)', { shot: 'settings-ai-denied' });
+  await go(page, '/o/lumen/settings/plan');
+  await page.waitForSelector('text=You do not have access to Plan and usage');
+  await check('/o/lumen/settings/plan (Viewer, denied)', { shot: 'denied' });
+  await go(page, '/o/lumen/settings/general');
+  await page.waitForSelector('text=You do not have access to General');
+  await check('/o/lumen/settings/general (Viewer, denied)', { shot: 'settings-general-denied' });
+  if (fetched.length) note(vp, 'settings denied (Viewer)', [`a forbidden area fetched data: ${fetched.join(', ')}`]);
   await go(page, '/o/lumen/guide');
   await page.waitForSelector('text=The guide is on its way');
   await check('/o/lumen/guide (placeholder)', { shot: 'guide' });
@@ -1718,7 +1771,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.keyboard.press('Escape');
   // A workspace with no labels shows the empty state (the long names fixture org has none)
   step = 'open settings in the long names workspace';
-  await go(page, `/o/${LONG.slug}/settings?tab=labels`); // Organization is the first tab since I-11; the empty state is on Labels
+  await go(page, `/o/${LONG.slug}/settings/fields`); // the empty state is on Labels
   await page.waitForSelector('.state-box');
   await check('long names: settings (labels empty state)', { shot: 'settings-labels-empty' });
   step = 'open members in the long names workspace';

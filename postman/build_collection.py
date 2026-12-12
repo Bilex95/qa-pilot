@@ -140,6 +140,62 @@ folders = [
         req("Create org with taken slug (API-020 conflict)", "POST", "/api/v1/orgs", token="newToken",
             body={"name": "Taken", "slug": "{{orgSlug}}"}, tests=[status(409), err("slug_taken")]),
     ]},
+    {"name": "Settings general and plan", "item": [
+        req("Update general (API-164)", "PATCH", f"{O}/settings/general", token="adminToken",
+            body={"accent_theme": "indigo", "time_zone": "UTC", "date_format": "dmy", "language": "en"}, tests=[
+                status(200),
+                'pm.test("the six fields", () => { const g = pm.response.json(); pm.expect(g.accent_theme).to.eql("indigo"); '
+                'pm.expect(g.time_zone).to.eql("UTC"); pm.expect(g.date_format).to.eql("dmy"); pm.expect(g.language).to.eql("en"); '
+                'pm.expect(g.name).to.be.a("string"); });']),
+        req("Update general with a bad zone (API-164 invalid)", "PATCH", f"{O}/settings/general", token="adminToken",
+            body={"time_zone": "Mars/Base"}, tests=[status(422), err("validation_error")]),
+        req("Update general with a short name (API-164 invalid)", "PATCH", f"{O}/settings/general", token="adminToken",
+            body={"name": "X"}, tests=[status(422), err("validation_error")]),
+        req("Update general without token (API-164 unauthorized)", "PATCH", f"{O}/settings/general", body={"language": "en"},
+            tests=[status(401), err("unauthorized")]),
+        req("Update general as QA Lead (API-164 forbidden)", "PATCH", f"{O}/settings/general", token="leadToken", body={"language": "en"},
+            tests=[status(403), err("forbidden")]),
+        req("Update general of other org (API-164 cross tenant)", "PATCH", f"{F}/settings/general", token="adminToken",
+            body={"language": "en"}, tests=[status(404), err("org_not_found")]),
+        req("Upload a logo (API-165)", "POST", f"{O}/settings/general/logo", token="adminToken", formdata=upload_file("lumen-logo.png"),
+            tests=[status(200), 'pm.test("logo url", () => pm.expect(pm.response.json().logo_url).to.include("/logo?v="));']),
+        req("Upload an SVG logo (API-165 refused)", "POST", f"{O}/settings/general/logo", token="adminToken",
+            formdata=upload_file("logo.svg"), tests=[status(415), err("unsupported_type")]),
+        req("Upload a logo with the wrong first bytes (API-165 invalid)", "POST", f"{O}/settings/general/logo", token="adminToken",
+            formdata=upload_file("not-an-image.png"), tests=[status(415), err("unsupported_type")]),
+        req("Upload a logo without token (API-165 unauthorized)", "POST", f"{O}/settings/general/logo",
+            formdata=upload_file("lumen-logo.png"), tests=[status(401), err("unauthorized")]),
+        req("Upload a logo as Viewer (API-165 forbidden)", "POST", f"{O}/settings/general/logo", token="viewerToken",
+            formdata=upload_file("lumen-logo.png"), tests=[status(403), err("forbidden")]),
+        req("Upload a logo to other org (API-165 cross tenant)", "POST", f"{F}/settings/general/logo", token="adminToken",
+            formdata=upload_file("lumen-logo.png"), tests=[status(404), err("org_not_found")]),
+        req("Read the logo as Viewer (API-167)", "GET", f"{O}/logo", token="viewerToken", tests=[
+            status(200),
+            'pm.test("an image, nosniff", () => { pm.expect(pm.response.headers.get("Content-Type")).to.eql("image/png"); '
+            'pm.expect(pm.response.headers.get("X-Content-Type-Options")).to.eql("nosniff"); });']),
+        req("Read the logo without token (API-167 unauthorized)", "GET", f"{O}/logo", tests=[status(401), err("unauthorized")]),
+        req("Read the logo of other org (API-167 cross tenant)", "GET", f"{F}/logo", token="adminToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Remove the logo as Viewer (API-166 forbidden)", "DELETE", f"{O}/settings/general/logo", token="viewerToken",
+            tests=[status(403), err("forbidden")]),
+        req("Remove the logo without token (API-166 unauthorized)", "DELETE", f"{O}/settings/general/logo",
+            tests=[status(401), err("unauthorized")]),
+        req("Remove the logo of other org (API-166 cross tenant)", "DELETE", f"{F}/settings/general/logo", token="adminToken",
+            tests=[status(404), err("org_not_found")]),
+        req("Remove the logo (API-166)", "DELETE", f"{O}/settings/general/logo", token="adminToken", tests=[status(204)]),
+        req("Read the logo after removal (API-167 not found)", "GET", f"{O}/logo", token="viewerToken",
+            tests=[status(404), err("not_found")]),
+        req("Plan and usage (API-170)", "GET", f"{O}/plan", token="adminToken", tests=[
+            status(200),
+            'pm.test("Solo Flight with the usage", () => { const p = pm.response.json(); pm.expect(p.plan).to.eql("solo_flight"); '
+            'pm.expect(p.plan_display.name).to.eql("Solo Flight"); pm.expect(p.members.count).to.be.above(0); '
+            'pm.expect(p.members.suggested_limit).to.eql(3); pm.expect(p.ai.daily_limit).to.be.above(0); '
+            'pm.expect(p.storage_mb).to.be.a("number"); pm.expect(p.invoices).to.eql("not_available"); });']),
+        req("Plan and usage without token (API-170 unauthorized)", "GET", f"{O}/plan", tests=[status(401), err("unauthorized")]),
+        req("Plan and usage as QA Lead (API-170 forbidden)", "GET", f"{O}/plan", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("Plan and usage of other org (API-170 cross tenant)", "GET", f"{F}/plan", token="adminToken",
+            tests=[status(404), err("org_not_found")]),
+    ]},
     {"name": "Members", "item": [
         req("List members as Developer (API-024, no emails)", "GET", f"{O}/members?page_size=100", token="devToken",
             tests=[status(200), 'pm.test("emails hidden", () => pm.expect(pm.response.json().items.every(m => m.user.email === null)).to.be.true);']),

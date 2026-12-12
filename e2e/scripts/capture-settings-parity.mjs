@@ -1,4 +1,5 @@
 // I-11 parity capture: the real Settings screen next to the locked screenshots (design/screenshots/settings-*).
+// SUPERSEDED by capture-settings-shell-parity.mjs (I-39): the four tab screen it captured is now the shell, so its addresses are gone.
 //
 // Usage (from e2e/, stack up, baseline seeded):
 //   powershell -File ../scripts/with-wsl.ps1 -Up node scripts/capture-settings-parity.mjs

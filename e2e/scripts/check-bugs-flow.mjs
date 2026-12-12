@@ -243,7 +243,7 @@ try {
   // 6. The label delete confirmation says how many bugs lose the label
   step = 'delete the label through the confirmation';
   const lead = await signIn(browser, 'amara@lumenfreight.test');
-  await lead.goto(`${BASE}/o/lumen/settings?tab=labels`); // Organization is the first tab since I-11
+  await lead.goto(`${BASE}/o/lumen/settings/fields`);
   await lead.waitForSelector(`button[aria-label="Delete label ${labelName}"]`);
   await lead.click(`button[aria-label="Delete label ${labelName}"]`);
   await lead.waitForSelector('#delete-label-count');

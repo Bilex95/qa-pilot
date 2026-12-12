@@ -51,6 +51,8 @@ const screens = [
   ['reports', '/o/lumen/reports', '.panel .panel-head h2'],
   ['members', '/o/lumen/members', 'table.t tbody tr'],
   ['settings', '/o/lumen/settings', 'h1'],
+  ['settings general', '/o/lumen/settings/general', '#g-name'],
+  ['settings plan', '/o/lumen/settings/plan', '[data-stat="storage"]'],
   ['not found', '/o/lumen/nothing-here', 'text=Page not found'],
 ];
 
