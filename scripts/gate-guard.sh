@@ -30,15 +30,18 @@ docs_only() { # $1 = marker commit; true when every file changed from it to HEAD
   [ -z "$bad" ]
 }
 
-# D-154: the NEWMAN marker alone may be carried forward when every file changed since it passed is under frontend/src/ or is documentation
-# (the docs_only list). Anything else (frontend/package*.json, frontend config or Dockerfiles, backend/, postman/, scripts/, e2e/, compose
-# files, workflows, migrations, seed data) keeps it stale. Never applied to another check, never edits a marker; CI runs Newman on every push.
+# D-154: the NEWMAN marker alone may be carried forward when every file changed since it passed is under frontend/src/, under e2e/scripts/
+# (owner approval 12 Dec 2026: Newman never calls e2e/scripts) or is documentation (the docs_only list). Anything else (frontend/package*.json,
+# frontend config or Dockerfiles, backend/, postman/, scripts/, other e2e files such as package*.json and the Playwright config, compose files,
+# workflows, migrations, seed data, any path that climbs out with ..) keeps it stale. Never applied to another check, never edits a marker;
+# CI runs Newman on every push.
 frontend_only() { # $1 = marker commit
   git merge-base --is-ancestor "$1" HEAD 2>/dev/null || return 1
   files="$(git diff --name-only "$1" HEAD 2>/dev/null)" || return 1
   [ -n "$files" ] || return 0
-  bad="$(printf '%s\n' "$files" | grep -Ev '^(frontend/src/.*|docs/.*\.md|PROGRESS\.md|design/review-[^/]+/.*)$' || true)"
-  [ -z "$bad" ]
+  bad="$(printf '%s\n' "$files" | grep -Ev '^(frontend/src/.*|e2e/scripts/.*|docs/.*\.md|PROGRESS\.md|design/review-[^/]+/.*)$' || true)"
+  climbs="$(printf '%s\n' "$files" | grep -E '(^|/)\.\.(/|$)' || true)"
+  [ -z "$bad" ] && [ -z "$climbs" ]
 }
 
 # flow scripts the push needs, from the files it changes (base = what origin already has)
@@ -61,7 +64,7 @@ required_flows() {
       frontend/src/modules/bugs/*|backend/app/modules/bugs/*) add check-bugs-flow check-bug-detail-flow ;;
       frontend/src/modules/dashboard/*|backend/app/modules/dashboard/*) add check-dashboard-flow ;;
       frontend/src/modules/members/*) add check-members-flow ;;
-      frontend/src/modules/orgs/*|frontend/src/modules/settings/*) add check-settings-flow ;;
+      frontend/src/modules/orgs/*|frontend/src/modules/settings/*|backend/app/modules/orgs/*) add check-settings-flow check-roles-flow ;;
       frontend/src/modules/projects/*|backend/app/modules/projects/*) add check-projects-flow ;;
       frontend/src/modules/releases/*|backend/app/modules/releases/*) add check-releases-flow ;;
       frontend/src/modules/testing/*|backend/app/modules/testing/*) add check-tests-flow check-runs-flow check-run-save-flow ;;

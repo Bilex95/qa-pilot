@@ -469,6 +469,7 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **Same change set (owner, 9 Dec 2026), CI artifacts:** `retention-days: 1` on both screenshot uploads, and the layout screenshots are uploaded only when a layout job fails (`if: failure()`; parity stays `always()` because the parity job is the evidence). 1,205 older artifacts (34 GB of 1,214) were deleted through the API the same day, keeping the 9 of the newest completed main run (48178859789). Test: `test_screenshot_artifacts_keep_one_day_and_layout_uploads_only_on_failure`.
 * **Owner conditions:** applies only when the diff since the last Newman pass touches no backend, API, migration, seed, postman or docker files; CI must still run its own API tests on every push; the gate report must say "Newman carried forward from <head>" (this wording replaces "carried from" below).
 * **Not applied to bb7d557:** the files qualified (`frontend/src/app/app.css` and docs), but the guard has no such rule yet and building it changes `scripts/`, which makes the marker stale. The owner runs Newman for that push.
+* **Extension (owner approval, 12 Dec 2026, built in I-40):** `e2e/scripts/**` also keeps the Newman marker carried forward, because Newman never calls `e2e/scripts`, and CI still runs Newman on every push. Still stale: backend, postman, migrations, seed, compose and Docker files, `scripts/`, workflows, package files, frontend config, `e2e/package*.json`, the Playwright config, any other e2e path, and any path that climbs out with `..`. Tests in `scripts/tests/test_gate_guard.py`. The scripts change itself makes the Newman marker stale once; the owner's next Newman run covers it.
 * **Why:** Newman calls the backend directly (`backend:8000`), never the frontend, and only the owner can run it on the build machine.
 * **Rule:** the Newman marker, and no other, stays valid when every file changed since it passed is under `frontend/src/**` or is documentation as D-141 defines it. The gate report shows it as "carried from <commit>", never as run at HEAD.
 
@@ -487,6 +488,16 @@ Format: `D-###`, question, options considered, decision, reason. Each decision w
 * **What:** `backend/app/core/tests/test_crypto_stored_values.py` was committed to PR #38's branch (cryptography 46.0.3 to 50.0.0) with the GitHub contents API as `bc193f5`, without `safe-push.sh`. Pushing it the normal way needed all seven local gates and an owner Newman run on that branch for one test file.
 * **Conditions met:** the test passed locally on 46.0.3 and on 50.0.0 (22 passed each, with `test_crypto.py`); author and committer set to the GitHub noreply address; all 18 CI jobs green on the new head; merged with `--match-head-commit`. `main` CI 18 of 18 afterwards and Dependabot alerts 5 to 11 marked fixed.
 * **Not a rule:** this does not change "push only with `safe-push.sh`". Any other use needs the owner's word again.
+
+## D-161 Custom roles: API and screen decisions (I-40, API-179, API-181, API-182, SCR-31, SCR-32)
+* **Creator limit:** every key added to a role or taken away from it must be held by the editor (403 `role_exceeds_creator`, `details.keys` names them). Order of checks: unknown key 422, key the editor lacks 403, reserved key 422. So a QA Lead with `role.manage` who adds `member.remove` gets the 403 of REQ-101, and an Org Admin gets the 422.
+* **Edits:** a rename or a change that leaves the keys the editor lacks as they are is allowed. No audit event when nothing changed.
+* **Names:** unique per workspace, not case sensitive, built in names count as taken (422 on `name`). Role key is `custom-<8 hex>`.
+* **Copy:** `copied_from_key` with no `permission_keys` starts from that built in role's keys minus the reserved ones.
+* **Delete:** 409 `role_in_use` while active members or open invitations hold the role. Dead rows (removed members, expired or revoked invitations) move to the built in Viewer role. Built in roles are immutable (409 `builtin_role_immutable`).
+* **Screen:** area "Roles" under Workspace, visible with `member.list`. Only `role.manage` holders see the editing buttons and the compare grid (API-178 needs `role.manage`); a QA Lead sees the lists and the key names of a role without descriptions.
+* **Delete and move members in one dialog is deferred** to I-41 (a custom role cannot be given to a member before it). The dialog explains and links to Members (BL-093).
+* **Audit:** `role.created`, `role.updated` (added, removed, name from and to), `role.deleted`.
 
 ## D-160 Record rules are decided by permission keys (I-40 step 1, BL-091, updates D-157)
 * **Why:** a custom role must behave like the built in role that holds the same keys. D-157 left five record rules testing the role name, which a custom role could never satisfy (it could not even move a bug).

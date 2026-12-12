@@ -205,8 +205,10 @@ class GateGuardTest(unittest.TestCase):
     def test_d154_any_other_kind_of_change_keeps_newman_stale(self):
         paths = ("frontend/package.json", "frontend/package-lock.json", "frontend/next.config.mjs", "frontend/Dockerfile", "frontend/public/a.svg",
                  "backend/app/x.py", "backend/alembic/versions/0001_x.py", "backend/app/seed/x.py", "postman/qa-pilot.postman_collection.json",
-                 "scripts/run-flows.ps1", "e2e/scripts/check-app-layout.mjs", "docker-compose.yml", "compose.override.yml",
-                 ".github/workflows/ci.yml", "CLAUDE.md", "docs/tool.py", "frontend/src/../../backend/y.py")
+                 "scripts/run-flows.ps1", "docker-compose.yml", "compose.override.yml",
+                 ".github/workflows/ci.yml", "CLAUDE.md", "docs/tool.py", "frontend/src/../../backend/y.py",
+                 "e2e/package.json", "e2e/package-lock.json", "e2e/playwright.config.ts", "e2e/playwright.config.mjs", "e2e/parity/a.mjs",
+                 "e2e/scripts/../../backend/x.py", "e2e/scripts/../package.json")
         for path in paths:
             self.tearDown()
             self.setUp()
@@ -217,6 +219,15 @@ class GateGuardTest(unittest.TestCase):
             self.assertEqual(code, 1, path)
             self.assertIn("newman: STALE", out, path)
             self.assertNotRegex(self.run_script("scripts/gate-report.sh")[1], r"Newman carried forward", path)
+
+    def test_d154_e2e_scripts_changes_keep_newman_carried(self):
+        self.write_all()
+        marker_commit = self.git("rev-parse", "HEAD").strip()[:7]
+        self.commit_file("e2e/scripts/check-app-layout.mjs", "changed\n", "test: layout script")
+        self.commit_file("e2e/scripts/check-roles-flow.mjs", "new\n", "test: new flow")
+        code, out = self.check(self.base)
+        self.assertNotIn("newman: STALE", out)
+        self.assertIn(f"Newman carried forward from {marker_commit}", self.run_script("scripts/gate-report.sh")[1])
 
     def test_d154_never_carries_another_check_and_never_edits_the_marker(self):
         self.write_all()
