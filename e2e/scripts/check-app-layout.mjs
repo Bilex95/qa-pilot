@@ -1635,8 +1635,10 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.waitForSelector('.set-nav a');
   const leadAreas = (await page.locator('.set-nav a').allInnerTexts()).map((t) => t.trim()).join('|');
   if (leadAreas !== 'Fields and templates|AI|Profile, notifications and appearance') note(vp, 'settings (QA Lead)', [`the QA Lead sees the areas "${leadAreas}" instead of Fields and templates, AI and Profile`]);
+  // under 768 px /settings is the list of areas and the area itself is hidden: open Fields and templates directly
+  await go(page, '/o/lumen/settings/fields');
   await page.waitForSelector('table.t .label-chip');
-  await check('/o/lumen/settings (QA Lead)', { shot: 'settings-lead' });
+  await check('/o/lumen/settings/fields (QA Lead)', { shot: 'settings-lead' });
   step = 'open AI settings as the QA Lead';
   await go(page, '/o/lumen/settings/ai');
   await page.waitForSelector('[data-panel="data-sent"] table');
@@ -1710,10 +1712,13 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await check('/o/lumen/bugs/new (Viewer, no access)', { shot: 'bug-new-viewer' });
   step = 'open settings as the Viewer';
   await go(page, '/o/lumen/settings');
-  await page.waitForSelector('#p-name');
+  await page.waitForSelector('.set-nav a');
   const viewerAreas = (await page.locator('.set-nav a').allInnerTexts()).map((t) => t.trim()).join('|');
   if (viewerAreas !== 'Profile, notifications and appearance') note(vp, 'settings (Viewer)', [`the Viewer sees the areas "${viewerAreas}" instead of only Profile`]);
-  await check('/o/lumen/settings (Viewer)', { shot: 'settings-viewer' });
+  // under 768 px /settings is the list of areas and the area is hidden: open Profile directly
+  await go(page, '/o/lumen/settings/profile');
+  await page.waitForSelector('#p-name');
+  await check('/o/lumen/settings/profile (Viewer)', { shot: 'settings-viewer' });
   step = 'open settings areas the Viewer may not use (SCR-77 inside the shell, nothing fetched)';
   const fetched = [];
   page.on('request', (r) => { if (r.url().includes('/api/v1/') && /\/(plan|audit-events|ai\/settings)(\?|$)/.test(r.url())) fetched.push(r.url()); });
