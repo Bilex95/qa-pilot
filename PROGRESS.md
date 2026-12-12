@@ -8,7 +8,7 @@
 
 **Merged state (11 Dec 2026):** Stage 8 (PR #37), the follow ups (PR #50: D-154 Newman carry forward, BL-085 overflow check, D-155) and cryptography 50.0.0 (PR #38) are on `main` at `7adcad6`; CI run 48819527828 18 of 18; no open Dependabot alerts.
 
-**Now:** Stage 9 on `stage/9-settings`. 9.1 = I-38 DONE (pushed, CI run 48988878321 green 18/18, layout 8 of 8 at 2babd50; D-157, D-158, BL-091 blocker for I-40). 9.2 = I-39 settings shell BUILT and committed, NOT pushed (D-159, BL-092; review in its issue file): local gates other than Newman pass, layout pending CI. Next: the owner runs Newman (`& scripts\gate.ps1 -Only newman`, baseline seed, reseed first), then `bash scripts/safe-push.sh stage/9-settings` and one CI check (`bash scripts/ci-layout-status.sh <head>` must pass before I-39 is done). BL-091 is a BLOCKER for I-40. After I-39: I-41, I-45, I-46 and the rest of batch 9.2 and 9.3.
+**Now:** Stage 9 on `stage/9-settings`. 9.1 = I-38 DONE (pushed, CI run 48988878321 green 18/18, layout 8 of 8 at 2babd50; D-157, D-158, BL-091 blocker for I-40). 9.2 = I-39 settings shell DONE (pushed e5ec0a4, CI run 49023204456 green 18/18, layout 8 of 8; D-159, BL-092; the I-39 parity pictures are still to capture with `capture-settings-shell-parity.mjs`). 9.3 = I-40 custom roles is next; BL-091 is a BLOCKER and comes first (record rules must use permission keys before any custom role can be created). After that: I-41, I-45, I-46 and the rest of batch 9.2 and 9.3.
 
 **Waiting, no merges yet (owner):** Dependabot #39 to #49.
 
