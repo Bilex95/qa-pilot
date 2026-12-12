@@ -17,7 +17,8 @@ import { AskButton } from "@/modules/ai/ask/ask-button";
 import { AskProvider } from "@/modules/ai/ask/ask-context";
 
 import { AppearanceMenu } from "./appearance-menu";
-import { DemoBanner, NotificationsBell, OrgLogo } from "./header-slots";
+import { DemoBanner, NotificationsBell } from "./header-slots";
+import { OrgLogo } from "./org-logo";
 import { NAV } from "./nav";
 import { useOrg } from "./org-context";
 
@@ -101,7 +102,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             {/* WCAG 2.5.3 Label in Name (BL-042): the accessible name starts with the visible text (the initials, then the name).
                 The space node keeps the two spans apart as text, the way the name reads. */}
             <DropdownMenuTrigger className="org-switch" aria-label={`${initials(org.name)} ${org.name}, switch organization`}>
-              <OrgLogo name={org.name} />{" "}
+              <OrgLogo org={org} />{" "}
               <span className="hide-sm org-name" title={org.name}>{org.name}</span>
               <IconChevron width={14} height={14} />
             </DropdownMenuTrigger>
@@ -150,7 +151,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                   {user.full_name}, {ROLE_NAMES[org.role]}
                 </DropdownMenuLabel>
                 <DropdownMenuItem asChild>
-                  <Link href={`${base}/settings?tab=profile`}>
+                  <Link href={`${base}/settings/profile`}>
                     <IconUser />
                     My profile
                   </Link>

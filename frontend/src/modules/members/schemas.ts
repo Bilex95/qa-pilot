@@ -1,5 +1,6 @@
 import { z } from "zod";
 
+import { formatOrgDate } from "@/lib/format/org-date";
 import type { BuiltinRole } from "@/lib/permissions";
 
 // the roles that can be given to people here (custom roles arrive with I-40)
@@ -19,5 +20,5 @@ export const inviteSchema = z.object({
 export const PAGE_SIZE = 100; // the API maximum (D-004); the screen has no pager yet (BL-012)
 
 export function formatDate(iso: string): string {
-  return new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+  return formatOrgDate(iso);
 }

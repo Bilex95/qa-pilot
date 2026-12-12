@@ -10,6 +10,8 @@ export type Role = BuiltinRole | "custom";
 /** The keys the screens ask about (a subset of the catalogue, so a typo fails the type check). */
 export type Action =
   | "org.update_settings"
+  | "settings.general.update"
+  | "settings.plan.read"
   | "member.list"
   | "member.update_role"
   | "member.reset_password"

@@ -36,8 +36,15 @@ export function resolveMode(mode: ColorMode, systemPrefersDark: boolean): "light
   return mode === "system" ? (systemPrefersDark ? "dark" : "light") : mode;
 }
 
+let workspaceTheme: Theme = DEFAULT_THEME;
+
+/** The accent the workspace chose in Settings, General (REQ-104). It is the theme of everyone who has not picked their own. */
+export function setWorkspaceTheme(theme: string | null | undefined): void {
+  workspaceTheme = oneOf(THEMES, theme) ? theme : DEFAULT_THEME;
+}
+
 export function effectiveTheme(p: Preferences): Theme {
-  return p.theme ?? DEFAULT_THEME;
+  return p.theme ?? workspaceTheme;
 }
 
 type RootLike = { dataset: DOMStringMap; style: { colorScheme: string } };

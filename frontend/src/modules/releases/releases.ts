@@ -1,4 +1,5 @@
 import type { Schemas } from "@/lib/api/client";
+import { formatOrgDate } from "@/lib/format/org-date";
 
 export type ReleaseSummary = Schemas["ReleaseSummaryOut"];
 export type Release = Schemas["ReleaseOut"];
@@ -16,7 +17,7 @@ export const STATUS_NAME: Record<ReleaseSummary["status"], string> = { planned: 
 /** "24 Nov 2026" from the API's plain date (2026-11-24), the same in every timezone. */
 export function formatDate(day: string | null): string {
   if (!day) return "No target date";
-  return new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+  return formatOrgDate(day);
 }
 
 export function validateName(value: string): string | null {

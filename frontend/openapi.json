@@ -948,6 +948,442 @@
         }
       }
     },
+    "/api/v1/orgs/{org_id}/settings/general": {
+      "patch": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Update General",
+        "description": "Name, accent, time zone, date format and language (API-164). Only the fields sent change.",
+        "operationId": "update_general_api_v1_orgs__org_id__settings_general_patch",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GeneralUpdateIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/GeneralOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/settings/general/logo": {
+      "post": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Upload Logo",
+        "description": "Multipart form with one `file`: PNG, JPEG or WebP, at most 512 KB, checked by its first bytes (API-165).",
+        "operationId": "upload_logo_api_v1_orgs__org_id__settings_general_logo_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_upload_logo_api_v1_orgs__org_id__settings_general_logo_post"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Payload too large",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "415": {
+            "description": "Unsupported media type",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Delete Logo",
+        "operationId": "delete_logo_api_v1_orgs__org_id__settings_general_logo_delete",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/logo": {
+      "get": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Get Logo",
+        "description": "The logo of the workspace for every member (API-167); `nosniff` and a private cache.",
+        "operationId": "get_logo_api_v1_orgs__org_id__logo_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The logo image",
+            "content": {
+              "application/json": {
+                "schema": {}
+              },
+              "image/png": {},
+              "image/jpeg": {},
+              "image/webp": {}
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/plan": {
+      "get": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Get Plan",
+        "description": "The plan with its listed limits (information only) and the usage of the workspace (API-170).",
+        "operationId": "get_plan_api_v1_orgs__org_id__plan_get",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PlanOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/orgs/{org_id}/members": {
       "get": {
         "tags": [
@@ -13171,6 +13607,20 @@
         ],
         "title": "Body_upload_attachment_api_v1_orgs__org_id__bugs__bug_id__attachments_post"
       },
+      "Body_upload_logo_api_v1_orgs__org_id__settings_general_logo_post": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "contentMediaType": "application/octet-stream",
+            "title": "File"
+          }
+        },
+        "type": "object",
+        "required": [
+          "file"
+        ],
+        "title": "Body_upload_logo_api_v1_orgs__org_id__settings_general_logo_post"
+      },
       "BugCreateIn": {
         "properties": {
           "project_id": {
@@ -15585,6 +16035,154 @@
         ],
         "title": "FeatureTotalsOut"
       },
+      "GeneralOut": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "accent_theme": {
+            "type": "string",
+            "enum": [
+              "indigo",
+              "teal",
+              "coral"
+            ],
+            "title": "Accent Theme"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "date_format": {
+            "type": "string",
+            "enum": [
+              "dmy",
+              "mdy",
+              "iso"
+            ],
+            "title": "Date Format"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "es"
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "slug",
+          "logo_url",
+          "accent_theme",
+          "time_zone",
+          "date_format",
+          "language"
+        ],
+        "title": "GeneralOut"
+      },
+      "GeneralUpdateIn": {
+        "properties": {
+          "name": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 80,
+                "minLength": 2
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name"
+          },
+          "accent_theme": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "indigo",
+                  "teal",
+                  "coral"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accent Theme"
+          },
+          "time_zone": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 64,
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Time Zone"
+          },
+          "date_format": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "dmy",
+                  "mdy",
+                  "iso"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Date Format"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "en",
+                  "de",
+                  "es"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "GeneralUpdateIn",
+        "description": "Only the fields sent change (API-164). The logo has its own endpoints."
+      },
       "GenerateCasesIn": {
         "properties": {
           "project_id": {
@@ -16564,6 +17162,20 @@
         ],
         "title": "LoginIn"
       },
+      "LogoOut": {
+        "properties": {
+          "logo_url": {
+            "type": "string",
+            "title": "Logo Url"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "logo_url"
+        ],
+        "title": "LogoOut"
+      },
       "MeInvitation": {
         "properties": {
           "id": {
@@ -16665,6 +17277,42 @@
           "ai_enabled": {
             "type": "boolean",
             "title": "Ai Enabled"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url"
+          },
+          "accent_theme": {
+            "type": "string",
+            "enum": [
+              "indigo",
+              "teal",
+              "coral"
+            ],
+            "title": "Accent Theme",
+            "default": "indigo"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone",
+            "default": "UTC"
+          },
+          "date_format": {
+            "type": "string",
+            "enum": [
+              "dmy",
+              "mdy",
+              "iso"
+            ],
+            "title": "Date Format",
+            "default": "dmy"
           }
         },
         "additionalProperties": false,
@@ -17009,6 +17657,53 @@
           "ai_daily_limit": {
             "type": "integer",
             "title": "Ai Daily Limit"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url",
+            "description": "Authenticated logo address (API-167), null when there is no logo"
+          },
+          "accent_theme": {
+            "type": "string",
+            "enum": [
+              "indigo",
+              "teal",
+              "coral"
+            ],
+            "title": "Accent Theme"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "date_format": {
+            "type": "string",
+            "enum": [
+              "dmy",
+              "mdy",
+              "iso"
+            ],
+            "title": "Date Format"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "es"
+            ],
+            "title": "Language"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
           }
         },
         "additionalProperties": false,
@@ -17018,7 +17713,13 @@
           "name",
           "slug",
           "ai_enabled",
-          "ai_daily_limit"
+          "ai_daily_limit",
+          "logo_url",
+          "accent_theme",
+          "time_zone",
+          "date_format",
+          "language",
+          "plan"
         ],
         "title": "OrgOut"
       },
@@ -17089,6 +17790,53 @@
             "type": "integer",
             "title": "Ai Daily Limit"
           },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url",
+            "description": "Authenticated logo address (API-167), null when there is no logo"
+          },
+          "accent_theme": {
+            "type": "string",
+            "enum": [
+              "indigo",
+              "teal",
+              "coral"
+            ],
+            "title": "Accent Theme"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "date_format": {
+            "type": "string",
+            "enum": [
+              "dmy",
+              "mdy",
+              "iso"
+            ],
+            "title": "Date Format"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "es"
+            ],
+            "title": "Language"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
           "my_role": {
             "anyOf": [
               {
@@ -17109,6 +17857,12 @@
           "slug",
           "ai_enabled",
           "ai_daily_limit",
+          "logo_url",
+          "accent_theme",
+          "time_zone",
+          "date_format",
+          "language",
+          "plan",
           "my_role"
         ],
         "title": "OrgWithRoleOut"
@@ -17605,6 +18359,130 @@
           "held_by_me"
         ],
         "title": "PermissionOut"
+      },
+      "PlanAi": {
+        "properties": {
+          "today": {
+            "type": "integer",
+            "title": "Today"
+          },
+          "last_30_days": {
+            "type": "integer",
+            "title": "Last 30 Days"
+          },
+          "daily_limit": {
+            "type": "integer",
+            "title": "Daily Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "today",
+          "last_30_days",
+          "daily_limit"
+        ],
+        "title": "PlanAi"
+      },
+      "PlanDisplay": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "price": {
+            "type": "string",
+            "title": "Price"
+          },
+          "summary": {
+            "type": "string",
+            "title": "Summary"
+          },
+          "includes": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Includes"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "price",
+          "summary",
+          "includes"
+        ],
+        "title": "PlanDisplay"
+      },
+      "PlanMembers": {
+        "properties": {
+          "count": {
+            "type": "integer",
+            "title": "Count"
+          },
+          "suggested_limit": {
+            "type": "integer",
+            "title": "Suggested Limit"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "count",
+          "suggested_limit"
+        ],
+        "title": "PlanMembers"
+      },
+      "PlanOut": {
+        "properties": {
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "plan_display": {
+            "$ref": "#/components/schemas/PlanDisplay"
+          },
+          "members": {
+            "$ref": "#/components/schemas/PlanMembers"
+          },
+          "ai": {
+            "$ref": "#/components/schemas/PlanAi"
+          },
+          "storage_mb": {
+            "type": "number",
+            "title": "Storage Mb",
+            "description": "Attachment bytes in MB, one decimal"
+          },
+          "storage_guide_mb": {
+            "type": "integer",
+            "title": "Storage Guide Mb",
+            "description": "The suggested size, not a limit"
+          },
+          "invoices": {
+            "type": "string",
+            "const": "not_available",
+            "title": "Invoices"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "plan",
+          "plan_display",
+          "members",
+          "ai",
+          "storage_mb",
+          "storage_guide_mb",
+          "invoices"
+        ],
+        "title": "PlanOut"
       },
       "PreferencesIn": {
         "properties": {

@@ -10,6 +10,7 @@ import { Input, Select } from "@/components/ui/field";
 import { useToast } from "@/components/ui/toast";
 import { api } from "@/lib/api/client";
 import { isApiError } from "@/lib/api/errors";
+import { formatOrgDate } from "@/lib/format/org-date";
 import { StatusBadge } from "@/modules/bugs/components/bug-badges";
 import { useProjects } from "@/modules/bugs/hooks";
 import { useOrg } from "@/modules/shell/org-context";
@@ -26,7 +27,7 @@ function presetRange(days: number): Range {
   return { from: iso(new Date(to.getTime() - (days - 1) * DAY)), to: iso(to) };
 }
 
-const longDate = (day: string) => new Date(`${day}T00:00:00Z`).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" });
+const longDate = (day: string) => formatOrgDate(day);
 
 /**
  * SCR-18 Reports (API-131 to API-133; REQ-039 to REQ-041): the trend, the pass rate per run, bugs by status and open bugs per person for

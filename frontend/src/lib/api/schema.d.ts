@@ -222,6 +222,87 @@ export interface paths {
         patch: operations["update_org_api_v1_orgs__org_id__patch"];
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/settings/general": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update General
+         * @description Name, accent, time zone, date format and language (API-164). Only the fields sent change.
+         */
+        patch: operations["update_general_api_v1_orgs__org_id__settings_general_patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/settings/general/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Upload Logo
+         * @description Multipart form with one `file`: PNG, JPEG or WebP, at most 512 KB, checked by its first bytes (API-165).
+         */
+        post: operations["upload_logo_api_v1_orgs__org_id__settings_general_logo_post"];
+        /** Delete Logo */
+        delete: operations["delete_logo_api_v1_orgs__org_id__settings_general_logo_delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/logo": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Logo
+         * @description The logo of the workspace for every member (API-167); `nosniff` and a private cache.
+         */
+        get: operations["get_logo_api_v1_orgs__org_id__logo_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/plan": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Get Plan
+         * @description The plan with its listed limits (information only) and the usage of the workspace (API-170).
+         */
+        get: operations["get_plan_api_v1_orgs__org_id__plan_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/members": {
         parameters: {
             query?: never;
@@ -1980,6 +2061,11 @@ export interface components {
             /** File */
             file: string;
         };
+        /** Body_upload_logo_api_v1_orgs__org_id__settings_general_logo_post */
+        Body_upload_logo_api_v1_orgs__org_id__settings_general_logo_post: {
+            /** File */
+            file: string;
+        };
         /** BugCreateIn */
         BugCreateIn: {
             /**
@@ -2808,6 +2894,48 @@ export interface components {
             /** Acceptance Rate */
             acceptance_rate: number | null;
         };
+        /** GeneralOut */
+        GeneralOut: {
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Logo Url */
+            logo_url: string | null;
+            /**
+             * Accent Theme
+             * @enum {string}
+             */
+            accent_theme: "indigo" | "teal" | "coral";
+            /** Time Zone */
+            time_zone: string;
+            /**
+             * Date Format
+             * @enum {string}
+             */
+            date_format: "dmy" | "mdy" | "iso";
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "de" | "es";
+        };
+        /**
+         * GeneralUpdateIn
+         * @description Only the fields sent change (API-164). The logo has its own endpoints.
+         */
+        GeneralUpdateIn: {
+            /** Name */
+            name?: string | null;
+            /** Accent Theme */
+            accent_theme?: ("indigo" | "teal" | "coral") | null;
+            /** Time Zone */
+            time_zone?: string | null;
+            /** Date Format */
+            date_format?: ("dmy" | "mdy" | "iso") | null;
+            /** Language */
+            language?: ("en" | "de" | "es") | null;
+        };
         /** GenerateCasesIn */
         GenerateCasesIn: {
             /**
@@ -3174,6 +3302,11 @@ export interface components {
             /** Password */
             password: string;
         };
+        /** LogoOut */
+        LogoOut: {
+            /** Logo Url */
+            logo_url: string;
+        };
         /** MeInvitation */
         MeInvitation: {
             /**
@@ -3230,6 +3363,25 @@ export interface components {
             slug: string;
             /** Ai Enabled */
             ai_enabled: boolean;
+            /** Logo Url */
+            logo_url?: string | null;
+            /**
+             * Accent Theme
+             * @default indigo
+             * @enum {string}
+             */
+            accent_theme: "indigo" | "teal" | "coral";
+            /**
+             * Time Zone
+             * @default UTC
+             */
+            time_zone: string;
+            /**
+             * Date Format
+             * @default dmy
+             * @enum {string}
+             */
+            date_format: "dmy" | "mdy" | "iso";
         };
         /** MeOut */
         MeOut: {
@@ -3370,6 +3522,30 @@ export interface components {
             ai_enabled: boolean;
             /** Ai Daily Limit */
             ai_daily_limit: number;
+            /**
+             * Logo Url
+             * @description Authenticated logo address (API-167), null when there is no logo
+             */
+            logo_url: string | null;
+            /**
+             * Accent Theme
+             * @enum {string}
+             */
+            accent_theme: "indigo" | "teal" | "coral";
+            /** Time Zone */
+            time_zone: string;
+            /**
+             * Date Format
+             * @enum {string}
+             */
+            date_format: "dmy" | "mdy" | "iso";
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "de" | "es";
+            /** Plan */
+            plan: string;
         };
         /** OrgUpdateIn */
         OrgUpdateIn: {
@@ -3395,6 +3571,30 @@ export interface components {
             ai_enabled: boolean;
             /** Ai Daily Limit */
             ai_daily_limit: number;
+            /**
+             * Logo Url
+             * @description Authenticated logo address (API-167), null when there is no logo
+             */
+            logo_url: string | null;
+            /**
+             * Accent Theme
+             * @enum {string}
+             */
+            accent_theme: "indigo" | "teal" | "coral";
+            /** Time Zone */
+            time_zone: string;
+            /**
+             * Date Format
+             * @enum {string}
+             */
+            date_format: "dmy" | "mdy" | "iso";
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "de" | "es";
+            /** Plan */
+            plan: string;
             /** My Role */
             my_role: components["schemas"]["Role"] | components["schemas"]["CustomRole"];
         };
@@ -3579,6 +3779,58 @@ export interface components {
             reserved: boolean;
             /** Held By Me */
             held_by_me: boolean;
+        };
+        /** PlanAi */
+        PlanAi: {
+            /** Today */
+            today: number;
+            /** Last 30 Days */
+            last_30_days: number;
+            /** Daily Limit */
+            daily_limit: number;
+        };
+        /** PlanDisplay */
+        PlanDisplay: {
+            /** Id */
+            id: string;
+            /** Name */
+            name: string;
+            /** Price */
+            price: string;
+            /** Summary */
+            summary: string;
+            /** Includes */
+            includes: string[];
+        };
+        /** PlanMembers */
+        PlanMembers: {
+            /** Count */
+            count: number;
+            /** Suggested Limit */
+            suggested_limit: number;
+        };
+        /** PlanOut */
+        PlanOut: {
+            /** Plan */
+            plan: string;
+            plan_display: components["schemas"]["PlanDisplay"];
+            members: components["schemas"]["PlanMembers"];
+            ai: components["schemas"]["PlanAi"];
+            /**
+             * Storage Mb
+             * @description Attachment bytes in MB, one decimal
+             */
+            storage_mb: number;
+            /**
+             * Storage Guide Mb
+             * @description The suggested size, not a limit
+             */
+            storage_guide_mb: number;
+            /**
+             * Invoices
+             * @constant
+             */
+            invoices: "not_available";
         };
         /**
          * PreferencesIn
@@ -5725,6 +5977,328 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["OrgOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    update_general_api_v1_orgs__org_id__settings_general_patch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneralUpdateIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["GeneralOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    upload_logo_api_v1_orgs__org_id__settings_general_logo_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "multipart/form-data": components["schemas"]["Body_upload_logo_api_v1_orgs__org_id__settings_general_logo_post"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["LogoOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Payload too large */
+            413: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Unsupported media type */
+            415: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    delete_logo_api_v1_orgs__org_id__settings_general_logo_delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_logo_api_v1_orgs__org_id__logo_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The logo image */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "image/png": unknown;
+                    "image/jpeg": unknown;
+                    "image/webp": unknown;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_plan_api_v1_orgs__org_id__plan_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PlanOut"];
                 };
             };
             /** @description Not signed in */

@@ -1,89 +1,122 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
+import { useEffect, type ReactNode } from "react";
 
-import { IconLock } from "@/components/icons";
-import { EmptyState } from "@/components/ui/feedback";
-import { can, ROLE_NAMES, type Action } from "@/lib/permissions";
+import { LoadingPanel } from "@/components/ui/feedback";
+import { can } from "@/lib/permissions";
 import { AiSettings } from "@/modules/ai/settings/ai-settings";
-import { useOrg } from "@/modules/shell/org-context";
+import { NotFoundScreen } from "@/modules/shell/not-found-screen";
+import { useOrg, type CurrentOrg } from "@/modules/shell/org-context";
 
+import { AREAS, GROUPS, LEGACY_TABS, findArea, type Area, type AreaId } from "./areas";
 import { AuditTab } from "./components/audit-tab";
 import { LabelsTab } from "./components/labels-tab";
-import { OrganizationTab } from "./components/organization-tab";
 import { ProfileTab } from "./components/profile-tab";
+import { GeneralSettings } from "./general-settings";
+import { PermissionDenied } from "./permission-denied";
+import { PlanSettings } from "./plan-settings";
 
-type Tab = { key: string; label: string; requires?: Action; render: () => React.ReactNode };
+const BODIES: Record<AreaId, () => ReactNode> = {
+  general: () => <GeneralSettings />,
+  audit: () => <AuditTab />,
+  plan: () => <PlanSettings />,
+  fields: () => <LabelsTab />,
+  ai: () => <AiSettings />,
+  profile: () => <ProfileTab />,
+};
 
-/** Order from the locked prototype (SCR-20, SCR-39): Organization, Labels, Audit log, AI, My profile. */
-const TABS: Tab[] = [
-  { key: "org", label: "Organization", requires: "org.update_settings", render: () => <OrganizationTab /> },
-  { key: "labels", label: "Labels", requires: "label.manage", render: () => <LabelsTab /> },
-  { key: "audit", label: "Audit log", requires: "audit.read", render: () => <AuditTab /> },
-  { key: "ai", label: "AI", requires: "ai.data_sent.read", render: () => <AiSettings /> },
-  { key: "profile", label: "My profile", render: () => <ProfileTab /> },
-];
+const allowed = (org: CurrentOrg, a: Area) => !a.requires || can(org, a.requires);
+
+/** The areas of the role, by group, only the groups that have one (REQ-097). */
+function NavList({ org, current, base }: { org: CurrentOrg; current?: AreaId; base: string }) {
+  return (
+    <nav className="set-nav" aria-label="Settings areas">
+      {GROUPS.map((group, i) => {
+        const items = AREAS.filter((a) => a.group === group && allowed(org, a));
+        if (!items.length) return null;
+        return (
+          <div key={group} role="group" aria-labelledby={`set-g${i}`}>
+            <h2 className="set-group-h" id={`set-g${i}`}>{group}</h2>
+            <ul>
+              {items.map((a) => (
+                <li key={a.id}>
+                  <Link href={`${base}/settings/${a.id}`} aria-current={a.id === current ? "page" : undefined}><span>{a.label}</span></Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        );
+      })}
+    </nav>
+  );
+}
+
+function PageHead({ title, sub, crumbs }: { title: string; sub: string; crumbs: ReactNode }) {
+  return (
+    <div className="page-head">
+      <div className="grow">
+        <div className="crumbs">{crumbs}</div>
+        <h1>{title}</h1>
+        <p>{sub}</p>
+      </div>
+    </div>
+  );
+}
 
 /**
- * SCR-20 Settings (REQ-011, REQ-012). Org Admin sees every tab, QA Lead sees Labels, AI (read only) and My profile, everyone
- * else sees only My profile. The tab is in the address (`?tab=audit`, or `/settings/ai` for AI) so other screens can link to it;
- * a tab the role may not use falls back to My profile. The API refuses what a role may not do whatever the screen shows (D-003).
+ * SCR-26 Settings shell (REQ-097): the areas in four groups on the left, one area on the right. A role sees only the areas whose
+ * permission key it holds and only the areas that exist. An area the role may not use opens SCR-77 inside the shell and fetches no
+ * data (its body is never rendered). At 390 px the index is a list and an area is the detail screen with a way back. The four old
+ * tabs (`?tab=`) go to their areas, so no link breaks. The API checks again for every request (D-003).
  */
-export function SettingsPage({ area }: { area?: "ai" }) {
+export function SettingsPage({ area }: { area?: string }) {
   const org = useOrg();
   const router = useRouter();
-  const pathname = usePathname();
-  const query = useSearchParams().get("tab");
-  const asked = area ?? query;
-  const tabs = TABS.filter((t) => !t.requires || can(org,t.requires));
-  const active = (asked ? tabs.find((t) => t.key === asked) : tabs[0]) ?? tabs[tabs.length - 1]!;
-  const admin = can(org,"org.update_settings");
-  const home = `/o/${encodeURIComponent(org.slug)}/settings`;
-  const go = (key: string) => {
-    if (key === "ai") router.push(`${home}/ai`, { scroll: false });
-    else if (pathname === home) router.replace(`${home}?tab=${encodeURIComponent(key)}`, { scroll: false });
-    else router.push(`${home}?tab=${encodeURIComponent(key)}`, { scroll: false });
-  };
+  const tab = useSearchParams().get("tab");
+  const base = `/o/${encodeURIComponent(org.slug)}`;
+  const first = AREAS.find((a) => allowed(org, a));
+  const legacy = !area && tab ? LEGACY_TABS[tab] : undefined;
 
-  if (area === "ai" && !can(org,"ai.data_sent.read")) {
+  useEffect(() => {
+    if (legacy) router.replace(`${base}/settings/${allowed(org, findArea(legacy)!) ? legacy : "profile"}`, { scroll: false });
+  }, [legacy, router, base, org]);
+
+  if (legacy) return <LoadingPanel rows={4} />;
+
+  if (!area) {
+    // Index: the list on its own at 390 px, the list and the first allowed area from 768 px up
     return (
       <>
-        <div className="page-head"><div className="grow"><h1>Settings</h1></div></div>
-        <EmptyState icon={IconLock} title="You do not have access to AI settings"
-          action={<Link className="btn" href={`/o/${encodeURIComponent(org.slug)}/ai`}>Go to AI home</Link>}>
-          Your role is {ROLE_NAMES[org.role]}. Only an Org Admin can choose the AI, add a key and set limits.
-        </EmptyState>
+        <PageHead title="Settings" sub="You see the areas your role can use." crumbs={<><Link href={`${base}/dashboard`}>Workspace</Link> / Settings</>} />
+        <div className="set-shell set-index">
+          <div className="set-nav-col"><NavList org={org} base={base} current={first?.id} /></div>
+          <div className="set-detail">
+            {first ? <><h2 className="set-index-h">{first.label}</h2>{BODIES[first.id]()}</> : null}
+          </div>
+        </div>
       </>
     );
   }
 
+  const found = findArea(area);
+  if (!found) {
+    return <NotFoundScreen home={`${base}/settings`} />;
+  }
+  const ok = allowed(org, found);
   return (
     <>
-      <div className="page-head">
-        <div className="grow">
-          <h1>Settings</h1>
-          <p>{admin ? "Workspace settings, labels, audit log and your profile." : "Your profile and the settings your role can manage."}</p>
+      <PageHead title={found.label} sub={found.what}
+        crumbs={<><Link href={`${base}/settings`}>Settings</Link> / {found.group} / {found.label}</>} />
+      <div className="set-shell">
+        <div className="set-nav-col"><NavList org={org} base={base} current={ok ? found.id : undefined} /></div>
+        <div className="set-detail" data-area={found.id}>
+          <Link className="set-back" href={`${base}/settings`}>All settings</Link>
+          {ok ? BODIES[found.id]() : (
+            <PermissionDenied variant="area" name={found.label} who={found.who} back={{ href: `${base}/settings`, label: "Back to settings" }} />
+          )}
         </div>
-      </div>
-      <div className="tabs" role="tablist">
-        {tabs.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            className="tab"
-            role="tab"
-            id={`settings-tab-${t.key}`}
-            aria-selected={t.key === active.key}
-            aria-controls="settings-panel"
-            onClick={() => go(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
-      </div>
-      <div role="tabpanel" id="settings-panel" aria-labelledby={`settings-tab-${active.key}`}>
-        {active.render()}
       </div>
     </>
   );

@@ -5,7 +5,6 @@ import { useState } from "react";
 import { IconBell } from "@/components/icons";
 import { Banner, EmptyState } from "@/components/ui/feedback";
 import { Sheet } from "@/components/ui/sheet";
-import { initials } from "@/lib/utils";
 
 /**
  * Notification bell (slot for I-52): a real button with a 44 px target that opens the notifications sheet. The count badge shows
@@ -29,11 +28,6 @@ export function NotificationsBell({ unread = 0 }: { unread?: number }) {
       ) : null}
     </>
   );
-}
-
-/** Organisation logo slot: the workspace initials until a logo upload exists (Settings, Stage 9). */
-export function OrgLogo({ name }: { name: string }) {
-  return <span className="org-badge" data-slot="org-logo" aria-hidden="true">{initials(name)}</span>;
 }
 
 /** Banner slot under the top bar. Shown only on a demo deployment (NEXT_PUBLIC_DEMO_MODE=1, set at build time; no secret). */
