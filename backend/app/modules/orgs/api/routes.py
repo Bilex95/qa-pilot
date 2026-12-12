@@ -105,7 +105,7 @@ def delete_logo(db: DB, ctx: Annotated[OrgContext, Depends(require("settings.gen
 LOGO_OK = {"description": "The logo image", "content": {"image/png": {}, "image/jpeg": {}, "image/webp": {}}}
 
 
-@router.get("/orgs/{org_id}/logo", response_model=None, responses={**errors(401, 403, 404), 200: LOGO_OK})
+@router.get("/orgs/{org_id}/logo", response_model=None, responses={**ORG_ERR, 200: LOGO_OK})
 def get_logo(ctx: Annotated[OrgContext, Depends(require("org.read"))]) -> FileResponse:
     """The logo of the workspace for every member (API-167); `nosniff` and a private cache."""
     path, content_type = general.open_logo(ctx.org)
