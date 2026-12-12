@@ -1,6 +1,6 @@
 # I-39 Stage 9: Settings shell, General and Plan and usage, permission denied screen
 
-**Stage:** 9 | **Size:** L (large, about half a day) | **Batch:** 9.2 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/9-settings` | **Status:** Planned
+**Stage:** 9 | **Size:** L (large, about half a day) | **Batch:** 9.2 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/9-settings` | **Status:** Built (12 Dec 2026), not pushed; layout pending CI
 
 ## Goal and requirement IDs
 
@@ -103,6 +103,18 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated ; parity screenshots captured
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (12 Dec 2026)
+
+**Built:** migration 0023 (General fields as columns on `organizations`, D-159); API-164 to API-167 and API-170; the org fields on API-022, API-023 and `/auth/me`; the shell at `/settings` and `/settings/[area]` with the areas that exist (General, Audit log, Plan and usage, Fields and templates, AI, Profile) shown by permission key; old `?tab=` addresses redirect; General (name, logo, accent, time zone, date format, language, save bar, logo refused and picked states); Plan and usage; SCR-77 (`PermissionDenied`, four variants); the logo in the top bar; one date helper (`lib/format/org-date.ts`) used by members, releases and reports; the workspace accent as default theme.
+
+**Evidence per requirement:** REQ-097 `test_general_api.py` forbidden and custom role cases, `check-settings-flow` (areas per role, forbidden areas show SCR-77 and fire no request, old tabs redirect), layout states `settings-shell`, `settings-general-denied`, `denied`; REQ-104 `test_general_api.py` (six fields, 422 cases, SVG, wrong bytes, 512 KB and 513 KB, audit, nosniff, replace and delete remove the file), flow saves a name, date format and a PNG logo; REQ-113 `test_plan_and_usage` and the flow check of members and invoices.
+
+**Existing tests changed:** one. `test_auth_api.py::test_me_lists_memberships_and_pending_invitations`: the `org` object of `/auth/me` was `{id, name, slug, ai_enabled}`, now also `logo_url: null, accent_theme: "indigo", time_zone: "UTC", date_format: "dmy"` (the issue adds them). No forbidden or cross tenant test was changed. Flows changed to the new addresses and area names: `check-settings-flow` (the Organization tab AI switch and limit steps were removed; that behaviour lives in Settings, AI and `check-ai-settings-flow`), `check-ai-settings-flow`, `check-bugs-flow`, `check-app-layout`, `check-app-axe` and `check-a11y-tree` (new screens added). `capture-settings-parity.mjs` (I-11) is superseded by `capture-settings-shell-parity.mjs`.
+
+**Known gaps (BL-092):** other screens still format dates themselves; Postman has no 513 KB logo request; the SCR-77 deactivated and two factor variants have no route yet; accent tiles have no colour swatch; no pricing link or waitlist until I-91. Parity pictures are captured by `capture-settings-shell-parity.mjs` into `e2e/parity/stage9/i39/` and listed in the Stage 9 review.
+
+**Checks:** see the gate table in the report. Newman not run (owner runs it once). Layout is pending CI; this issue is NOT done until `bash scripts/ci-layout-status.sh <head>` passes.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

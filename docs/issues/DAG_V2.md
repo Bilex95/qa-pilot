@@ -448,7 +448,7 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 | I-36 | Built (7 Dec 2026), layout pending CI |
 | I-37 | Built (8 Dec 2026), layout pending CI |
 | I-38 | Planned |
-| I-39 | Planned |
+| I-39 | Built, not pushed (12 Dec 2026): local gates other than Newman, layout pending CI |
 | I-40 | Planned |
 | I-41 | Planned |
 | I-42 | Planned |
