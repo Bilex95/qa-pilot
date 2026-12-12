@@ -198,7 +198,8 @@ PermissionKeys = Annotated[list[str], Field(max_length=300, description="Permiss
 class RoleCreateIn(ApiModel):
     name: RoleName = Field(description="2 to 40 characters, unique in the workspace (not case sensitive)")
     description: RoleDescription = ""
-    copied_from_key: Role | None = Field(default=None, description="A built in role to start from; its keys are used when `permission_keys` is not sent")
+    copied_from_key: Role | None = Field(
+        default=None, description="A built in role to start from; its keys are used when `permission_keys` is not sent")
     permission_keys: PermissionKeys | None = None
 
 

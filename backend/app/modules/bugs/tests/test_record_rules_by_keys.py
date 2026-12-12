@@ -51,7 +51,8 @@ def _probe(client, db, world, headers, me):  # type: ignore[no-untyped-def]
     add_member(db, world.a.org, other, Role.QA_ENGINEER)
     db.commit()
     tenant = _As(world.a.org, auth(other))
-    project = make_project(client, world.a, key="".join(random.choices(string.ascii_uppercase, k=6)))
+    letters = "".join(random.choices(string.ascii_uppercase, k=6))  # noqa: S311 test data, not a secret
+    project = make_project(client, world.a, key=letters)
     out: dict[str, object] = {}
     base = f"{O}/{tenant.org.id}"
 

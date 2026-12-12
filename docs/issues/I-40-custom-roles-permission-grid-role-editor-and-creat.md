@@ -108,3 +108,10 @@ Free only, public repo, no secrets; every endpoint has forbidden and cross tenan
 Prose: no em dashes, no hyphens as punctuation. Log small decisions in docs/DECISIONS.md, deferred items in docs/BACKLOG.md.
 Return at most 15 lines: what changed, check numbers, commits, CI run id, decisions needed.
 ```
+
+## Review (I-40, 12 Dec 2026)
+* **Step 1 (BL-091, D-160):** every record rule is now decided by keys (`bug.update_any`, `bug.assign_any`, `bug.transition_any`, `bug.transition_qa`, `bug.transition_work`, `bug.transition_lead`, `comment.delete_any`, `attachment.delete_any`), migration 0024, catalogue, frontend and workflow API (`key` per move). A probe test runs the same actions as each built in role and as a custom role with exactly its keys and requires equal results.
+* **REQ-100 (custom roles from a grid):** API-179 create, API-181 change, API-182 delete (`backend/app/modules/orgs/tests/test_roles_write_api.py`); SCR-31 list and compare grid, SCR-32 editor with select all per area and a full screen sheet under 768 px; flow `e2e/scripts/check-roles-flow.mjs`.
+* **REQ-101 (creator limit):** a QA Lead holding `role.manage` who adds `member.remove` gets 403 `role_exceeds_creator` (pytest and the flow); the grid disables keys the editor lacks and says why.
+* **Existing tests changed:** `test_workflow_rules.py` (roles replaced by `builtin_keys(role)`), `test_roles_matrix.py` (new keys in the matrix; snapshot test now 0022 plus 0024 equals the catalogue), `test_roles_migration.py` (adds the per role key set assertion), Postman workflow keys assertion gained `key`, `check-settings-flow.mjs` and `check-app-layout.mjs` (the QA Lead now also sees Roles).
+* **Decisions:** D-160, D-161. **Follow ups:** BL-093.

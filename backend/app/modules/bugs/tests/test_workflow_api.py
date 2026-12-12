@@ -212,7 +212,7 @@ def test_every_role_reads_the_workflow(client, world, role) -> None:
     body = r.json()
     assert body["statuses"] == list(STATUSES) and len(body["transitions"]) == 16
     first = body["transitions"][0]
-    assert set(first) == {"from", "to", "roles", "meaning"} and first["from"] == "new" and first["to"] == "triaged"
+    assert set(first) == {"from", "to", "roles", "meaning", "key"} and first["from"] == "new" and first["to"] == "triaged"
     assert first["roles"] == ["org_admin", "qa_lead", "qa_engineer"]
     wont = next(t for t in body["transitions"] if t["to"] == "wont_fix" and t["from"] == "new")
     assert wont["roles"] == ["org_admin", "qa_lead"]

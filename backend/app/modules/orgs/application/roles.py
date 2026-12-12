@@ -3,6 +3,7 @@
 `grant_for` is the policy lookup: the request context calls it once and every check of that request reads the answer."""
 
 import uuid
+from collections.abc import Collection
 from dataclasses import dataclass
 from typing import Any
 
@@ -70,7 +71,7 @@ def _invalid(field: str, message: str) -> Unprocessable:
     return Unprocessable("Some fields are not valid.", details=[{"loc": ["body", field], "msg": message}])
 
 
-def _check_keys(requested: set[str], changed: set[str], held: frozenset[str]) -> None:
+def _check_keys(requested: Collection[str], changed: Collection[str], held: frozenset[str]) -> None:
     """The creator limit. Every key that is added or taken away must be one the person holds (403 `role_exceeds_creator`), so a
     role never grows past its editor and an editor cannot strip keys they could not give. Keys nobody may put in a custom role (the
     reserved ones) are 422 for everyone, an Org Admin included. The checks run in this order so a QA Lead who tries `member.remove`
@@ -78,10 +79,11 @@ def _check_keys(requested: set[str], changed: set[str], held: frozenset[str]) ->
     unknown = sorted(k for k in requested if k not in CATALOGUE)
     if unknown:
         raise _invalid("permission_keys", f"Unknown permission: {', '.join(unknown)}.")
-    lacking = sorted(changed - held)
+    changed_set = set(changed)
+    lacking = sorted(changed_set - held)
     if lacking:
         raise Forbidden("You cannot give permissions you do not hold.", code="role_exceeds_creator", details={"keys": lacking})
-    reserved = sorted(changed & RESERVED)
+    reserved = sorted(changed_set & RESERVED)
     if reserved:
         raise _invalid("permission_keys", f"{', '.join(reserved)} is reserved to Org Admin and can never be in a custom role.")
 

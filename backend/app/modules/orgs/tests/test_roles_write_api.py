@@ -169,8 +169,8 @@ def test_a_change_that_changes_nothing_writes_no_event(db, client, world) -> Non
     assert r.status_code == 200 and not events(db, world, "role.updated")
 
 
-@pytest.mark.parametrize("body", [{}, {"name": "x"}, {"name": "y" * 41}, {"permission_keys": ["nope.nothing"]}, {"permission_keys": ["member.remove"]},
-                                  {"surprise": 1}])
+@pytest.mark.parametrize("body", [
+    {}, {"name": "x"}, {"name": "y" * 41}, {"permission_keys": ["nope.nothing"]}, {"permission_keys": ["member.remove"]}, {"surprise": 1}])
 def test_update_validates_the_body(client, world, body) -> None:
     role = make_role(client, world)
     r = client.patch(url(world.a, f"/roles/{role['id']}"), json=body, headers=world.a.h("org_admin"))
@@ -191,7 +191,8 @@ def test_the_creator_limit_applies_to_edits_too(db, client, world) -> None:
     path = url(world.a, f"/roles/{wide['id']}")
     # adding a key the editor lacks, and taking away a key the editor lacks, are both refused
     add = client.patch(path, json={"permission_keys": ["org.read", "bug.read", "audit.export", "data.export"]}, headers=keeper)
-    assert add.status_code == 403 and add.json()["error"]["code"] == "role_exceeds_creator" and add.json()["error"]["details"]["keys"] == ["data.export"]
+    assert add.status_code == 403 and add.json()["error"]["code"] == "role_exceeds_creator"
+    assert add.json()["error"]["details"]["keys"] == ["data.export"]
     drop = client.patch(path, json={"permission_keys": ["org.read", "bug.read"]}, headers=keeper)
     assert drop.status_code == 403 and drop.json()["error"]["details"]["keys"] == ["audit.export"]
     # a rename, and a change that leaves the keys the editor lacks as they are, are fine
@@ -204,7 +205,8 @@ def test_an_editor_cannot_widen_the_role_they_hold_themselves(db, client, world)
     user = make_user(db)
     add_custom_member(db, world.a.org, user, {"role.manage", "bug.read"})
     mine = db.scalar(select(Membership).where(Membership.user_id == user.id)).role_id
-    r = client.patch(url(world.a, f"/roles/{mine}"), json={"permission_keys": ["role.manage", "bug.read", "bug.delete"]}, headers=auth(user))
+    wider = {"permission_keys": ["role.manage", "bug.read", "bug.delete"]}
+    r = client.patch(url(world.a, f"/roles/{mine}"), json=wider, headers=auth(user))
     assert r.status_code == 403 and r.json()["error"]["code"] == "role_exceeds_creator"
 
 
@@ -274,8 +276,9 @@ def test_a_custom_role_with_two_keys_does_exactly_those_two_things(db, client, w
     base = f"/api/v1/orgs/{world.a.org.id}"
     assert client.get(base, headers=member).status_code == 200
     assert client.get(f"{base}/bugs", headers=member).status_code == 200
-    for method, path, body in [("GET", "/projects", None), ("GET", "/members", None), ("POST", "/labels", {"name": "x", "color": "#336699"}),
-                               ("POST", "/projects", {"name": "P", "key": "PP"}), ("GET", "/audit-events", None), ("GET", "/roles", None)]:
+    refused = [("GET", "/projects", None), ("GET", "/members", None), ("POST", "/labels", {"name": "x", "color": "#336699"}),
+               ("POST", "/projects", {"name": "P", "key": "PP"}), ("GET", "/audit-events", None), ("GET", "/roles", None)]
+    for method, path, body in refused:
         r = client.request(method, f"{base}{path}", json=body, headers=member)
         assert r.status_code == 403, (method, path, r.text)
 
