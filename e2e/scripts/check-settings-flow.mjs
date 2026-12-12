@@ -229,6 +229,8 @@ async function main() {
     await admin.waitForSelector('[data-stat="members"]');
     check((await admin.locator('[data-stat="members"]').innerText()).includes(String(plan.members.count)), 'Plan and usage does not show the member count');
     check((await admin.locator('[data-stat="invoices"]').innerText()).includes('not available yet'), 'Plan and usage does not say invoices are not available');
+    // The AI switch and limit live in Settings, AI; one change through the API puts an AI line in the audit log (restored in cleanup)
+    check((await api(O, { method: 'PATCH', token: state.adminToken, body: { ai_daily_limit: 321 } })).status === 200, 'could not change the AI daily limit');
     log(`Plan and usage shows ${plan.plan_display.name}, ${plan.members.count} members and invoices not available`);
 
     // 6. The person changes their name and password in the screen (their own session, on a new context)
