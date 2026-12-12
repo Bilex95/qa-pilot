@@ -224,7 +224,7 @@ jobs:
           - name: bug detail, projects, runs, releases
             scripts: check-bug-detail-flow check-projects-flow check-ai-flow check-ask-flow check-ai-home-flow check-ai-settings-flow check-runs-flow check-run-save-flow check-releases-flow
           - name: dashboard, settings, members, reset, axe
-            scripts: check-dashboard-flow check-settings-flow check-members-flow check-reset-flow check-app-axe
+            scripts: check-dashboard-flow check-settings-flow check-roles-flow check-members-flow check-reset-flow check-app-axe
           - name: critical journeys and keyboard
             scripts: check-journeys check-keyboard check-a11y-tree check-link-encoding check-appearance-flow check-shell-flow
     steps:
