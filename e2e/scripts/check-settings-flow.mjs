@@ -203,12 +203,12 @@ async function main() {
     // 5. General: name, date format and the logo (the AI switch and limit live in the AI area, checked by check-ai-settings-flow)
     await openSettings(admin, 'general');
     await admin.waitForSelector('#g-name');
-    await fillStable(admin, '#g-name', `${state.original.name} (flow i39)`);
+    await fillStable(admin, '#g-name', `${state.original.name} (flow i11)`);
     await admin.selectOption('#g-df', 'iso');
     await admin.click('button:has-text("Save changes")');
     await admin.waitForSelector('.set-save[data-state="saved"]');
     const general = (await api(O, { token: state.adminToken })).json;
-    check(general.name === `${state.original.name} (flow i39)` && general.date_format === 'iso', `General was not saved: ${general.name}, ${general.date_format}`);
+    check(general.name === `${state.original.name} (flow i11)` && general.date_format === 'iso', `General was not saved: ${general.name}, ${general.date_format}`);
     check(/\d{4}-\d{2}-\d{2}/.test(await (async () => { await admin.goto(`${BASE}/o/lumen/members`); await admin.waitForSelector('table.t tbody tr'); return admin.locator('table.t tbody').first().innerText(); })()), 'the date format ISO is not applied in the members list');
     log('General saved: the name and the date format, which the members list follows');
     const tinyPng = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg==', 'base64');

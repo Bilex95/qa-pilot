@@ -52,7 +52,10 @@ export function describeEvent(action: string, data: Data, target?: string | null
   const text = (k: string) => (typeof data[k] === "string" ? (data[k] as string) : "");
   switch (action) {
     case "org.settings_updated":
+    case "org.general_updated":
       return changes(data) || "Workspace settings changed";
+    case "org.logo_updated":
+      return data.removed ? "Workspace logo removed" : "Workspace logo changed";
     case "ai.enabled":
       return "AI features turned on";
     case "ai.disabled":
