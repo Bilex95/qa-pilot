@@ -50,11 +50,11 @@ export function PlanSettings() {
             <div className="num">{p.members.count} <span className="small muted">of {p.members.suggested_limit} suggested</span></div>
             <Meter value={p.members.count} max={p.members.suggested_limit} over={over}
               label={`${p.members.count} active members, ${p.members.suggested_limit} suggested`} />
-            <div className="small">
+            <p className="small">
               {p.members.count} active {plural(p.members.count, "member", "members")}
               {over ? `, ${extra} more than ${p.plan_display.name} suggests. Nobody is blocked.` : "."}{" "}
               <Link href={`${base}/members`}>See members</Link>
-            </div>
+            </p>
           </div>
         </section>
         <section className="panel">
@@ -63,10 +63,10 @@ export function PlanSettings() {
             <div className="num">{p.ai.today} <span className="small muted">of {p.ai.daily_limit} calls today</span></div>
             <Meter value={p.ai.today} max={p.ai.daily_limit} over={p.ai.today >= p.ai.daily_limit}
               label={`${p.ai.today} of ${p.ai.daily_limit} AI calls used today`} />
-            <div className="small">
+            <p className="small">
               {p.ai.last_30_days} {plural(p.ai.last_30_days, "call", "calls")} in the last 30 days. The daily limit resets at 00:00 UTC.{" "}
               <Link href={`${base}/ai-usage`}>Open AI usage</Link>
-            </div>
+            </p>
           </div>
         </section>
         <section className="panel">

@@ -415,6 +415,21 @@
       table.t.stackable td.title-cell { padding-bottom: 6px; flex-direction: column; align-items: flex-start; gap: 2px; }
     }
   }
+  /* I-39: the settings shell takes 260px and a gap off the main column, so a stackable table in a settings area (the AI request log, 132px too wide at 1280) stacks when its own box is under 720px */
+  @media (min-width: 768px) {
+    .set-detail { container-type: inline-size; }
+    @container (max-width: 719px) {
+      table.t.stackable thead { display: none; }
+      table.t.stackable, table.t.stackable tbody, table.t.stackable tr, table.t.stackable td { display: block; width: 100%; max-width: none; }
+      table.t.stackable tr { padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--line); }
+      table.t.stackable td { border: 0; padding: 3px 0; height: auto; display: flex; gap: var(--sp-3); align-items: center; overflow-wrap: anywhere; }
+      table.t.stackable td > * { min-width: 0; }
+      table.t.stackable td::before { content: attr(data-label); width: 96px; flex: none; font-size: var(--fs-xs); color: var(--ink-3); }
+      table.t.stackable td.title-cell::before, table.t.stackable td.no-label::before { display: none; }
+      table.t.stackable td.title-cell { padding-bottom: 6px; flex-direction: column; align-items: flex-start; gap: 2px; }
+      .request-log .mono, table.t.stackable td .mono { white-space: normal; overflow-wrap: anywhere; }
+    }
+  }
   /* BL-085: .mono is nowrap, so a pasted log in the AI draft textarea scrolled sideways (1651 to 1721px at 320, 390 and 1440): it wraps now */
   .textarea.mono { white-space: pre-wrap; overflow-wrap: anywhere; }
   .ai-dots { font-family: var(--font-mono); }
@@ -511,6 +526,8 @@
   .set-tile:has(input:checked) { border-color: var(--brand); box-shadow: 0 0 0 1px var(--brand); background: var(--brand-wash); }
   .set-tile:has(input:focus-visible) { outline: 2px solid var(--focus); outline-offset: 2px; }
   .set-tile input { width: 18px; height: 18px; accent-color: var(--brand); flex: none; }
+  .set-stat p { margin: 0; }
+  @media (max-width: 1024px) { .set-tile input { width: 44px; height: 44px; margin: 0; } }
   .set-tile b { display: block; }
   .set-tile .small { color: var(--text-2); }
   .set-logo { display: flex; gap: var(--sp-4); align-items: center; flex-wrap: wrap; }
