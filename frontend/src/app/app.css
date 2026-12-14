@@ -579,14 +579,13 @@
   .modal.sheet-md { max-width: 560px; }
   /* the checkbox itself is the 44px touch target on touch widths, as for the radios of the settings tiles (D-035) */
   @media (max-width: 1024px) {
-    .perm-t .checkbox input, .perm-mob .checkbox input { width: 44px; height: 44px; margin: 0; }
+    .perm-t .checkbox input, .perm-mob .checkbox input { width: 44px; height: 44px; min-width: 44px; flex: none; margin: 0; }
   }
   @media (max-width: 767px) {
     .perm-desk { display: none; }
     .perm-mob { display: block; }
     /* the editor is a full screen sheet */
     .modal.wide { max-width: none; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
-    .modal.sheet-md { max-height: 100vh; border-radius: var(--r-lg); }
     .modal-back:has(> .modal.wide) { padding: 0; }
   }
 }
