@@ -104,7 +104,7 @@ export function TransferOwnershipDialog({ admins, onClose }: { admins: Member[];
             </Select>
           )}
         </Field>
-        <Field id="tr-word" label={<>Type <span className="mono">{CONFIRM_WORD}</span> to confirm</>}>
+        <Field id="tr-word" label={<>Type <b>{CONFIRM_WORD}</b> to confirm</>}>
           {(aria) => (
             <Input {...aria} className="mono" autoComplete="off" value={word} disabled={none} onChange={(e) => setWord(e.target.value)} />
           )}

@@ -97,3 +97,10 @@ Free only, public repo, no secrets; every endpoint has forbidden and cross tenan
 Prose: no em dashes, no hyphens as punctuation. Log small decisions in docs/DECISIONS.md, deferred items in docs/BACKLOG.md.
 Return at most 15 lines: what changed, check numbers, commits, CI run id, decisions needed.
 ```
+
+## Review (I-41, 14 Dec 2026)
+* **Built:** migration 0025 (deactivated state, workspace owner), API-183, API-184, API-188 with audit events, deactivation checked on every org request, custom role by id on PATCH member, Members as a Settings area with deactivate and transfer dialogs, SCR-77 deactivated screen, 308 from the old address. Decisions: D-162. Follow ups: BL-094.
+* **Tests:** backend/app/modules/orgs/tests/test_members_lifecycle_api.py (happy, invalid, unauthorized, forbidden for every built in role and a custom role, cross tenant), about 40 Postman requests (Newman is run by the owner), flow check-members-lifecycle-flow, Members states in layout, axe and a11y-tree scripts.
+* **Existing tests changed:** none in pytest. e2e: check-settings-flow area list gains Members, check-app-layout QA Lead area list gains Members and the members path is settings/members, check-a11y-tree Members path.
+* **Local gates:** python (ruff, mypy, pytest 2968 passed) and frontend (lint, typecheck, build) green. The first full layout run failed at the members lifecycle states: the wait for the filtered people list looked at every table row including the pending invitations table, and the transfer dialog wait looked for a visible option. Both fixed in lib/members-states.mjs (script faults, no app or permission change).
+* **Known gaps:** see BL-094 (custom role invites, two factor and last active columns, transfer code field).

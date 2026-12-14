@@ -14,7 +14,8 @@ async function open(page, BASE, find) {
   if (find) {
     await page.fill('#m-q', find);
     await page.locator('table.t tbody tr', { hasText: find }).first().waitFor();
-    await page.waitForFunction((f) => [...document.querySelectorAll('table.t tbody tr')].every((r) => r.textContent.includes(f)), find);
+    // only the people table (the first one): the pending invitations table below it has other rows
+    await page.waitForFunction((f) => [...document.querySelector('table.t').querySelectorAll('tbody tr')].every((r) => r.textContent.includes(f)), find);
   }
 }
 async function close(page) {
@@ -70,7 +71,7 @@ export async function membersStates(page, BASE, scan, { call, person, asPerson }
     await open(page, BASE);
     await page.getByRole('button', { name: 'Transfer ownership' }).first().click();
     await page.waitForSelector('.modal');
-    await page.waitForSelector('#tr-to option');
+    await page.waitForSelector('#tr-to option', { state: 'attached' }); // an option is never "visible" to Playwright
     await scan('transfer ownership dialog', { popup: '.modal', shot: 'members-transfer' });
     await page.fill('#tr-word', 'transfer');
     await page.fill('#tr-pass', 'Not-the-right-password-1');
