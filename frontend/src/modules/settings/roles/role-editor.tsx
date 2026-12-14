@@ -132,7 +132,8 @@ export function RoleEditor({ mode, role, permissions, builtins, columns, onClose
         </>
       }
     >
-      <form id="role-editor-form" className="modal-body" onSubmit={submit} noValidate>
+      <form id="role-editor-form" className="modal-body" onSubmit={submit} noValidate
+        {...(readOnly ? { tabIndex: 0, role: "region", "aria-label": `Permissions of ${role?.name ?? "the role"}, scrolls` } : {})}>
         {readOnly ? <Banner kind="info"><b>Built in roles cannot be changed or deleted</b> (builtin_role_immutable). You can copy this one into a new custom role and change the copy.</Banner> : null}
         {problem ? <Banner kind={problem.kind}><div role="alert">{problem.text}</div></Banner> : null}
         {limited ? <Banner kind="info">A role you create never grants more than you have, so the rows you lack are switched off and say why.</Banner> : null}
