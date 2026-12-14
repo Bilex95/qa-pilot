@@ -505,6 +505,8 @@
   .set-nav a span { flex: 1; min-width: 0; }
   .set-nav a:hover { background: var(--hover); }
   .set-nav a[aria-current="page"] { background: var(--brand-wash); color: var(--brand-wash-text); font-weight: var(--fw-bold); }
+  .t tr.set-off td { background: var(--sunken); color: var(--text-2); }
+  .set-owner { display: inline-block; margin-left: var(--sp-2); padding: 1px var(--sp-2); border-radius: 999px; background: var(--brand-wash); color: var(--brand-wash-text); font-size: var(--fs-xs); font-weight: var(--fw-bold); vertical-align: middle; }
   .set-detail { min-width: 0; }
   .set-detail > .page-head h1 { word-break: break-word; }
   .set-back { display: none; align-items: center; gap: var(--sp-1); min-height: var(--target); color: var(--link); font-weight: var(--fw-bold); text-decoration: none; margin-bottom: var(--sp-1); }

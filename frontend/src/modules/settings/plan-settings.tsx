@@ -53,7 +53,7 @@ export function PlanSettings() {
             <p className="small">
               {p.members.count} active {plural(p.members.count, "member", "members")}
               {over ? `, ${extra} more than ${p.plan_display.name} suggests. Nobody is blocked.` : "."}{" "}
-              <Link href={`${base}/members`}>See members</Link>
+              <Link href={`${base}/settings/members`}>See members</Link>
             </p>
           </div>
         </section>

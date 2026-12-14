@@ -57,7 +57,7 @@ export function DeleteRoleDialog({ role, onClose }: { role: RoleSummary; onClose
         <>
           <Button onClick={onClose}>{blocked ? "Close" : "Cancel"}</Button>
           {blocked ? (
-            <Link className="btn primary" href={`${base}/members`}>Open members</Link>
+            <Link className="btn primary" href={`${base}/settings/members`}>Open members</Link>
           ) : (
             <Button variant="primary" style={{ background: "var(--danger)", borderColor: "var(--danger)" }} disabled={remove.isPending}
               onClick={() => remove.mutate()}>

@@ -116,6 +116,6 @@ export function useSession(): SessionValue {
 /** Where to go after signing in: the requested page, the first workspace, or workspace setup (D-021). */
 export function homeFor(me: Me, next?: string | null): string {
   if (next) return next;
-  const first = me.memberships[0];
+  const first = me.memberships.find((m) => m.status === "active") ?? me.memberships[0]; // a deactivated workspace opens its own screen
   return first ? `/o/${encodeURIComponent(first.org.slug)}/dashboard` : "/onboarding/org";
 }

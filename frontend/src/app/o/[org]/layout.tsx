@@ -1,9 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useParams } from "next/navigation";
 import { useEffect, type ReactNode } from "react";
 
-import { ErrorState, LoadingPanel } from "@/components/ui/feedback";
+import { IconLock } from "@/components/icons";
+import { Button } from "@/components/ui/button";
+import { EmptyState, ErrorState, LoadingPanel } from "@/components/ui/feedback";
 import { setOrgFormat } from "@/lib/format/org-date";
 import { effectiveTheme, readStored, setWorkspaceTheme } from "@/lib/preferences/model";
 import { RequireAuth } from "@/lib/session/require-auth";
@@ -23,15 +26,37 @@ function OrgGate({ children }: { children: ReactNode }) {
     );
   }
   const membership = me.memberships.find((m) => m.org.slug === slug);
+  const firstActive = me.memberships.find((m) => m.status === "active");
   if (!membership) {
     // Same screen whether the workspace does not exist or belongs to someone else (D-003)
     return (
       <main id="main" className="content">
-        <NotFoundScreen home={me.memberships[0] ? `/o/${encodeURIComponent(me.memberships[0].org.slug)}/dashboard` : "/onboarding/org"} />
+        <NotFoundScreen home={firstActive ? `/o/${encodeURIComponent(firstActive.org.slug)}/dashboard` : "/onboarding/org"} />
       </main>
     );
   }
+  if (membership.status === "deactivated") {
+    // SCR-77, deactivated variant: nothing of the workspace is loaded and the only way out is signing out (REQ-102)
+    return <DeactivatedScreen orgName={membership.org.name} otherHome={firstActive ? `/o/${encodeURIComponent(firstActive.org.slug)}/dashboard` : undefined} />;
+  }
   return <WorkspaceFrame membership={membership}>{children}</WorkspaceFrame>;
+}
+
+function DeactivatedScreen({ orgName, otherHome }: { orgName: string; otherHome?: string }) {
+  const { logout } = useSession();
+  return (
+    <main id="main" className="content" tabIndex={-1}>
+      <EmptyState icon={IconLock} title="Your account is deactivated in this workspace"
+        action={
+          <span className="row" style={{ gap: 8, flexWrap: "wrap", justifyContent: "center" }}>
+            {otherHome ? <Link className="btn" href={otherHome}>Open another workspace</Link> : null}
+            <Button variant="primary" onClick={() => void logout()}>Sign out</Button>
+          </span>
+        }>
+        An Org Admin turned your access to {orgName} off. You cannot open anything here until they turn it on again.
+      </EmptyState>
+    </main>
+  );
 }
 
 type Membership = NonNullable<ReturnType<typeof useSession>["me"]>["memberships"][number];

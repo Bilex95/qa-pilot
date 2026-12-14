@@ -268,7 +268,7 @@ try {
   await audit(page, 'Release page');
 
   // 6. Members: the row buttons carry an aria-label next to visible text ("Reset password", "Remove"), the case the Label in Name rule found (BL-042)
-  await page.goto(`${BASE}/o/lumen/members`);
+  await page.goto(`${BASE}/o/lumen/settings/members`);
   await page.getByRole('heading', { level: 1 }).first().waitFor();
   await page.locator('button[aria-label^="Reset password for"]').first().waitFor();
   await page.waitForLoadState('networkidle');
@@ -295,6 +295,22 @@ try {
   await page.keyboard.press('Escape');
   await page.locator('[role=dialog]').waitFor({ state: 'detached' });
   if (!(await newRole.evaluate((el) => el === document.activeElement))) found('Role editor', 'focus', 'closing the editor did not return focus to New role');
+  // 9. Members dialogs (I-41): deactivate and transfer ownership are named modal dialogs; focus goes in and returns to the button
+  await page.goto(`${BASE}/o/lumen/settings/members`);
+  await page.locator('button[aria-label^="Deactivate "]').first().waitFor();
+  await page.waitForLoadState('networkidle');
+  for (const [name, button] of [['Deactivate dialog', page.locator('button[aria-label^="Deactivate "]').first()],
+    ['Transfer ownership dialog', page.getByRole('button', { name: 'Transfer ownership' }).first()]]) {
+    await button.click();
+    await page.locator('[role=dialog]').waitFor();
+    await page.waitForTimeout(300);
+    f = await page.evaluate(focusState);
+    if (!f.inDialog) found(name, 'focus', `opening the dialog did not move focus into it (on ${f.where})`);
+    await audit(page, name);
+    await page.keyboard.press('Escape');
+    await page.locator('[role=dialog]').waitFor({ state: 'detached' });
+    if (!(await button.evaluate((el) => el === document.activeElement))) found(name, 'focus', 'closing the dialog did not return focus to the button that opened it');
+  }
   await ctx.close();
 } catch (e) {
   crashed = true;

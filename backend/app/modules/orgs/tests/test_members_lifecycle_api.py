@@ -90,7 +90,9 @@ def test_a_deactivated_person_is_listed_but_not_offered_and_keeps_their_name(db,
 def test_only_people_who_read_the_full_list_see_deactivated_rows(db, client, world) -> None:
     assert deactivate(client, world, Role.VIEWER).status_code == 200
     mine = client.get(url(world.a, "/members?page_size=100&status=deactivated"), headers=world.a.h("developer"))
-    assert mine.status_code == 200 and mine.json()["items"] == []
+    # Without member.list the status filter is ignored: the answer is the active people, never the deactivated one
+    assert mine.status_code == 200 and mine.json()["items"]
+    assert all(i["status"] == "active" for i in mine.json()["items"])
 
 
 def test_the_last_active_org_admin_cannot_be_deactivated(db, client, world) -> None:

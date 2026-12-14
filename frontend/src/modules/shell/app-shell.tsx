@@ -42,7 +42,12 @@ export function AppShell({ children }: { children: ReactNode }) {
     setNavOpen(false);
   }
   const base = `/o/${encodeURIComponent(org.slug)}`;
-  const section = pathname.slice(base.length + 1).split("/")[0] ?? "";
+  const rel = pathname.slice(base.length + 1);
+  const section = rel.split("/")[0] ?? "";
+  // The longest nav path that contains the address is the current one, so Members (settings/members) wins over Settings
+  const activePath = NAV.flatMap((g) => g.items.map((i) => i.path))
+    .filter((p) => rel === p || rel.startsWith(`${p}/`))
+    .sort((a, b) => b.length - a.length)[0];
 
   useEffect(() => {
     document.body.classList.toggle("nav-open", navOpen);
@@ -80,7 +85,7 @@ export function AppShell({ children }: { children: ReactNode }) {
               {items
                 .filter((i) => !i.requires || can(org,i.requires))
                 .map((i) => (
-                  <Link key={i.key} href={`${base}/${i.path}`} aria-current={section === i.path ? "page" : undefined}>
+                  <Link key={i.key} href={`${base}/${i.path}`} aria-current={activePath === i.path ? "page" : undefined}>
                     <i.icon />
                     <span>{i.label}</span>
                   </Link>
@@ -108,7 +113,7 @@ export function AppShell({ children }: { children: ReactNode }) {
             </DropdownMenuTrigger>
             <DropdownMenuContent align="start">
               <DropdownMenuLabel>Your workspaces</DropdownMenuLabel>
-              {me?.memberships.map((m) => (
+              {me?.memberships.filter((m) => m.status === "active").map((m) => (
                 <DropdownMenuItem key={m.org.id} asChild>
                   <Link href={`/o/${encodeURIComponent(m.org.slug)}/dashboard`}>
                     {m.org.name}

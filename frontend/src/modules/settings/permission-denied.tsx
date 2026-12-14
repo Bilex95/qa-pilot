@@ -12,8 +12,9 @@ export type DeniedVariant = "area" | "route" | "deactivated" | "two-factor";
 
 /**
  * SCR-77 Permission denied. `area` is the screen inside the Settings shell (what it is, which role can use it, the way back, and
- * nothing was loaded); `route` is the same for any other forbidden route. `deactivated` (403 `member_deactivated`, sign out only) and
- * `two-factor` (a policy gate, links to SCR-48) are the two states whose links arrive with I-41 and I-43; the screen is ready for them.
+ * nothing was loaded); `route` is the same for any other forbidden route. `deactivated` (403 `member_deactivated`) is shown by the
+ * workspace layout itself (`app/o/[org]/layout.tsx`, I-41, no workspace is loaded for it); `two-factor` (a policy gate, links to
+ * SCR-48) is the state whose link arrives with I-43.
  */
 export function PermissionDenied({ variant = "route", name, who, back, children }: {
   variant?: DeniedVariant;

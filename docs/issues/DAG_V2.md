@@ -450,7 +450,7 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 | I-38 | Planned |
 | I-39 | Built, not pushed (12 Dec 2026): local gates other than Newman, layout pending CI |
 | I-40 | Planned |
-| I-41 | Planned |
+| I-41 | Built, not pushed (14 Dec 2026): local gates other than Newman, layout pending CI |
 | I-42 | Planned |
 | I-43 | Planned |
 | I-44 | Planned |

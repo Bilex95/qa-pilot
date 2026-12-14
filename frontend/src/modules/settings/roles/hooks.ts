@@ -8,10 +8,11 @@ import type { GridColumn } from "./permission-grid";
 export type RoleSummary = Schemas["RoleOut"];
 export type RoleDetail = Schemas["RoleDetailOut"];
 
-export function useRoles() {
+export function useRoles(enabled = true) {
   const org = useOrg();
   return useQuery({
     queryKey: ["roles", org.id],
+    enabled,
     queryFn: () => unwrap(api.GET("/api/v1/orgs/{org_id}/roles", { params: { path: { org_id: org.id } } })),
   });
 }

@@ -58,7 +58,7 @@ export const NAV: { group: string | null; items: NavItem[] }[] = [
   {
     group: "Workspace",
     items: [
-      { key: "members", label: "Members", path: "members", icon: IconUsers, requires: "member.list" },
+      { key: "members", label: "Members", path: "settings/members", icon: IconUsers, requires: "member.list" },
       { key: "ai-usage", label: "AI usage", path: "ai-usage", icon: IconMeter, requires: "ai.usage_read" },
       { key: "settings", label: "Settings", path: "settings", icon: IconGear },
     ],

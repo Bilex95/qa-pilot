@@ -3,13 +3,15 @@
 // Usage (stack up, baseline seeded):
 //   & <repo>\scripts\with-wsl.ps1 -Up <repo>\scripts\e2e.ps1 check-app-axe.mjs [--shots]
 // Reads SEED_USER_PASSWORD from ../.env or the environment and never prints it. Changes no data except one custom role
-// ("Axe I40 role ...", I-40) that it creates for the Roles states and deletes in `finally`.
+// ("Axe I40 role ...", I-40) that it creates for the Roles states and deletes in `finally`, and one person (axe-i41@qapilot.test, I-41)
+// that it registers, invites and removes again for the Members states (deactivated row, deactivated screen, transfer dialog).
 // Fails when any screen has a violation (the Next.js development overlay is excluded: it is not part of the product).
 import { chromium } from 'playwright';
 import { axeViolations } from './lib/axe-scan.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
 import { rolesStates, rolesReadOnlyStates } from './lib/roles-states.mjs';
+import { membersStates } from './lib/members-states.mjs';
 import { requireChecked } from './lib/require-checked.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -41,6 +43,28 @@ const sendJson = (method, path, body) => fetch(`${API}${path}`, { method, header
 const lead = (await api(`${org}/members?page_size=100`, token)).items.find((m) => m.role === 'qa_lead' && m.user.email.endsWith('@lumenfreight.test'));
 const madeRole = await (await sendJson('POST', `${org}/roles`, { name: ROLE, permission_keys: ['bug.read', 'bug.create'] })).json();
 const testCase = suite ?(await api(`${org}/test-suites/${suite.id}/cases?page_size=1`, token)).items[0] : null;
+// I-41: the person of the Members states. Registered (or signed in when the account is left from an earlier run), invited as a Viewer
+// and accepted through the API; the membership is removed in `finally` (the user record stays, as in any registration).
+const PERSON = { email: 'axe-i41@qapilot.test', membershipId: '' };
+{
+  const plain = { 'Content-Type': 'application/json' };
+  const post = (path, body, headers = plain) => fetch(`${API}${path}`, { method: 'POST', headers, body: JSON.stringify(body) });
+  let reg = await post('/auth/register', { full_name: 'Axe I41 Person', email: PERSON.email, password: PW });
+  if (reg.status === 409) reg = await post('/auth/login', { email: PERSON.email, password: PW });
+  const personToken = (await reg.json()).access_token;
+  const listed = (await api(`${org}/members?q=axe-i41&page_size=100`, token)).items.find((m) => m.user.email === PERSON.email);
+  if (!listed) {
+    const inv = await (await post(`${org}/invitations`, { email: PERSON.email, role: 'viewer' }, { ...plain, Authorization: `Bearer ${token}` })).json();
+    await post('/invitations/accept', { token: inv.invite_url.split('#').pop() }, { ...plain, Authorization: `Bearer ${personToken}` });
+  }
+  PERSON.membershipId = (await api(`${org}/members?q=axe-i41&page_size=100`, token)).items.find((m) => m.user.email === PERSON.email).membership_id;
+}
+const callAsAdmin = async (method, path, body) => {
+  const res = await sendJson(method, `${org}${path}`, body);
+  let json = null;
+  try { json = await res.json(); } catch { /* 204 */ }
+  return { status: res.status, json };
+};
 
 const screens = [
   ['dashboard', '/o/lumen/dashboard', 'h1'],
@@ -57,7 +81,7 @@ const screens = [
   ['releases', '/o/lumen/releases', 'table.t tbody tr'],
   ['release', `/o/lumen/releases/${release.id}`, '.page-head h1 .badge'],
   ['reports', '/o/lumen/reports', '.panel .panel-head h2'],
-  ['members', '/o/lumen/members', 'table.t tbody tr'],
+  ['members', '/o/lumen/settings/members', 'table.t tbody tr'],
   ['settings', '/o/lumen/settings', 'h1'],
   ['settings general', '/o/lumen/settings/general', '#g-name'],
   ['settings plan', '/o/lumen/settings/plan', '[data-stat="storage"]'],
@@ -140,6 +164,11 @@ try {
     await aiStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
     // I-40: the Roles screen and the role editor as the Org Admin, then the read only list as a QA Lead
     await rolesStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name), { custom: ROLE });
+    // I-41: the Members dialogs, a deactivated row, the transfer dialog, and the deactivated person's own screen
+    await membersStates(page, BASE, (name, opts) => scan(opts?.on ?? page, `${mode} ${vp}`, name), {
+      call: callAsAdmin, person: PERSON,
+      asPerson: async () => { const s = await signedInPage(size, mode, PERSON.email); return { page: s.page, done: () => s.ctx.close() }; },
+    });
     await ctx.close();
     const leadSession = await signedInPage(size, mode, lead.user.email);
     await rolesReadOnlyStates(leadSession.page, BASE, (name) => scan(leadSession.page, `${mode} ${vp}`, name));
@@ -158,6 +187,7 @@ try {
   }
 } finally {
   if (madeRole?.id) await sendJson('DELETE', `${org}/roles/${madeRole.id}`);
+  if (PERSON.membershipId) await sendJson('DELETE', `${org}/members/${PERSON.membershipId}`);
   await browser.close();
   if (THEME || EXTRA_THEMES.length) await savePrefs({ theme: null });
 }

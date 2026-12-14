@@ -170,11 +170,11 @@ async function main() {
     const admin = await ctxAdmin.newPage();
     await signIn(admin, 'amara@lumenfreight.test', PW);
     await openSettings(admin);
-    const LABELS = { general: 'General', roles: 'Roles', audit: 'Audit log', plan: 'Plan and usage', fields: 'Fields and templates', ai: 'AI', profile: 'Profile, notifications and appearance' };
+    const LABELS = { general: 'General', members: 'Members', roles: 'Roles', audit: 'Audit log', plan: 'Plan and usage', fields: 'Fields and templates', ai: 'AI', profile: 'Profile, notifications and appearance' };
     check(JSON.stringify(await tabs(admin)) === JSON.stringify(Object.values(LABELS)), `Org Admin areas: ${await tabs(admin)}`);
     check((await activeTab(admin)) === 'General', 'Org Admin starts on General');
 
-    for (const [role, email, expected] of [['QA Lead', lead, [LABELS.roles, LABELS.fields, LABELS.ai, LABELS.profile]], ['Viewer', viewer, [LABELS.profile]]]) {
+    for (const [role, email, expected] of [['QA Lead', lead, [LABELS.members, LABELS.roles, LABELS.fields, LABELS.ai, LABELS.profile]], ['Viewer', viewer, [LABELS.profile]]]) {
       const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 } });
       const page = await ctx.newPage();
       await signIn(page, email, PW);

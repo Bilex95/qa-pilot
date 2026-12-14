@@ -13,6 +13,7 @@ import { revokeResetLinks } from './revoke-reset-links.mjs';
 import { audit, scrollBoxes, SIDEWAYS_BY_DESIGN } from './lib/layout-audit.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
+import { membersStates } from './lib/members-states.mjs';
 import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -603,10 +604,10 @@ for (const vp of VIEWPORTS.filter(wanted)) {
 
   // Members and roles (I-10): table, invite dialog (form, then link), remove confirmation, no results, pending invitations
   step = 'open members';
-  await go(page, '/o/lumen/members');
+  await go(page, '/o/lumen/settings/members');
   await page.waitForSelector('table.t tbody tr');
   await page.waitForSelector('text=Pending invitations');
-  await check('/o/lumen/members (admin)', { shot: 'members' });
+  await check('/o/lumen/settings/members (admin)', { shot: 'members' });
   step = 'open the Invite people dialog';
   await page.click('button:has-text("Invite people")');
   await page.waitForSelector('.modal');
@@ -660,6 +661,35 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.keyboard.press('Escape');
   await page.waitForSelector('.modal', { state: 'detached' });
   await page.fill('#m-q', '');
+
+  // Members lifecycle (I-41): the deactivate confirmation, the transfer dialog (no target, with a target, wrong password), a deactivated
+  // row, the filter, and the deactivated person's own screen. The reset fixture person is deactivated and promoted in turn and put back.
+  step = 'members lifecycle states';
+  const callAsAdmin = async (method, path, body) => {
+    const { h, org } = await bugApi();
+    const res = await fetch(`${org}${path}`, { method, headers: h, body: body ? JSON.stringify(body) : undefined });
+    let json = null;
+    try { json = await res.json(); } catch { /* 204 */ }
+    return { status: res.status, json };
+  };
+  await membersStates(page, BASE, (name, opts) => check(name, opts ?? {}), {
+    call: callAsAdmin, person: { email: RESET_EMAIL, membershipId: RESET_FIX.membershipId },
+    asPerson: async () => {
+      await signInAs(page, RESET_EMAIL);
+      return {
+        page,
+        done: async () => {
+          await page.click('main button:has-text("Sign out")');
+          await page.waitForURL((u) => u.pathname === '/login');
+          await page.waitForLoadState('networkidle');
+          await fillStable(page, '#l-email', 'amara@lumenfreight.test');
+          await fillStable(page, '#l-pass', PW);
+          await page.click('button[type=submit]');
+          await page.waitForURL('**/o/lumen/dashboard');
+        },
+      };
+    },
+  });
 
   // Bug list (I-03): the default list with the long text fixtures, More filters, saved views, and every state
   const bugsUrl = /\/api\/v1\/orgs\/[^/]+\/bugs\?/;
@@ -1672,7 +1702,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await go(page, '/o/lumen/settings');
   await page.waitForSelector('.set-nav a');
   const leadAreas = (await page.locator('.set-nav a').allInnerTexts()).map((t) => t.trim()).join('|');
-  if (leadAreas !== 'Roles|Fields and templates|AI|Profile, notifications and appearance') note(vp, 'settings (QA Lead)', [`the QA Lead sees the areas "${leadAreas}" instead of Roles, Fields and templates, AI and Profile`]);
+  if (leadAreas !== 'Members|Roles|Fields and templates|AI|Profile, notifications and appearance') note(vp, 'settings (QA Lead)', [`the QA Lead sees the areas "${leadAreas}" instead of Members, Roles, Fields and templates, AI and Profile`]);
   // under 768 px /settings is the list of areas and the area itself is hidden: open Fields and templates directly
   await go(page, '/o/lumen/settings/fields');
   await page.waitForSelector('table.t .label-chip');

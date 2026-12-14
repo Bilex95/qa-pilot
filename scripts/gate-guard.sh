@@ -63,8 +63,8 @@ required_flows() {
       frontend/src/modules/board/*) add check-board-flow ;;
       frontend/src/modules/bugs/*|backend/app/modules/bugs/*) add check-bugs-flow check-bug-detail-flow ;;
       frontend/src/modules/dashboard/*|backend/app/modules/dashboard/*) add check-dashboard-flow ;;
-      frontend/src/modules/members/*) add check-members-flow ;;
-      frontend/src/modules/orgs/*|frontend/src/modules/settings/*|backend/app/modules/orgs/*) add check-settings-flow check-roles-flow ;;
+      frontend/src/modules/members/*) add check-members-flow check-members-lifecycle-flow ;;
+      frontend/src/modules/orgs/*|frontend/src/modules/settings/*|backend/app/modules/orgs/*) add check-settings-flow check-roles-flow check-members-lifecycle-flow ;;
       frontend/src/modules/projects/*|backend/app/modules/projects/*) add check-projects-flow ;;
       frontend/src/modules/releases/*|backend/app/modules/releases/*) add check-releases-flow ;;
       frontend/src/modules/testing/*|backend/app/modules/testing/*) add check-tests-flow check-runs-flow check-run-save-flow ;;

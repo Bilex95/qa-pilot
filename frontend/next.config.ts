@@ -20,6 +20,10 @@ const nextConfig: NextConfig = {
   output: "standalone",
   poweredByHeader: false,
   reactStrictMode: true,
+  async redirects() {
+    // The version 1 address of the Members screen lives on as a permanent redirect (308), query string kept (D-109, D-113, I-41)
+    return [{ source: "/o/:org/members", destination: "/o/:org/settings/members", permanent: true }];
+  },
   async headers() {
     return [
       {

@@ -1,6 +1,6 @@
 import type { Action } from "@/lib/permissions";
 
-export type AreaId = "general" | "roles" | "audit" | "plan" | "fields" | "ai" | "profile";
+export type AreaId = "general" | "members" | "roles" | "audit" | "plan" | "fields" | "ai" | "profile";
 export type GroupName = "Workspace" | "Work" | "Connections" | "Personal";
 
 export type Area = {
@@ -23,6 +23,8 @@ export const GROUPS: GroupName[] = ["Workspace", "Work", "Connections", "Persona
 export const AREAS: Area[] = [
   { id: "general", group: "Workspace", label: "General", requires: "settings.general.update", who: "an Org Admin",
     what: "The workspace name, logo, accent, time zone, date format and language." },
+  { id: "members", group: "Workspace", label: "Members", requires: "member.list", who: "an Org Admin or a QA Lead",
+    what: "Who is in the workspace and what each role can do. A QA Lead can look but not change." },
   { id: "roles", group: "Workspace", label: "Roles", requires: "member.list", who: "an Org Admin or a QA Lead",
     what: "Five built in roles and your own custom roles, with the permission each one holds." },
   { id: "audit", group: "Workspace", label: "Audit log", requires: "audit.read", who: "an Org Admin",

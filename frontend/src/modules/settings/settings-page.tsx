@@ -7,6 +7,7 @@ import { useEffect, type ReactNode } from "react";
 import { LoadingPanel } from "@/components/ui/feedback";
 import { can } from "@/lib/permissions";
 import { AiSettings } from "@/modules/ai/settings/ai-settings";
+import { MembersPage } from "@/modules/members/members-page";
 import { NotFoundScreen } from "@/modules/shell/not-found-screen";
 import { useOrg, type CurrentOrg } from "@/modules/shell/org-context";
 
@@ -21,6 +22,7 @@ import { RolesSettings } from "./roles/roles-settings";
 
 const BODIES: Record<AreaId, () => ReactNode> = {
   general: () => <GeneralSettings />,
+  members: () => <MembersPage />,
   roles: () => <RolesSettings />,
   audit: () => <AuditTab />,
   plan: () => <PlanSettings />,
