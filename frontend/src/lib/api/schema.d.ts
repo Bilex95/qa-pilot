@@ -334,8 +334,74 @@ export interface paths {
         delete: operations["remove_member_api_v1_orgs__org_id__members__membership_id__delete"];
         options?: never;
         head?: never;
-        /** Change Role */
+        /**
+         * Change Role
+         * @description Give a person a built in role (`role`) or any role of the workspace, a custom one included (`role_id`).
+         */
         patch: operations["change_role_api_v1_orgs__org_id__members__membership_id__patch"];
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/members/{membership_id}/deactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Deactivate Member
+         * @description Turn a person's access off (API-183): refresh tokens revoked, 403 `member_deactivated` on their next request in this
+         *     workspace, history kept. 409 `last_admin`, 409 `own_account`, 403 `owner_required` for the owner.
+         */
+        post: operations["deactivate_member_api_v1_orgs__org_id__members__membership_id__deactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/members/{membership_id}/reactivate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Reactivate Member
+         * @description Turn a deactivated person's access on again, with the role they had (API-184). 409 `not_deactivated` otherwise.
+         */
+        post: operations["reactivate_member_api_v1_orgs__org_id__members__membership_id__reactivate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/orgs/{org_id}/ownership-transfer": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Transfer Ownership
+         * @description The owner hands the workspace to another active Org Admin (API-188). Needs the owner's password again: 400
+         *     `wrong_password`; 403 `owner_required` for anyone but the owner; 422 when the target is not an active Org Admin. The previous
+         *     owner stays an Org Admin.
+         */
+        post: operations["transfer_ownership_api_v1_orgs__org_id__ownership_transfer_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
         trace?: never;
     };
     "/api/v1/orgs/{org_id}/invitations": {
@@ -3355,13 +3421,13 @@ export interface components {
             permissions: string[];
             /**
              * Status
-             * @description Only active memberships are listed
-             * @constant
+             * @description Active workspaces first, then the ones where the person is deactivated (no permissions; every request there answers 403 `member_deactivated`)
+             * @enum {string}
              */
-            status: "active";
+            status: "active" | "deactivated";
             /**
              * Is Owner
-             * @description True for the person who created the workspace, while an Org Admin
+             * @description True for the one owner of the workspace, while an active Org Admin
              */
             is_owner: boolean;
         };
@@ -3417,10 +3483,32 @@ export interface components {
             /** Role */
             role: components["schemas"]["Role"] | components["schemas"]["CustomRole"];
             /**
+             * Role Id
+             * Format: uuid
+             */
+            role_id: string;
+            /**
+             * Role Name
+             * @description The name of the role, also for a custom role
+             */
+            role_name: string;
+            /**
              * Joined At
              * Format: date-time
              */
             joined_at: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "deactivated";
+            /**
+             * Is Owner
+             * @description True for the one owner of the workspace
+             */
+            is_owner: boolean;
+            /** Deactivated At */
+            deactivated_at?: string | null;
         };
         /** MemberUser */
         MemberUser: {
@@ -3456,6 +3544,33 @@ export interface components {
             user_id: string;
             /** Role */
             role: components["schemas"]["Role"] | components["schemas"]["CustomRole"];
+        };
+        /** MembershipStateOut */
+        MembershipStateOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /**
+             * Org Id
+             * Format: uuid
+             */
+            org_id: string;
+            /**
+             * User Id
+             * Format: uuid
+             */
+            user_id: string;
+            /** Role */
+            role: components["schemas"]["Role"] | components["schemas"]["CustomRole"];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "active" | "deactivated";
+            /** Deactivated At */
+            deactivated_at?: string | null;
         };
         /** MinutesOut */
         MinutesOut: {
@@ -3562,6 +3677,52 @@ export interface components {
             /** Plan */
             plan: string;
         };
+        /** OrgOwnerOut */
+        OrgOwnerOut: {
+            /**
+             * Id
+             * Format: uuid
+             */
+            id: string;
+            /** Name */
+            name: string;
+            /** Slug */
+            slug: string;
+            /** Ai Enabled */
+            ai_enabled: boolean;
+            /** Ai Daily Limit */
+            ai_daily_limit: number;
+            /**
+             * Logo Url
+             * @description Authenticated logo address (API-167), null when there is no logo
+             */
+            logo_url: string | null;
+            /**
+             * Accent Theme
+             * @enum {string}
+             */
+            accent_theme: "indigo" | "teal" | "coral";
+            /** Time Zone */
+            time_zone: string;
+            /**
+             * Date Format
+             * @enum {string}
+             */
+            date_format: "dmy" | "mdy" | "iso";
+            /**
+             * Language
+             * @enum {string}
+             */
+            language: "en" | "de" | "es";
+            /** Plan */
+            plan: string;
+            /**
+             * Owner Id
+             * Format: uuid
+             * @description The user who owns the workspace after the transfer
+             */
+            owner_id: string;
+        };
         /** OrgUpdateIn */
         OrgUpdateIn: {
             /** Name */
@@ -3620,6 +3781,24 @@ export interface components {
              * @enum {string}
              */
             outcome: "accepted" | "edited" | "discarded";
+        };
+        /** OwnershipTransferIn */
+        OwnershipTransferIn: {
+            /**
+             * Target Membership Id
+             * Format: uuid
+             */
+            target_membership_id: string;
+            /**
+             * Password
+             * @description The owner's password, asked again for this action
+             */
+            password: string;
+            /**
+             * Code
+             * @description The owner's two factor code, when they use one (I-43)
+             */
+            code?: string | null;
         };
         /**
          * PageContext
@@ -4535,7 +4714,13 @@ export interface components {
         };
         /** RoleIn */
         RoleIn: {
-            role: components["schemas"]["Role"];
+            /** @description A built in role. Send this or `role_id`. */
+            role?: components["schemas"]["Role"] | null;
+            /**
+             * Role Id
+             * @description A built in or custom role of this workspace. Send this or `role`.
+             */
+            role_id?: string | null;
         };
         /** RoleOut */
         RoleOut: {
@@ -6402,6 +6587,8 @@ export interface operations {
             query?: {
                 q?: string | null;
                 role?: components["schemas"]["Role"] | null;
+                /** @description Only people who may read the full list (`member.list`) see deactivated members; everyone else always gets active ones. */
+                status?: "active" | "deactivated" | "all";
                 /** @description Page number, starting at 1 */
                 page?: number;
                 /** @description Items per page, at most 100 */
@@ -6587,6 +6774,218 @@ export interface operations {
             };
             /** @description Conflict */
             409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    deactivate_member_api_v1_orgs__org_id__members__membership_id__deactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Membership id */
+                membership_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipStateOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    reactivate_member_api_v1_orgs__org_id__members__membership_id__reactivate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Membership id */
+                membership_id: string;
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MembershipStateOut"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    transfer_ownership_api_v1_orgs__org_id__ownership_transfer_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["OwnershipTransferIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["OrgOwnerOut"];
+                };
+            };
+            /** @description Bad request */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
                 headers: {
                     [name: string]: unknown;
                 };

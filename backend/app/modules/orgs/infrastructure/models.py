@@ -36,6 +36,9 @@ class Organization(IdMixin, TimestampMixin, Base):
     ai_enabled: Mapped[bool] = mapped_column(Boolean, default=True)
     ai_daily_limit: Mapped[int] = mapped_column(Integer, default=500)
     created_by_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
+    # The one owner: set when the workspace is created, changed only by an ownership transfer (REQ-103). Null only for rows made
+    # before the owner existed whose workspace has no active Org Admin; such a workspace has no owner rules.
+    owner_id: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id", ondelete="SET NULL"))
     # General settings (I-39, REQ-104). The logo file sits on the upload volume under `logo_key` (never a public path).
     logo_key: Mapped[str | None] = mapped_column(String(64))
     logo_content_type: Mapped[str | None] = mapped_column(String(20))
@@ -44,6 +47,11 @@ class Organization(IdMixin, TimestampMixin, Base):
     date_format: Mapped[str] = mapped_column(String(20), default="dmy", server_default="dmy")
     language: Mapped[str] = mapped_column(String(8), default="en", server_default="en")
     plan: Mapped[str] = mapped_column(String(20), default="solo_flight", server_default="solo_flight")
+
+    @property
+    def effective_owner_id(self) -> uuid.UUID | None:
+        """The owner; a row made before owners existed (no `owner_id`) falls back to its creator."""
+        return self.owner_id or self.created_by_id
 
     @property
     def logo_url(self) -> str | None:
@@ -94,14 +102,15 @@ class Membership(IdMixin, TimestampMixin, Base):
         Index("ix_memberships_org_role", "org_id", "role_id"),
         ForeignKeyConstraint(["org_id", "role_id"], ["roles.org_id", "roles.id"], name="fk_memberships_org_role"),
         CheckConstraint(ROLE_CHECK, name="role_valid"),
-        CheckConstraint("status in ('active','removed')", name="status_valid"),
+        CheckConstraint("status in ('active','removed','deactivated')", name="status_valid"),
     )
 
     org_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("organizations.id", ondelete="CASCADE"), index=True)
     user_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"))
     role: Mapped[str] = mapped_column(String(20))  # the built in role key, or `custom` (kept in step with role_id, D-102)
     role_id: Mapped[uuid.UUID] = mapped_column()
-    status: Mapped[str] = mapped_column(String(10), default="active")  # active | removed
+    status: Mapped[str] = mapped_column(String(12), default="active")  # active | removed | deactivated (REQ-102)
+    deactivated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class Invitation(IdMixin, TimestampMixin, Base):

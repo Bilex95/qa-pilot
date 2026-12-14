@@ -26,13 +26,16 @@ from app.modules.orgs.schemas.orgs import (
     LogoOut,
     MemberOut,
     MembershipOut,
+    MembershipStateOut,
     MemberUser,
     MyOrgOut,
     OrgCreatedOut,
     OrgCreateIn,
     OrgOut,
+    OrgOwnerOut,
     OrgUpdateIn,
     OrgWithRoleOut,
+    OwnershipTransferIn,
     PasswordResetLinkOut,
     PermissionOut,
     PlanOut,
@@ -127,10 +130,15 @@ def list_members(
     params: Annotated[PageParams, Depends(page_params)],
     q: Annotated[str | None, Query(max_length=100)] = None,
     role: Role | None = None,
+    status_filter: Annotated[Literal["active", "deactivated", "all"], Query(alias="status", description="Only people who may read "
+                             "the full list (`member.list`) see deactivated members; everyone else always gets active ones.")] = "active",
 ) -> Page[MemberOut]:
     show_email = ctx.can("member.list")
-    rows, total = service.list_members(db, ctx.org_id, params, q=q, role=role)
-    items = [MemberOut(membership_id=r.membership.id, role=r.membership.role, joined_at=r.membership.created_at,
+    rows, total = service.list_members(db, ctx.org_id, params, q=q, role=role,
+                                       status=status_filter if show_email else "active")
+    items = [MemberOut(membership_id=r.membership.id, role=r.membership.role, role_id=r.membership.role_id, role_name=r.role_name,
+                       joined_at=r.membership.created_at, status=r.membership.status,  # type: ignore[arg-type]
+                       is_owner=r.is_owner, deactivated_at=r.membership.deactivated_at,
                        user=MemberUser(id=r.membership.user_id, full_name=r.full_name,
                                        email=r.email if show_email else None)) for r in rows]
     return Page(items=items, page=params.page, page_size=params.page_size, total=total)
@@ -142,8 +150,37 @@ MemberId = Annotated[uuid.UUID, Path(description="Membership id")]
 @router.patch("/orgs/{org_id}/members/{membership_id}", response_model=MembershipOut, responses=errors(401, 403, 404, 409, 422))
 def change_role(membership_id: MemberId, body: RoleIn, db: DB,
                 ctx: Annotated[OrgContext, Depends(require("member.update_role"))]) -> MembershipOut:
-    m = service.change_role(db, ctx.org_id, membership_id, role=body.role, actor_id=ctx.user.id)
+    """Give a person a built in role (`role`) or any role of the workspace, a custom one included (`role_id`)."""
+    m = service.change_role(db, ctx.org_id, membership_id, role=body.role, role_id=body.role_id, actor_id=ctx.user.id)
     return MembershipOut.model_validate(m)
+
+
+@router.post("/orgs/{org_id}/members/{membership_id}/deactivate", response_model=MembershipStateOut,
+             responses=errors(401, 403, 404, 409))
+def deactivate_member(membership_id: MemberId, db: DB,
+                      ctx: Annotated[OrgContext, Depends(require("member.deactivate"))]) -> MembershipStateOut:
+    """Turn a person's access off (API-183): refresh tokens revoked, 403 `member_deactivated` on their next request in this
+    workspace, history kept. 409 `last_admin`, 409 `own_account`, 403 `owner_required` for the owner."""
+    return MembershipStateOut.model_validate(service.deactivate_member(db, ctx.org_id, membership_id, actor_id=ctx.user.id))
+
+
+@router.post("/orgs/{org_id}/members/{membership_id}/reactivate", response_model=MembershipStateOut,
+             responses=errors(401, 403, 404, 409))
+def reactivate_member(membership_id: MemberId, db: DB,
+                      ctx: Annotated[OrgContext, Depends(require("member.deactivate"))]) -> MembershipStateOut:
+    """Turn a deactivated person's access on again, with the role they had (API-184). 409 `not_deactivated` otherwise."""
+    return MembershipStateOut.model_validate(service.reactivate_member(db, ctx.org_id, membership_id, actor_id=ctx.user.id))
+
+
+@router.post("/orgs/{org_id}/ownership-transfer", response_model=OrgOwnerOut, responses=errors(400, 401, 403, 404, 422))
+def transfer_ownership(body: OwnershipTransferIn, db: DB,
+                       ctx: Annotated[OrgContext, Depends(require("org.transfer_ownership"))]) -> OrgOwnerOut:
+    """The owner hands the workspace to another active Org Admin (API-188). Needs the owner's password again: 400
+    `wrong_password`; 403 `owner_required` for anyone but the owner; 422 when the target is not an active Org Admin. The previous
+    owner stays an Org Admin."""
+    org = service.transfer_ownership(db, ctx.org_id, actor=ctx.user, target_membership_id=body.target_membership_id,
+                                     password=body.password, code=body.code)
+    return OrgOwnerOut(**OrgOut.model_validate(org).model_dump(), owner_id=org.owner_id)  # type: ignore[arg-type]
 
 
 @router.delete("/orgs/{org_id}/members/{membership_id}", status_code=status.HTTP_204_NO_CONTENT,

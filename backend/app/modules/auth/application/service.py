@@ -290,6 +290,20 @@ def end_access_after_removal(db: Session, *, user_id: uuid.UUID, in_other_worksp
     repo.revoke_all_for_user(db, user_id, now)
 
 
+def end_refresh_after_deactivation(db: Session, *, user_id: uuid.UUID) -> None:
+    """Public contract for the orgs module, called when a person is deactivated in a workspace (REQ-102). Every refresh token of
+    the person is revoked, so they sign in again; the deactivated workspace answers 403 `member_deactivated` on every request from
+    then on whatever token they hold (the check runs on each request, not only at refresh). The password and other workspaces are
+    untouched. The caller commits."""
+    repo.revoke_all_for_user(db, user_id, utcnow())
+
+
+def verify_user_password(user: User, password: str) -> None:
+    """Public contract for the orgs module: a sensitive action asks for the password again (400 `wrong_password`)."""
+    if not verify_password(user.password_hash, password):
+        raise AppError("Password is incorrect.", code="wrong_password", status_code=400)
+
+
 def _reset_throttle(db: Session) -> None:
     s = get_settings()
     ip = request_info().client_ip

@@ -2,7 +2,7 @@ import uuid
 from datetime import datetime
 from typing import Annotated, Literal
 
-from pydantic import Field, StringConstraints
+from pydantic import Field, StringConstraints, model_validator
 
 from app.core.permissions import Role, RoleKey
 from app.core.schemas import ApiModel, Email
@@ -105,6 +105,11 @@ class MembershipOut(ApiModel):
     role: RoleKey
 
 
+class MembershipStateOut(MembershipOut):
+    status: Literal["active", "deactivated"]
+    deactivated_at: datetime | None = None
+
+
 class OrgCreatedOut(ApiModel):
     org: OrgOut
     membership: MembershipOut
@@ -125,11 +130,33 @@ class MemberOut(ApiModel):
     membership_id: uuid.UUID
     user: MemberUser
     role: RoleKey
+    role_id: uuid.UUID
+    role_name: str = Field(description="The name of the role, also for a custom role")
     joined_at: datetime
+    status: Literal["active", "deactivated"]
+    is_owner: bool = Field(description="True for the one owner of the workspace")
+    deactivated_at: datetime | None = None
 
 
 class RoleIn(ApiModel):
-    role: Role
+    role: Role | None = Field(default=None, description="A built in role. Send this or `role_id`.")
+    role_id: uuid.UUID | None = Field(default=None, description="A built in or custom role of this workspace. Send this or `role`.")
+
+    @model_validator(mode="after")
+    def _one_of(self) -> "RoleIn":
+        if (self.role is None) == (self.role_id is None):
+            raise ValueError("Send either role or role_id.")
+        return self
+
+
+class OrgOwnerOut(OrgOut):
+    owner_id: uuid.UUID = Field(description="The user who owns the workspace after the transfer")
+
+
+class OwnershipTransferIn(ApiModel):
+    target_membership_id: uuid.UUID
+    password: str = Field(min_length=1, max_length=200, description="The owner's password, asked again for this action")
+    code: str | None = Field(default=None, max_length=12, description="The owner's two factor code, when they use one (I-43)")
 
 
 class InvitationIn(ApiModel):

@@ -29,16 +29,26 @@ def get_membership_any_status(db: Session, org_id: uuid.UUID, user_id: uuid.UUID
     return db.scalar(select(Membership).where(Membership.org_id == org_id, Membership.user_id == user_id))
 
 
-def get_membership_by_id(db: Session, org_id: uuid.UUID, membership_id: uuid.UUID, *, lock: bool = False) -> Membership | None:
-    stmt = select(Membership).where(Membership.org_id == org_id, Membership.id == membership_id,
-                                    Membership.status == "active")
+def get_membership_by_id(db: Session, org_id: uuid.UUID, membership_id: uuid.UUID, *, lock: bool = False,
+                         status: str | None = "active") -> Membership | None:
+    """`status=None` finds a membership in any state (removed people are never listed, the caller decides what to do)."""
+    stmt = select(Membership).where(Membership.org_id == org_id, Membership.id == membership_id)
+    if status is not None:
+        stmt = stmt.where(Membership.status == status)
     return db.scalar(stmt.with_for_update() if lock else stmt)
 
 
-def memberships_for_user(db: Session, user_id: uuid.UUID) -> list[tuple[Organization, Membership]]:
+def memberships_for_user(db: Session, user_id: uuid.UUID, *, include_deactivated: bool = False) -> list[tuple[Organization, Membership]]:
+    states = ["active", "deactivated"] if include_deactivated else ["active"]
     stmt = (select(Organization, Membership).join(Membership, Membership.org_id == Organization.id)
-            .where(Membership.user_id == user_id, Membership.status == "active").order_by(Organization.name))
+            .where(Membership.user_id == user_id, Membership.status.in_(states))
+            .order_by((Membership.status != "active"), Organization.name))
     return [(o, m) for o, m in db.execute(stmt).all()]
+
+
+def lock_org(db: Session, org_id: uuid.UUID) -> Organization | None:
+    """The workspace row, locked, so two ownership changes or admin changes in one workspace run one after the other."""
+    return db.scalar(select(Organization).where(Organization.id == org_id).with_for_update())
 
 
 def count_active_admins(db: Session, org_id: uuid.UUID) -> int:
@@ -90,7 +100,9 @@ def release_role_history(db: Session, org_id: uuid.UUID, role_id: uuid.UUID, vie
 
 
 def member_counts_by_role(db: Session, org_id: uuid.UUID) -> dict[uuid.UUID, int]:
-    stmt = (select(Membership.role_id, func.count()).where(Membership.org_id == org_id, Membership.status == "active")
+    # A deactivated person keeps their role for reactivation, so the role is still held (a role they hold cannot be deleted)
+    stmt = (select(Membership.role_id, func.count()).where(Membership.org_id == org_id,
+                                                           Membership.status.in_(("active", "deactivated")))
             .group_by(Membership.role_id))
     return {role_id: int(n) for role_id, n in db.execute(stmt).all()}
 
@@ -101,10 +113,10 @@ def permission_counts_by_role(db: Session, org_id: uuid.UUID) -> dict[uuid.UUID,
     return {role_id: int(n) for role_id, n in db.execute(stmt).all()}
 
 
-def members_query(org_id: uuid.UUID, *, q: str | None, role: str | None) -> Select[Any]:
+def members_query(org_id: uuid.UUID, *, q: str | None, role: str | None, states: tuple[str, ...] = ("active",)) -> Select[Any]:
     """Memberships with user name and email, for search and sort by name."""
     stmt = (select(Membership, u.c.full_name, u.c.email).join(u, u.c.id == Membership.user_id)
-            .where(Membership.org_id == org_id, Membership.status == "active"))
+            .where(Membership.org_id == org_id, Membership.status.in_(states)))
     if role:
         stmt = stmt.where(Membership.role == role)
     if q:

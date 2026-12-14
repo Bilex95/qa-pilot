@@ -59,8 +59,10 @@ class MeMembership(ApiModel):
     role: RoleKey
     role_id: uuid.UUID
     permissions: list[str] = Field(description="The permission keys of the role, sorted. Menus follow them; the API checks again.")
-    status: Literal["active"] = Field(description="Only active memberships are listed")
-    is_owner: bool = Field(description="True for the person who created the workspace, while an Org Admin")
+    status: Literal["active", "deactivated"] = Field(
+        description="Active workspaces first, then the ones where the person is deactivated (no permissions; every request there "
+                    "answers 403 `member_deactivated`)")
+    is_owner: bool = Field(description="True for the one owner of the workspace, while an active Org Admin")
 
 
 class MeInvitation(ApiModel):

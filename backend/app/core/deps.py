@@ -76,7 +76,14 @@ class OrgContext:
 
 def get_org_context(db: DB, user: CurrentUser,
                     org_id: Annotated[uuid.UUID, Path(description="Organization id")]) -> OrgContext:
-    membership = orgs.get_active_membership(db, org_id, user.id)
+    # Checked on every request, so an access token that is still valid ends with the deactivation (REQ-102)
+    membership = orgs.get_membership_any_status(db, org_id, user.id)
+    if membership is not None and membership.status == "deactivated":
+        request_info().org_id = str(org_id)
+        raise Forbidden("Your access to this workspace is turned off. Ask an Org Admin to turn it on again.",
+                        code="member_deactivated")
+    if membership is not None and membership.status != "active":
+        membership = None
     org = orgs.get_org(db, org_id) if membership else None
     if membership is None or org is None:
         # Same answer whether the org exists or not (D-003)

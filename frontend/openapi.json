@@ -1443,6 +1443,23 @@
             }
           },
           {
+            "name": "status",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "enum": [
+                "active",
+                "deactivated",
+                "all"
+              ],
+              "type": "string",
+              "description": "Only people who may read the full list (`member.list`) see deactivated members; everyone else always gets active ones.",
+              "default": "active",
+              "title": "Status"
+            },
+            "description": "Only people who may read the full list (`member.list`) see deactivated members; everyone else always gets active ones."
+          },
+          {
             "name": "page",
             "in": "query",
             "required": false,
@@ -1530,6 +1547,7 @@
           "orgs"
         ],
         "summary": "Change Role",
+        "description": "Give a person a built in role (`role`) or any role of the workspace, a custom one included (`role_id`).",
         "operationId": "change_role_api_v1_orgs__org_id__members__membership_id__patch",
         "security": [
           {
@@ -1722,6 +1740,313 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{membership_id}/deactivate": {
+      "post": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Deactivate Member",
+        "description": "Turn a person's access off (API-183): refresh tokens revoked, 403 `member_deactivated` on their next request in this\nworkspace, history kept. 409 `last_admin`, 409 `own_account`, 403 `owner_required` for the owner.",
+        "operationId": "deactivate_member_api_v1_orgs__org_id__members__membership_id__deactivate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "membership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membership id",
+              "title": "Membership Id"
+            },
+            "description": "Membership id"
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipStateOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/members/{membership_id}/reactivate": {
+      "post": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Reactivate Member",
+        "description": "Turn a deactivated person's access on again, with the role they had (API-184). 409 `not_deactivated` otherwise.",
+        "operationId": "reactivate_member_api_v1_orgs__org_id__members__membership_id__reactivate_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "membership_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Membership id",
+              "title": "Membership Id"
+            },
+            "description": "Membership id"
+          },
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MembershipStateOut"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/orgs/{org_id}/ownership-transfer": {
+      "post": {
+        "tags": [
+          "orgs"
+        ],
+        "summary": "Transfer Ownership",
+        "description": "The owner hands the workspace to another active Org Admin (API-188). Needs the owner's password again: 400\n`wrong_password`; 403 `owner_required` for anyone but the owner; 422 when the target is not an active Org Admin. The previous\nowner stays an Org Admin.",
+        "operationId": "transfer_ownership_api_v1_orgs__org_id__ownership_transfer_post",
+        "security": [
+          {
+            "HTTPBearer": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "org_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid",
+              "description": "Organization id",
+              "title": "Org Id"
+            },
+            "description": "Organization id"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/OwnershipTransferIn"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OrgOwnerOut"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Not signed in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Role not allowed",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found, or not a member of the org",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
                 }
               }
             }
@@ -17537,14 +17862,17 @@
           },
           "status": {
             "type": "string",
-            "const": "active",
+            "enum": [
+              "active",
+              "deactivated"
+            ],
             "title": "Status",
-            "description": "Only active memberships are listed"
+            "description": "Active workspaces first, then the ones where the person is deactivated (no permissions; every request there answers 403 `member_deactivated`)"
           },
           "is_owner": {
             "type": "boolean",
             "title": "Is Owner",
-            "description": "True for the person who created the workspace, while an Org Admin"
+            "description": "True for the one owner of the workspace, while an active Org Admin"
           }
         },
         "additionalProperties": false,
@@ -17675,10 +18003,45 @@
             ],
             "title": "Role"
           },
+          "role_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Role Id"
+          },
+          "role_name": {
+            "type": "string",
+            "title": "Role Name",
+            "description": "The name of the role, also for a custom role"
+          },
           "joined_at": {
             "type": "string",
             "format": "date-time",
             "title": "Joined At"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "deactivated"
+            ],
+            "title": "Status"
+          },
+          "is_owner": {
+            "type": "boolean",
+            "title": "Is Owner",
+            "description": "True for the one owner of the workspace"
+          },
+          "deactivated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deactivated At"
           }
         },
         "additionalProperties": false,
@@ -17687,7 +18050,11 @@
           "membership_id",
           "user",
           "role",
-          "joined_at"
+          "role_id",
+          "role_name",
+          "joined_at",
+          "status",
+          "is_owner"
         ],
         "title": "MemberOut"
       },
@@ -17761,6 +18128,66 @@
           "role"
         ],
         "title": "MembershipOut"
+      },
+      "MembershipStateOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "org_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Org Id"
+          },
+          "user_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "User Id"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              },
+              {
+                "$ref": "#/components/schemas/CustomRole"
+              }
+            ],
+            "title": "Role"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "active",
+              "deactivated"
+            ],
+            "title": "Status"
+          },
+          "deactivated_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Deactivated At"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "org_id",
+          "user_id",
+          "role",
+          "status"
+        ],
+        "title": "MembershipStateOut"
       },
       "MinutesOut": {
         "properties": {
@@ -18023,6 +18450,101 @@
         ],
         "title": "OrgOut"
       },
+      "OrgOwnerOut": {
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Id"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "slug": {
+            "type": "string",
+            "title": "Slug"
+          },
+          "ai_enabled": {
+            "type": "boolean",
+            "title": "Ai Enabled"
+          },
+          "ai_daily_limit": {
+            "type": "integer",
+            "title": "Ai Daily Limit"
+          },
+          "logo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logo Url",
+            "description": "Authenticated logo address (API-167), null when there is no logo"
+          },
+          "accent_theme": {
+            "type": "string",
+            "enum": [
+              "indigo",
+              "teal",
+              "coral"
+            ],
+            "title": "Accent Theme"
+          },
+          "time_zone": {
+            "type": "string",
+            "title": "Time Zone"
+          },
+          "date_format": {
+            "type": "string",
+            "enum": [
+              "dmy",
+              "mdy",
+              "iso"
+            ],
+            "title": "Date Format"
+          },
+          "language": {
+            "type": "string",
+            "enum": [
+              "en",
+              "de",
+              "es"
+            ],
+            "title": "Language"
+          },
+          "plan": {
+            "type": "string",
+            "title": "Plan"
+          },
+          "owner_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Owner Id",
+            "description": "The user who owns the workspace after the transfer"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "slug",
+          "ai_enabled",
+          "ai_daily_limit",
+          "logo_url",
+          "accent_theme",
+          "time_zone",
+          "date_format",
+          "language",
+          "plan",
+          "owner_id"
+        ],
+        "title": "OrgOwnerOut"
+      },
       "OrgUpdateIn": {
         "properties": {
           "name": {
@@ -18185,6 +18707,42 @@
           "outcome"
         ],
         "title": "OutcomeIn"
+      },
+      "OwnershipTransferIn": {
+        "properties": {
+          "target_membership_id": {
+            "type": "string",
+            "format": "uuid",
+            "title": "Target Membership Id"
+          },
+          "password": {
+            "type": "string",
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Password",
+            "description": "The owner's password, asked again for this action"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "maxLength": 12
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code",
+            "description": "The owner's two factor code, when they use one (I-43)"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "target_membership_id",
+          "password"
+        ],
+        "title": "OwnershipTransferIn"
       },
       "PageContext": {
         "properties": {
@@ -20654,14 +21212,32 @@
       "RoleIn": {
         "properties": {
           "role": {
-            "$ref": "#/components/schemas/Role"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Role"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "A built in role. Send this or `role_id`."
+          },
+          "role_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "uuid"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Role Id",
+            "description": "A built in or custom role of this workspace. Send this or `role`."
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "role"
-        ],
         "title": "RoleIn"
       },
       "RoleOut": {

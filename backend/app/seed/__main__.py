@@ -94,6 +94,7 @@ def seed(db: Session, scenario: str, password: str, *, domain: bool = True) -> N
             org = Organization(id=so.id, slug=so.slug, name=so.name, created_by_id=USERS[so.members[0][0]].id)
             db.add(org)
         org.name, org.ai_enabled, org.ai_daily_limit = so.name, True, 500
+        org.owner_id = USERS[so.members[0][0]].id  # a reseed hands the workspace back to its first member (I-41)
         db.flush()
         for user_key, role in so.members:
             mid = sid("membership", f"{so.key}:{user_key}")
