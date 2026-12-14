@@ -276,12 +276,25 @@ try {
 
   // 7. The AI home and Settings, AI (I-37)
   for (const [name, path, ready] of [['AI home', '/o/lumen/ai', '.page-head h1'], ['AI settings', '/o/lumen/settings/ai', '[data-panel="features"]'],
-    ['Settings General', '/o/lumen/settings/general', '#g-name'], ['Settings Plan', '/o/lumen/settings/plan', '[data-stat="storage"]']]) {
+    ['Settings General', '/o/lumen/settings/general', '#g-name'], ['Settings Plan', '/o/lumen/settings/plan', '[data-stat="storage"]'],
+    ['Settings Roles', '/o/lumen/settings/roles', '.set-rolelist li[data-role]']]) {
     await page.goto(`${BASE}${path}`);
     await page.locator(ready).first().waitFor();
     await page.waitForLoadState('networkidle');
     await audit(page, name);
   }
+
+  // 8. The role editor (I-40, SCR-32): a named, modal dialog; focus goes in and returns to New role on close
+  const newRole = page.getByRole('button', { name: 'New role' }).first();
+  await newRole.click();
+  await page.locator('[role=dialog]').waitFor();
+  await page.waitForTimeout(300);
+  f = await page.evaluate(focusState);
+  if (!f.inDialog) found('Role editor', 'focus', `opening the editor did not move focus into it (on ${f.where})`);
+  await audit(page, 'Role editor');
+  await page.keyboard.press('Escape');
+  await page.locator('[role=dialog]').waitFor({ state: 'detached' });
+  if (!(await newRole.evaluate((el) => el === document.activeElement))) found('Role editor', 'focus', 'closing the editor did not return focus to New role');
   await ctx.close();
 } catch (e) {
   crashed = true;

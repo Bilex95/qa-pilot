@@ -133,6 +133,24 @@ try {
   check(await remove.evaluate((el) => el === document.activeElement), 'focus did not return to Delete key after Escape');
   log(`AI settings: ${reached.size} controls reached by Tab with a focus indicator; the delete key dialog keeps and returns focus`);
 
+  // 4b. Roles (I-40): the role editor opens with Enter, keeps Tab inside, closes on Escape and gives the focus back to New role
+  await page.goto(`${BASE}/o/lumen/settings/roles`);
+  await page.waitForSelector('.set-rolelist li[data-role]');
+  await page.waitForLoadState('networkidle');
+  const newRole = page.getByRole('button', { name: 'New role' }).first();
+  await newRole.focus();
+  await page.keyboard.press('Enter');
+  await page.waitForSelector('.modal.wide #re-name');
+  check(await page.evaluate(() => !!document.activeElement?.closest('.modal')), 'the role editor did not take focus');
+  for (let i = 0; i < 14; i++) {
+    await page.keyboard.press('Tab');
+    check(await page.evaluate(() => !!document.activeElement?.closest('.modal')), `Tab left the role editor at press ${i + 1}`);
+  }
+  await page.keyboard.press('Escape');
+  await page.waitForSelector('.modal', { state: 'detached' });
+  check(await newRole.evaluate((el) => el === document.activeElement), 'focus did not return to New role after Escape');
+  log('roles: the role editor keeps Tab inside, closes on Escape and returns focus to New role');
+
   // 5. The AI home: its button opens the chat with the keyboard and Escape gives the focus back
   await page.goto(`${BASE}/o/lumen/ai`);
   await page.getByRole('heading', { name: 'AI home' }).waitFor();

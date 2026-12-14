@@ -2,12 +2,14 @@
 //
 // Usage (stack up, baseline seeded):
 //   & <repo>\scripts\with-wsl.ps1 -Up <repo>\scripts\e2e.ps1 check-app-axe.mjs [--shots]
-// Reads SEED_USER_PASSWORD from ../.env or the environment and never prints it. Read only: it changes no data.
+// Reads SEED_USER_PASSWORD from ../.env or the environment and never prints it. Changes no data except one custom role
+// ("Axe I40 role ...", I-40) that it creates for the Roles states and deletes in `finally`.
 // Fails when any screen has a violation (the Next.js development overlay is excluded: it is not part of the product).
 import { chromium } from 'playwright';
 import { axeViolations } from './lib/axe-scan.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
+import { rolesStates, rolesReadOnlyStates } from './lib/roles-states.mjs';
 import { requireChecked } from './lib/require-checked.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -32,7 +34,13 @@ const bug = (await api(`${org}/bugs?page_size=1`, token)).items[0];
 const run = (await api(`${org}/test-runs?page_size=1`, token)).items[0];
 const release = (await api(`${org}/releases?page_size=1`, token)).items[0];
 const suite = (await api(`${org}/test-suites?page_size=1`, token)).items?.[0] ?? (await api(`${org}/test-suites`, token))[0];
-const testCase = suite ? (await api(`${org}/test-suites/${suite.id}/cases?page_size=1`, token)).items[0] : null;
+// I-40: the Roles states need one custom role and a QA Lead to sign in as; the role is created here and removed in `finally`
+const ROLE = `Axe I40 role ${Date.now()}`;
+const sendJson = (method, path, body) => fetch(`${API}${path}`, { method, headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+  body: body ? JSON.stringify(body) : undefined });
+const lead = (await api(`${org}/members?page_size=100`, token)).items.find((m) => m.role === 'qa_lead' && m.user.email.endsWith('@lumenfreight.test'));
+const madeRole = await (await sendJson('POST', `${org}/roles`, { name: ROLE, permission_keys: ['bug.read', 'bug.create'] })).json();
+const testCase = suite ?(await api(`${org}/test-suites/${suite.id}/cases?page_size=1`, token)).items[0] : null;
 
 const screens = [
   ['dashboard', '/o/lumen/dashboard', 'h1'],
@@ -82,14 +90,14 @@ async function scan(page, label, name) {
     for (const n of v.nodes.slice(0, 3)) console.log(`       ${n.target.join(' ')}  ${(n.failureSummary ?? '').split('\n')[1] ?? ''}`);
   }
 }
-async function signedInPage(size, mode) {
+async function signedInPage(size, mode, as = email) {
   const ctx = await browser.newContext({ viewport: size, reducedMotion: 'reduce', colorScheme: mode });
   const page = await ctx.newPage();
   page.setDefaultTimeout(90_000);
   await page.goto(`${BASE}/login`);
   await page.waitForSelector('#l-email');
   await page.waitForLoadState('networkidle');
-  for (let i = 0; i < 4; i++) { await page.fill('#l-email', email); await page.waitForTimeout(150); if ((await page.inputValue('#l-email')) === email) break; }
+  for (let i = 0; i < 4; i++) { await page.fill('#l-email', as); await page.waitForTimeout(150); if ((await page.inputValue('#l-email')) === as) break; }
   for (let i = 0; i < 4; i++) { await page.fill('#l-pass', PW); await page.waitForTimeout(150); if ((await page.inputValue('#l-pass')) === PW) break; }
   await page.click('button[type=submit]');
   await page.waitForURL('**/o/*/dashboard');
@@ -130,7 +138,12 @@ try {
     await askStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
     // I-37: every state of the AI home and Settings, AI
     await aiStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
+    // I-40: the Roles screen and the role editor as the Org Admin, then the read only list as a QA Lead
+    await rolesStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name), { custom: ROLE });
     await ctx.close();
+    const leadSession = await signedInPage(size, mode, lead.user.email);
+    await rolesReadOnlyStates(leadSession.page, BASE, (name) => scan(leadSession.page, `${mode} ${vp}`, name));
+    await leadSession.ctx.close();
   }
   for (const theme of EXTRA_THEMES) {
     await savePrefs({ theme });
@@ -144,6 +157,7 @@ try {
     }
   }
 } finally {
+  if (madeRole?.id) await sendJson('DELETE', `${org}/roles/${madeRole.id}`);
   await browser.close();
   if (THEME || EXTRA_THEMES.length) await savePrefs({ theme: null });
 }
