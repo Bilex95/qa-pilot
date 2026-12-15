@@ -98,14 +98,14 @@ def test_the_system_prompt_says_tagged_text_is_data() -> None:
 
 def test_a_valid_answer_is_returned_and_one_ok_row_is_written_without_any_text(db, world) -> None:
     user = world.a.users["qa_engineer"]
-    got = ask(db, world.a.org, user, Scripted(VALID), notes="Secret customer text 4242")
+    got = ask(db, world.a.org, user, Scripted(VALID), notes="Secret customer text zq-canary-secret")
     assert got.status == "ok" and not got.fallback and got.value == Answer(severity="high", summary="Checkout total is wrong")
     (row,) = rows(db, world.a.org)
     assert (row.id, row.status, row.feature, row.provider, row.model, row.user_id) == (got.usage_id, "ok", "triage", "mock", "scripted-1", user.id)
     assert (row.input_tokens, row.output_tokens, row.outcome) == (100, 20, None) and row.latency_ms >= 0
     columns = [c.key for c in AIUsage.__table__.columns]
     assert not {"prompt", "response", "output", "text", "content"} & set(columns)  # D-018
-    assert "4242" not in repr([getattr(row, c) for c in columns])
+    assert "zq-canary-secret" not in repr([getattr(row, c) for c in columns])
 
 
 def test_an_invalid_answer_is_retried_once_with_the_error_and_a_valid_second_answer_is_used(db, world) -> None:

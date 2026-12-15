@@ -1922,6 +1922,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/orgs/{org_id}/audit-events/export": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Export Audit Events
+         * @description API-191. The events the filters of API-150 select as CSV, newest first, at most 50,000 rows (`X-Truncated: true` when cut).
+         *     The export is itself an event (`audit.exported`), written before the first row is sent. Rows are streamed, not built in memory.
+         */
+        get: operations["export_audit_events_api_v1_orgs__org_id__audit_events_export_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/orgs/{org_id}/audit-events": {
         parameters: {
             query?: never;
@@ -2104,6 +2125,10 @@ export interface components {
              * @default false
              */
             ai_assisted: boolean;
+            /** Api Key Prefix */
+            api_key_prefix?: string | null;
+            /** Tool Name */
+            tool_name?: string | null;
         };
         /** AuthOut */
         AuthOut: {
@@ -14105,7 +14130,7 @@ export interface operations {
             };
         };
     };
-    list_audit_events_api_v1_orgs__org_id__audit_events_get: {
+    export_audit_events_api_v1_orgs__org_id__audit_events_export_get: {
         parameters: {
             query?: {
                 /** @description Exact action, or a prefix such as 'member' */
@@ -14116,10 +14141,87 @@ export interface operations {
                 to?: string | null;
                 /** @description true: only actions a person confirmed from an AI proposal */
                 ai_assisted?: boolean | null;
+                /** @description Where the action came from; api_key and mcp are the actions of an API key or an MCP tool */
+                source?: ("ui" | "api_key" | "mcp" | "integration" | "system") | null;
+                /** @description Words in the action, entity, tool or event data */
+                q?: string | null;
+            };
+            header?: never;
+            path: {
+                /** @description Organization id */
+                org_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The filtered events as CSV (UTF 8, header row, ISO 8601 times) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": unknown;
+                    "text/csv": unknown;
+                };
+            };
+            /** @description Not signed in */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Role not allowed */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found, or not a member of the org */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    list_audit_events_api_v1_orgs__org_id__audit_events_get: {
+        parameters: {
+            query?: {
                 /** @description Page number, starting at 1 */
                 page?: number;
                 /** @description Items per page, at most 100 */
                 page_size?: number;
+                /** @description Exact action, or a prefix such as 'member' */
+                action?: string | null;
+                actor_id?: string | null;
+                entity_type?: string | null;
+                from?: string | null;
+                to?: string | null;
+                /** @description true: only actions a person confirmed from an AI proposal */
+                ai_assisted?: boolean | null;
+                /** @description Where the action came from; api_key and mcp are the actions of an API key or an MCP tool */
+                source?: ("ui" | "api_key" | "mcp" | "integration" | "system") | null;
+                /** @description Words in the action, entity, tool or event data */
+                q?: string | null;
             };
             header?: never;
             path: {

@@ -101,6 +101,7 @@ SETTINGS_ENDPOINTS: list[tuple[str, str, str, dict | None]] = [
     ("GET", "/permissions", "role.manage", None),
     ("GET", "/audit-events", "audit.read", None),
     ("GET", "/audit-events/actors", "audit.read", None),
+    ("GET", "/audit-events/export", "audit.export", None),
     ("POST", "/labels", "label.manage", {"name": "matrix", "color": "#336699"}),
     ("DELETE", f"/labels/{ANY}", "label.manage", None),
     ("GET", "/ai/settings", "ai.configure", None),

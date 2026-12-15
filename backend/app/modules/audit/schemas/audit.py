@@ -23,3 +23,5 @@ class AuditEventOut(ApiModel):
     request_id: str | None
     source: str = "ui"  # where the action came from (REQ-111); `ui` for everything built so far
     ai_assisted: bool = False  # confirmed from an AI proposal (REQ-080)
+    api_key_prefix: str | None = None  # the visible start of the key that did it, when source is api_key or mcp (never the key)
+    tool_name: str | None = None  # the MCP tool that did it, when source is mcp

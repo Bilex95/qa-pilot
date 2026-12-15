@@ -531,6 +531,32 @@ folders = [
         req("Audit events as QA Engineer (API-150 forbidden)", "GET", f"{O}/audit-events", token="qaToken", tests=[status(403)]),
         req("Audit events of other org (API-150 cross tenant)", "GET", f"{F}/audit-events", token="adminToken", tests=[status(404)]),
         req("Audit events bad date (API-150 invalid)", "GET", f"{O}/audit-events?from=yesterday", token="adminToken", tests=[status(422)]),
+        req("Audit events filters combine (API-150, REQ-111)", "GET", f"{O}/audit-events?source=ui&ai_assisted=false&entity_type=user&q=password&page_size=5",
+            token="adminToken",
+            tests=[status(200), 'pm.test("every event matches every filter", () => pm.response.json().items.forEach(e => { pm.expect(e.source).to.eql("ui"); '
+                   'pm.expect(e.ai_assisted).to.eql(false); pm.expect(e.entity_type).to.eql("user"); }));',
+                   'pm.test("the event carries the key prefix and tool fields", () => pm.response.json().items.forEach(e => { pm.expect(e).to.have.property("api_key_prefix"); pm.expect(e).to.have.property("tool_name"); }));']),
+        req("Audit events with an unknown source (API-150 invalid)", "GET", f"{O}/audit-events?source=carrier-pigeon", token="adminToken",
+            tests=[status(422), err("validation_error")]),
+        req("Audit events from an MCP tool are none yet and the filter answers (API-150)", "GET", f"{O}/audit-events?source=mcp&page_size=5", token="adminToken",
+            tests=[status(200), 'pm.test("a page", () => pm.expect(pm.response.json()).to.have.property("total"));']),
+        req("Export the audit log (API-191, REQ-112)", "GET", f"{O}/audit-events/export?action=auth", token="adminToken",
+            tests=[status(200), 'pm.test("a CSV attachment, not cut", () => { pm.expect(pm.response.headers.get("Content-Type")).to.match(/^text\\/csv/); '
+                   'pm.expect(pm.response.headers.get("Content-Disposition")).to.eql(\'attachment; filename="audit-log.csv"\'); '
+                   'pm.expect(pm.response.headers.get("X-Truncated")).to.eql("false"); });',
+                   'pm.test("the header row, names, ISO times and no password", () => { const t = pm.response.text(); '
+                   'pm.expect(t.startsWith("time,actor,actor_id,action,entity_type,entity_id,source,ai_assisted,api_key_prefix,tool_name,request_id,details")).to.eql(true); '
+                   'pm.expect(t).to.match(/\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}.*Z,/); pm.expect(t).to.not.include("Newman-change-2028"); });']),
+        req("The export is itself in the audit log (API-191, API-150)", "GET", f"{O}/audit-events?action=audit.exported&page_size=5", token="adminToken",
+            tests=[status(200), 'pm.test("an audit.exported event with its filters", () => { const e = pm.response.json().items[0]; '
+                   'pm.expect(e.action).to.eql("audit.exported"); pm.expect(e.data.filters.action).to.eql("auth"); });']),
+        req("Export the audit log with a bad filter (API-191 invalid)", "GET", f"{O}/audit-events/export?source=carrier-pigeon", token="adminToken",
+            tests=[status(422), err("validation_error")]),
+        req("Export the audit log as QA Lead (API-191 forbidden)", "GET", f"{O}/audit-events/export", token="leadToken", tests=[status(403), err("forbidden")]),
+        req("Export the audit log as QA Engineer (API-191 forbidden)", "GET", f"{O}/audit-events/export", token="qaToken", tests=[status(403), err("forbidden")]),
+        req("Export the audit log without token (API-191 unauthorized)", "GET", f"{O}/audit-events/export", tests=[status(401)]),
+        req("Export the audit log of another org (API-191 cross tenant)", "GET", f"{F}/audit-events/export", token="adminToken",
+            tests=[status(404), err("org_not_found")]),
     ]},
     {"name": "Projects", "item": [
         req("Create project (API-041)", "POST", f"{O}/projects", token="leadToken",

@@ -24,6 +24,7 @@ class AuditEvent(IdMixin, Base):
         Index("ix_audit_events_org_source_created", "org_id", "source", text("created_at DESC")),
         Index("ix_audit_events_org_ai_created", "org_id", "ai_assisted", text("created_at DESC")),
         Index("ix_audit_events_org_actor_created", "org_id", "actor_id", text("created_at DESC")),
+        Index("ix_audit_events_org_entity_created", "org_id", "entity_type", text("created_at DESC")),
     )
 
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)

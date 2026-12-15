@@ -201,6 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--reset", action="store_true", help="remove every seeded record before seeding")
     p.add_argument("--yes", action="store_true", help="confirm --reset")
     p.add_argument("--manifest", action="store_true", help="print docs/SEED_MANIFEST.md and exit")
+    p.add_argument("--audit-events", type=int, metavar="N", help="after seeding, add N generated audit events to Lumen (local only)")
     args = p.parse_args(argv)
     if args.manifest:
         print(manifest())
@@ -216,6 +217,9 @@ def main(argv: list[str] | None = None) -> int:
                 reset(db)
             seed(db, args.scenario, password)
             got, want = counts(db, args.scenario), expected_counts(args.scenario)
+            if args.audit_events:
+                from app.seed.audit_events import add_audit_events
+                print(f"Added {add_audit_events(db, 'lumen', args.audit_events)} generated audit events to lumen.")
     except SeedError as exc:
         print(f"SEED REFUSED: {exc}", file=sys.stderr)
         return 2
