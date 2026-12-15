@@ -28,6 +28,7 @@ export const TARGETS = [
   { name: 'dashboard', ms: 500, req: 'REQ-151, NFR-PERF-02', built: true, path: (o) => `${o}/dashboard` },
   { name: 'bug-list', ms: 300, req: 'REQ-062', built: true, path: (o) => `${o}/bugs?page_size=25` },
   { name: 'audit-list', ms: 300, req: 'REQ-211 (audit list with filters)', built: true, path: (o) => `${o}/audit-events?action=bug&page_size=25`, role: 'admin' },
+  { name: 'audit-filtered', ms: 300, req: 'REQ-111 (p95 at 50,000 events: seed with --audit-events 50000)', built: true, path: (o) => `${o}/audit-events?source=ui&ai_assisted=false&entity_type=bug&q=bug&page_size=25`, role: 'admin' },
   { name: 'bug-trend', ms: null, req: 'info', built: true, path: (o) => `${o}/reports/bug-trend?from=${from}&to=${today}&interval=day` },
   { name: 'summary', ms: null, req: 'info', built: true, path: (o) => `${o}/reports/summary?from=${from}&to=${today}` },
   { name: 'releases', ms: null, req: 'info', built: true, path: (o) => `${o}/releases?page_size=25` },

@@ -12,7 +12,7 @@ import { NotFoundScreen } from "@/modules/shell/not-found-screen";
 import { useOrg, type CurrentOrg } from "@/modules/shell/org-context";
 
 import { AREAS, GROUPS, LEGACY_TABS, findArea, type Area, type AreaId } from "./areas";
-import { AuditTab } from "./components/audit-tab";
+import { AuditArea } from "./audit/audit-area";
 import { LabelsTab } from "./components/labels-tab";
 import { ProfileTab } from "./components/profile-tab";
 import { GeneralSettings } from "./general-settings";
@@ -24,7 +24,7 @@ const BODIES: Record<AreaId, () => ReactNode> = {
   general: () => <GeneralSettings />,
   members: () => <MembersPage />,
   roles: () => <RolesSettings />,
-  audit: () => <AuditTab />,
+  audit: () => <AuditArea />,
   plan: () => <PlanSettings />,
   fields: () => <LabelsTab />,
   ai: () => <AiSettings />,

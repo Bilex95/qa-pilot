@@ -14,6 +14,7 @@ import { audit, scrollBoxes, SIDEWAYS_BY_DESIGN } from './lib/layout-audit.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
 import { membersStates } from './lib/members-states.mjs';
+import { auditStates, auditDeniedState } from './lib/audit-states.mjs';
 import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1106,6 +1107,9 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.waitForSelector('.state-box.error');
   await check('settings: audit log error', { shot: 'settings-audit-error' });
   await page.unroute(auditUrl);
+  // I-45 (SCR-34): the filters at rest, in the address, nothing matching, the filter sheet (under 768 px), exporting and the cut notice
+  step = 'audit log filter, export and cut states';
+  await auditStates(page, BASE, (name, opts) => check(name, opts ?? {}));
 
   step = 'open My profile';
   await go(page, '/o/lumen/settings/profile');
@@ -1807,6 +1811,7 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await go(page, '/o/lumen/settings/general');
   await page.waitForSelector('text=You do not have access to General');
   await check('/o/lumen/settings/general (Viewer, denied)', { shot: 'settings-general-denied' });
+  await auditDeniedState(page, BASE, (name, opts) => check(name, opts ?? {}));
   if (fetched.length) note(vp, 'settings denied (Viewer)', [`a forbidden area fetched data: ${fetched.join(', ')}`]);
   await go(page, '/o/lumen/guide');
   await page.waitForSelector('text=The guide is on its way');

@@ -12,6 +12,7 @@ import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
 import { rolesStates, rolesReadOnlyStates } from './lib/roles-states.mjs';
 import { membersStates } from './lib/members-states.mjs';
+import { auditStates, auditDeniedState } from './lib/audit-states.mjs';
 import { requireChecked } from './lib/require-checked.mjs';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve, dirname } from 'node:path';
@@ -85,6 +86,7 @@ const screens = [
   ['settings', '/o/lumen/settings', 'h1'],
   ['settings general', '/o/lumen/settings/general', '#g-name'],
   ['settings plan', '/o/lumen/settings/plan', '[data-stat="storage"]'],
+  ['settings audit', '/o/lumen/settings/audit', '.set-detail[data-area="audit"] table.t tbody tr'],
   ['not found', '/o/lumen/nothing-here', 'text=Page not found'],
 ];
 
@@ -169,9 +171,12 @@ try {
       call: callAsAdmin, person: PERSON,
       asPerson: async () => { const s = await signedInPage(size, mode, PERSON.email); return { page: s.page, done: () => s.ctx.close() }; },
     });
+    // I-45: the Audit log filters, the filter sheet at 390, exporting and the cut notice
+    await auditStates(page, BASE, (name) => scan(page, `${mode} ${vp}`, name));
     await ctx.close();
     const leadSession = await signedInPage(size, mode, lead.user.email);
     await rolesReadOnlyStates(leadSession.page, BASE, (name) => scan(leadSession.page, `${mode} ${vp}`, name));
+    await auditDeniedState(leadSession.page, BASE, (name) => scan(leadSession.page, `${mode} ${vp}`, name));
     await leadSession.ctx.close();
   }
   for (const theme of EXTRA_THEMES) {

@@ -15,6 +15,7 @@ export const ACTION_GROUPS: { value: string; label: string }[] = [
   { value: "project", label: "Projects" },
   { value: "suite", label: "Test suites" },
   { value: "case", label: "Test cases" },
+  { value: "audit", label: "Audit log exports" },
 ];
 
 type Data = Record<string, unknown>;
@@ -56,6 +57,10 @@ export function describeEvent(action: string, data: Data, target?: string | null
       return changes(data) || "Workspace settings changed";
     case "org.logo_updated":
       return data.removed ? "Workspace logo removed" : "Workspace logo changed";
+    case "audit.exported": {
+      const rows = typeof data.rows === "number" ? `${data.rows} ${data.rows === 1 ? "event" : "events"}` : "events";
+      return `Exported ${rows} to CSV${data.truncated ? ", cut at 50,000" : ""}`;
+    }
     case "ai.enabled":
       return "AI features turned on";
     case "ai.disabled":

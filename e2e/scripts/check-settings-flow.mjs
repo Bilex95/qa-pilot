@@ -102,7 +102,7 @@ async function cleanup() {
     notes.push(`member removed (${r.status})`);
   }
   if (state.eventsInserted) {
-    psql(`delete from audit_events where action = '${EVENT_ACTION}';`);
+    psql(`delete from audit_events where action = '${EVENT_ACTION}' or (action = 'audit.exported' and data->'filters'->>'q' = '${EVENT_ACTION}');`);
     notes.push('test audit events deleted');
   }
   try { await revokeResetLinks([EMAIL]); } catch (e) { notes.push(`reset link check failed: ${e.message}`); }
@@ -135,6 +135,8 @@ async function main() {
     const patch = await api(O, { method: 'PATCH', token: t, body: { name: 'Hijacked name', ai_enabled: false, ai_daily_limit: 1 } });
     check(audit.status === 403 && audit.json.error.code === 'forbidden', `${role}: audit log answered ${audit.status}`);
     check(actors.status === 403, `${role}: audit actors answered ${actors.status}`);
+    const exported = await api(`${O}/audit-events/export`, { token: t });
+    check(exported.status === 403 && exported.json.error.details.action === 'audit.export', `${role}: audit export answered ${exported.status}`);
     check(patch.status === 403, `${role}: workspace settings PATCH answered ${patch.status}`);
     if (role !== 'QA Lead') {
       const post = await api(`${O}/labels`, { method: 'POST', token: t, body: { name: 'Flow I11 refused' } });
@@ -338,6 +340,41 @@ async function main() {
     check(sent.some((u) => u.includes('from=2026-03-09T23:00:00.000Z') && u.includes('to=2026-03-10T22:59:59.999Z')), 'the 10 March request did not send the local day as UTC (23:00Z to 22:59:59.999Z)');
     check(sent.some((u) => u.includes('from=2026-03-10T23:00:00.000Z') && u.includes('to=2026-03-11T22:59:59.999Z')), 'the 11 March request did not send the local day as UTC');
     log('Paris (UTC+1): a 23:30 evening event is inside its own day and a 00:30 event is in the next; the range is sent as UTC');
+
+    // 8. I-45 (REQ-111, REQ-112): filters live in the address and survive a reload, the file holds what the page shows, the export is audited
+    psql(`insert into audit_events (id, created_at, org_id, action, entity_type, entity_id, data) `
+      + `select gen_random_uuid(), now(), o.id, '${EVENT_ACTION}', 'test', '=2+2', '{}'::jsonb from organizations o where o.slug = 'lumen';`);
+    await openSettings(admin, 'audit');
+    await admin.waitForSelector('table.t tbody tr');
+    await admin.selectOption('select[aria-label="Source"]', 'ui');
+    await admin.waitForURL((u) => u.searchParams.get('source') === 'ui');
+    await admin.selectOption('select[aria-label="AI"]', 'no');
+    await admin.waitForURL((u) => u.searchParams.get('ai') === 'no');
+    await admin.fill('input[aria-label="Search the log"]', EVENT_ACTION);
+    await admin.waitForURL((u) => u.searchParams.get('q') === EVENT_ACTION);
+    await admin.waitForFunction((a) => { const r = [...document.querySelectorAll('table.t tbody tr')];
+      return r.length === 3 && r.every((x) => x.textContent.includes(a)); }, EVENT_ACTION);
+    await admin.reload();
+    await admin.waitForFunction(() => document.querySelector('select[aria-label="Source"]')?.value === 'ui'
+      && document.querySelector('select[aria-label="AI"]')?.value === 'no' && document.querySelectorAll('table.t tbody tr').length === 3);
+    check(await admin.inputValue('input[aria-label="Search the log"]') === EVENT_ACTION, 'the search words were lost on reload');
+    log('source, AI and search filters are in the address and survive a reload');
+    await admin.selectOption('select[aria-label="Source"]', 'mcp');
+    await admin.waitForSelector('text=No events match these filters');
+    await admin.selectOption('select[aria-label="Source"]', 'ui');
+    await admin.waitForSelector('table.t tbody tr');
+
+    const [download] = await Promise.all([admin.waitForEvent('download'), admin.click('button:has-text("Export CSV")')]);
+    check(download.suggestedFilename() === 'audit-log.csv', `the file is called ${download.suggestedFilename()}`);
+    const rowsOut = readFileSync(await download.path(), 'utf8').split('\r\n').filter(Boolean);
+    check(rowsOut[0].startsWith('time,actor,actor_id,action,'), 'the CSV has no header row');
+    check(rowsOut.length === 4 && rowsOut.slice(1).every((l) => l.includes(EVENT_ACTION)), `the file should hold the 3 filtered events, it holds ${rowsOut.length - 1}`);
+    check(rowsOut.some((l) => l.includes(",'=2+2,")) && !rowsOut.some((l) => l.includes(',=2+2,')), 'a cell starting with = was not neutralised');
+    const exportEvent = (await api(`${O}/audit-events?action=audit.exported&page_size=1`, { token: state.adminToken })).json.items[0];
+    check(exportEvent && exportEvent.data.rows === 3 && exportEvent.data.filters.q === EVENT_ACTION && exportEvent.data.filters.source === 'ui',
+      `the export was not audited with its filters: ${JSON.stringify(exportEvent?.data)}`);
+    await admin.waitForSelector(`table.t tbody tr:has-text("Exported 3 events to CSV")`);
+    log('the file holds exactly the 3 filtered events, = is quoted, and the export is in the log with its filters');
     await ctxAdmin.close();
   } finally {
     await browser.close();

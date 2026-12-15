@@ -590,4 +590,15 @@
     .modal.wide { max-width: none; width: 100vw; height: 100vh; max-height: 100vh; border-radius: 0; }
     .modal-back:has(> .modal.wide) { padding: 0; }
   }
+  /* I-45: the Audit log area (SCR-34): marks beside the action, the filter sheet at phone widths, the cut notice */
+  [data-audit] td .ai-mark, [data-audit] td .badge { margin-left: 8px; }
+  [data-audit] > .banner { margin: var(--sp-3) var(--sp-4); }
+  [data-audit] .filters .grow { flex: 1 1 0; min-width: 0; }
+  .audit-sheet { display: flex; flex-direction: column; gap: var(--sp-3); }
+  .audit-sheet .input, .audit-sheet .select { width: 100%; max-width: none; min-width: 0; }
+  .audit-sheet-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); justify-content: flex-end; margin-top: var(--sp-2); }
+  @media (max-width: 767px) {
+    [data-audit] .filters .search-f { flex: 1 1 100%; max-width: none; min-width: 0; }
+    [data-audit] .filters .btn { min-width: var(--target); flex: none; }
+  }
 }

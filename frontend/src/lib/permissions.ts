@@ -21,6 +21,7 @@ export type Action =
   | "org.transfer_ownership"
   | "invitation.create"
   | "audit.read"
+  | "audit.export"
   | "label.manage"
   | "project.create"
   | "project.update" // edit and archive a project, manage its components and environments
