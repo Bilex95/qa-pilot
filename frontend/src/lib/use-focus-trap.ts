@@ -33,7 +33,9 @@ export function useFocusTrap(container: RefObject<HTMLElement | null>, { onEscap
   useEffect(() => {
     const opener = document.activeElement as HTMLElement | null;
     const box = container.current;
-    const target = (initialFocus ? box?.querySelector<HTMLElement>(initialFocus) : null) ?? box?.querySelector<HTMLElement>(FOCUSABLE);
+    // The first match that can take focus: a disabled field (the transfer dialog with no one to transfer to) is skipped
+    const wanted = initialFocus ? [...(box?.querySelectorAll<HTMLElement>(initialFocus) ?? [])].find((el) => !el.matches(":disabled")) : null;
+    const target = wanted ?? box?.querySelector<HTMLElement>(FOCUSABLE);
     // A panel that is still becoming visible (the mobile drawer fades its visibility in) cannot take focus on the first try
     let frame = 0;
     let tries = 0;
