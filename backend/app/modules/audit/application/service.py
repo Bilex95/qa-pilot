@@ -142,12 +142,16 @@ def count_for_export(db: Session, org_id: uuid.UUID, f: AuditFilters) -> int:
     return int(db.scalar(select(func.count()).select_from(capped)) or 0)
 
 
-def export_csv(db: Session, org_id: uuid.UUID, f: AuditFilters) -> Iterator[str]:
+def export_csv(db: Session, org_id: uuid.UUID, f: AuditFilters, exclude_id: uuid.UUID | None = None) -> Iterator[str]:
     """The filtered events newest first as CSV text, header first, streamed in batches of 1,000 (never all rows in memory), at most
-    MAX_ROWS rows. Names come from the user record, which stays after a person is removed."""
+    MAX_ROWS rows. Names come from the user record, which stays after a person is removed. `exclude_id` is the `audit.exported` event
+    of this very export, so the file holds the rows the page showed and the event's `rows` count is true (I-45)."""
     from app.modules.auth.application import service as auth  # names come through the auth contract (auth imports this module)
     yield csv_export.line(csv_export.COLUMNS)
-    stmt = _newest_first(_filtered(org_id, f)).limit(MAX_ROWS).execution_options(yield_per=1000)
+    base = _filtered(org_id, f)
+    if exclude_id is not None:
+        base = base.where(AuditEvent.id != exclude_id)
+    stmt = _newest_first(base).limit(MAX_ROWS).execution_options(yield_per=1000)
     for batch in db.scalars(stmt).partitions(1000):
         names = {uid: u.full_name for uid, u in auth.get_users_by_ids(db, list({e.actor_id for e in batch if e.actor_id})).items()}
         yield "".join(csv_export.line([

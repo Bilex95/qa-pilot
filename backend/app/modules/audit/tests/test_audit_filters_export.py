@@ -148,6 +148,16 @@ def test_the_export_is_itself_audited_with_its_filters_and_row_count(client, db,
     assert event["data"] == {"filters": {"source": "mcp", "q": "x"}, "rows": 0, "truncated": False}
 
 
+def test_an_export_never_holds_its_own_event_so_the_file_matches_the_rows_count(client, db, world) -> None:
+    put(db, world.a.org, source="ui", action="x.y")
+    put(db, world.a.org, source="ui", action="x.y")
+    for _ in range(2):  # the second run would also match the first run's event when `q` is found in its data
+        got = rows_of(export(client, world, "?source=ui&q=x.y"))
+    assert [r[3] for r in got[1:]].count("audit.exported") == 1  # the first run's event is history, this run's own is left out
+    last = listing(client, world, "?action=audit.exported").json()["items"][0]
+    assert last["data"]["rows"] == len(got) - 1  # the count the event records is the count the file holds
+
+
 def test_a_formula_cell_is_prefixed_in_every_column_that_can_hold_one(client, db, world) -> None:
     world.a.users["org_admin"].full_name = "=HYPERLINK(\"http://evil\")"
     db.flush()
@@ -212,8 +222,8 @@ def test_export_of_another_workspace_is_a_404_and_never_holds_its_rows(client, d
     r = client.get(f"{O}/{world.b.org.id}/audit-events/export", headers=world.a.h("org_admin"))
     assert r.status_code == 404 and r.json()["error"]["code"] == "org_not_found"
     mine = export(client, world, "?q=ONLY-IN-B")
-    # the header and nothing else, except the audit.exported event that records this very search
-    assert mine.status_code == 200 and [r[3] for r in rows_of(mine)[1:]] == ["audit.exported"]
+    # the header and nothing else: the audit.exported event that records this very search is not in its own file
+    assert mine.status_code == 200 and rows_of(mine)[1:] == []
     assert rows_of(export(client, world, "?action=bug.created"))[1:] == []  # B's bug.created event is not in A's file
     assert listing(client, world, "?action=audit.exported", tenant=world.b, role="org_admin").json()["total"] == 0  # B was not exported
 

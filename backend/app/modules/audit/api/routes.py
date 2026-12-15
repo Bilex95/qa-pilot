@@ -51,12 +51,13 @@ def export_audit_events(db: DB, ctx: Annotated[OrgContext, Depends(require("audi
     The export is itself an event (`audit.exported`), written before the first row is sent. Rows are streamed, not built in memory."""
     total = service.count_for_export(db, ctx.org_id, filters)
     truncated = total > service.MAX_ROWS
-    service.record(db, "audit.exported", actor_id=ctx.user.id, org_id=ctx.org_id, entity_type="audit",
-                   data={"filters": filters.as_data(), "rows": min(total, service.MAX_ROWS), "truncated": truncated})
+    event = service.record(db, "audit.exported", actor_id=ctx.user.id, org_id=ctx.org_id, entity_type="audit",
+                           data={"filters": filters.as_data(), "rows": min(total, service.MAX_ROWS), "truncated": truncated})
     db.commit()
+    event_id = event.id
     headers = {"Content-Disposition": 'attachment; filename="audit-log.csv"', "Cache-Control": "private, no-store",
                "X-Truncated": "true" if truncated else "false", "Access-Control-Expose-Headers": "Content-Disposition, X-Truncated"}
-    return StreamingResponse(service.export_csv(db, ctx.org_id, filters), media_type="text/csv; charset=utf-8", headers=headers)
+    return StreamingResponse(service.export_csv(db, ctx.org_id, filters, event_id), media_type="text/csv; charset=utf-8", headers=headers)
 
 
 @router.get("/orgs/{org_id}/audit-events", response_model=Page[AuditEventOut], responses=errors(401, 403, 404, 422))

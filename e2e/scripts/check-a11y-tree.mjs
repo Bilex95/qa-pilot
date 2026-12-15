@@ -286,6 +286,8 @@ try {
   }
 
   // 8. The role editor (I-40, SCR-32): a named, modal dialog; focus goes in and returns to New role on close
+  await page.goto(`${BASE}/o/lumen/settings/roles`);
+  await page.locator('.set-rolelist li[data-role]').first().waitFor();
   const newRole = page.getByRole('button', { name: 'New role' }).first();
   await newRole.click();
   await page.locator('[role=dialog]').waitFor();
