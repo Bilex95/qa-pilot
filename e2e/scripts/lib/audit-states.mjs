@@ -39,7 +39,7 @@ export async function auditStates(page, BASE, scan) {
       await open(page, BASE, '?source=ui');
       await page.click(`${panel} button:has-text("Filters")`);
       await page.waitForSelector('.sheet[role="dialog"]');
-      await scan('audit log: the filter sheet', { popup: '.sheet', shot: 'settings-audit-sheet' });
+      await scan('audit log: the filter sheet', { popup: '.sheet', margin: 0, shot: 'settings-audit-sheet' });
       await page.keyboard.press('Escape');
       await page.waitForSelector('.sheet', { state: 'detached' });
     }
