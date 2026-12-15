@@ -156,7 +156,7 @@ def change_role(membership_id: MemberId, body: RoleIn, db: DB,
 
 
 @router.post("/orgs/{org_id}/members/{membership_id}/deactivate", response_model=MembershipStateOut,
-             responses=errors(401, 403, 404, 409))
+             responses=errors(401, 403, 404, 409, 422))
 def deactivate_member(membership_id: MemberId, db: DB,
                       ctx: Annotated[OrgContext, Depends(require("member.deactivate"))]) -> MembershipStateOut:
     """Turn a person's access off (API-183): refresh tokens revoked, 403 `member_deactivated` on their next request in this
@@ -165,7 +165,7 @@ def deactivate_member(membership_id: MemberId, db: DB,
 
 
 @router.post("/orgs/{org_id}/members/{membership_id}/reactivate", response_model=MembershipStateOut,
-             responses=errors(401, 403, 404, 409))
+             responses=errors(401, 403, 404, 409, 422))
 def reactivate_member(membership_id: MemberId, db: DB,
                       ctx: Annotated[OrgContext, Depends(require("member.deactivate"))]) -> MembershipStateOut:
     """Turn a deactivated person's access on again, with the role they had (API-184). 409 `not_deactivated` otherwise."""
