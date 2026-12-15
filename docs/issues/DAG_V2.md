@@ -454,7 +454,7 @@ Edit `scripts/issues_v2/status.py` when an issue is done, then regenerate.
 | I-42 | Planned |
 | I-43 | Planned |
 | I-44 | Planned |
-| I-45 | Planned |
+| I-45 | Built, not pushed (15 Dec 2026): python, frontend, conventions, layout pending CI; flows, axe, Newman by the coordinator |
 | I-46 | Planned |
 | I-47 | Planned |
 | I-48 | Planned |

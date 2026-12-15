@@ -75,6 +75,21 @@ export async function auditStates(page, BASE, scan) {
   }
 }
 
+/** Sets the date range of the open Audit log: the date fields are inline from 768 px and inside the filter sheet below it (the sheet is closed again). */
+export async function setAuditDates(page, from, to) {
+  const narrow = page.viewportSize().width < 768;
+  if (narrow) {
+    await page.click('.set-detail[data-area="audit"] button:has-text("Filters")');
+    await page.waitForSelector('.sheet[role="dialog"]');
+  }
+  if (from !== null) await page.fill('input[aria-label="From date"]', from);
+  if (to !== null) await page.fill('input[aria-label="To date"]', to);
+  if (narrow) {
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.sheet', { state: 'detached' });
+  }
+}
+
 export async function auditDeniedState(page, BASE, scan) {
   await page.goto(`${BASE}${AREA}`);
   await page.waitForSelector('text=You do not have access to Audit log');

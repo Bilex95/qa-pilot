@@ -1,6 +1,6 @@
 # I-45 Stage 9: Audit log area: filters, AI and MCP marks, CSV export
 
-**Stage:** 9 | **Size:** M (medium, about 3 hours) | **Batch:** 9.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/9-settings` | **Status:** Planned
+**Stage:** 9 | **Size:** M (medium, about 3 hours) | **Batch:** 9.3 (see [DAG V2](DAG_V2.md)) | **Branch:** `stage/9-settings` | **Status:** Built, not pushed (15 Dec 2026)
 
 ## Goal and requirement IDs
 
@@ -89,6 +89,24 @@ Parity screenshots to capture (`e2e/scripts/capture-<area>-parity.mjs`, compared
 - [ ] OpenAPI, generated types, Postman collection, seed data and layout states updated ; parity screenshots captured
 - [ ] Docs: decisions in `docs/DECISIONS.md`, this file's review section, `PROGRESS.md` Resume here, `docs/BACKLOG.md`, status in `DAG_V2.md`
 - [ ] Evidence in the stage review; no automatic merge
+
+## Review (15 Dec 2026, built; decisions in D-163)
+
+**Status:** built on `stage/9-settings`, not pushed. Local: python, frontend, conventions and layout (pending CI, D-147). Flows, axe and Newman are run by the coordinator.
+
+**What was built**
+* API-150 gains `source` (ui, api_key, mcp, integration, system), `q` (action, entity, tool and event data, case blind, wildcards are plain text); events carry `api_key_prefix` and `tool_name`. Filters combine and stay paged. API-191 `GET /audit-events/export` (`audit.export`): counted first, streamed in batches of 1,000, newest first, 50,000 rows at most with `X-Truncated`, ISO 8601 UTC times, formula cells prefixed with `'`, secret looking keys dropped, no IP, itself audited as `audit.exported` (filters, rows, truncated). Migration 0026 adds the entity type index (the others exist since 0019).
+* Screen SCR-34: `modules/settings/audit/audit-area.tsx` replaces the old tab. Filters in the address (action, who, record, AI, source, search, dates, page); a Filters sheet at 767 px and below; AI assisted mark (shared `AiMark`), MCP and API key badges with tool and key prefix; Export CSV with a busy button, a toast and a cut notice; empty, loading, error, bad range and denied states.
+* Fixture: `python -m app.seed --scenario baseline --audit-events 50000` (local only). Latency target `audit-filtered` in `measure-api-latency.mjs`.
+* BL-095 closed.
+
+**Evidence (test names)** `backend/app/modules/audit/tests/test_audit_filters_export.py`: source filter, unknown source 422 envelope, AI both ways, entity, `q` and wildcards, filters combine, paging, cross tenant list (`test_a_filter_never_shows_another_workspace`), CSV shape and header, filtered rows only, the export is audited, formula cells in five columns and `safe_cell` for all six starts, no secret even nested, the cap and `X-Truncated` (exactly the cap is not cut), bad filter 422 writes no event, 401 and 403 for four roles, cross tenant 404 and no foreign rows, the seed fixture, and 50,000 events (filtered pages under 0.6 s, a 10,000 row export). `test_roles_matrix.py` gained `GET /audit-events/export` for every built in role and a custom role without keys. Existing audit, forbidden and cross tenant tests pass unchanged. Postman: 11 new requests (filters, invalid, export, audited, forbidden x2, unauthorized, cross tenant). Flow: section 8 of `check-settings-flow.mjs` (URL filters survive reload, the downloaded file holds the 3 filtered events, `=` quoted, export event with filters; export 403 for QA Lead, Developer and Viewer). Layout and axe states: `e2e/scripts/lib/audit-states.mjs` (rest, address, nothing matches, sheet at 390, exporting, cut notice, denied) in both scripts; a11y tree lists "Settings Audit log".
+
+**Changed existing tests**
+* `test_ai_service.py::test_a_valid_answer_is_returned_and_one_ok_row_is_written_without_any_text` (BL-095): canary was "4242" in `notes=` and in the assertion; now "zq-canary-secret" in both (a UUID or time cannot contain it). Same intent (D-018).
+* `test_roles_matrix.py`: one row added to `SETTINGS_ENDPOINTS` (no existing row changed).
+
+**Not done or deferred (BL-096):** no producer writes a source other than `ui` yet (filters tested with inserted rows); p95 on the large fixture is to be measured with the new target; the search box does not follow the address on browser back; I-45 parity pictures not captured.
 
 ## Brief for the issue-builder subagent (hand over exactly this)
 

@@ -2,7 +2,7 @@
 
 import { keepPreviousData, useMutation, useQuery } from "@tanstack/react-query";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 
 import { IconSearch } from "@/components/icons";
 import { Button, Spinner } from "@/components/ui/button";
@@ -90,7 +90,12 @@ export function AuditArea() {
   const pathname = usePathname();
   const search = useSearchParams();
   const narrow = useSyncExternalStore(watchWidth, () => window.matchMedia(NARROW).matches, () => false);
-  const { filters, page } = useMemo(() => readFilters(new URLSearchParams(search.toString())), [search]);
+  // The address is the truth; the view follows it. Two changes in quick succession (a from date, then a to date) must both survive
+  // while the address is still catching up, so the view keeps its own copy and takes the address again whenever that changes.
+  const urlKey = search.toString();
+  const [view, setView] = useState(() => ({ urlKey, ...readFilters(new URLSearchParams(urlKey)) }));
+  if (view.urlKey !== urlKey) setView({ urlKey, ...readFilters(new URLSearchParams(urlKey)) });
+  const { filters, page } = view;
   const [sheet, setSheet] = useState(false);
   const [cut, setCut] = useState(false);
   const [searchKey, setSearchKey] = useState(0); // a new key empties the search box when the filters are cleared
@@ -101,7 +106,9 @@ export function AuditArea() {
   const canExport = can(org, "audit.export");
 
   function go(next: Partial<AuditFilters>, nextPage = 1) {
-    const qs = writeFilters({ ...filters, ...next }, nextPage);
+    const merged = { ...filters, ...next };
+    const qs = writeFilters(merged, nextPage);
+    setView({ urlKey: view.urlKey, filters: merged, page: nextPage });
     setCut(false);
     router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
   }

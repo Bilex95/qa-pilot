@@ -14,7 +14,7 @@ import { audit, scrollBoxes, SIDEWAYS_BY_DESIGN } from './lib/layout-audit.mjs';
 import { askStates } from './lib/ask-states.mjs';
 import { aiStates } from './lib/ai-states.mjs';
 import { membersStates } from './lib/members-states.mjs';
-import { auditStates, auditDeniedState } from './lib/audit-states.mjs';
+import { auditStates, auditDeniedState, setAuditDates } from './lib/audit-states.mjs';
 import { requireChecked } from './lib/require-checked.mjs';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..', '..');
@@ -1083,12 +1083,11 @@ for (const vp of VIEWPORTS.filter(wanted)) {
   await page.waitForSelector('table.t tbody tr');
   await check('settings: audit log', { shot: 'settings-audit' });
   step = 'filter the audit log to a range with no events';
-  await page.fill('input[aria-label="From date"]', '2020-01-01');
-  await page.fill('input[aria-label="To date"]', '2020-01-02');
+  await setAuditDates(page, '2020-01-01', '2020-01-02');
   await page.waitForSelector('text=No events match these filters');
   await check('settings: audit log, no events match', { shot: 'settings-audit-empty' });
   step = 'enter an end date before the start date';
-  await page.fill('input[aria-label="From date"]', '2020-02-01');
+  await setAuditDates(page, '2020-02-01', null);
   await page.waitForSelector('text=The end date is before the start date');
   await check('settings: audit log, bad date range', { shot: 'settings-audit-range' });
   step = 'show the audit log loading and error states';
